@@ -1,0 +1,162 @@
+/* Cheatsheet page (#cheat) only. Colours come from the theme tokens, so light and dark both follow. */
+.cs{font-family:var(--sans);font-size:15px;line-height:1.55}
+.cs h2{font:700 20px/1.3 var(--sans);margin:0;padding:0;border:0}
+.cs h3{font:700 18px/1.3 var(--sans);margin:0}
+.cs p{margin:0}
+.cs .hero p{margin-top:6px}
+
+.cs-bar2{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.cs-btn{font:600 13px var(--sans);color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:8px;min-height:36px;padding:6px 12px;cursor:pointer}
+.cs-btn[aria-pressed=true]{background:var(--pen);border-color:var(--pen);color:var(--accent-ink)}
+
+.cs-pills{position:sticky;top:var(--head-h,56px);z-index:20;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;background:var(--paper);padding:8px 0;border-bottom:1px solid var(--rule);overscroll-behavior-x:contain}
+.cs-pills::-webkit-scrollbar{display:none}
+.cs-pills button{flex:none;font:600 13px var(--sans);color:var(--graphite);background:var(--surface);border:1px solid var(--rule);border-radius:999px;min-height:34px;padding:4px 13px;cursor:pointer;white-space:nowrap}
+.cs-pills button.on{background:var(--pen);border-color:var(--pen);color:var(--accent-ink)}
+
+/* the site already pads scrolls by its header; this adds the pill bar */
+.cs-lookup,.cs-topic,.cs-extras,.cs-card{scroll-margin-top:52px}
+.cs-lookup{margin:24px 0 32px}
+.cs-filter{box-sizing:border-box;width:100%;max-width:360px;margin:10px 0;padding:8px 12px;font:15px var(--sans);color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:8px}
+.cheat.cs table{display:table;width:100%;border-collapse:collapse;font:14px/1.45 var(--sans);background:var(--surface)}
+.cheat.cs th,.cheat.cs td{border:0;border-bottom:1px solid var(--rule);padding:7px 10px;text-align:left;vertical-align:top;background:transparent;overflow-wrap:break-word}
+/* in a card, never split a word: the table scrolls instead, and the browser gate reports it */
+.cheat.cs .cs-card th,.cheat.cs .cs-card td{overflow-wrap:normal;word-break:normal}
+.cheat.cs thead th{font-size:12px;color:var(--graphite);font-weight:600}
+.cheat.cs .cs-group th{background:var(--pen-soft);font-size:13px}
+.cs-jump{font:600 12.5px var(--sans);color:var(--pen);background:none;border:0;padding:2px 0;min-height:28px;cursor:pointer;white-space:nowrap}
+
+.cs-topic{margin:12px 0}
+.cs-head{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:700 17px/1.3 var(--sans);color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:13px 16px;cursor:pointer}
+.cs-head::before{content:"\25B8";color:var(--graphite);transition:transform .15s}
+.cs-head[aria-expanded=true]::before{transform:rotate(90deg)}
+.cs-head span{flex:1}
+.cs-head small{font:500 12.5px var(--sans);color:var(--graphite);text-align:right}
+.cs-body{display:none}
+.cs-topic.open>.cs-body{display:block}
+.cs-open{margin:10px 2px 0!important;font-size:13px}
+
+.cs-card{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:22px;margin:18px 0}
+.cs-card.flash{animation:cs-flash 1.4s ease-out}
+@keyframes cs-flash{0%,35%{border-color:var(--pen);box-shadow:0 0 0 3px var(--pen-soft)}100%{box-shadow:none}}
+.cs-card header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}
+.cs-marks,.cs-miss{font:600 12px var(--sans);color:var(--graphite);border:1px solid var(--rule);border-radius:999px;padding:1px 9px}
+.cs-miss{color:var(--wrong);border-color:var(--wrong)}
+.cs-idea{margin-top:8px!important;font:17px/1.5 var(--serif)}
+.cs-spot{display:flex;gap:10px;margin:12px 0 16px;font-size:13.5px;color:var(--graphite)}
+.cs-spot>b{flex:none;color:var(--pen);font-size:12px;padding-top:2px}
+.cs-spot ul{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+.cs-spot li{margin:0;background:var(--pen-soft);border-radius:6px;padding:2px 8px;color:var(--ink)}
+.cs-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.cs-grid>div{min-width:0}
+@media (min-width:1100px){.cs-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+
+.cs-formula{background:var(--hl-soft);border-radius:10px;padding:8px 12px}
+.cs-frow{display:flex;align-items:center;gap:6px}
+.cs-frow+.cs-frow{border-top:1px solid color-mix(in srgb,var(--ink) 10%,transparent)}
+.cs-tex{flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+.cs .cs-tex .katex-display{margin:9px 0}
+.cs .cs-tex .katex{font-size:1.08em}
+.cs-star{flex:none}
+.cs-key{margin:10px 0 0;font-size:13.5px}
+.cs-key>div{display:grid;grid-template-columns:minmax(52px,max-content) minmax(0,1fr);gap:10px;padding:3px 2px}
+.cs-key dt{margin:0;font-weight:600}
+.cs-key dd{margin:0;color:var(--graphite)}
+
+.cs-ex{border:1px dashed var(--rule);border-radius:10px;padding:10px 12px;font-size:14px}
+.cs-ex>b{display:block;font-size:12px;color:var(--graphite);margin-bottom:2px}
+.cs-ex p{padding:2px 0;overflow-x:auto;overflow-y:hidden}
+.cs-ans{display:block;width:100%;text-align:left;font:600 14.5px/1.5 var(--sans);color:var(--ink);background:var(--good-bg);border:0;border-left:3px solid var(--right);border-radius:6px;padding:6px 10px;margin-top:6px;cursor:default;overflow-x:auto}
+.cs.hide-ans .cs-ans{cursor:pointer}
+.cs.hide-ans .cs-ans:not(.shown){position:relative;color:transparent;overflow:hidden}
+.cs.hide-ans .cs-ans:not(.shown)>*{visibility:hidden}
+.cs.hide-ans .cs-ans:not(.shown)::after{content:"Tap to show the answer";position:absolute;left:10px;top:6px;color:var(--graphite);font-weight:500}
+
+.cs-fig{margin:12px 0 0}
+.cs-fig svg{display:block;width:100%;max-width:360px;height:auto;margin:0 auto;font:12px var(--sans)}
+.cs-fig text{fill:var(--ink)}
+.cs-fig .s-mut{fill:var(--graphite)}
+.cs-fig .s-b{font-weight:700}
+.cs-fig .s-line,.cs-fig .s-axis{fill:none;stroke:var(--graphite);stroke-width:1.4}
+.cs-fig .s-fill{fill:var(--graphite)}
+.cs-fig .s-box{fill:var(--pen-soft);stroke:var(--pen);stroke-width:1.4}
+.cs-fig .s-hot{fill:var(--hl-soft);stroke:var(--for-bd);stroke-width:1.6}
+.cs-fig .s-c1{fill:none;stroke:var(--pen);stroke-width:2.2}
+.cs-fig .s-c0{fill:none;stroke:var(--wrong);stroke-width:2.2;stroke-dasharray:6 3}
+.cs-fig .s-t1{fill:var(--pen)}
+.cs-fig .s-t0{fill:var(--wrong)}
+.cs-fig .s-p1{fill:var(--pen)}
+.cs-fig .s-p0{fill:var(--wrong)}
+.cs-fig .s-err{fill:var(--hl);opacity:.55}
+
+.cs-scroll{overflow-x:auto;margin-top:12px;border:1px solid var(--rule);border-radius:10px}
+.cheat.cs .cs-scroll table{font-size:13.5px}
+.cheat.cs .cs-scroll tr:last-child td{border-bottom:0}
+
+.cs-strips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px;margin-top:16px;font-size:14px}
+.cs-trick,.cs-trap{border-radius:8px;padding:9px 12px;border-left:4px solid}
+.cs-trick{background:var(--good-bg);border-color:var(--right)}
+.cs-trap{background:var(--bad-bg);border-color:var(--wrong)}
+.cs-trick b{color:var(--right);margin-right:4px}
+.cs-trap b{color:var(--wrong);margin-right:4px}
+
+.cs-extras{margin:36px 0}
+.cheat.cs .cs-extras details{margin:10px 0}
+.cs-extras li{margin:7px 0}
+.cs .katex{font-size:1.02em}
+
+@media (max-width:640px){
+  .cs-card{padding:15px 13px;border-radius:12px}
+  .cs-head{padding:11px 12px;font-size:15.5px}
+  .cs-spot{flex-direction:column;gap:4px}
+  .cheat.cs th,.cheat.cs td{padding:7px 6px}
+  .cheat.cs .cs-lookup td:nth-child(-n+2){width:48%}
+  .cs-jump{font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){.cs-card.flash{animation:none}.cs-head::before{transition:none}}
+
+/* two columns on paper: the exam-eve sheet. Always in ink-on-white, whatever the screen theme. */
+@media print{
+  html,html[data-theme=dark]{--paper:#fff;--surface:#fff;--ink:#111;--graphite:#444;--rule:#bbb;--pen:#1c3a86;--hl:#ffe066;--hl-soft:#fdf3c4;--right:#1c6b43;--wrong:#9e1f15;--good-bg:#eef7f1;--bad-bg:#fbeeec;--pen-soft:#eef1f8}
+  body{background:#fff!important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .stabs,.cs .hero,.cs-star,.cs-jump,.cs-extras{display:none!important}
+  .cs.cheat{max-width:none;font-size:9pt;line-height:1.35;zoom:.86}
+  .cs-lookup{margin:0 0 8pt}
+  .cheat.cs table,.cheat.cs .cs-scroll table{font-size:8pt}
+  .cheat.cs th,.cheat.cs td{padding:2pt 4pt}
+  .cs-lookup th:last-child,.cs-lookup td:last-child{display:none}
+  .cs-body{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6pt;align-items:start}
+  .cs-topic{margin:6pt 0}
+  .cs-topic>h2{break-after:avoid}
+  .cs-head{padding:3pt 0;border:0;border-bottom:1.5pt solid var(--ink);border-radius:0;font-size:11pt}
+  .cs-head::before{display:none}
+  .cs-card{break-inside:avoid;margin:0;padding:6pt;border-radius:6pt}
+  .cs h3{font-size:10pt}
+  .cs-idea{font-size:9pt;margin-top:2pt!important}
+  .cs-spot{margin:4pt 0;font-size:8pt;flex-direction:row}
+  .cs-grid{grid-template-columns:minmax(0,1fr)!important;gap:5pt}
+  .cs-formula{padding:1pt 5pt}
+  .cs .cs-tex .katex-display{margin:2pt 0}
+  .cs .cs-tex .katex{font-size:.98em}
+  .cs-key{font-size:8pt;margin-top:3pt}
+  .cs-key>div{padding:0}
+  .cs-ex,.cs-ans{font-size:8.5pt;padding:3pt 5pt}
+  .cs.hide-ans .cs-ans:not(.shown){color:var(--ink)}
+  .cs.hide-ans .cs-ans:not(.shown)>*{visibility:visible}
+  .cs.hide-ans .cs-ans:not(.shown)::after{content:none}
+  .cs-scroll,.cs-fig{margin-top:5pt}
+  .cs-fig svg{max-width:210pt}
+  .cs-strips{grid-template-columns:1fr;gap:3pt;margin-top:5pt;font-size:8pt}
+  .cs-trick,.cs-trap{padding:2pt 5pt}
+  /* run the short lists along the line so two cards fit down each column */
+  .cs-spot ul{gap:1pt 6pt}
+  .cs-spot li{background:none;padding:0}
+  .cs-key{display:flex;flex-wrap:wrap;gap:0 9pt}
+  .cs-key>div{display:flex;gap:3pt}
+  .cheat.cs .cs-card table{font-size:7.5pt;line-height:1.25}
+  .cheat.cs .cs-card th,.cheat.cs .cs-card td{padding:1pt 4pt;font-size:7.5pt}
+  .cs-ex p{padding:0}
+  .cs .cs-tex .katex-display{margin:1pt 0}
+  .cs-fig svg{max-width:165pt}
+}

@@ -1,0 +1,37 @@
+/* / landing page only. Calm and functional: no hero, no motion beyond hover.
+   Each subject card shows a drawing made from its own content, in its own colours. Cards and Continue bar: /dashboard.css. */
+
+.hub-header { padding: var(--nh-space-3) 0; border-bottom: 1px solid var(--nh-line-soft); }
+.hub-header .nh-wrap { display: flex; align-items: center; justify-content: space-between; gap: var(--nh-space-4); }
+.hub-back { color: var(--nh-text-dim); font-size: var(--nh-text-sm); text-decoration: none; padding: var(--nh-space-2) 0; }
+.hub-back:hover { color: var(--nh-text); }
+.hub-mark { font: 600 var(--nh-text-sm) / 1 var(--nh-font-mono); letter-spacing: 0.06em; color: var(--nh-text-dim); }
+
+.hub .nh-wrap { max-width: 1180px; }
+.hub-intro { display: grid; grid-template-columns: minmax(0, 1fr); padding: var(--nh-space-4) 0 var(--nh-space-3); }
+@media (min-width: 640px) { .hub-intro { grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: var(--nh-space-5); } .hub-links { grid-column: 2; grid-row: 1 / span 2; } }
+.hub-title { font: 500 clamp(1.9rem, 1.5rem + 1.6vw, 2.6rem) / 1.1 var(--nh-font-serif); letter-spacing: -0.015em; }
+.hub-sub { margin-top: var(--nh-space-1); color: var(--nh-text-dim); }
+.hub-links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--nh-space-2) var(--nh-space-5); font-size: var(--nh-text-sm); }
+.hub-links a { display: inline-flex; align-items: center; min-height: 40px; }
+.hub-tags { margin: var(--nh-space-5) 0; line-height: 1.9; font-size: 0.7rem; }
+.hub-tags a { color: inherit; }
+
+/* drawing vocabulary for the plates (same names as the homepage, scoped here) */
+.hub .ln { fill: none; stroke: currentColor; stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.hub .ln.dim { opacity: 0.5; }
+.hub .dash { stroke-dasharray: 3 4; }
+.hub .tx { fill: currentColor; font-family: var(--nh-font-mono); }
+.hub .tx .dim { opacity: 0.6; }
+.hub .c-frag { color: var(--nh-chalk); }
+.hub .c-draft { color: var(--nh-chalk); }
+.hub .nb-head, .hub .nb-line { font-family: var(--nh-font-serif); font-style: italic; }
+.hub .nb-tag { font-family: var(--nh-font-mono); }
+
+/* posts: the honest empty slot */
+.post { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: var(--nh-space-2); padding: var(--nh-space-5); text-align: center; border: 1px dashed var(--nh-line-soft); border-radius: var(--nh-radius); }
+.post .world__art { width: 160px; height: auto; color: var(--nh-chalk); opacity: 0.7; }
+.world__name { margin: 0; font: 500 var(--nh-text-lg) / 1.15 var(--nh-font-serif); }
+.world__line { font: italic 400 var(--nh-text-sm) / 1.45 var(--nh-font-serif); color: var(--nh-annot); }
+
+.hub-note { padding: var(--nh-space-5) 0 var(--nh-space-7); border-top: 1px solid var(--nh-line-soft); color: var(--nh-annot-faint); font-size: var(--nh-text-sm); }

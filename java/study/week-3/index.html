@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Java Week 3 notes and PYQ: Inheritance, polymorphism, class hierarchy, modifiers (IITM BS)</title>
+<meta name="description" content="IIT Madras BS Programming Concepts using Java week 3 (Inheritance, polymorphism, class hierarchy, modifiers): notes and past year questions on OOP:…">
+<link rel="canonical" href="https://nerdhub.tech/java/study/week-3/">
+<meta property="og:type" content="article"><meta property="og:title" content="Java Week 3 notes and PYQ: Inheritance, polymorphism, class hierarchy, modifiers (IITM BS)"><meta property="og:description" content="IIT Madras BS Programming Concepts using Java week 3 (Inheritance, polymorphism, class hierarchy, modifiers): notes and past year questions on OOP:…"><meta property="og:url" content="https://nerdhub.tech/java/study/week-3/">
+<meta property="og:image" content="https://nerdhub.tech/assets/og/nerdhub.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../study.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"Week 3: Inheritance, polymorphism, class hierarchy, modifiers","description":"IIT Madras BS Programming Concepts using Java week 3 (Inheritance, polymorphism, class hierarchy, modifiers): notes and past year questions on OOP:…","url":"https://nerdhub.tech/java/study/week-3/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Weekly study guide","about":"Programming Concepts using Java","educationalLevel":"Undergraduate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"nerdhub","item":"https://nerdhub.tech/"},{"@type":"ListItem","position":2,"name":"Java guide","item":"https://nerdhub.tech/java/study/"},{"@type":"ListItem","position":3,"name":"Week 3","item":"https://nerdhub.tech/java/study/week-3/"}]}]}</script>
+</head>
+<body>
+<header><nav aria-label="Breadcrumb"><a href="/">nerdhub</a> / <a href="/java/study/">Java guide</a> / Week 3</nav><h1>Week 3: Inheritance, polymorphism, class hierarchy, modifiers</h1></header>
+<main>
+<p>Which method runs, and what the compiler allows.</p>
+
+<h2>Key points, notes and past questions</h2>
+<h3>OOP: Inheritance, Polymorphism, Interfaces and Inner Classes</h3><p>Which method runs and what compiles: the base for most other topics.</p><ul><li>Constructors and super<ul><li>One <code>new</code>, one object, several constructors.</li><li>The first line is <code>this(...)</code> or <code>super(...)</code>; with neither, the compiler adds <code>super();</code>.</li><li>Bodies finish parent first, child last.</li><li>A child fills a parent's private field only through a parent constructor or method.</li></ul></li><li>Override or overload?<ul><li>Signature means name plus parameter types.</li><li>Overload is decided by written types at compile time.</li><li>Override is decided by the object's class at run time.</li><li><code>@Override</code> turns a silent overload into a compile error.</li></ul></li><li>Dynamic dispatch<ul><li>Name check: static type. Body choice: runtime class.</li><li>A call inside a parent method still dispatches on <code>this</code>.</li><li>Fields and <code>static</code> methods follow the static type.</li><li>A parent variable cannot call a child-only method.</li></ul></li><li>final and private<ul><li><code>final</code> method: visible, not replaceable.</li><li><code>private</code> member: invisible to the child.</li><li>A same-named child method beside a private parent method is a new method.</li><li><code>final</code> reference: the arrow is fixed, the object is not.</li></ul></li><li>toString and equals<ul><li>Header: <code>public String toString()</code>, and it returns the text.</li><li>Header: <code>public boolean equals(Object o)</code>.</li><li>Inside <code>equals</code>: test, cast, compare.</li><li><code>==</code> compares objects' identity; <code>equals</code> is whatever you wrote.</li></ul></li><li>Static type, casts and instanceof<ul><li>The static type decides what may be called.</li><li>A cast to a related type compiles and is checked at run time.</li><li>A failed check throws <code>ClassCastException</code>.</li><li><code>instanceof</code> is <code>false</code> for <code>null</code> and <code>true</code> for subclasses and implementers.</li></ul></li><li>Abstract classes and interfaces<ul><li>A creatable class has a body for every inherited method.</li><li><code>default</code> is inherited; <code>static</code> is called as <code>Interface.name()</code>.</li><li>Equal defaults from two unrelated interfaces: the class must override.</li><li>Class method beats default, with no error.</li></ul></li><li>Callbacks and private inner classes<ul><li>A callback is a call through a stored interface reference.</li><li>The caller pauses until the callback returns.</li><li>A private inner class is usable outside only through a visible type.</li><li>An inner class can read the outer object's private fields.</li></ul></li></ul><p><a class="btn" href="../oop-dispatch-notes/">Notes</a></p>
+<p class="meta">23 past questions are linked to this week's topics. A topic taught over several weeks appears on each of them.</p>
+<p><a class="btn" href="../week-2/">Week 2: Data types, control flow, classes and objects</a><a class="btn" href="../week-4/">Week 4: Abstract classes, interfaces, private classes, callbacks, iterators</a><a class="btn" href="../">All Java topics and weeks</a></p>
+</main>
+<footer><p>IITM BS · Quiz 2 · unofficial, not affiliated with IIT Madras.</p><p><a href="mailto:krishnbhagat01@gmail.com?subject=nerdhub%20feedback%3A%20nerdhub%2Fjava%2Fstudy%2Fweek-3%2F">Report a mistake or ask for something</a> · <a href="/privacy.html">Privacy</a></p></footer>
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/auto-render.min.js"></script>
+<script>addEventListener("DOMContentLoaded",function(){window.renderMathInElement&&renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],ignoredClasses:["dollar"],throwOnError:false})})</script>
+<script defer src="/shared/analytics.js"></script>
+<script defer src="/shared/founding-pass.js"></script>
+</body>
+</html>

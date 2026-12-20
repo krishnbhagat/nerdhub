@@ -1,0 +1,18 @@
+{
+  "name": "nerdhub",
+  "private": true,
+  "description": "Open-source, local-first study engine and visual pedagogy platform for the IIT Madras BS in Data Science curriculum.",
+  "homepage": "https://nerdhub.tech",
+  "license": "(MIT AND CC-BY-SA-4.0)",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node tools/assemble-build.mjs",
+    "build:oss": "node tools/assemble-build.mjs --mode oss",
+    "build:hybrid": "node tools/assemble-build.mjs --mode hybrid",
+    "search:oss": "node tools/build-search.js --public-only",
+    "check": "node tools/assemble-build.mjs --mode oss && node tools/guards/check-sw-version.js HEAD",
+    "lint": "npm --prefix tools/lint exec -- oxlint"
+  }
+}

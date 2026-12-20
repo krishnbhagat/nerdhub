@@ -1,0 +1,166 @@
+#!/bin/sh
+# The full local gate for NerdHub, strictly ONE step at a time. Browser suites drive a real Chrome and time each other
+# out when they overlap, so this takes a lock and never starts anything in the background. It also replaces the
+# per-site tests/run_all.sh here, because some of those run browser tests in parallel.
+#
+#   sh tools/verify-nerdhub.sh --v1                quick checks and every Engine v1 browser suite (engine changes)
+#   sh tools/verify-nerdhub.sh --exam mlt-et       quick checks, that bank's check and its own v1 browser suite, if it has one
+#   sh tools/verify-nerdhub.sh                     everything (the pre-release check; long)
+#   sh tools/verify-nerdhub.sh mlt pdsa            only these (java mad1 mlf mlt pdsa hub)
+#   sh tools/verify-nerdhub.sh --no-browser mad1   Node, Python and wording gates only
+#
+# Python: java mlf mlt pdsa use $NERDHUB_PY (default ~/dev/.venvs/nerdhub-checks, see tools/requirements-checks.txt);
+# mad1 uses its pinned nerdhub/mad1/tests/.venv. Question banks live in ~/dev/nerdhub-sources/banks (java: docs/).
+# Not here: Firestore rules tests (cd tools/rules-test && npm test) and the live video checks (check_videos.py).
+# Each step runs in its own process group with a time limit (quick 600s, browser suite 900s, other 300s; $STEP_TIMEOUT overrides all).
+# The group is killed when the step ends, times out or the run is interrupted, so no Chrome outlives it and no one else's is touched.
+# Logs: $VERIFY_LOGS, else a new folder under $TMPDIR. Exit code is non-zero if any step fails or is missing.
+
+# Node 22 or newer (AGENTS.md: Homebrew Node 26). Prefer Homebrew's node when present.
+[ -d /opt/homebrew/bin ] && PATH="/opt/homebrew/bin:$PATH"
+export PATH
+node_major=$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)
+[ "$node_major" -ge 22 ] 2>/dev/null || { echo "Node >= 22 required (found: $(node -v 2>/dev/null || echo none)); install Homebrew node and retry"; exit 2; }
+
+REPO=$(cd "$(dirname "$0")/.." && pwd) || exit 2
+BANKS="${NERDHUB_BANKS:-$HOME/dev/nerdhub-sources/banks}"
+PY="${NERDHUB_PY:-$HOME/dev/.venvs/nerdhub-checks/bin/python}"
+export PYTHONDONTWRITEBYTECODE=1
+
+BROWSER=1; V1=0; EXAM=""; SITES=""
+usage() { echo "usage: verify-nerdhub.sh [--no-browser] [--v1 | --exam <bank id> | java mad1 mlf mlt pdsa hub ...]"; exit 2; }
+while [ $# -gt 0 ]; do
+  case $1 in
+    --no-browser) BROWSER=0 ;;
+    --v1) V1=1 ;;
+    --exam) [ -n "$2" ] || usage; EXAM="$2"; shift ;;
+    java|mad1|mlf|mlt|pdsa|hub) SITES="$SITES $1" ;;
+    *) echo "unknown argument: $1"; usage ;;
+  esac
+  shift
+done
+[ $V1 -eq 1 ] && [ -n "$EXAM" ] && usage
+if [ $V1 -eq 1 ] || [ -n "$EXAM" ]; then
+  [ -z "$SITES" ] || usage
+  [ -z "$EXAM" ] || [ -f "$REPO/tools/banks/$EXAM/site.json" ] || { echo "no bank named $EXAM under tools/banks"; exit 2; }
+else
+  SITES="${SITES:-java mad1 mlf mlt pdsa hub}"
+fi
+
+LOCK="${TMPDIR:-/tmp}/nerdhub-verify.lock"
+if ! mkdir "$LOCK" 2>/dev/null; then
+  if kill -0 "$(cat "$LOCK/pid" 2>/dev/null)" 2>/dev/null; then
+    echo "Another verification run is active (pid $(cat "$LOCK/pid")). Wait for it; do not run two at once."; exit 3
+  fi
+  rm -rf "$LOCK"; mkdir "$LOCK" || exit 3   # left over from a killed run
+fi
+echo $$ >"$LOCK/pid"
+STEP_PID=""
+# TERM to the running step's wrapper, which takes its whole process group down with it
+cleanup() { [ -n "$STEP_PID" ] && kill -TERM "$STEP_PID" 2>/dev/null && wait "$STEP_PID" 2>/dev/null; rm -rf "$LOCK"; }
+trap cleanup EXIT
+trap 'exit 130' INT TERM HUP
+
+LOGS="${VERIFY_LOGS:-$(mktemp -d "${TMPDIR:-/tmp}/nerdhub-verify-logs.XXXXXX")}"
+mkdir -p "$LOGS"
+fail=0; ran=0; failed=""
+echo "Verification logs: $LOGS"
+
+# Run it as a background job only (exec replaces that job's shell, so $! is the wrapper). No GNU timeout needed (macOS has none). The step gets a process group of its own, so headless Chrome and any server it
+# started die with it. Exit 142 means the time limit was reached.
+with_timeout() {
+  exec perl -e '
+    my $limit = shift; my $pid = fork; die "fork: $!" unless defined $pid;
+    if (!$pid) { setpgrp(0, 0); exec @ARGV; exit 127 }
+    setpgrp($pid, $pid);
+    sub stop { kill "TERM", -$pid; for (1..20) { waitpid($pid, 1); last unless kill 0, -$pid; select(undef, undef, undef, 0.1) } kill "KILL", -$pid }
+    $SIG{ALRM} = sub { stop(); exit 142 };
+    $SIG{$_} = sub { stop(); exit 130 } for qw(INT TERM HUP);
+    alarm $limit; waitpid($pid, 0); my $rc = $? & 127 ? 128 + ($? & 127) : $? >> 8; alarm 0;
+    stop() if kill 0, -$pid;
+    exit $rc' "$@"
+}
+step() { # name, then the command (run from the current directory)
+  name="$1"; shift; ran=$((ran + 1)); start=$(date +%s)
+  case "$name" in
+    quick) limit=600 ;;
+    *browser*|*-fixture|*engine-*|*signin_visibility) limit=900 ;;
+    *) limit=300 ;;
+  esac
+  limit="${STEP_TIMEOUT:-$limit}"
+  echo "start $name (limit ${limit}s)"
+  with_timeout "$limit" "$@" </dev/null >"$LOGS/$name.log" 2>&1 &
+  STEP_PID=$!
+  if wait "$STEP_PID"; then rc=0; else rc=$?; fi
+  STEP_PID=""
+  [ $rc -eq 142 ] && echo "TIMEOUT after ${limit}s" >>"$LOGS/$name.log"
+  secs=$(( $(date +%s) - start ))
+  if [ $rc -eq 0 ]; then echo "ok    $name (${secs}s)"
+  else fail=1; failed="$failed $name"; echo "FAIL  $name (${secs}s)"; tail -n 15 "$LOGS/$name.log" | sed 's/^/      /'; fi
+}
+missing() { fail=1; failed="$failed $1"; echo "FAIL  $1: $2"; }
+
+step quick sh "$REPO/tools/test-quick.sh"
+
+v1_suite() { [ $BROWSER -eq 1 ] && step "engine-$(basename "$1" .js)" node "$1"; }
+if [ $V1 -eq 1 ]; then
+  for f in "$REPO"/nerdhub/engine/v1/tests/subjects/*_browser_test.js; do v1_suite "$f"; done
+elif [ -n "$EXAM" ]; then
+  step "bank-check-$EXAM" node "$REPO/tools/banks/cli.js" check "$EXAM" --quiet
+  # the suite is named after the entry's folder: nerdhub/mlt/endterm -> mlt_endterm_browser_test.js
+  suite=$(node -p 'require(process.argv[1]).out.split("/").slice(1,3).join("_")' "$REPO/tools/banks/$EXAM/site.json")
+  f="$REPO/nerdhub/engine/v1/tests/subjects/${suite}_browser_test.js"
+  if [ -f "$f" ]; then v1_suite "$f"
+  else echo "NOTE  $EXAM has no browser suite of its own: check its page by hand, or run --v1 for the engine"; fi
+fi
+
+for site in $SITES; do
+  if [ "$site" = hub ]; then cd "$REPO/nerdhub" || exit 2; else cd "$REPO/nerdhub/$site" || exit 2; fi
+  echo "== $site"
+
+  if [ "$site" != hub ]; then
+    py="$PY"; [ "$site" = mad1 ] && py="$PWD/tests/.venv/bin/python"
+    if [ ! -x "$py" ]; then
+      missing "$site-python" "no interpreter at $py"
+    else
+      for f in tests/assertions_*.py tests/verify_*.py tests/*_verify.py tests/depth_parity.py tools/verify_traces.py; do
+        [ -f "$f" ] && step "$site-$(basename "$f" .py)" "$py" -B "$f"
+      done
+      bank=""
+      case $site in
+        java) bank="$REPO/docs/java_quiz_2_pyqs_topic_wise.md" ;;
+        mad1) bank="$BANKS/appdev1_quiz_2_categorized_question_bank.md" ;;
+        mlf)  bank="$BANKS/practice_mlf_questions_topicwise_subtopicwise_typewise(1).md" ;;
+      esac
+      if [ -n "$bank" ]; then
+        if [ -f "$bank" ]; then step "$site-wording" "$py" -I -B tests/wording_check.py "$bank"
+        else missing "$site-wording" "question bank not found: $bank"; fi
+      fi
+    fi
+    [ -f tests/cheat_verify.js ] && step "$site-cheat_verify_js" node tests/cheat_verify.js
+    [ -f tests/lint_selftest.js ] && step "$site-lint_selftest" node tests/lint_selftest.js
+  fi
+
+  if [ $BROWSER -eq 1 ]; then
+    for f in $(grep -l 'remote-debugging-port' tests/*.js); do
+      n=$(basename "$f" .js)
+      case $n in type_html|video_discovery) continue ;; esac   # helpers, not gates
+      step "$site-$n" node "$f"
+      case "$site-$n" in java-browser_test|mad1-browser_test) step "$site-$n-fixture" node "$f" --fixture ;; esac
+    done
+    # engine v1 surfaces over this subject's real data: nerdhub/engine/v1/tests/subjects/<site>_*_browser_test.js (read only; no site file changes)
+    for f in "$REPO"/nerdhub/engine/v1/tests/subjects/"$site"_*_browser_test.js; do
+      [ -f "$f" ] && step "$site-engine-$(basename "$f" .js)" node "$f"
+    done
+    # PDSA's step transitions are tested from the MLT folder, which covers both sites
+    case " $SITES " in *" mlt "*) ;; *) [ $site = pdsa ] && step pdsa-motion_browser_test node ../mlt/tests/motion_browser_test.js pdsa ;; esac
+    # the Sign in to sync button: a subject's run checks its own site; hub's run (above) checks all five
+    case " $SITES " in *" hub "*) ;; *) step "$site-signin_visibility" node ../tests/signin_visibility_browser_test.js "$site" ;; esac
+  fi
+done
+
+echo
+if [ $fail -eq 0 ]; then echo "VERIFY PASS ($ran steps; logs in $LOGS)"
+else echo "VERIFY FAILED:$failed  (logs in $LOGS)"; fi
+[ $BROWSER -eq 0 ] && echo "Browser gates were SKIPPED (--no-browser)."
+exit $fail

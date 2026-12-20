@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Streams and Functional Interfaces notes · Java (IITM BS)</title>
+<meta name="description" content="IIT Madras BS Programming Concepts using Java Quiz 2 notes on Streams and Functional Interfaces: 6 lessons with worked examples and traps. Lazy pipelines…">
+<link rel="canonical" href="https://nerdhub.tech/java/study/streams-lambdas-notes/">
+<meta property="og:type" content="article"><meta property="og:title" content="Streams and Functional Interfaces notes · Java (IITM BS)"><meta property="og:description" content="IIT Madras BS Programming Concepts using Java Quiz 2 notes on Streams and Functional Interfaces: 6 lessons with worked examples and traps. Lazy pipelines…"><meta property="og:url" content="https://nerdhub.tech/java/study/streams-lambdas-notes/">
+<meta property="og:image" content="https://nerdhub.tech/assets/og/nerdhub.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../study.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"Streams and Functional Interfaces","description":"IIT Madras BS Programming Concepts using Java Quiz 2 notes on Streams and Functional Interfaces: 6 lessons with worked examples and traps. Lazy pipelines…","url":"https://nerdhub.tech/java/study/streams-lambdas-notes/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson notes","about":"Programming Concepts using Java","educationalLevel":"Undergraduate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"nerdhub","item":"https://nerdhub.tech/"},{"@type":"ListItem","position":2,"name":"Java guide","item":"https://nerdhub.tech/java/study/"},{"@type":"ListItem","position":3,"name":"Streams and Functional Interfaces notes","item":"https://nerdhub.tech/java/study/streams-lambdas-notes/"}]}]}</script>
+</head>
+<body>
+<header><nav aria-label="Breadcrumb"><a href="/">nerdhub</a> / <a href="/java/study/">Java guide</a> / Streams and Functional Interfaces notes</nav><h1>Streams and Functional Interfaces</h1></header>
+<main>
+<p>Lazy pipelines built from lambdas.</p>
+<p class="meta">6 lessons · 17 past questions · 97 marks in the papers collected here</p>
+<p><a class="btn" href="../../#topic/streams-lambdas">Open the interactive lessons →</a></p>
+<p class="meta">Diagrams, animations, quizzes and checked solutions are on the interactive pages.</p>
+<h2>Contents</h2><ol><li><a href="#l1">Lambdas and functional interfaces</a></li><li><a href="#l2">Pipelines and laziness</a></li><li><a href="#l3">filter versus map</a></li><li><a href="#l4">iterate and size control</a></li><li><a href="#l5">takeWhile, dropWhile and filter</a></li><li><a href="#l6">Equivalent pipelines</a></li></ol>
+<section id="l1"><h2>1. Lambdas and functional interfaces</h2><p><em>Sometimes the thing you want to pass in is not a value but a rule.</em></p><p>how to hand a piece of behaviour to a method</p><p>A courier has a list of parcel weights. Today the question is &quot;how many are heavy?&quot;. Tomorrow it is &quot;how many are tiny?&quot;. The loop is the same each time. Only the <strong>rule</strong> inside the <code>if</code> changes. Can we write the loop once and hand the rule in?</p>
+<p>Think of a coffee grinder with a blade you can swap. The machine does the turning; you choose the blade. The analogy stops here: in Java the blade must fit an exact <strong>shape</strong>, which is one method with fixed parameter types and a fixed result type.</p>
+<p><strong>Why an interface?</strong> The loop must call the rule, so the compiler needs to know the method's name, parameters and result. An interface states exactly that. Because the interface has only one method without a body, a short piece of code with an arrow can only mean &quot;the body of that method&quot;.</p>
+<h4>One loop, two rules</h4><pre><code>interface Check {
+    boolean accept(int grams);
+}
+public class Main {
+    static int tally(int[] load, Check rule) {
+        int hits = 0;
+        for (int g : load) {
+            if (rule.accept(g)) hits++;
+        }
+        return hits;
+    }
+    public static void main(String[] args) {
+        int[] load = {250, 900, 40, 610};
+        System.out.println(tally(load, g -&gt; g &gt; 500));
+        System.out.println(tally(load, g -&gt; g &lt; 100));
+    }
+}</code></pre>
+<div class="co def"><b>Functional interface</b><p>A <strong>functional interface</strong> has exactly <strong>one abstract method</strong>. It may also have <code>default</code> and <code>static</code> methods, because those already have bodies. A lambda can be used wherever such an interface is expected.</p></div>
+<h4>Ways to write a lambda for an interface method</h4><div class="tw"><table><tr><th>Form</th><th>When it is allowed</th></tr><tr><td><code>g -&gt; g &gt; 500</code></td><td>one parameter, one expression; its value is returned</td></tr><tr><td><code>(a, b) -&gt; a + b</code></td><td>two or more parameters need brackets</td></tr><tr><td><code>() -&gt; 7</code></td><td>no parameters need empty brackets</td></tr><tr><td><code>g -&gt; { int h = g * 2; return h &gt; 9; }</code></td><td>a block body; a value is returned only by <code>return</code></td></tr><tr><td><code>String::length</code></td><td>a <strong>method reference</strong>: an existing method used as the body</td></tr></table></div>
+<div class="ex"><h4>Worked example: When the body runs</h4><p><b>Problem.</b></p><p>What does this program print, and in which order?</p><pre><code>interface Greeter {
+    String greet(String name);
+}
+public class Main {
+    public static void main(String[] args) {
+        Greeter g = name -&gt; {
+            System.out.println(&quot;building&quot;);
+            return &quot;hi &quot; + name;
+        };
+        System.out.println(&quot;ready&quot;);
+        System.out.println(g.greet(&quot;Ira&quot;));
+    }
+}</code></pre><p><b>What is asked.</b></p><p>The three printed lines.</p><p><b>Idea.</b></p><p>Writing a lambda stores it. Only a call of the interface method runs it.</p><ol><li>The assignment to <code>g</code> creates the function and runs none of its body.</li><li>The next statement prints <code>ready</code>.</li><li><code>g.greet(&quot;Ira&quot;)</code> now runs the body, which prints <code>building</code>.</li><li>The body returns <code>hi Ira</code>, and the outer <code>println</code> prints it.</li></ol><p><b>Answer.</b></p><p><code>ready</code>, <code>building</code>, <code>hi Ira</code></p><p><b>Common mistake.</b></p><p>Printing <code>building</code> first because the lambda is written first.</p></div>
+<div class="co"><b>What if</b><p>The <code>Check</code> program prints <code>2</code> and then <code>1</code>.</p><ul><li><code>Check</code> gets a second method without a body: <code>boolean reject(int grams);</code> What happens to the program?<br><b>It no longer compiles..</b> With two abstract methods the interface is not functional, so neither arrow expression has a single method to fill.</li><li>The second method is a <code>default</code> one: <code>default int limit() { return 0; }</code> Does anything change?<br><b>It still compiles and prints <code>2</code> then <code>1</code>..</b> A <code>default</code> method already has a body, so there is still exactly one abstract method.</li><li><code>Check</code> becomes <code>abstract class Check { abstract boolean accept(int grams); }</code> Can the lambdas still be passed in?<br><b>No, it does not compile..</b> A lambda can only fill an interface. A class is never a target, even with one abstract method.</li></ul></div>
+<p>You rarely need to declare the interface yourself. The package <code>java.util.function</code> already has the common shapes. Streams use them, so learn what goes in and what comes out.</p>
+<h4>Library shapes you will meet</h4><div class="tw"><table><tr><th>Interface</th><th>Its one method</th><th>In, then out</th><th>Used by</th></tr><tr><td><code>Predicate&lt;T&gt;</code></td><td><code>test</code></td><td>a <code>T</code>, then <code>boolean</code></td><td><code>filter</code>, <code>takeWhile</code>, <code>dropWhile</code></td></tr><tr><td><code>Function&lt;T,R&gt;</code></td><td><code>apply</code></td><td>a <code>T</code>, then an <code>R</code></td><td><code>map</code></td></tr><tr><td><code>Consumer&lt;T&gt;</code></td><td><code>accept</code></td><td>a <code>T</code>, then nothing</td><td><code>forEach</code></td></tr><tr><td><code>Supplier&lt;T&gt;</code></td><td><code>get</code></td><td>nothing, then a <code>T</code></td><td>code that makes values</td></tr><tr><td><code>UnaryOperator&lt;T&gt;</code></td><td><code>apply</code></td><td>a <code>T</code>, then a <code>T</code></td><td><code>iterate</code></td></tr></table></div>
+<div class="ex"><h4>Worked example: Four shapes in one program</h4><p><b>Problem.</b></p><p>What are the three lines?</p><pre><code>import java.util.function.*;
+public class Main {
+    public static void main(String[] args) {
+        Supplier&lt;String&gt; pick = () -&gt; &quot;mint&quot;;
+        Predicate&lt;String&gt; isLong = s -&gt; s.length() &gt; 4;
+        Function&lt;String, Integer&gt; size = String::length;
+        Consumer&lt;String&gt; shout = s -&gt; System.out.println(s + &quot;!&quot;);
+        String herb = pick.get();
+        System.out.println(isLong.test(herb));
+        System.out.println(size.apply(herb) * 10);
+        shout.accept(herb);
+    }
+}</code></pre><p><b>What is asked.</b></p><p>The printed lines.</p><p><b>Idea.</b></p><p>For each variable ask what goes in and what comes out, then follow the calls.</p><ol><li><code>pick.get()</code> takes nothing and gives <code>mint</code>, so <code>herb</code> is <code>mint</code>.</li><li><code>isLong.test(herb)</code> asks whether 4 is greater than 4: <code>false</code>.</li><li><code>size.apply(herb)</code> calls <code>herb.length()</code> and gets 4; times 10 is <code>40</code>.</li><li><code>shout.accept(herb)</code> returns nothing; it prints <code>mint!</code> itself.</li></ol><p><b>Answer.</b></p><p><code>false</code>, <code>40</code>, <code>mint!</code></p><p><b>Common mistake.</b></p><p>Writing <code>System.out.println(shout.accept(herb))</code>. A <code>Consumer</code> returns nothing, so that line does not compile.</p></div>
+<h4>Expression body or block body</h4><p><b>Expression</b></p><p>The value is returned automatically. No braces, no <code>return</code>.</p><pre><code>n -&gt; n * n</code></pre><p><b>Block</b></p><p>Statements inside braces. A value needs <code>return</code> and a semicolon.</p><pre><code>n -&gt; { return n * n; }</code></pre><p><b>The difference.</b> The braces.</p><p>Braces switch off the automatic return: <code>n -&gt; { n * n; }</code> does not compile.</p>
+<div class="co breaks"><b>When this breaks</b><p>&quot;A lambda gets its type from its place&quot; fails when the place gives no type. <code>var f = n -&gt; n + 1;</code> does not compile, because <code>var</code> asks the right side for a type and the lambda has none. <code>Object o = n -&gt; n + 1;</code> fails too: <code>Object</code> is not a functional interface. </p></div></section>
+<section id="l2"><h2>2. Pipelines and laziness</h2><p><em>A pipeline is described first and runs later, element by element (except at <code>sorted()</code>, which waits for all of them).</em></p><p>when the steps of a stream run and in what order</p><p>A shop packs bags. Rule: pick only even-numbered bags, relabel each one, and stop after <strong>two</strong> parcels. With loops you would take one bag, check it, relabel it, ship it, and only then pick up the next. How many bags would you touch?</p>
+<p>A stream works like that worker, not like three separate workers who each finish the whole pile. The analogy stops in one place: the stream worker does not move at all until someone at the end asks for a parcel.</p>
+<p><strong>Why lazy?</strong> If every step processed the whole list first, then &quot;stop after two&quot; would come too late, and an endless source could never be used. So middle steps only record what to do. The final step pulls one element through the whole chain, then asks for the next. The one common exception is <code>sorted()</code>: it cannot pass anything on until it has seen every element, so all the elements reach it first, and only then do they continue one at a time.</p>
+<h4>Two kinds of step</h4><div class="tw"><table><tr><th>Kind</th><th>Examples</th><th>Returns</th><th>Runs the pipeline?</th></tr><tr><td>intermediate</td><td><code>filter</code>, <code>map</code>, <code>skip</code>, <code>limit</code>, <code>takeWhile</code>, <code>dropWhile</code></td><td>a new stream</td><td>no</td></tr><tr><td>terminal</td><td><code>forEach</code>, <code>count</code></td><td>a value, or nothing (<code>void</code>)</td><td>yes</td></tr></table></div>
+<h4>The packing line</h4><pre><code>import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        List&lt;Integer&gt; bags = List.of(7, 4, 9, 6, 2, 8);
+        bags.stream()
+            .filter(n -&gt; {
+                System.out.println(&quot;test &quot; + n);
+                return n % 2 == 0;
+            })
+            .map(n -&gt; n * 10)
+            .limit(2)
+            .forEach(n -&gt; System.out.println(&quot;packed &quot; + n));
+        System.out.println(&quot;done&quot;);
+    }
+}</code></pre>
+<h4>One element at a time</h4><ol><li>The pipeline is built. Only <code>forEach</code>, the last step, makes elements start to move.</li><li><code>filter</code> asks about <code>7</code> and prints its test line first.</li><li><code>7</code> is odd, so it is dropped here. <code>map</code> never sees it.</li><li>The next element is pulled only now. <code>filter</code> tests <code>4</code>.</li><li><code>4</code> is even, so it travels on to <code>map</code>.</li><li><code>map</code> replaced <code>4</code> with <code>40</code>. <code>limit</code> lets it through and has one place left.</li><li><code>40</code> reaches <code>forEach</code> before <code>9</code> has even been looked at.</li><li><code>filter</code> tests <code>9</code>.</li><li><code>9</code> is odd and is dropped.</li><li><code>filter</code> tests <code>6</code>.</li><li><code>6</code> passes to <code>map</code>.</li><li><code>limit</code> lets <code>60</code> through. Its two places are now used.</li><li><code>60</code> is printed.</li><li><code>limit</code> is full, so nothing more is pulled. <code>2</code> and <code>8</code> are never tested. Then <code>main</code> prints <code>done</code>.</li></ol>
+<div class="ex"><h4>Worked example: A plan with no order given</h4><p><b>Problem.</b></p><p>What does this print, line by line?</p><pre><code>import java.util.stream.*;
+public class Main {
+    public static void main(String[] args) {
+        Stream&lt;String&gt; plan = Stream.of(&quot;oat&quot;, &quot;rye&quot;)
+            .map(g -&gt; {
+                System.out.println(&quot;milling &quot; + g);
+                return g + &quot; flour&quot;;
+            });
+        System.out.println(&quot;plan made&quot;);
+        plan.forEach(System.out::println);
+    }
+}</code></pre><p><b>What is asked.</b></p><p>All printed lines in order.</p><p><b>Idea.</b></p><p>Find the line that holds the terminal operation. Nothing in the pipeline prints before it.</p><ol><li>The <code>map</code> call stores the lambda and returns a new stream. Nothing is milled.</li><li><code>plan made</code> is printed.</li><li><code>forEach</code> pulls <code>oat</code>: <code>map</code> prints <code>milling oat</code>, then <code>forEach</code> prints <code>oat flour</code>.</li><li>Only then is <code>rye</code> pulled: <code>milling rye</code>, then <code>rye flour</code>.</li></ol><p><b>Answer.</b></p><p><code>plan made</code>, <code>milling oat</code>, <code>oat flour</code>, <code>milling rye</code>, <code>rye flour</code></p><p><b>Common mistake.</b></p><p>Printing both milling lines together. Each element finishes its whole journey first.</p></div>
+<div class="co"><b>What if</b><p>The packing line prints test lines for 7, 4, 9 and 6, two packed lines (40 and 60) and <code>done</code>.</p><ul><li>The line <code>.limit(2)</code> is removed. How many test lines and packed lines appear now?<br><b>It prints six test lines and four packed lines: 40, 60, 20 and 80..</b> Nothing stops the flow early, so every bag is tested and each even one is packed as soon as it passes.</li><li><code>.limit(2)</code> moves above <code>filter</code>. What is packed?<br><b>It prints <code>test 7</code>, <code>test 4</code>, <code>packed 40</code> and <code>done</code>..</b> Only the first two source elements are ever allowed into <code>filter</code>, and one of them is odd.</li><li>The <code>forEach</code> step is deleted, so the statement ends after <code>limit(2)</code>. What is printed?<br><b>It prints only <code>done</code>..</b> With no terminal operation, the test lambda is never called.</li></ul></div>
+
+<p>Two more middle steps control <strong>how many</strong> elements pass. <code>skip(k)</code> throws away the first <code>k</code> elements that reach it. <code>limit(k)</code> lets at most <code>k</code> through and then stops the flow. Both count what <strong>reaches them</strong>, so their place in the chain matters.</p>
+<div class="ex"><h4>Worked example: skip after a filter</h4><p><b>Problem.</b></p><p>What are the printed lines?</p><pre><code>import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        List&lt;Integer&gt; laps = List.of(52, 71, 48, 66, 59, 80);
+        laps.stream()
+            .filter(t -&gt; t &lt; 70)
+            .skip(2)
+            .map(t -&gt; &quot;lap &quot; + t)
+            .forEach(System.out::println);
+    }
+}</code></pre><p><b>What is asked.</b></p><p>The output.</p><p><b>Idea.</b></p><p>Write one row per step; <code>skip</code> counts the elements arriving from <code>filter</code>, not from the list.</p><ol><li><code>filter</code> keeps the times under 70: 52, 48, 66, 59.</li><li><code>skip(2)</code> removes the first two <strong>that reach it</strong>, 52 and 48.</li><li><code>map</code> turns the other two into <code>lap 66</code> and <code>lap 59</code>.</li><li><code>forEach</code> prints them.</li></ol><p><b>Answer.</b></p><p><code>lap 66</code>, <code>lap 59</code></p><p><b>Common mistake.</b></p><p>Skipping 52 and 71, the first two in the list. <code>filter</code> had already removed 71, so 48 is the second to arrive.</p></div>
+<h4>The order of skip and limit</h4><p><b>skip then limit</b></p><p>On <code>p q r s t</code>: drop one, then keep two. Prints <code>qr</code>.</p><pre><code>.skip(1)
+.limit(2)</code></pre><p><b>limit then skip</b></p><p>On <code>p q r s t</code>: keep two, then drop one. Prints <code>q</code>.</p><pre><code>.limit(2)
+.skip(1)</code></pre><p><b>The difference.</b> Which of the two comes first.</p><p>Each step works only on what the previous step hands over.</p>
+<h4>Both orders, run</h4><pre><code>import java.util.stream.*;
+public class Main {
+    public static void main(String[] args) {
+        Stream.of(&quot;p&quot;, &quot;q&quot;, &quot;r&quot;, &quot;s&quot;, &quot;t&quot;)
+              .skip(1)
+              .limit(2)
+              .forEach(System.out::print);
+        System.out.println();
+        Stream.of(&quot;p&quot;, &quot;q&quot;, &quot;r&quot;, &quot;s&quot;, &quot;t&quot;)
+              .limit(2)
+              .skip(1)
+              .forEach(System.out::print);
+        System.out.println();
+    }
+}</code></pre>
+<div class="ex"><h4>Worked example: Asking twice</h4><p><b>Problem.</b></p><p>What happens when this program runs?</p><pre><code>import java.util.stream.*;
+public class Main {
+    public static void main(String[] args) {
+        Stream&lt;String&gt; keys = Stream.of(&quot;do&quot;, &quot;re&quot;, &quot;mi&quot;);
+        long total = keys.count();
+        System.out.println(total);
+        keys.forEach(System.out::println);
+    }
+}</code></pre><p><b>What is asked.</b></p><p>The output, and how the program ends.</p><p><b>Idea.</b></p><p><code>count</code> is a terminal operation, so it uses the stream up.</p><ol><li><code>count()</code> runs the stream and returns 3 as a <code>long</code>, so <code>3</code> is printed.</li><li><code>keys</code> still names the same stream object, which has been used.</li><li><code>keys.forEach(...)</code> compiles, because the type is right, but throws <code>IllegalStateException</code> when it runs.</li></ol><p><b>Answer.</b></p><p><code>3</code>, then an <code>IllegalStateException</code></p><p><b>Common mistake.</b></p><p>Calling it a compilation error. The compiler cannot tell that the stream was used.</p></div>
+<div class="co breaks"><b>When this breaks</b><p>&quot;The terminal step pushes every element through every middle step&quot; is not promised for <code>count</code>. If the number of elements is already known from the source, the API lets <code>count</code> skip the middle steps. Never rely on printing inside a pipeline that ends in <code>count</code>.</p></div>
+<h4>A silent count</h4><pre><code>import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        long n = List.of(&quot;x&quot;, &quot;y&quot;, &quot;z&quot;).stream()
+            .peek(s -&gt; System.out.println(&quot;saw &quot; + s))
+            .count();
+        System.out.println(n);
+    }
+}</code></pre></section>
+<section id="l3"><h2>3. filter versus map</h2><p><em>Two steps look alike and do completely different jobs.</em></p><p>which step keeps elements and which step replaces them</p><p>A van carries parcels. Among the parcels over 5 kg, you want the city names longer than four letters. One step must decide <strong>which parcels stay</strong>. Another must turn a parcel into something else, its city name. These are two different jobs.</p>
+<p><code>filter</code> is a guard at a door: each visitor either enters unchanged or is turned away. <code>map</code> is a currency counter: every note handed in comes back as something else, and nobody is turned away. The analogy stops here: neither one touches the original list.</p>
+<p><strong>Why the type matters.</strong> The compiler checks each lambda against the values arriving at that step. <code>filter</code> hands on the type it received. <code>map</code> hands on the type its lambda returns. So one wrong <code>map</code> turns parcels into booleans, and a later <code>p.city</code> has nothing to look at.</p>
+<div class="tw"><table><tr><th></th><th><code>filter</code></th><th><code>map</code></th></tr><tr><td>Lambda shape</td><td><code>Predicate</code>: element in, <code>boolean</code> out</td><td><code>Function</code>: element in, any value out</td></tr><tr><td>Number of elements</td><td>same or fewer</td><td>exactly the same</td></tr><tr><td>Values</td><td>unchanged</td><td>replaced</td></tr><tr><td>Type after the step</td><td>unchanged</td><td>the lambda's result type</td></tr></table></div>
+<h4>Guard, change, guard</h4><pre><code>import java.util.*;
+class Parcel {
+    String city;
+    int kg;
+    Parcel(String city, int kg) {
+        this.city = city;
+        this.kg = kg;
+    }
+}
+public class Main {
+    public static void main(String[] args) {
+        List&lt;Parcel&gt; van = List.of(new Parcel(&quot;Pune&quot;, 4), new Parcel(&quot;Agra&quot;, 11),
+                new Parcel(&quot;Surat&quot;, 7), new Parcel(&quot;Kochi&quot;, 15));
+        van.stream()
+           .filter(p -&gt; p.kg &gt; 5)
+           .map(p -&gt; p.city)
+           .filter(c -&gt; c.length() &gt; 4)
+           .forEach(System.out::println);
+    }
+}</code></pre>
+<h4>Three readings, ready to step through</h4><pre><code>import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        List&lt;Integer&gt; readings = List.of(12, 30, 45);
+        readings.stream()
+                .filter(n -&gt; n &gt; 20)
+                .map(n -&gt; n + &quot;C&quot;)
+                .forEach(System.out::println);
+    }
+}</code></pre>
+<h4>filter keeps, map replaces</h4><ol><li>Three readings are queued. <code>filter</code> can only keep or drop; <code>map</code> can only replace.</li><li><code>filter</code> asks: is <code>12</code> over 20?</li><li>No. The element is gone, and its value was never changed.</li><li><code>filter</code> asks about <code>30</code>.</li><li>Yes. The same <code>30</code> goes on, unchanged.</li><li><code>map</code> hands on a new value, the text <code>30C</code>, which is printed.</li><li><code>filter</code> asks about <code>45</code>.</li><li><code>45</code> passes, still a number.</li><li>The number became text at <code>map</code>. Two lines come out of three elements.</li></ol>
+<div class="ex"><h4>Worked example: A map that asks a question</h4><p><b>Problem.</b></p><p>What does this print?</p><pre><code>import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        List&lt;Integer&gt; temps = List.of(18, 31, 25);
+        temps.stream()
+             .map(t -&gt; t &gt; 24)
+             .forEach(System.out::println);
+    }
+}</code></pre><p><b>What is asked.</b></p><p>The three lines.</p><p><b>Idea.</b></p><p><code>map</code> replaces each element with the answer to the question.</p><ol><li><code>18 &gt; 24</code> is <code>false</code>, so <code>18</code> is replaced by <code>false</code>.</li><li><code>31 &gt; 24</code> is <code>true</code>, and <code>25 &gt; 24</code> is <code>true</code>.</li><li>All three booleans reach <code>forEach</code>; nothing was removed.</li></ol><p><b>Answer.</b></p><p><code>false</code>, <code>true</code>, <code>true</code></p><p><b>Common mistake.</b></p><p>Printing <code>31</code> and <code>25</code>. That would need <code>filter</code>.</p></div>
+<div class="co"><b>What if</b><p>The van program keeps parcels over 5 kg, maps them to cities, keeps names longer than four letters, and prints <code>Surat</code> and <code>Kochi</code>.</p><ul><li>The <code>map</code> line moves above the first <code>filter</code>. Does it still compile?<br><b>It does not compile..</b> The weight test now receives a <code>String</code>, and a <code>String</code> has no field <code>kg</code>.</li><li>The first guard becomes <code>p.kg &gt; 5 || p.city.length() &gt; 4</code>, and the second <code>filter</code> is removed. What prints?<br><b>It prints <code>Agra</code>, <code>Surat</code>, <code>Kochi</code>..</b> With &quot;or&quot; one true side is enough, so <code>Agra</code> now gets through. The chain of two guards had meant that both rules must hold.</li><li>The second <code>filter</code> becomes <code>map</code> with the same lambda. What prints?<br><b>It prints <code>false</code>, <code>true</code>, <code>true</code>..</b> The program still compiles, because nothing later needs a <code>String</code>. Each city is replaced by the answer to the question.</li></ul></div>
+<div class="ex"><h4>Worked example: The same two steps, two orders</h4><p><b>Problem.</b></p><p>What are the two lines?</p><pre><code>import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        List&lt;Integer&gt; stock = List.of(6, 14, 3, 21);
+        stock.stream()
+             .map(n -&gt; n * 2)
+             .filter(n -&gt; n &gt; 20)
+             .forEach(n -&gt; System.out.print(&quot;[&quot; + n + &quot;]&quot;));
+        System.out.println();
+        stock.stream()
+             .filter(n -&gt; n &gt; 20)
+             .map(n -&gt; n * 2)
+             .forEach(n -&gt; System.out.print(&quot;[&quot; + n + &quot;]&quot;));
+        System.out.println();
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Both printed lines.</p><p><b>Idea.</b></p><p>In the first pipeline the test sees doubled numbers; in the second it sees the originals.</p><ol><li>Pipeline 1: <code>map</code> gives 12, 28, 6, 42. The test over 20 keeps 28 and 42.</li><li>Pipeline 2: the test over 20 sees 6, 14, 3, 21 and keeps only 21.</li><li><code>map</code> then doubles it to 42.</li></ol><p><b>Answer.</b></p><p><code>[28][42]</code> and then <code>[42]</code></p><p><b>Common mistake.</b></p><p>Testing the original numbers in the first pipeline. <code>map</code> has already replaced them.</p></div>
+<h4>One word, another meaning</h4><p><b>filter</b></p><p>Keeps the elements for which the lambda is <code>true</code>.</p><pre><code>.filter(t -&gt; t &gt; 24)
+// on 18, 31, 25: 31, 25</code></pre><p><b>map</b></p><p>Replaces each element with the lambda's result.</p><pre><code>.map(t -&gt; t &gt; 24)
+// on 18, 31, 25: false, true, true</code></pre><p><b>The difference.</b> The name of the step.</p><p>A boolean lambda fits both, so read the step name first.</p>
+<div class="co breaks"><b>When this breaks</b><p>&quot;Swapping a <code>filter</code> for a <code>map</code> is a compilation error&quot; is false. <code>map</code> with a boolean lambda compiles on its own. The error appears only if a later step uses something that a <code>Boolean</code> does not have. If the later step just prints the element, the program runs and prints <code>true</code> and <code>false</code>. </p></div></section>
+<section id="l4"><h2>4. iterate and size control</h2><p><em>A stream can be built from a starting value and a rule for the next one.</em></p><p>sources that can run for ever, and the steps that cut them short</p><p>You want the first three even numbers in the series 2, 7, 12, 17, and so on, adding 5 each time. The series has no end. How can a program work with it and still finish?</p>
+<p>Think of a ticket machine. It does not print all tickets in advance; it prints the next one when someone pulls. <code>iterate</code> is such a machine. The analogy stops at one point: this machine never runs out of paper, so <strong>you</strong> must decide when to stop pulling.</p>
+<p><strong>Why it can finish.</strong> Because streams are lazy, a value is made only when the pipeline asks for it. A step such as <code>limit(3)</code> stops asking after three elements have passed it, so the endless part is simply never made.</p>
+<div class="co def"><b>Two forms of iterate</b><p><code>Stream.iterate(seed, f)</code> gives <code>seed</code>, <code>f(seed)</code>, <code>f(f(seed))</code> and so on without end. <code>Stream.iterate(seed, hasNext, f)</code> gives the same values <strong>while</strong> <code>hasNext</code> is <code>true</code>, like the header of a <code>for</code> loop, and then ends.</p></div>
+<h4>First three even values</h4><pre><code>import java.util.stream.*;
+public class Main {
+    public static void main(String[] args) {
+        Stream.iterate(2, n -&gt; n + 5)
+              .filter(n -&gt; n % 2 == 0)
+              .limit(3)
+              .forEach(System.out::println);
+    }
+}</code></pre>
+<h4>An endless source, a finite answer</h4><ol><li><code>iterate</code> can make values for ever. It makes one only when the pipeline asks.</li><li>The seed <code>2</code> is the first element.</li><li><code>2</code> passes, uses one place and is printed.</li><li><code>7</code> is odd. It is dropped and does <strong>not</strong> use a place.</li><li><code>12</code> is next.</li><li><code>12</code> is printed.</li><li><code>17</code> is odd and dropped.</li><li><code>22</code> is next.</li><li>The third survivor is printed. <code>limit</code> is full, so the endless source is asked for nothing more.</li></ol>
+<div class="ex"><h4>Worked example: A source that ends itself</h4><p><b>Problem.</b></p><p>What are the two printed lines?</p><pre><code>import java.util.stream.*;
+public class Main {
+    public static void main(String[] args) {
+        Stream.iterate(1, n -&gt; n &lt; 40, n -&gt; n * 3)
+              .forEach(n -&gt; System.out.print(n + &quot;;&quot;));
+        System.out.println();
+        System.out.println(Stream.iterate(10, n -&gt; n &gt; 0, n -&gt; n - 4).count());
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Both lines.</p><p><b>Idea.</b></p><p>Read the three arguments like a <code>for</code> loop: start, keep going while, next.</p><ol><li>First stream: 1, 3, 9, 27 satisfy <code>n &lt; 40</code>. The next value, 81, fails, so the stream ends.</li><li>Second stream: 10, 6, 2 satisfy <code>n &gt; 0</code>. The next value, -2, fails.</li><li><code>count</code> returns 3.</li></ol><p><b>Answer.</b></p><p><code>1;3;9;27;</code> and then <code>3</code></p><p><b>Common mistake.</b></p><p>Including 81, the first value that fails the condition.</p></div>
+<div class="co"><b>What if</b><p><code>iterate(2, n -&gt; n + 5)</code>, then the even test, then <code>limit(3)</code>, prints <code>2</code>, <code>12</code>, <code>22</code>.</p><ul><li><code>limit(3)</code> moves above <code>filter</code>. What prints now?<br><b>It prints <code>2</code> and <code>12</code>..</b> <code>limit</code> now counts source values: 2, 7, 12. Only two of those are even.</li><li>The rule becomes <code>n -&gt; n + 4</code>. Which three values print?<br><b>It prints <code>2</code>, <code>6</code>, <code>10</code>..</b> Every value is now even, so the first three source values are also the first three survivors.</li><li>The rule becomes <code>n -&gt; n + 2</code> and the test becomes <code>n % 2 != 0</code>. What happens?<br><b>It prints nothing and never ends..</b> Adding 2 to an even number gives an even number, even after overflow, so the test never succeeds and <code>limit(3)</code> never fills.</li></ul></div>
+<div class="ex"><h4>Worked example: The odd test and negative numbers</h4><p><b>Problem.</b></p><p>What are the two lines?</p><pre><code>import java.util.stream.*;
+public class Main {
+    public static void main(String[] args) {
+        Stream.iterate(7, n -&gt; n - 3)
+              .limit(5)
+              .filter(n -&gt; n % 2 == 1)
+              .forEach(n -&gt; System.out.print(n + &quot;|&quot;));
+        System.out.println();
+        Stream.iterate(7, n -&gt; n - 3)
+              .limit(5)
+              .filter(n -&gt; n % 2 != 0)
+              .forEach(n -&gt; System.out.print(n + &quot;|&quot;));
+        System.out.println();
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Both lines.</p><p><b>Idea.</b></p><p><code>limit(5)</code> fixes the five candidates first. Then compare the remainders, which are negative for negative odd numbers.</p><ol><li>The five candidates are 7, 4, 1, -2, -5.</li><li><code>%</code> keeps the sign of the left number: <code>7 % 2</code> is 1, <code>1 % 2</code> is 1, <code>-5 % 2</code> is -1.</li><li>The test <code>== 1</code> therefore keeps only 7 and 1.</li><li>The test <code>!= 0</code> keeps 7, 1 and -5.</li></ol><p><b>Answer.</b></p><p><code>7|1|</code> and then <code>7|1|-5|</code></p><p><b>Common mistake.</b></p><p>Assuming <code>n % 2 == 1</code> means &quot;odd&quot;. It misses negative odd numbers.</p></div>
+<h4>Where limit stands</h4><p><b>limit, then filter</b></p><p>At most three <strong>candidates</strong> are looked at.</p><pre><code>.limit(3)
+.filter(n -&gt; n % 2 == 0)</code></pre><p><b>filter, then limit</b></p><p>Candidates are looked at until three have <strong>survived</strong>.</p><pre><code>.filter(n -&gt; n % 2 == 0)
+.limit(3)</code></pre><p><b>The difference.</b> The order of the two lines.</p><p><code>limit</code> before the test bounds the work; after it, <code>limit</code> bounds the results, and can run for ever if too few survive.</p>
+<div class="co breaks"><b>When this breaks</b><p>&quot;The values keep growing, so after a while none of them can pass <code>n &lt; 2_000_002</code>&quot; is false. An <code>int</code> that goes past 2147483647 wraps round to a large negative number, and negative numbers pass the test again. A <code>filter</code> never ends the stream; it only says no to single values.</p></div>
+<h4>Overflow brings values back</h4><pre><code>import java.util.stream.*;
+public class Main {
+    public static void main(String[] args) {
+        Stream.iterate(1, n -&gt; n + 1_000_000)
+              .filter(n -&gt; n &lt; 2_000_002)
+              .limit(4)
+              .forEach(System.out::println);
+    }
+}</code></pre></section>
+<section id="l5"><h2>5. takeWhile, dropWhile and filter</h2><p><em>The same test can mean three things, depending on the step that holds it.</em></p><p>three steps that use a true-or-false test in different ways</p><p>A row of numbered boxes arrives: 4, 6, 9, 2, 11, 8. The test is &quot;even&quot;. You could keep every even box. You could keep boxes only <strong>until</strong> the first odd one. Or you could throw boxes away until the first odd one, then keep the rest. Three jobs, one test.</p>
+<p><code>takeWhile</code> is a doorman who shuts the door at the first wrong guest and goes home. <code>dropWhile</code> is a doorman who turns guests away until the first one who breaks the pattern, then leaves the door open for everybody. The analogy stops here: neither doorman reorders anyone.</p>
+<p><strong>Why only once?</strong> These steps speak about the <strong>front</strong> of the stream. After the front has ended, there is nothing left to ask: <code>takeWhile</code> is finished, and <code>dropWhile</code> has nothing more to remove.</p>
+<div class="tw"><table><tr><th></th><th><code>filter</code></th><th><code>takeWhile</code></th><th><code>dropWhile</code></th></tr><tr><td>Elements tested</td><td>all</td><td>up to the first failure</td><td>up to the first failure</td></tr><tr><td>The first failing element</td><td>dropped</td><td>dropped, and the flow stops</td><td>kept</td></tr><tr><td>Later passing elements</td><td>kept</td><td>lost</td><td>kept</td></tr><tr><td>On 4, 6, 9, 2, 11, 8 (even)</td><td>4, 6, 2, 8</td><td>4, 6</td><td>9, 2, 11, 8</td></tr></table></div>
+<h4>One test, three steps</h4><pre><code>import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        List&lt;Integer&gt; row = List.of(4, 6, 9, 2, 11, 8);
+        System.out.print(&quot;filter:&quot;);
+        row.stream().filter(n -&gt; n % 2 == 0).forEach(n -&gt; System.out.print(&quot; &quot; + n));
+        System.out.println();
+        System.out.print(&quot;takeWhile:&quot;);
+        row.stream().takeWhile(n -&gt; n % 2 == 0).forEach(n -&gt; System.out.print(&quot; &quot; + n));
+        System.out.println();
+        System.out.print(&quot;dropWhile:&quot;);
+        row.stream().dropWhile(n -&gt; n % 2 == 0).forEach(n -&gt; System.out.print(&quot; &quot; + n));
+        System.out.println();
+    }
+}</code></pre>
+<h4>takeWhile: a gate that closes once</h4><ol><li><code>takeWhile</code> starts with its gate open.</li><li><code>4</code> is tested: even.</li><li><code>4</code> is printed.</li><li><code>6</code> is tested: even.</li><li><code>6</code> is printed.</li><li><code>9</code> is the first failure. It is dropped and the gate closes for good. <code>2</code> and <code>8</code> are even, but are never pulled.</li></ol>
+<h4>dropWhile: a gate that opens once</h4><ol><li><code>dropWhile</code> starts by throwing elements away.</li><li><code>4</code> is even, so it is dropped.</li><li><code>6</code> is even, so it is dropped.</li><li><code>9</code> is the first failure. The dropping stops for good.</li><li><code>9</code> itself is kept and printed.</li><li><code>2</code> is even, but nothing tests it any more.</li><li><code>11</code> goes straight through.</li><li><code>8</code> goes straight through too.</li></ol>
+<div class="ex"><h4>Worked example: Two gates in a chain</h4><p><b>Problem.</b></p><p>What does this print?</p><pre><code>import java.util.stream.*;
+public class Main {
+    public static void main(String[] args) {
+        Stream.of(41, 38, 29, 44, 27)
+              .dropWhile(t -&gt; t &gt; 35)
+              .takeWhile(t -&gt; t &lt; 45)
+              .forEach(t -&gt; System.out.print(t + &quot;C &quot;));
+        System.out.println();
+    }
+}</code></pre><p><b>What is asked.</b></p><p>The printed line.</p><p><b>Idea.</b></p><p>Run the front gate first; the second step sees only what leaves the first.</p><ol><li><code>dropWhile</code> over 35: 41 and 38 are dropped. 29 fails, so 29 and everything after it pass: 29, 44, 27.</li><li><code>takeWhile</code> under 45 sees 29, 44, 27. All three pass, so the gate never closes.</li><li>The numbers are printed with <code>C</code>.</li></ol><p><b>Answer.</b></p><p><code>29C 44C 27C </code></p><p><b>Common mistake.</b></p><p>Dropping 44 because it is over 35. <code>dropWhile</code> had already stopped testing.</p></div>
+<div class="co"><b>What if</b><p>On 4, 6, 9, 2, 11, 8 with the test &quot;even&quot;, <code>takeWhile</code> gives 4 6 and <code>dropWhile</code> gives 9 2 11 8.</p><ul><li>The data starts with 9: the row is 9, 4, 6. What do the two steps give?<br><b><code>takeWhile</code> prints nothing; <code>dropWhile</code> prints all of 9 4 6..</b> The very first element fails, so the taking ends at once and the dropping never starts.</li><li>The row is 4, 6, 2: every element is even. What do the two steps give?<br><b><code>takeWhile</code> prints 4 6 2; <code>dropWhile</code> prints nothing..</b> No element ever fails, so everything is taken, or everything is dropped.</li><li>The row is sorted so that all even numbers come first: 2, 4, 6, 8, 9, 11. How does <code>takeWhile</code> compare with <code>filter</code> now?<br><b>Both print 2 4 6 8..</b> When no passing element comes after a failing one, stopping early loses nothing.</li></ul></div>
+
+<div class="ex"><h4>Worked example: An endless source with a gate</h4><p><b>Problem.</b></p><p>What does this program print?</p><pre><code>import java.util.stream.*;
+public class Main {
+    public static void main(String[] args) {
+        long small = Stream.iterate(1, n -&gt; n * 2)
+                           .takeWhile(n -&gt; n &lt; 50)
+                           .count();
+        System.out.println(small);
+        Stream.iterate(1, n -&gt; n * 2)
+              .dropWhile(n -&gt; n &lt; 50)
+              .limit(3)
+              .forEach(System.out::println);
+    }
+}</code></pre><p><b>What is asked.</b></p><p>A count, then the later lines.</p><p><b>Idea.</b></p><p>On a growing series, <code>takeWhile</code> gives a finite front part. <code>dropWhile</code> removes that part and leaves an endless rest, so a <code>limit</code> is needed.</p><ol><li>The source is 1, 2, 4, 8, 16, 32, 64, 128 and so on.</li><li><code>takeWhile(n &lt; 50)</code> passes 1 to 32 and stops at 64: six elements, so <code>6</code>.</li><li><code>dropWhile(n &lt; 50)</code> removes the same six and passes 64 onwards.</li><li><code>limit(3)</code> stops after 64, 128 and 256.</li></ol><p><b>Answer.</b></p><p><code>6</code>, <code>64</code>, <code>128</code>, <code>256</code></p><p><b>Common mistake.</b></p><p>Counting 64 in the first answer.</p></div>
+<h4>Stop or skip</h4><p><b>takeWhile on an endless stream</b></p><p>Ends at the first failure, so <code>count</code> returns.</p><pre><code>.takeWhile(n -&gt; n &lt; 50)
+.count()</code></pre><p><b>filter on an endless stream</b></p><p>Only rejects single values. The source is never told to stop, so <code>count</code> never returns.</p><pre><code>.filter(n -&gt; n &lt; 50)
+.count()</code></pre><p><b>The difference.</b> The name of the step.</p><p>Only <code>takeWhile</code> tells the source to stop.</p>
+<div class="co breaks"><b>When this breaks</b><p>&quot;<code>dropWhile</code> makes an endless stream finite, like <code>takeWhile</code>&quot; is false. It removes only the front. What remains of an endless stream is still endless, so <code>count</code> after it never returns. </p></div></section>
+<section id="l6"><h2>6. Equivalent pipelines</h2><p><em>Different code can print identical text, and similar code can print different text.</em></p><p>how to decide whether two pieces of stream code do the same thing</p><p>Two teammates print the same three herb names in capitals. One starts from an array, the other from listed values, and one writes <code>String::toUpperCase</code>. Do they print the same thing? You must be able to answer without running them.</p>
+<p>Think of two recipes for the same dish. The ingredients may come from different shops and the steps may be worded differently. What counts is the plate. The analogy stops here: for code, &quot;nearly the same plate&quot; is a different answer.</p>
+<p><strong>Why a checklist works.</strong> Output depends on four things only: which values leave the last middle step, their order, how the final step writes them, and whether the program gets to the end. Compare those four and nothing else.</p>
+<h4>Sources that can stand for each other</h4><div class="tw"><table><tr><th>Written as</th><th>Elements</th></tr><tr><td><code>Stream.of(a, b, c)</code></td><td>the listed values, in order</td></tr><tr><td><code>Stream.of(arr)</code> or <code>Arrays.stream(arr)</code></td><td>the array's values (an array of objects)</td></tr><tr><td><code>list.stream()</code></td><td>the list's values, in list order</td></tr><tr><td><code>Stream.iterate(s, f).limit(k)</code></td><td>the first <code>k</code> values of the series</td></tr><tr><td><code>Stream.iterate(s, test, f)</code></td><td>values of the series while the test holds</td></tr></table></div>
+<h4>Three ways, one output</h4><pre><code>import java.util.*;
+import java.util.stream.*;
+public class Main {
+    public static void main(String[] args) {
+        String[] herbs = {&quot;basil&quot;, &quot;dill&quot;, &quot;sage&quot;};
+        Arrays.stream(herbs)
+              .map(String::toUpperCase)
+              .forEach(System.out::println);
+        Stream.of(herbs)
+              .map(h -&gt; h.toUpperCase())
+              .forEach(h -&gt; System.out.println(h));
+        List.of(&quot;basil&quot;, &quot;dill&quot;, &quot;sage&quot;).stream()
+              .map(h -&gt; h.toUpperCase())
+              .forEach(System.out::println);
+    }
+}</code></pre>
+<div class="ex"><h4>Worked example: Four spellings of one series</h4><p><b>Problem.</b></p><p>What do the four lines show?</p><pre><code>import java.util.stream.*;
+public class Main {
+    static void show(Stream&lt;Integer&gt; s) {
+        s.forEach(n -&gt; System.out.print(n + &quot; &quot;));
+        System.out.println();
+    }
+    public static void main(String[] args) {
+        show(Stream.of(3, 6, 9, 12));
+        show(Stream.iterate(3, n -&gt; n + 3).limit(4));
+        show(Stream.iterate(3, n -&gt; n &lt;= 12, n -&gt; n + 3));
+        show(Stream.iterate(1, n -&gt; n + 1).map(n -&gt; n * 3).takeWhile(n -&gt; n &lt;= 12));
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Each printed line.</p><p><b>Idea.</b></p><p>List the elements that reach <code>show</code> for every call.</p><ol><li>Listed values: 3, 6, 9, 12.</li><li><code>iterate</code> then <code>limit(4)</code>: the first four values, 3, 6, 9, 12.</li><li>The three-argument form keeps values up to and including 12.</li><li>Counting from 1, multiplied by 3, taken while at most 12: again 3, 6, 9, 12.</li></ol><p><b>Answer.</b></p><p>The same line four times: <code>3 6 9 12</code></p><p><b>Common mistake.</b></p><p>Putting <code>limit</code> or <code>takeWhile</code> before <code>map</code> without changing the number in the test.</p></div>
+<div class="co"><b>What if</b><p><code>iterate(1, n -&gt; n + 1).map(n -&gt; n * 3).takeWhile(n -&gt; n &lt;= 12)</code> gives 3, 6, 9, 12.</p><ul><li><code>takeWhile</code> moves <strong>above</strong> <code>map</code>, with the same lambda. What comes out?<br><b>It gives 3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 36..</b> The test now sees the unmultiplied values 1 to 12, so twelve elements pass.</li><li><code>takeWhile</code> becomes <code>filter</code>. Is the output still the same, and does it end?<br><b>It prints the same four values first but never ends..</b> <code>filter</code> cannot stop the source, so the program is not equivalent.</li><li>The test becomes <code>n &lt; 12</code>. What comes out?<br><b>It gives 3, 6, 9..</b> 12 now fails, so the gate closes before it.</li></ul></div>
+<div class="ex"><h4>Worked example: Equal by luck</h4><p><b>Problem.</b></p><p>The test is <code>n &lt; 5</code>. Compare <code>filter</code> with <code>takeWhile</code> on two orders of the same numbers.</p><pre><code>import java.util.stream.*;
+public class Main {
+    static void show(Stream&lt;Integer&gt; s) {
+        s.forEach(n -&gt; System.out.print(n + &quot; &quot;));
+        System.out.println();
+    }
+    public static void main(String[] args) {
+        show(Stream.of(2, 4, 7, 9).filter(n -&gt; n &lt; 5));
+        show(Stream.of(2, 4, 7, 9).takeWhile(n -&gt; n &lt; 5));
+        show(Stream.of(7, 2, 9, 4).filter(n -&gt; n &lt; 5));
+        show(Stream.of(7, 2, 9, 4).takeWhile(n -&gt; n &lt; 5));
+    }
+}</code></pre><p><b>What is asked.</b></p><p>The four printed lines.</p><p><b>Idea.</b></p><p>On the first order all passing values stand at the front; on the second they do not.</p><ol><li>On 2, 4, 7, 9 both steps give 2, 4.</li><li>On 7, 2, 9, 4, <code>filter</code> gives 2, 4.</li><li><code>takeWhile</code> fails on the first value 7 and gives an empty line.</li></ol><p><b>Answer.</b></p><p><code>2 4</code>, <code>2 4</code>, <code>2 4</code>, and an empty line</p><p><b>Common mistake.</b></p><p>Declaring two steps equivalent after checking friendly data only.</p></div>
+<h4>print or println</h4><p><b>println</b></p><p>Each element ends its own line.</p><pre><code>.forEach(n -&gt; System.out.println(n))</code></pre><p><b>print with a space</b></p><p>All elements stay on one line.</p><pre><code>.forEach(n -&gt; System.out.print(n + &quot; &quot;))</code></pre><p><b>The difference.</b> The method that writes each element.</p><p>Equal values are not enough: the layout of the text must match too.</p>
+<div class="co breaks"><b>When this breaks</b><p>&quot;<code>System.out::println</code> can replace any printing lambda&quot; is false. The method reference prints exactly the element. A lambda such as <code>n -&gt; System.out.println(n + 1)</code> prints something computed from it, so the reference would give different text unless a <code>map</code> does that computation first. </p></div></section>
+<p><a class="btn" href="../../#topic/streams-lambdas">Practise this topic →</a></p>
+<h2>Weeks covering this topic</h2><ul><li><a href="../week-8/">Week 8: Cloning, type inference, higher-order functions, streams</a></li></ul><h2>Other Java topics</h2><ul><li><a href="../oop-dispatch-notes/">OOP: Inheritance, Polymorphism, Interfaces and Inner Classes notes</a></li><li><a href="../java-core-notes/">Core Java and the Runtime Memory Model notes</a></li><li><a href="../generics-notes/">Generics and Type Erasure notes</a></li><li><a href="../collections-notes/">Collections Framework notes</a></li><li><a href="../exceptions-notes/">Exception Handling and Assertions notes</a></li><li><a href="../cloning-notes/">Cloning and Copy Constructors notes</a></li><li><a href="../packages-access-notes/">Packages and Access Modifiers notes</a></li></ul>
+</main>
+<footer><p>IITM BS · Quiz 2 · unofficial, not affiliated with IIT Madras.</p><p><a href="mailto:krishnbhagat01@gmail.com?subject=nerdhub%20feedback%3A%20nerdhub%2Fjava%2Fstudy%2Fstreams-lambdas-notes%2F">Report a mistake or ask for something</a> · <a href="/privacy.html">Privacy</a></p></footer>
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/auto-render.min.js"></script>
+<script>addEventListener("DOMContentLoaded",function(){window.renderMathInElement&&renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],ignoredClasses:["dollar"],throwOnError:false})})</script>
+<script defer src="/shared/analytics.js"></script>
+<script defer src="/shared/founding-pass.js"></script>
+</body>
+</html>

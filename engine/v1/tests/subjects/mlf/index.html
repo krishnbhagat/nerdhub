@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engine v1 harness (MLF data)</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../../../../mlf/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="../../../theme/surfaces.css">
+</head>
+<body>
+<!-- A test page, never deployed (tests/ is on the build deny list). It runs the v1 engine over the real MLF data files, read only, so
+     the lesson parts that need real content can be looked at: the interactive pictures, the step-by-step text states, the New words. -->
+<div id="nh-root"></div>
+<script src="../../../core/data.js"></script>
+<script>
+  window.APP = NHEngine.data.shared;
+  window.SITE = "../../../../../mlf/";
+  (function () {
+    function s(u) { document.write('<script src="' + u + '"><\/script>'); }
+    ["js/data/manifest.js", "js/data/glossary.js", "js/data/refreshers.js", "js/counts.js", "vendor/katex/katex.min.js", "vendor/katex/auto-render.min.js"].forEach(function (f) { s(SITE + f); });
+  }());
+</script>
+<script src="../../../boot.js"></script>
+<script>
+  /* the live site's own interactive pictures, switched on here only (the live manifest is not changed) */
+  APP.manifest.visuals = { file: "js/data/viz.js", global: "VIZ_DATA" };
+  var fonts = [{ family: "Figtree", src: SITE + "../java/vendor/fonts/figtree-latin-wght-normal.woff2", weight: "300 900" }];
+  NHEngine.start({ manifest: APP.manifest, siteBase: SITE, theme: { fonts: fonts } })
+    .then(function (app) { window.app = app; document.documentElement.setAttribute("data-ready", "1"); })
+    .catch(function (e) { document.documentElement.setAttribute("data-error", String(e && e.message)); });
+</script>
+</body>
+</html>

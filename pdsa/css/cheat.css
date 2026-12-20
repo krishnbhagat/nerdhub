@@ -1,0 +1,176 @@
+/* Cheatsheet page only (js/cheat.js). Colours come from the theme tokens, so light and dark both follow. */
+.cs{font:15px/1.55 var(--sans);min-width:0}
+.cs h2{font:700 20px/1.3 var(--sans);margin:0;padding:0;border:0}
+.cs h3{font:700 18px/1.3 var(--sans);margin:0}
+.cs p{margin:0}
+.cs .sub{margin:6px 0 0}
+
+.cs-bar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.cs-btn{font:600 13px var(--sans);color:var(--ink);background:var(--surface);border:1px solid var(--line2);border-radius:8px;min-height:36px;padding:6px 12px;cursor:pointer}
+.cs-btn[aria-pressed=true]{background:var(--visited);border-color:var(--visited);color:var(--surface)}
+
+.cs-pills{position:sticky;top:var(--cs-top,0px);z-index:20;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;background:var(--paper);padding:8px 0;border-bottom:1px solid var(--line);overscroll-behavior-x:contain}
+.cs-pills::-webkit-scrollbar{display:none}
+.cs-pills button{flex:none;font:600 13px var(--sans);color:var(--ink2);background:var(--surface);border:1px solid var(--line2);border-radius:999px;min-height:34px;padding:4px 13px;cursor:pointer;white-space:nowrap}
+.cs-pills button.on{background:var(--visited);border-color:var(--visited);color:var(--surface)}
+
+/* the site already pads scrolls by its header; --cs-gap adds the pill bar */
+.cs-lookup,.cs-topic,.cs-card{scroll-margin-top:var(--cs-gap,52px)}
+.cs-lookup{margin:22px 0 30px}
+.cs-filter{box-sizing:border-box;width:100%;max-width:360px;margin:10px 0;padding:8px 12px;font:16px var(--sans);color:var(--ink);background:var(--surface);border:1px solid var(--line2);border-radius:8px}
+.cs table{width:100%;border-collapse:collapse;font:14px/1.45 var(--sans);background:var(--surface);color:var(--ink)}
+.cs th,.cs td{border:0;border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;background:transparent}
+.cs thead th{font-size:12px;color:var(--mute);font-weight:600}
+.cs th,.cs td{overflow-wrap:normal;word-break:normal;hyphens:manual}
+.cs td .katex{display:inline-block;white-space:nowrap}
+.cs .cs-lookup td .katex{display:inline;white-space:normal}
+.cs .cs-group th{background:var(--visited-soft);font-size:13px}
+.cs tr:last-child td{border-bottom:0}
+.cs-jump{font:600 12.5px var(--sans);color:var(--visited);background:none;border:0;padding:2px 0;min-height:28px;cursor:pointer;white-space:nowrap}
+
+.cs-topic{margin:12px 0}
+.cs-head{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:700 17px/1.3 var(--sans);color:var(--ink);background:var(--surface);border:1px solid var(--line2);border-radius:10px;padding:13px 16px;cursor:pointer}
+.cs-head::before{content:"\25B8";color:var(--mute);transition:transform .15s}
+.cs-head[aria-expanded=true]::before{transform:rotate(90deg)}
+.cs-head span{flex:1;min-width:0}
+.cs-head small{font:500 12.5px var(--sans);color:var(--mute);text-align:right}
+.cs-body{display:none}
+.cs-topic.open>.cs-body{display:block}
+.cs .cs-open{margin:10px 2px 0;font-size:13px}
+
+.cs-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0;min-width:0}
+.cs-card.flash{animation:cs-flash 1.4s ease-out}
+@keyframes cs-flash{0%,35%{border-color:var(--visited);box-shadow:0 0 0 3px var(--visited-soft)}100%{box-shadow:none}}
+.cs-card header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}
+.cs-marks{font:600 12px var(--sans);color:var(--mute);border:1px solid var(--line2);border-radius:999px;padding:1px 9px;white-space:nowrap}
+.cs .cs-idea{margin-top:8px;font-size:17px;line-height:1.5}
+.cs-spot{display:flex;gap:10px;margin:12px 0 16px;font-size:13.5px}
+.cs-spot>b{flex:none;color:var(--visited);font-size:12px;padding-top:2px}
+.cs-spot ul{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+.cs-spot li{margin:0;background:var(--visited-soft);border-radius:6px;padding:2px 8px}
+.cs-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.cs-grid>div{min-width:0}
+@media (min-width:1100px){.cs-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+
+.cs-rules{background:var(--frontier-soft);border-radius:10px;padding:4px 12px}
+.cs-rules>*+*{border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}
+.cs-tex{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;font-size:14px}
+.cs .cs-tex .katex-display{margin:9px 0}
+.cs .cs-tex .katex{font-size:1.05em}
+.cs pre.cs-code{margin:0;padding:8px 0;background:none;border-radius:0;border-left:0;border-right:0;border-bottom:0;color:var(--ink);font:13px/1.5 var(--mono);overflow-x:auto;white-space:pre}
+.cs-key{margin:10px 0 0;font-size:13.5px}
+.cs-key>div{display:grid;grid-template-columns:minmax(52px,max-content) minmax(0,1fr);gap:10px;padding:2px}
+.cs-key dt{margin:0;font-weight:600}
+.cs-key dd{margin:0;color:var(--ink2)}
+
+.cs-ex{border:1px dashed var(--line2);border-radius:10px;padding:10px 12px;font-size:14px}
+.cs-ex>b{display:block;font-size:12px;color:var(--mute);margin-bottom:2px}
+.cs-ex ol{margin:6px 0 0;padding-left:20px}
+.cs-ex li{margin:3px 0}
+.cs-ans{display:block;width:100%;text-align:left;font:600 14.5px/1.5 var(--sans);color:var(--ink);background:var(--visited-soft);border:0;border-left:3px solid var(--visited);border-radius:6px;padding:6px 10px;margin-top:8px;cursor:default}
+.cs-ans>span{display:block}
+.cs.hide-ans .cs-ans{cursor:pointer;position:relative}
+.cs.hide-ans .cs-ans:not(.shown)>span{filter:blur(6px);user-select:none}
+.cs.hide-ans .cs-ans:not(.shown)::after{content:"Tap to show";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700}
+
+.cs-fig{margin:12px 0 0}
+.cs-fig svg{display:block;width:100%;max-width:340px;height:auto;margin:0 auto;font:12px var(--sans);overflow:visible}
+.cs-fig text{fill:var(--ink)}
+.cs-fig .s-mut{fill:var(--mute)}
+.cs-fig .s-b{font-weight:700}
+.cs-fig .s-w{font-weight:700;paint-order:stroke;stroke:var(--surface);stroke-width:5px;stroke-linejoin:round}
+.cs-fig .s-t0{fill:var(--error);font-weight:600}
+.cs-fig .s-node{fill:var(--surface);stroke:var(--ink);stroke-width:1.4}
+.cs-fig .s-hot{fill:var(--frontier-soft);stroke:var(--frontier);stroke-width:2}
+.cs-fig .s-fill{fill:var(--mute)}
+.cs-fig .s-dot{fill:var(--ink)}
+.cs-fig .s-strip{fill:var(--frontier-soft)}
+.cs-fig rect.s-node{stroke-width:1.2}
+.cs-fig .s-line{fill:none;stroke:var(--mute);stroke-width:1.4}
+.cs-fig .s-tree{fill:none;stroke:var(--visited);stroke-width:3}
+.cs-fig .s-skip{fill:none;stroke:var(--unvisited);stroke-width:1.3;stroke-dasharray:5 4}
+.cs-fig .s-tie{fill:none;stroke:var(--frontier);stroke-width:2.6}
+.cs-fig .s-bad{fill:none;stroke:var(--error);stroke-width:2.6;stroke-dasharray:7 3}
+.cs-fig .s-cut{fill:none;stroke:var(--error);stroke-width:1.6;stroke-dasharray:3 4}
+
+.cs-scroll{overflow-x:auto;margin-top:12px;border:1px solid var(--line);border-radius:10px}
+.cs .cs-scroll table{font-size:13.5px}
+.cs-scroll caption{caption-side:top;text-align:left;font:600 12px var(--sans);color:var(--mute);padding:7px 10px 2px}
+.cs-scroll thead th{white-space:nowrap}
+
+.cs-strips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px;margin-top:14px;font-size:14px}
+.cs-trick,.cs-trap{border-radius:8px;padding:9px 12px;border-left:4px solid}
+.cs-trick{background:var(--visited-soft);border-color:var(--visited)}
+.cs-trap{background:var(--error-soft);border-color:var(--error)}
+.cs-trick>b{color:var(--visited);margin-right:4px}
+.cs-trap>b{color:var(--error);margin-right:4px}
+.cs-sum h3{font-size:15px;margin-top:12px}
+.cs-sum ul{margin:6px 0 0;padding-left:20px}
+.cs .cs-note{font-size:13px;color:var(--mute)}
+.cs .katex{font-size:1.02em}
+
+@media (max-width:640px){
+  .cs-card{padding:14px 12px;border-radius:12px}
+  .cs-head{padding:11px 12px;font-size:15.5px}
+  .cs-spot{flex-direction:column;gap:4px}
+  .cs th,.cs td{padding:7px 6px}
+  .cs-lookup td:nth-child(-n+2){width:47%}
+  .cs-jump{font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){.cs-card.flash{animation:none}.cs-head::before{transition:none}}
+
+/* paper: two columns, always ink on white whatever the screen theme */
+@media print{
+  html,html[data-theme=dark],html[data-large=on]{--paper:#fff;--surface:#fff;--sunk:#f3f5f5;--ink:#111;--ink2:#222;--mute:#444;--line:#bbb;--line2:#999;--visited:#3f37c9;--visited-soft:#eeedfb;--frontier:#a96d0c;--frontier-soft:#fdf2dc;--unvisited:#8a9598;--error:#9e1f33;--error-soft:#fbeaec;font-size:12px}
+  body:has(.cs){background:#fff!important;color:#111!important}
+  body:has(.cs) *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body:has(.cs) #app-top,body:has(.cs)>footer,body:has(.cs) .mbar,body:has(.cs) .mtop,body:has(.cs) .topbar{display:none!important}
+  body:has(.cs) #main{margin:0!important;padding:0!important;max-width:none!important}
+  .cs .stabs,.cs .sub,.cs-bar,.cs-pills,.cs-filter,.cs-jump,.cs .cs-open{display:none!important}
+  .cs.page{max-width:none;margin:0;font-size:8.5pt;line-height:1.35;zoom:.86}
+  .cs h1{font-size:14pt;margin:0 0 4pt}
+  .cs h2{font-size:11pt}
+  .cs-lookup{margin:0 0 8pt}
+  .cs table,.cs .cs-scroll table{font-size:7.5pt;line-height:1.25}
+  .cs th,.cs td{padding:1.5pt 4pt}
+  .cs-lookup th:last-child,.cs-lookup td:last-child{display:none}
+  .cs-lookup td:nth-child(-n+2){width:50%}
+  .cs-body{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6pt;align-items:start}
+  .cs-topic{margin:6pt 0}
+  .cs-topic>h2{break-after:avoid}
+  .cs-head{padding:3pt 0;border:0;border-bottom:1.5pt solid var(--ink);border-radius:0;font-size:11pt}
+  .cs-head::before{display:none}
+  .cs-card{break-inside:avoid;margin:0;padding:6pt;border-radius:6pt}
+  .cs-sum{grid-column:1/-1;columns:2;column-gap:12pt;break-inside:auto}
+  .cs h3{font-size:10pt}
+  .cs-marks{font-size:7pt}
+  .cs .cs-idea{font-size:8.5pt;margin-top:2pt}
+  .cs-spot{margin:3pt 0;font-size:7.5pt;flex-direction:row;gap:5pt}
+  .cs-spot>b{font-size:7.5pt;padding:0}
+  .cs-spot ul{gap:1pt 5pt}
+  .cs-spot li{padding:0 3pt}
+  .cs-grid{grid-template-columns:minmax(0,1fr)!important;gap:4pt}
+  .cs-rules{padding:1pt 5pt}
+  .cs-tex{overflow:visible;font-size:7.5pt}
+  .cs .cs-tex .katex-display{margin:2pt 0}
+  .cs .cs-tex .katex-display>.katex{white-space:normal}
+  .cs pre.cs-code{font-size:7pt;padding:2pt 0;white-space:pre-wrap}
+  .cs-key{font-size:7.5pt;margin-top:3pt}
+  .cs-key>div{padding:0;gap:5pt}
+  .cs-ex{font-size:8pt;padding:3pt 5pt}
+  .cs-ex>b{font-size:7pt;margin:0}
+  .cs-ex ol{margin-top:2pt;padding-left:12pt}
+  .cs-ex li{margin:0}
+  .cs-ans{font-size:8pt;padding:2pt 5pt;margin-top:3pt}
+  .cs.hide-ans .cs-ans:not(.shown)>span{filter:none}
+  .cs.hide-ans .cs-ans:not(.shown)::after{content:none}
+  .cs-fig,.cs-scroll{margin-top:4pt}
+  .cs-fig svg{max-width:150pt}
+  .cs-scroll{overflow:visible}
+  .cs-scroll caption{font-size:7pt;padding:2pt 4pt 0}
+  .cs-scroll thead th{white-space:normal}
+  .cs-strips{grid-template-columns:1fr;gap:3pt;margin-top:4pt;font-size:7.5pt}
+  .cs-trick,.cs-trap{padding:2pt 5pt}
+  .cs-sum ul{margin-top:2pt;padding-left:12pt}
+  .cs-sum h3{font-size:8.5pt;margin-top:4pt}
+}

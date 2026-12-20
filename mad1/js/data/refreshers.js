@@ -1,0 +1,82 @@
+/* Refreshers: short prerequisites for topics not built yet. upgradesTo turns the card into a link to the full lesson
+ * once that topic is ready. Checks of computed outputs: tests/assertions_refreshers.py. [ADDED] */
+APP.registerRefreshers([
+ {id:"rf-http",title:"One HTTP request, start to end",upgradesTo:"web-arch",summary:"Request, response, status code, in five minutes",
+  blocks:[
+   {t:"p",text:"When you type `http://127.0.0.1:5000/home` into a browser, the browser sends an **HTTP request** to the program listening on port 5000 of your own computer (`127.0.0.1` always means \"this machine\"). The request says *which method* (usually `GET`) and *which path* (`/home`)."},
+   {t:"p",text:"The server answers with an **HTTP response**: a **status code**, some headers, and a body (often HTML). The browser shows the body. If the code is 404, it shows the server's \"Not Found\" page instead."},
+   {t:"table",head:["Code","Name","Typical cause in Flask"],rows:[["200","OK","The view function returned normally"],["302","Found (redirect)","The view returned `redirect(...)`"],["400","Bad Request","`request.args['k']` with `k` missing"],["404","Not Found","No route matches the path"],["405","Method Not Allowed","The route exists but not for this method"]]},
+   {t:"co",kind:"remember",text:"Path and query string are different parts: in `/user/7?tab=info` the path is `/user/7` and the query string is `tab=info`."}
+  ],
+  quiz:[{id:"rf-http-q1",concept:"status",type:"MCQ",stem:"A Flask app has only the route `@app.route('/home')`. What status code does `GET /about` get?",options:["200","302","404","405"],key:"C",diff:"easy",hints:["Does any route match the path /about?"],explain:"No route matches `/about`, so Flask answers 404 Not Found before any view function runs.",tag:"[ADDED]"}]},
+ {id:"rf-decorators",title:"Decorators in one page",upgradesTo:"python-fund",summary:"Why @app.route works",
+  blocks:[
+   {t:"p",text:"A **decorator** is a function that receives a function and returns a function. Writing `@shout` above `def greet` is the same as writing `greet = shout(greet)` right after the definition."},
+   {t:"code",lang:"python",src:"def shout(func):\n    def wrapper(name):\n        return func(name).upper()\n    return wrapper\n\n@shout\ndef greet(name):\n    return \"hi \" + name\n\nprint(greet(\"ram\"))",lines:[[1,"`shout` takes the original function as `func`."],[2,"It builds a new function, `wrapper`, that will run instead of `greet`."],[3,"The wrapper calls the original and changes its result."],[6,"`@shout` replaces `greet` with `shout(greet)`, that is, with `wrapper`."],[10,"Calling `greet(\"ram\")` runs `wrapper(\"ram\")`, which prints `HI RAM`. [assert:Trefreshers-01]"]]},
+   {t:"co",kind:"tip",text:"`@app.route(\"/home\")` is a decorator too: it records \"the URL `/home` belongs to this function\" and hands the function back unchanged."}
+  ],
+  quiz:[{id:"rf-dec-q1",concept:"decorator",type:"MCQ",stem:"Using the `shout` decorator above, what does `print(greet(\"ab\"))` print?",options:["hi ab","HI AB","Hi Ab","an error"],key:"B",diff:"easy",hints:["Which function actually runs when you call greet?"],explain:"`greet` now names `wrapper`, which returns `\"hi ab\".upper()`, that is `HI AB`.",asserts:["Trefreshers-02"],tag:"[ADDED]"}]},
+ {id:"rf-forms",title:"HTML forms, briefly",upgradesTo:"frontend",summary:"What a form sends and how",
+  blocks:[
+   {t:"p",text:"An HTML `<form>` collects inputs and sends them to the URL in its `action` attribute. With `method=\"get\"` the values travel in the query string; with `method=\"post\"` they travel in the request body, and Flask reads them with `request.form`."},
+   {t:"code",lang:"html",src:"<form action=\"/login\" method=\"post\">\n  <input type=\"text\" name=\"user\" required>\n  <input type=\"submit\" value=\"Go\">\n</form>",lines:[[1,"Send the inputs to `/login` as a POST request."],[2,"The value is sent under the key `user`; `required` stops the browser from submitting an empty field."]]}
+  ],
+  quiz:[{id:"rf-forms-q1",concept:"form-method",type:"MCQ",stem:"A form uses `method=\"post\"`. Where does Flask find the field `user`?",options:["`request.args['user']`","`request.form['user']`","In the URL path","`request.json` only"],key:"B",diff:"easy",hints:["POST sends the fields in the body, not the query string."],explain:"POST form fields arrive in the request body and Flask exposes them as `request.form`.",tag:"[ADDED]"}]}
+]);
+
+/* Foundations that lessons lean on, and syllabus ideas without a lesson (weeks 1, 3, 4). */
+(function(){
+var q=function(id,concept,stem,options,key,hint,explain,notes){return {id:id,concept:concept,type:"MCQ",stem:stem,options:options,key:key,diff:"easy",hints:[hint],explain:explain,optionNotes:notes,tag:"[ADDED]"}};
+APP.registerRefreshers([
+{id:"rf-js",title:"Reading JavaScript",summary:"Variables, functions and events, before the DOM and forms",
+ blocks:[
+  {t:"p",text:"**The question.** A page has a button. Nothing happens until it is clicked, then some text changes. Which line runs when?"},
+  {t:"code",lang:"html",src:"<button id=\"go\">Count</button> <p id=\"out\">0</p>\n<script>\n  let clicks = 0;\n  function add(step) {\n    clicks = clicks + step;\n    document.getElementById(\"out\").textContent = clicks;\n  }\n  document.getElementById(\"go\").addEventListener(\"click\", function () { add(2); });\n</script>",lines:[[3,"A **variable**: a named value that can change. `const` is the same but cannot be reassigned."],[4,"A **function** is only described here. Nothing inside runs yet."],[8,"An **event listener**: \"when this is clicked, run that function\"."]]},
+  {t:"p",text:"**Trace.** Load: line 3 sets `clicks` to 0, line 4 stores `add`, line 8 attaches the listener; the page shows 0. First click: the listener calls `add(2)`, `clicks` becomes 2, the paragraph shows 2. Second click: 4."},
+  {t:"co",kind:"warn",text:"`f` is the function itself; `f()` runs it now. Passing `add(2)` straight to `addEventListener` would run it once at load and attach its result (nothing)."},
+  {t:"table",head:["Written","Meaning"],rows:[["`\"5\" + 1`","text joined: `\"51\"`"],["`\"5\" - 1`","converted to number: `4`"],["`a === b`","same value and same type"],["`a == b`","converts types before comparing"]]}],
+ quiz:[q("rf-js-q1","js","With the code above, what does the page show after three clicks?",["3","6","0","222"],"B","What is added per click?","Each click calls `add(2)`: 2, 4, 6.",{A:"Each click adds 2, not 1.",C:"The listener runs on every click.",D:"`clicks` and `step` are numbers, so they add."}),
+  q("rf-js-q2","js","What is the value of `\"7\" + 2`?",["9","\"72\"","\"9\"","an error"],"B","One side is text.","With `+`, a text operand makes the result text.",{A:"That would need two numbers.",C:"Nothing is added arithmetically.",D:"JavaScript converts instead of failing."})]},
+{id:"rf-classes",title:"Python classes, as models and resources use them",summary:"class attributes, self and methods",
+ blocks:[
+  {t:"p",text:"**The question.** Flask-SQLAlchemy models and Flask-RESTful resources are classes. What do `self` and the lines inside the class mean?"},
+  {t:"code",lang:"python",src:"class Counter:\n    start = 10                 # class attribute: shared description\n\n    def __init__(self, name):\n        self.name = name       # instance attribute: one per object\n\n    def label(self, extra):\n        return f\"{self.name}:{self.start + extra}\"\n\nc = Counter(\"a\")\nprint(c.label(5))              # a:15",lines:[[2,"Defined once on the class. A model's `db.Column(...)` lines sit here."],[4,"Runs when `Counter(\"a\")` creates an object."],[11,"`c.label(5)` means `Counter.label(c, 5)`: the object arrives as `self`."]]},
+  {t:"co",kind:"warn",text:"A method defined as `def get(self)` accepts no other argument. Calling it with one raises `TypeError`, which Flask reports as 500."},
+  {t:"p",text:"**Inheritance.** `class Notes(Resource):` says Notes gets everything Resource already does, and adds its own `get`, `post` and so on."}],
+ quiz:[q("rf-cl-q1","classes","For `c = Counter(\"b\")`, what does `c.label(1)` return?",["b:11","b:1","a:11","an error: label needs two arguments"],"A","`self` is filled by the object.","`self` is `c`, `extra` is 1: `b:11`.",{B:"`start` (10) is added too.",C:"This object was created with \"b\".",D:"The object itself is the first argument."})]},
+{id:"rf-sql-select",title:"SELECT in one page",summary:"Columns, rows and conditions, before GROUP BY and joins",
+ blocks:[
+  {t:"p",text:"**The question.** From a table of books, list the titles that cost less than 300, cheapest first."},
+  {t:"table",title:"book",head:["id","title","price","author"],rows:[["1","Rivers","450","Sen"],["2","Kites","200","Rao"],["3","Clay","120","Sen"],["4","Lanterns","300","Das"]]},
+  {t:"code",lang:"sql",src:"SELECT title, price      -- which columns\nFROM book                -- which table\nWHERE price < 300        -- which rows\nORDER BY price;          -- in what order"},
+  {t:"p",text:"**Run it in this order.** FROM takes all four rows. WHERE keeps Kites (200) and Clay (120); 300 is not below 300. SELECT keeps two columns. ORDER BY puts Clay first."},
+  {t:"table",head:["Piece","Means"],rows:[["`SELECT *`","every column"],["`WHERE author = 'Sen' AND price > 200`","both must hold"],["`LIMIT 1`","only the first row of the result"],["`COUNT(*)`","one number: how many rows survived"]]}],
+ quiz:[q("rf-sq-q1","select","`SELECT title FROM book WHERE author = 'Sen' ORDER BY price DESC LIMIT 1` returns:",["Clay","Rivers","Rivers and Clay","Lanterns"],"B","Sort first, then cut.","Sen's books are Rivers (450) and Clay (120). Descending order puts Rivers first.",{A:"That is the cheapest; DESC puts the largest first.",C:"LIMIT 1 keeps one row.",D:"Das wrote it, so WHERE removes it."}),
+  q("rf-sq-q2","select","How many rows satisfy `price <= 300`?",["2","3","4","1"],"B","Is 300 included?","200, 120 and 300.",{A:"`<=` includes 300.",C:"450 is above 300.",D:"Three prices are at most 300."})]},
+{id:"rf-er",title:"Entity-relationship diagrams",summary:"Entities, attributes, relationships and how they become tables",
+ blocks:[
+  {t:"p",text:"**The question.** Before writing models for a library, how do you draw what exists and how it connects?"},
+  {t:"table",head:["ER idea","Meaning","Becomes"],rows:[["Entity","a kind of thing: Member, Book","a table / model"],["Attribute","a fact about it: name, title","a column"],["Key attribute","identifies one thing","primary key"],["Relationship","a verb between entities: borrows","foreign key or a link table"]]},
+  {t:"p",text:"**Cardinality decides where the key goes.** Ask both directions: how many B can one A have, and how many A can one B have?"},
+  {t:"table",head:["Answers","Type","Tables"],rows:[["one and one","1-1 (member, library card)","a unique foreign key on either side"],["many and one","1-many (publisher, books)","foreign key on the many side: book.publisher_id"],["many and many","many-many (books, tags)","a third table book_tag(book_id, tag_id)"]]},
+  {t:"co",kind:"tip",text:"An attribute of the relationship itself, such as the date a member borrowed a book, belongs in the link table."}],
+ quiz:[q("rf-er-q1","er","A course has many students and a student takes many courses. Where is the grade stored?",["in course","in student","in the link table of student and course","in both course and student"],"C","The grade describes one pair.","A grade belongs to one student in one course, so it sits in the link table.",{A:"One course row would need many grades.",B:"One student row would need many grades.",D:"Neither alone identifies the pair."}),
+  q("rf-er-q2","er","Each team has many players; a player has one team. Which design fits?",["team.player_id","player.team_id","a link table","a unique player.team_id"],"B","Put the key on the many side.","Many players can store the same `team_id`.",{A:"One team row could name only one player.",C:"Needed only for many-to-many.",D:"Unique would allow one player per team."})]},
+{id:"rf-mvc-ui",title:"MVC, interface design and accessibility",summary:"Weeks 1 and 3: who does what, and what makes a page usable",
+ blocks:[
+  {t:"p",text:"**The question.** A marks page must change its look next week and its database next month. How do you arrange the code so one change does not force the other?"},
+  {t:"table",title:"Model, View, Controller",head:["Part","Job","In a Flask app"],rows:[["Model","data and its rules","SQLAlchemy models"],["View","what the user sees","Jinja templates"],["Controller","receives the request, asks the model, picks the view","route functions"]]},
+  {t:"p",text:"**One request.** `GET /marks/7` reaches the controller (the route). It asks the model for student 7's marks, hands them to the view (a template), and returns the HTML. Note the naming trap: Flask calls the route function a *view function*, although in MVC terms it plays the controller."},
+  {t:"table",title:"Design words",head:["Term","Asks"],rows:[["UI (user interface)","what do the user's eyes and hands meet?"],["UX (user experience)","how does the whole task feel and does it succeed?"],["Accessibility","can people using a screen reader, keyboard only, or with low vision use it?"],["Responsive design","does the layout adapt to the screen size?"]]},
+  {t:"p",text:"**Accessibility in HTML.** Give images `alt` text, connect every `<label>` to its input, use headings and buttons for their meaning, keep strong colour contrast, never signal something by colour alone, and make everything reachable with the keyboard."},
+  {t:"table",title:"Nielsen's usability heuristics, with a symptom of breaking each",head:["Heuristic","Broken when"],rows:[["Visibility of system status","a click gives no sign anything happened"],["Match with the real world","an error says `ERR_42` instead of plain words"],["User control and freedom","no way to undo or go back"],["Consistency and standards","\"Save\" is green here and red there"],["Error prevention","a date field accepts any text"],["Recognition rather than recall","users must remember a code from an earlier page"],["Flexibility and efficiency","frequent users have no shortcut"],["Aesthetic and minimalist design","rarely needed details crowd the page"],["Help users recover from errors","\"Invalid input\" without saying which or how to fix"],["Help and documentation","a hard task has no explanation anywhere"]]}],
+ quiz:[q("rf-mv-q1","mvc","In a Flask app following MVC, changing only the colours and layout of a page should touch:",["the model","the template","the database","the URL rules"],"B","Which part is what the user sees?","Appearance lives in the view layer: templates and CSS.",{A:"The model holds data and rules.",C:"No data changes.",D:"The addresses stay the same."}),
+  q("rf-mv-q2","ui","A form clears every field when one entry is wrong and says only \"Error\". Which heuristic is broken most directly?",["Help users recognise and recover from errors","Flexibility and efficiency of use","Help and documentation","Aesthetic and minimalist design"],"A","What can the user do next?","The message neither locates the fault nor says how to fix it.",{B:"This is not about shortcuts.",C:"A manual would not replace a clear message.",D:"The problem is not clutter."})]},
+{id:"rf-curl",title:"curl in five flags",summary:"Send any request from the terminal",
+ blocks:[
+  {t:"p",text:"**The question.** A browser's address bar only sends GET. How do you send a POST with data to test a route?"},
+  {t:"table",head:["Command","Sends"],rows:[["`curl URL`","GET"],["`curl -X DELETE URL`","the method you name"],["`curl -d 'name=asha' URL`","POST with form data (`request.form`)"],["`curl --json '{\"n\":3}' URL`","POST with a JSON body and JSON content type (`request.get_json()`)"],["`curl -i URL`","shows the status line and headers too"]]},
+  {t:"co",kind:"remember",text:"Data flags make the request a POST unless `-X` names another method. The text after `?` in the URL always lands in `request.args`."}],
+ quiz:[q("rf-cu-q1","curl","`curl -d 'x=1' 'http://127.0.0.1:5000/p?y=2'` sends:",["GET with x and y in args","POST with x in form and y in args","POST with x and y in form","POST with x in args"],"B","Where was each value written?","`-d` makes a POST form body; the query string is separate.",{A:"`-d` switches the method to POST.",C:"`y` is part of the URL.",D:"`x` travels in the body."})]}
+]);
+})();

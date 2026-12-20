@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "items": [
+    { "id": "9001", "kind": "zero-mark", "reason": "Hall-ticket confirmation (0 marks)" },
+    { "id": "2000", "kind": "duplicate-parent-copy", "copiesDropped": 1, "reason": "Parent repeated above each child; kept once" }
+  ]
+}

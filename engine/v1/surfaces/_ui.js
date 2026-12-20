@@ -1,0 +1,232 @@
+/* Page pieces every surface shares: tabs, the exam switcher, a topic card, and the glue that puts a question card on the page with the
+ * store behind it. Strings in, strings out, except mountQuestion() and mountAll(), which touch the DOM.
+ *
+ * A surface is {routes, need?(ctx), render(ctx)}; render returns {title, html, mount?(root) -> unmount?}. ctx (made by boot.js):
+ *   ctx.app    manifest, data, bank, store, plugins, exam(), href(name, params), ensureTopic(id), ensureExam(exam), math(root), now(), ...
+ *   ctx.route  {name, params}     ctx.exam  the exam shown     ctx.state  the saved state     ctx.now  the time, ms */
+(function (root, factory) {
+  "use strict";
+  if (typeof module === "object" && module.exports) module.exports = factory(n => require("../core/" + n + ".js"), n => require("./_" + n + ".js"));
+  else { root.NHEngine = root.NHEngine || {}; root.NHEngine.ui = factory(n => root.NHEngine[n], n => root.NHEngine[n]); }
+})(typeof self !== "undefined" ? self : this, function (core, surf) {
+  "use strict";
+  const R = core("render"), S = core("select"), M = core("momentum");
+  const { esc } = R;
+
+  const notice = (t, role) => '<p class="nh-notice"' + (role ? ' role="' + role + '"' : "") + ">" + R.inline(t) + "</p>";
+  const empty = t => '<p class="nh-empty">' + R.inline(t) + "</p>";
+  const link = (href, text, cls) => '<a href="' + esc(href) + '"' + (cls ? ' class="' + cls + '"' : "") + ">" + text + "</a>";
+  const head = (title, sub) => "<h1>" + esc(title) + "</h1>" + (sub ? '<p class="nh-sub">' + R.inline(sub) + "</p>" : "");
+
+  /** @param {{href: string, label: string, current?: boolean}[]} items */
+  const tabs = (items, label) => '<nav class="nh-tabs" aria-label="' + esc(label || "Sections") + '">' + items.map(t => '<a href="' + esc(t.href) + '"' + (t.current ? ' aria-current="page"' : "") + ">" + esc(t.label) + "</a>").join("") + "</nav>";
+
+  /** The exam switcher. An exam a student can open here is a chip. One that lives on another page (the manifest gives it a `url`) is a
+   * chip that goes there. One marked `soon` is a plain label, never a link. Any other planned exam is not listed. "Full course" is left
+   * out when the manifest says fullCourse: false. */
+  function examChips(app, current) {
+    const info = app.manifest.exams || {};
+    const chip = (href, label, here) => '<a class="nh-chip" href="' + esc(href) + '"' + (here ? ' aria-current="true"' : "") + ">" + esc(label) + "</a>";
+    const list = S.examList(app.manifest).map(e => {
+      if (e.open) return chip(app.href("exam", { exam: e.key }), e.label, e.key === current);
+      if (info[e.key].url) return chip(info[e.key].url, e.label, false);
+      return info[e.key].soon ? '<span class="nh-chip nh-chip-soon">' + esc(e.label) + ", coming soon</span>" : "";
+    });
+    if (app.manifest.fullCourse !== false) list.push(chip(app.href("exam", { exam: "all" }), "Full course", current === "all"));
+    return '<div class="nh-chips" role="group" aria-label="Exam">' + list.join("") + "</div>";
+  }
+  /** The same switcher as one tucked row for the course rail: Home, then the exams. The rules of examChips() apply. "Home" goes to the
+   * subject's own front page (manifest.courseUrl), else to the hub. */
+  function examSeg(app, current) {
+    const man = app.manifest, info = man.exams || {};
+    const item = (href, label, here) => '<a href="' + esc(href) + '"' + (here ? ' aria-current="true"' : "") + ">" + esc(label) + "</a>";
+    const list = [item(man.courseUrl || man.hubUrl || "../", "Home", false)];
+    S.examList(man).forEach(e => {
+      if (e.open) list.push(item(app.href("exam", { exam: e.key }), e.label, e.key === current));
+      else if (info[e.key].url) list.push(item(info[e.key].url, e.label, false));
+      else if (info[e.key].soon) list.push('<span class="nh-seg-soon">' + esc(e.label) + " <small>soon</small></span>");
+    });
+    if (man.fullCourse !== false) list.push(item(app.href("exam", { exam: "all" }), "Full course", current === "all"));
+    return '<nav class="nh-seg" aria-label="Exam">' + list.join("") + "</nav>";
+  }
+  /** each topic keeps one of eight hues, by its place in the manifest, wherever it is drawn */
+  const hueClass = (manifest, id) => "nh-hue-" + (Math.max(0, (manifest.topics || []).findIndex(t => t.id === id)) % 8 + 1);
+  /** a small circular progress ring; the number is always written beside it */
+  function ring(pct) {
+    const C = 2 * Math.PI * 15, p = Math.max(0, Math.min(100, +pct || 0));
+    return '<svg class="nh-pring" viewBox="0 0 36 36" aria-hidden="true" focusable="false"><circle class="nh-pring-t" cx="18" cy="18" r="15"/>' + (p ? '<circle class="nh-pring-f" cx="18" cy="18" r="15" stroke-dasharray="' + (C * p / 100).toFixed(1) + " " + C.toFixed(1) + '" transform="rotate(-90 18 18)"/>' : "") + "</svg>";
+  }
+  /** "ET PYQs only" / "All course PYQs": shown for an exam that re-tests earlier weeks (M-2.2) */
+  function scopePill(app, exam) {
+    const info = (app.manifest.exams || {})[exam];
+    if (!info || !info.newWeeks || !info.newWeeks.length || info.newWeeks.length >= (info.weeks || []).length) return "";
+    const scope = app.scope(), copy = (app.theme && app.theme.copy) || {};
+    return '<div class="nh-chips" role="group" aria-label="Which past questions"><button type="button" class="nh-chip" data-scope="exam" aria-pressed="' + (scope === "exam") + '">' + esc(copy.scopeEt || info.label + " past questions only") + '</button>'
+      + '<button type="button" class="nh-chip" data-scope="all" aria-pressed="' + (scope === "all") + '">All course past questions</button></div>';
+  }
+  function bindScope(root, app) {
+    root.querySelectorAll("[data-scope]").forEach(b => b.addEventListener("click", () => { app.setScope(b.dataset.scope); app.refresh(); }));
+  }
+  const meter = (pct, label) => '<div class="nh-meter" role="img" aria-label="' + esc(label) + '"><i style="width:' + Math.max(0, Math.min(100, pct)) + '%"></i></div>';
+  const stats = list => '<ul class="nh-stats">' + list.map(x => "<li><b>" + esc(x[0]) + "</b><span>" + esc(x[1]) + "</span></li>").join("") + "</ul>";
+
+  /** manifest.topics[].relatedLessons: [{title, url, from?}], lessons on another page of the site worth reading before this topic's
+   * questions. Only a relative address is linked: nothing from data can send a student off the site or run a script. */
+  function learnFirst(m, keepPlace) {
+    const list = [].concat((m && m.relatedLessons) || []).filter(l => l && l.title && /^\.\.?\//.test(String(l.url)));
+    if (!list.length) return "";
+    return '<nav class="nh-learn" aria-label="Learn this first"><span class="nh-micro">Learn this first</span><ul>'
+      + list.map(l => '<li><a' + (keepPlace ? ' target="_blank" rel="noopener"' : "") + ' href="' + esc(l.url) + '">' + R.inline(l.title) + (l.from ? " <small>" + esc(l.from) + "</small>" : "") + "</a></li>").join("") + "</ul></nav>";
+  }
+
+  /** where a topic's name leads: its lessons, or straight to its past questions while it has no lessons yet */
+  const topicHref = (app, id) => app.href(app.data.sectionsOf(id).length || app.data.topicMeta(id)?.overview ? "topic" : "topic.pyqs", { id });
+  /** one topic as a card on Home. A topic not built yet says so and links nowhere. */
+  function topicCard(app, m, state, exam) {
+    const C = app.studyTopics?.(exam) || app.data.counts.exams?.[exam]?.topics || {}, c = C[m.id] || { pyqs: 0, marks: 0 };
+    const sections = app.data.sectionsOf(m.id), built = S.isReady(m);
+    const p = built ? S.topicProgress(state, m.id, { toc: app.data.toc, counts: app.data.counts, exam }) : null;
+    const mins = sections.reduce((a, s) => a + (s.mins || 0), 0);
+    const facts = built ? [sections.length ? R.plural(sections.length, "lesson") : "", R.plural(c.pyqs || 0, "past question"), R.plural(c.marks || 0, "mark"), mins ? "about " + mins + " min" : ""].filter(Boolean).join(" · ") : "Coming soon";
+    const title = built ? '<a href="' + esc(topicHref(app, m.id)) + '">' + esc(m.name) + "</a>" : esc(m.name);
+    const here = S.examTopics(app.manifest, exam).findIndex(t => t.id === m.id);
+    const num = (here >= 0 ? here : (app.manifest.topics || []).findIndex(t => t.id === m.id)) + 1;
+    return '<li class="nh-card nh-tc ' + hueClass(app.manifest, m.id) + '" data-topic="' + esc(m.id) + '"' + (built ? "" : ' data-soon="true"') + ">"
+      + '<div class="nh-tc-top"><span class="nh-micro">Topic ' + num + "</span>" + (built ? ring(p.pct) : "") + "</div><h3>" + title + "</h3><p>" + R.inline(m.why || "") + "</p>"
+      + (built ? '<div class="nh-facts nh-tc-foot"><span>' + esc(facts) + "</span><b>" + p.pct + "% ready</b></div>" : '<div class="nh-facts nh-tc-foot">' + esc(facts) + "</div>") + "</li>";
+  }
+
+  /* ---------- questions on a page ---------- */
+  const prep = S.prep;
+  const lessonFor = (sections, q) => (q.sec && sections.find(s => s.id === q.sec)) ||
+    sections.find(s => (s.concepts || []).includes(q.concept));
+  /**
+   * Put one question card into `host` with the store behind it: the first miss, a first right answer or a final answer is saved through
+   * app.store.answer, and every draw runs KaTeX over it.
+   * @returns {object} the qcard controller
+   */
+  function mountQuestion(app, host, q, o) {
+    o = o || {};
+    const concept = q.topic && q.concept ? app.data.conceptName(q.topic, q.concept) : q.concept;
+    const mode = o.mode || "pyq", past = mode === "pyq" && !!q.exam && !!q.uid, pinKey = "q:" + q.uid;
+    const parkedUid = () => ((app.pref && app.pref("parked", null)) || {}).uid;
+    /* one question can wait for the morning; parking another takes its place (device only) */
+    const park = past && app.pref ? {
+      on: () => parkedUid() === q.uid,
+      toggle: () => { app.setPref("parked", parkedUid() === q.uid ? null : { uid: q.uid, topic: q.topic || null, exam: q.exam, t: app.now() }); return parkedUid() === q.uid; }
+    } : null;
+    /* why a wrong answer went wrong, if the student cares to say: one tap, never guessed, kept on this device */
+    const tags = q.uid && app.pref ? {
+      list: M.TAGS,
+      get: () => app.pref("mistakeTags", {})[q.uid] || "",
+      set: k => { const all = Object.assign({}, app.pref("mistakeTags", {})); if (k) all[q.uid] = k; else delete all[q.uid]; app.setPref("mistakeTags", all); }
+    } : null;
+    /* the next past question like this one, from the same topic and exam; `want` asks for the one already opened */
+    const similar = past && q.topic && app.pyqsFor ? want => {
+      const list = (app.searchable || app.discover || app.pyqsFor)(q.topic, q.exam).map(x => prep(x, q.topic));
+      const pick = want ? list.find(x => x.uid === want) : S.similar(list, q, app.store.get(), o.chain);
+      if (!pick) return null;
+      return {
+        uid: pick.uid, why: q.concept && pick.concept === q.concept ? "Same pattern" : "Same sub-topic",
+        mount: (el, state) => { mountQuestion(app, el, pick, Object.assign({}, o, { state, seed: undefined, onDone: undefined, chain: (o.chain || []).concat(q.uid) })); }
+      };
+    } : null;
+    /* a past question has a page of its own, in any mode it is shown in; a lesson check or a topic test question has none */
+    const at = app.win && app.win.location;
+    const link = at && app.copy && q.exam && q.uid && !S.parseUid(q.uid) ? { url: at.origin + at.pathname + app.href("pyq", { id: q.uid }), copy: app.copy } : null;
+    const topic = past && app.data.topics && app.data.topics[q.topic];
+    const lesson = topic && lessonFor(topic.sections || [], q);
+    return surf("qcard").mount(host, q, {
+      lesson: lesson ? app.href("topic.lesson", { id: q.topic, section: lesson.id }) : "",
+      link, mode: o.mode || "pyq", secondTry: !!o.secondTry, seed: o.seed != null ? o.seed : app.seed(q), pyq: o.pyq != null ? o.pyq : !!q.exam, conceptName: concept, badges: app.plugins.badgesFor(q),
+      state: o.state, keyStatus: !!(app.manifest.officialKeys && q.exam && q.paper), readonly: o.readonly, bare: o.bare, onDraw: el => app.math(el), similar, park, tags, confidence: o.confidence,
+      pinned: past && app.pins ? () => !!app.pins()[pinKey] : null,
+      /* a device-only preference (prefs are never synced); the card itself leaves it out of mocks and tests */
+      cover: o.cover || { get: () => !!(app.store.get().prefs || {}).coverOptions, set: on => app.store.update(s => { s.prefs.coverOptions = !!on; }) },
+      doubt: app.askDoubt ? at => app.askDoubt(q, at) : null,
+      report: app.report && q.uid ? { reasons: app.report.reasons, live: () => app.report.live(), signedIn: () => app.report.signedIn(), draft: (reason, note) => app.report.compose(q.uid, reason, note), submit: r => app.report.submit(r), text: r => app.report.text(r), mail: r => app.report.mailto ? app.report.mailto([r]) : "" } : null,
+      togglePin: past && app.togglePin ? () => { const on = app.togglePin(pinKey); if (o.onPin) o.onPin(); return on; } : null,
+      /* the picture code is fetched only when a card has a picture to show */
+      visuals: (el, blocks, memo, stage) => {
+        const draw = () => { const B = surf("blocks"), bctx = app.blockCtx(); bctx.memo = memo; bctx.stage = stage; el.innerHTML = B.list(blocks, bctx); B.mount(el, bctx, x => app.math(x)); app.math(el); };
+        if (!app.files) draw();
+        else app.files(["_interactive", "_motion", "_blocks"]).then(() => { if (el.isConnected) draw(); }, () => { el.innerHTML = notice("The picture could not be loaded. Reload the page to try again.", "status"); });
+      },
+      record: o.record === false ? null : r => {
+        const was = app.store.get().ans[q.uid], wasWrong = S.isWrong(was), wasRight = S.isRight(was);   /* read before the record is changed in place */
+        app.store.answer(q.uid, r);
+        if (parkedUid() === q.uid) app.setPref("parked", null);
+        if (app.answered) app.answered({ ok: !r.unscored && !!r.ok, wasWrong, wasRight, marks: r.pyq ? +q.marks || 0 : 0 });
+        if (o.onRecord) o.onRecord(r);
+      },
+      onDone: o.onDone
+    });
+  }
+  /** mount every <article data-q="<i>"> under root with items[i] */
+  function mountAll(app, root, items, o) {
+    const out = [];
+    root.querySelectorAll("[data-q]").forEach(h => { const q = items[+h.dataset.q]; if (q) out.push(mountQuestion(app, h, q, o)); });
+    return out;
+  }
+  const slot = i => '<article class="nh-q" data-q="' + i + '"></article>';
+
+  /* ---------- modals and sheets (they touch the DOM; nothing else in this file's pure half does) ---------- */
+  const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex="-1"])';
+  /** keep Tab inside `box`, and call onEscape on Escape; returns the function that stops it */
+  function trap(box, onEscape) {
+    const on = e => {
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); onEscape(); return; }
+      if (e.key !== "Tab") return;
+      const list = Array.from(box.querySelectorAll(FOCUSABLE)).filter(x => !x.closest("[hidden]") && x.getClientRects().length);
+      if (!list.length) { e.preventDefault(); box.focus(); return; }
+      const first = list[0], last = list[list.length - 1], at = box.ownerDocument.activeElement;
+      if (e.shiftKey && (at === first || at === box)) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus(); }
+    };
+    box.addEventListener("keydown", on);
+    return () => box.removeEventListener("keydown", on);
+  }
+  /** the rest of the page cannot be reached while a modal is open (inert), and is given back on close */
+  function setInert(app, on) {
+    const keep = [];
+    Array.from(app.root.children).forEach(el => { if (!el.classList.contains("nh-modal") && !el.classList.contains("nh-sheetwrap")) { if (on) { if (!el.inert) { el.inert = true; keep.push(el); } } else el.inert = false; } });
+    return keep;
+  }
+  let dlgSerial = 0;
+  /**
+   * An accessible confirmation: role="dialog" aria-modal, labelled and described, focus moves in (to the button named by `focus`, the safe
+   * one) and Tab stays inside, Escape or a tap on the backdrop cancels, and focus returns to what opened it.
+   * @param {object} app @param {{title: string, body: string, actions: {value: *, label: string, primary?: boolean}[], focus?: *, cancel?: *}} o
+   *   body is html the caller has already made safe; an element inside it with data-value resolves with that value (a "jump to question 4" button)
+   * @returns {Promise<*>} the value of the action pressed, or `cancel` (default null)
+   */
+  function dialog(app, o) {
+    return new Promise(resolve => {
+      const doc = app.win.document, id = "nh-dlg" + (++dlgSerial), prev = doc.activeElement;
+      const wrap = doc.createElement("div");
+      wrap.className = "nh-modal";
+      wrap.innerHTML = '<div class="nh-modal-box" role="dialog" aria-modal="true" aria-labelledby="' + id + '-t" aria-describedby="' + id + '-d" tabindex="-1"><h2 id="' + id + '-t">' + esc(o.title) + '</h2><div id="' + id + '-d" class="nh-modal-body">' + o.body + "</div>"
+        + '<div class="nh-row nh-modal-actions">' + o.actions.map((a, i) => '<button type="button" class="nh-btn' + (a.primary ? " nh-btn-primary" : "") + '" data-i="' + i + '">' + esc(a.label) + "</button>").join("") + "</div></div>";
+      app.root.appendChild(wrap);
+      setInert(app, true);
+      const box = wrap.firstChild, cancel = o.cancel === undefined ? null : o.cancel;
+      let release = null, closed = false;
+      const close = v => {
+        if (closed) return;
+        closed = true; if (release) release(); setInert(app, false); wrap.remove();
+        if (prev && prev.focus && doc.contains(prev)) prev.focus();
+        resolve(v);
+      };
+      release = trap(box, () => close(cancel));
+      wrap.addEventListener("click", e => {
+        if (e.target === wrap) return close(cancel);
+        const b = e.target.closest && e.target.closest("button[data-i]"), v = e.target.closest && e.target.closest("[data-value]");
+        if (b) close(o.actions[+b.dataset.i].value); else if (v) close(v.dataset.value);
+      });
+      const want = o.focus === undefined ? null : box.querySelector("button[data-i]:nth-of-type(" + (o.actions.findIndex(a => a.value === o.focus) + 1) + ")");
+      (want || box.querySelector("button[data-i]") || box).focus();
+    });
+  }
+  const fmtClock = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s % 60).padStart(2, "0"); };
+
+  return { notice, empty, link, head, tabs, examChips, examSeg, hueClass, ring, scopePill, bindScope, meter, stats, learnFirst, topicHref, topicCard, lessonFor, prep, mountQuestion, mountAll, slot, dialog, trap, setInert, fmtClock };
+});

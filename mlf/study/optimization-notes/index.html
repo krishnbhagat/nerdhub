@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taylor, Optimality and Gradient Descent notes · MLF (IITM BS)</title>
+<meta name="description" content="IIT Madras BS Machine Learning Foundations Quiz 2 notes on Taylor, Optimality and Gradient Descent: 8 lessons with worked examples and traps. Local…">
+<link rel="canonical" href="https://nerdhub.tech/mlf/study/optimization-notes/">
+<meta property="og:type" content="article"><meta property="og:title" content="Taylor, Optimality and Gradient Descent notes · MLF (IITM BS)"><meta property="og:description" content="IIT Madras BS Machine Learning Foundations Quiz 2 notes on Taylor, Optimality and Gradient Descent: 8 lessons with worked examples and traps. Local…"><meta property="og:url" content="https://nerdhub.tech/mlf/study/optimization-notes/">
+<meta property="og:image" content="https://nerdhub.tech/assets/og/nerdhub.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../study.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"Taylor, Optimality and Gradient Descent","description":"IIT Madras BS Machine Learning Foundations Quiz 2 notes on Taylor, Optimality and Gradient Descent: 8 lessons with worked examples and traps. Local…","url":"https://nerdhub.tech/mlf/study/optimization-notes/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson notes","about":"Machine Learning Foundations","educationalLevel":"Undergraduate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"nerdhub","item":"https://nerdhub.tech/"},{"@type":"ListItem","position":2,"name":"MLF guide","item":"https://nerdhub.tech/mlf/study/"},{"@type":"ListItem","position":3,"name":"Taylor, Optimality and Gradient Descent notes","item":"https://nerdhub.tech/mlf/study/optimization-notes/"}]}]}</script>
+</head>
+<body>
+<header><nav aria-label="Breadcrumb"><a href="/">nerdhub</a> / <a href="/mlf/study/">MLF guide</a> / Taylor, Optimality and Gradient Descent notes</nav><h1>Taylor, Optimality and Gradient Descent</h1></header>
+<main>
+<p>Local approximation, optimality tests and gradient descent, which later ML models rely on.</p>
+<p class="meta">8 lessons · 28 past questions · 89 marks in the papers collected here</p>
+<p><a class="btn" href="../../#topic/optimization">Open the interactive lessons →</a></p>
+<p class="meta">Diagrams, animations, quizzes and checked solutions are on the interactive pages.</p>
+<h2>Contents</h2><ol><li><a href="#l1">Taylor series</a></li><li><a href="#l2">Taylor approximation</a></li><li><a href="#l3">Optimality tests</a></li><li><a href="#l4">Closest point problems</a></li><li><a href="#l5">Applied problems with constraints</a></li><li><a href="#l6">Gradient descent steps</a></li><li><a href="#l7">Choosing the step size</a></li><li><a href="#l8">Extra: convexity</a></li></ol>
+<section id="l1"><h2>1. Taylor series</h2><p><em>Match the function's value, slope, bend and so on at one point.</em></p><p>writing a smooth function as a sum of powers around a point</p><p><strong>The question this lesson answers.</strong> How can a complicated function be copied by a polynomial near one point?</p>
+<div class="co analogy"><b>Building a copy near one point</b><p>Match a function at one point: first its height, then its slope, then how the slope bends. Each new term fixes one more feature, so the copy stays close over a wider stretch. Far from the point, the copy can be badly wrong.</p></div>
+<div class="co formula"><b>Taylor series about $a$</b><p>$$f(x)=f(a)+f'(a)(x-a)+\frac{f''(a)}{2!}(x-a)^2+\frac{f'''(a)}{3!}(x-a)^3+\cdots$$
+Condition: $f$ is differentiable as often as needed near $a$, and for the <strong>infinite</strong> series to equal $f$, $x$ must lie where the series converges to $f$.</p></div>
+<p><strong>Why it works this way.</strong> Differentiating $(x-a)^k$ exactly $k$ times leaves $k!$ and wipes out the other powers at $a$, so matching derivatives forces each coefficient.</p>
+<p>Cutting after the power $(x-a)^k$ gives the <strong>Taylor polynomial</strong> $T_k$. It is the only polynomial of degree at most $k$ whose value and first $k$ derivatives agree with those of $f$ at $a$.</p>
+<p>Reading a given polynomial backwards is just as common: if $T_3(x)=c_0+c_1x+c_2x^2+c_3x^3$ about 0, then
+$$f(0)=c_0,\quad f'(0)=c_1,\quad f''(0)=2c_2,\quad f'''(0)=6c_3.$$</p>
+<h4>Series worth knowing, about 0</h4><div class="tw"><table><tr><th>Function</th><th>First terms</th><th>Valid for</th></tr><tr><td>$e^x$</td><td>$1+x+\tfrac{x^2}2+\tfrac{x^3}6$</td><td>all $x$</td></tr><tr><td>$\dfrac1{1-x}$</td><td>$1+x+x^2+x^3$</td><td>$\lvert x\rvert&lt;1$</td></tr><tr><td>$\ln(1+x)$</td><td>$x-\tfrac{x^2}2+\tfrac{x^3}3$</td><td>$-1&lt;x\le1$</td></tr><tr><td>$\sin x$</td><td>$x-\tfrac{x^3}6$</td><td>all $x$</td></tr><tr><td>$\cos x$</td><td>$1-\tfrac{x^2}2$</td><td>all $x$</td></tr></table></div>
+
+<div class="co formula"><b>Tool: the derivative rules these questions use</b><ul>
+<li>Powers: $\dfrac{d}{dx}x^n=nx^{n-1}$ for any real $n$, so $\dfrac1x\to-\dfrac1{x^2}$ and $\sqrt x\to\dfrac1{2\sqrt x}$. A constant gives $0$.</li>
+<li>Others: $e^x\to e^x$, $\ln x\to\dfrac1x$, $\sin x\to\cos x$, $\cos x\to-\sin x$.</li>
+<li>Sum: differentiate term by term. A constant multiple stays in front.</li>
+<li>Product: $(uv)'=u'v+uv'$.</li>
+<li>Chain: $\dfrac{d}{dx}g(h(x))=g'(h(x))\,h'(x)$. For example $e^{3x}\to3e^{3x}$ and $\sqrt{2-x^2}\to\dfrac{-x}{\sqrt{2-x^2}}$.</li>
+</ul>
+<ul>
+<li>On this site $\log$ means the natural logarithm $\ln$.</li>
+</ul></div>
+<div class="ex"><h4>Worked example: A reciprocal about 2</h4><p><b>Problem.</b></p><p>Expand $f(x)=1/x$ about $x=2$ up to degree 2.</p><p><b>Idea.</b></p><p>Derivatives at 2, divided by factorials.</p><ol><li>$f=\tfrac12$, $f'=-\tfrac14$, $f''=\tfrac14$ at $x=2$.</li><li>Divide by $0!,1!,2!$.</li></ol><p><b>Answer.</b></p><p>$\tfrac12-\tfrac14(x-2)+\tfrac18(x-2)^2$.</p><p><b>Common mistake.</b></p><p>Forgetting to divide the second derivative by $2!$.</p></div>
+<div class="ex"><h4>Worked example: Reading derivatives from a polynomial</h4><p><b>Problem.</b></p><p>$T_3(x)=5-x+4x^2+2x^3$ about 0. Find $f''(0)+f'''(0)$.</p><p><b>Idea.</b></p><p>Multiply coefficients by factorials.</p><ol><li>$f''(0)=2!\cdot4=8$.</li><li>$f'''(0)=3!\cdot2=12$.</li></ol><p><b>Answer.</b></p><p>20.</p><p><b>Common mistake.</b></p><p>Using the coefficients themselves, which gives 6.</p></div>
+<div class="co tip"><b>Exam tip</b><p>Test an option at the centre and just beside it: the value at $a$ must be $f(a)$ and the sign of the linear term must match $f'(a)$.</p></div>
+<h4>The recipe</h4><div class="tw"><table><tr><th>Step</th><th>Do this</th><th>Check before moving on</th></tr><tr><td>1</td><td>Write the centre $a$.</td><td>Every power is of $(x-a)$.</td></tr><tr><td>2</td><td>List $f(a),f'(a),f''(a),\dots$ up to the degree asked.</td><td>Evaluate at $a$, not at $x$.</td></tr><tr><td>3</td><td>Divide the $k$-th value by $k!$.</td><td>$0!=1$ and $1!=1$.</td></tr><tr><td>4</td><td>Assemble the terms.</td><td>At $x=a$ the polynomial gives $f(a)$.</td></tr></table></div>
+<p><strong>Substitution saves work.</strong> If you know the series of $e^u$, put $u=x^2$ or $u=3x$ into it. There is no need to differentiate repeatedly.</p>
+<div class="ex"><h4>Worked example: A fourth derivative without differentiating</h4><p><b>Problem.</b></p><p>For $f(x)=e^{x^2}$ find $f^{(4)}(0)$.</p><p><b>Idea.</b></p><p>Substitute into the exponential series, then read the coefficient.</p><ol><li>$e^u=1+u+\tfrac{u^2}{2}+\cdots$.</li><li>With $u=x^2$: $1+x^2+\tfrac{x^4}{2}+\cdots$.</li><li>The coefficient of $x^4$ is $\tfrac12$.</li><li>$f^{(4)}(0)=4!\cdot\tfrac12=12$.</li></ol><p><b>Answer.</b></p><p>$12$</p><p><b>Common mistake.</b></p><p>Answering $\tfrac12$, which is the coefficient and not the derivative.</p></div>
+<div class="co tip"><b>Check your answer in ten seconds</b><p>An even function such as $e^{x^2}$ or $\cos x$ has only even powers about 0.</p></div>
+<div class="co remember"><b>Memory line</b><p><strong>Derivative at the centre, divided by the factorial.</strong></p></div>
+
+
+</section>
+<section id="l2"><h2>2. Taylor approximation</h2><p><em>Start from what you know and add the change.</em></p><p>using a few terms to estimate a nearby value</p><p><strong>The question this lesson answers.</strong> How do you estimate a value nearby using only the slope and the bend?</p>
+<div class="co analogy"><b>Zooming in</b><p>Close up, a smooth curve looks straight. A little further out, a parabola is a better description.</p></div>
+<div class="co formula"><b>First and second order, one variable</b><p>$$f(a+d)\approx f(a)+f'(a)\,d+\tfrac12f''(a)\,d^2$$
+Condition: $d$ is small. The first two terms alone are the <strong>first-order</strong> (linear) approximation.</p></div>
+<p><strong>Why it works this way.</strong> The first term gets the height right, the second the slope, and the third the curvature. Each extra term shrinks the error for small steps.</p>
+<div class="co formula"><b>Tool: partial derivatives and the gradient</b><p>$\partial f/\partial x$ means: differentiate in $x$ and treat every other variable as a fixed number. The <strong>gradient</strong> $\nabla f$ lists all the partial derivatives in order. Evaluate it at the current point before you take the step.</p></div>
+<div class="co formula"><b>First and second order, several variables</b><p>$$f(a+d)\approx f(a)+\nabla f(a)^Td+\tfrac12d^T\nabla^2f(a)\,d$$
+$a,d\in\mathbb R^n$; $\nabla f$ is the gradient and $\nabla^2f$ the Hessian.</p></div>
+<p>Method:</p>
+<ol>
+<li>Identify the known point $a$ and the target. Then $d=$ target $-$ $a$, keeping signs.</li>
+<li>Use only the order the question asks for.</li>
+<li>Keep the factor $\tfrac12$ on the second-order term.</li>
+</ol>
+<p>The <strong>gradient</strong> points in the direction of fastest increase. In the first-order model, the change is $\nabla f^Td$. It is most negative, for a fixed length of $d$, when $d$ points opposite to the gradient. That is the reason behind gradient descent.</p>
+<p>If a question gives $f'$ and $f''$ as numbers or formulas, use what is given. If the given $f''$ is not really the derivative of the given $f'$, say so, and state which values you used.</p>
+
+<div class="ex"><h4>Worked example: Second order</h4><p><b>Problem.</b></p><p>$f(2)=3$, $f'(2)=4$, $f''(2)=-2$. Estimate $f(2.1)$.</p><p><b>Idea.</b></p><p>$d=0.1$.</p><ol><li>$3+4(0.1)+\tfrac12(-2)(0.01)$.</li></ol><p><b>Answer.</b></p><p>$3+0.4-0.01=3.39$.</p><p><b>Common mistake.</b></p><p>Dropping the $\tfrac12$ and getting 3.38.</p></div>
+<div class="ex"><h4>Worked example: A gradient step backwards</h4><p><b>Problem.</b></p><p>$f(2,1)=7$, $\nabla f(2,1)=(3,-2)$. Estimate $f(1,3)$ to first order.</p><p><b>Idea.</b></p><p>$d=(-1,2)$.</p><ol><li>$\nabla f^Td=3(-1)+(-2)(2)=-7$.</li></ol><p><b>Answer.</b></p><p>$7-7=0$.</p><p><b>Common mistake.</b></p><p>Using $d=(1,-2)$, which gives 14.</p></div>
+<div class="ex"><h4>Worked example: Build the gradient and Hessian, then estimate</h4><p><b>Problem.</b></p><p>For $f(x,y)=x^2y+y^3$, estimate $f(1.1,\,1.9)$ to second order around $(1,2)$.</p><p><b>Idea.</b></p><p>A <strong>partial derivative</strong> differentiates in one variable and holds the other constant. The gradient lists the two first partials. The <strong>Hessian</strong> is the table of second partials: $\begin{bmatrix}f_{xx}&amp;f_{xy}\\f_{yx}&amp;f_{yy}\end{bmatrix}$.</p><ol><li>Value: $f(1,2)=2+8=10$.</li><li>First partials: $f_x=2xy$ and $f_y=x^2+3y^2$. At $(1,2)$: $\nabla f=(4,\,13)$.</li><li>Differentiate again: $f_{xx}=2y$, $f_{xy}=f_{yx}=2x$, $f_{yy}=6y$. At $(1,2)$: $H=\begin{bmatrix}4&amp;2\\2&amp;12\end{bmatrix}$.</li><li>Step: $d=(1.1,1.9)-(1,2)=(0.1,-0.1)$.</li><li>Linear term: $\nabla f^Td=4(0.1)+13(-0.1)=-0.9$.</li><li>Quadratic term: $Hd=(0.2,\,-1.0)$, so $d^THd=0.02+0.10=0.12$, and half of it is $0.06$.</li><li>Add: $10-0.9+0.06=9.16$. The exact value is $9.158$.</li></ol><p><b>Answer.</b></p><p>$9.16$.</p><p><b>Common mistake.</b></p><p>Counting the mixed term once: $f_{xy}$ appears twice in $H$. Forgetting the $\tfrac12$ is the other common slip.</p></div>
+<div class="co formula"><b>From the lecture notes: directional derivative</b><p>For a differentiable $f$ and a <strong>unit</strong> vector $u$:
+$$D_uf(v)=\nabla f(v)^Tu$$
+When $\nabla f(v)\ne0$, the fastest increase is along $u=\nabla f(v)/\lVert\nabla f(v)\rVert$ at rate $\lVert\nabla f(v)\rVert$, and the fastest decrease is along $-u$. Any $u$ with $\nabla f(v)^Tu&lt;0$ is a descent direction.</p></div>
+<div class="ex"><h4>Worked example: Estimate against exact</h4><p><b>Problem.</b></p><p>Estimate $1.1^2$ to first order around 1, and give the error.</p><p><b>Idea.</b></p><p>First order keeps only the slope.</p><ol><li>$f(1)=1$, $f'(1)=2$.</li><li>The estimate is $1+2(0.1)=1.2$.</li><li>The exact value is $1.21$.</li></ol><p><b>Answer.</b></p><p>Estimate $1.2$, error $0.01$.</p><p><b>Common mistake.</b></p><p>Adding the second-order term when first order is asked.</p></div>
+<div class="co tip"><b>Tips and tricks</b><ul>
+<li>Write the step $d$ = new point minus old point on its own line first. Most errors are a wrong sign here.</li>
+<li>Put $d=0$ into your approximation: it must return $f$ at the old point.</li>
+<li>For a quadratic function the second-order approximation gives the exact value, so no rounding is needed.</li>
+</ul></div>
+<div class="co remember"><b>Memory line</b><p><strong>Value, plus slope times step, plus half the bend.</strong></p></div>
+<h4>Method for any exam question</h4><div class="tw"><table><tr><th>Step</th><th>Do this</th></tr><tr><td>1</td><td>Choose the known point and the step.</td></tr><tr><td>2</td><td>Compute value, gradient and, if needed, Hessian.</td></tr><tr><td>3</td><td>Keep only the order asked.</td></tr><tr><td>4</td><td>Remember the factor one half.</td></tr></table></div>
+
+
+</section>
+<section id="l3"><h2>3. Optimality tests</h2><p><em>Flat first; then look at how it curves.</em></p><p>deciding what a flat point is</p><p><strong>The question this lesson answers.</strong> The gradient is zero. Is it a lowest point, a highest point or neither?</p>
+<div class="co analogy"><b>Standing on level ground</b><p>Level ground may be a valley floor, a hilltop or a mountain pass. The bending in every direction tells which.</p></div>
+<h4>At a point with $\nabla f(x^*)=0$ (twice continuously differentiable $f$)</h4><div class="tw"><table><tr><th>Hessian at $x^*$</th><th>Conclusion</th></tr><tr><td>positive definite</td><td>strict local minimum</td></tr><tr><td>negative definite</td><td>strict local maximum</td></tr><tr><td>indefinite</td><td>saddle point</td></tr><tr><td>semidefinite but not definite</td><td>the test is silent</td></tr></table></div>
+<p>A point with zero gradient is <strong>stationary</strong>. At a local minimum or maximum inside the domain the gradient <strong>must</strong> be zero (necessary condition). Zero gradient alone is not enough.</p>
+<p>At a minimum the Hessian must be positive <strong>semi</strong>definite (necessary). Positive <strong>definite</strong> is enough to guarantee a strict local minimum (sufficient). The two are not the same: $f=x^4$ has a minimum at 0 with $f''(0)=0$.</p>
+<p>The test is <strong>local</strong>. It says nothing about values far away.</p>
+<p><strong>A useful shortcut.</strong> If $f(x)=g(h(x))$ with $g$ strictly increasing, then $f$ and $h$ have the same minimisers. So to minimise $e^{h(x)}$, minimise $h$. The minimum <strong>value</strong> is then $g(\min h)$.</p>
+
+<div class="ex"><h4>Worked example: Classify a flat point</h4><p><b>Problem.</b></p><p>Classify the stationary point of $f=x^2+4y^2-2x$.</p><p><b>Idea.</b></p><p>Gradient zero, then Hessian.</p><ol><li>$\nabla f=(2x-2,8y)=0$ at $(1,0)$.</li><li>Hessian $\operatorname{diag}(2,8)$ is positive definite.</li></ol><p><b>Answer.</b></p><p>Local minimum at $(1,0)$; since $f$ is a bowl, it is global.</p><p><b>Common mistake.</b></p><p>Stopping after the gradient.</p></div>
+<div class="ex"><h4>Worked example: A saddle</h4><p><b>Problem.</b></p><p>Classify the origin for $f=x^2+4xy+y^2$.</p><p><b>Idea.</b></p><p>Hessian eigenvalues.</p><ol><li>Hessian $\begin{bmatrix}2&amp;4\\4&amp;2\end{bmatrix}$.</li><li>Determinant $4-16&lt;0$.</li></ol><p><b>Answer.</b></p><p>Saddle point.</p><p><b>Common mistake.</b></p><p>Seeing positive entries and answering &quot;minimum&quot;.</p></div>
+<div class="co warn"><b>The silent case</b><p>$x^4$, $-x^4$ and $x^3$ all have $f'(0)=f''(0)=0$, and give a minimum, a maximum and neither.</p></div>
+<h4>From the lecture notes: two-variable test where $\nabla f=0$, with $D=f_{xx}f_{yy}-f_{xy}^2$</h4><div class="tw"><table><tr><th>Signs</th><th>Conclusion</th></tr><tr><td>$D&gt;0$ and $f_{xx}&gt;0$</td><td>local minimum</td></tr><tr><td>$D&gt;0$ and $f_{xx}&lt;0$</td><td>local maximum</td></tr><tr><td>$D&lt;0$</td><td>saddle point, whatever the sign of $f_{xx}$</td></tr><tr><td>$D=0$</td><td>the test is silent</td></tr></table></div>
+<div class="co def"><b>From the lecture notes: stationary and critical points</b><p><strong>Stationary:</strong> $f'(x)=0$. <strong>Critical:</strong> $f'(x)=0$ <strong>or</strong> $f'(x)$ does not exist. So $x=0$ is a critical point of $\lvert x\rvert$ but not a stationary one.</p>
+<p>At an interior local extremum of a differentiable function, $f'=0$ (Fermat). The converse is false: $x^3$ is flat at $0$ without an extremum.</p></div>
+<p><strong>Why it works this way.</strong> Where the gradient vanishes, the second-order term decides how the function changes. Its sign pattern is the definiteness of the Hessian.</p>
+<div class="ex"><h4>Worked example: A silent test</h4><p><b>Problem.</b></p><p>For $f=x^4+y^4$ at the origin, what is the Hessian and what kind of point is it?</p><p><b>Idea.</b></p><p>A zero Hessian decides nothing.</p><ol><li>The second derivatives are 0 at the origin.</li><li>But $f&gt;0$ everywhere else.</li></ol><p><b>Answer.</b></p><p>Zero matrix; still a minimum.</p><p><b>Common mistake.</b></p><p>Calling it a saddle because the test fails.</p></div>
+<div class="co tip"><b>Tips and tricks</b><ul>
+<li>For a $2\times2$ Hessian: determinant below 0 means saddle. Determinant above 0 means minimum if the top-left entry is positive, maximum if negative.</li>
+<li>Determinant equal to 0 decides nothing from this test. Look at the function itself.</li>
+<li>Maximising $f$ is the same as minimising $-f$; the point is the same and the value changes sign.</li>
+</ul></div>
+<div class="co remember"><b>Memory line</b><p><strong>Positive definite: minimum. Negative: maximum. Mixed: saddle.</strong></p></div>
+<h4>Method for any exam question</h4><div class="tw"><table><tr><th>Step</th><th>Do this</th></tr><tr><td>1</td><td>Solve for zero gradient.</td></tr><tr><td>2</td><td>Build the Hessian there.</td></tr><tr><td>3</td><td>Classify its definiteness.</td></tr><tr><td>4</td><td>If it is only semidefinite, test further.</td></tr></table></div>
+
+
+</section>
+<section id="l4"><h2>4. Closest point problems</h2><p><em>Minimise squared distance along the curve.</em></p><p>the point of a line or curve nearest to a given point</p><p><strong>The question this lesson answers.</strong> Which point of a curve is nearest to a given point?</p>
+<div class="co analogy"><b>A growing circle</b><p>Draw circles around the given point and let them grow. The first moment a circle touches the curve gives the closest point. At that moment the radius meets the curve at a right angle.</p></div>
+<p><strong>Why it works this way.</strong> At the nearest point you cannot get closer by sliding along the curve, so the line to the given point is perpendicular to the curve.</p>
+<p>To find the point of a curve closest to $(p,q)$, minimise
+$$D(x,y)=(x-p)^2+(y-q)^2$$
+subject to the curve. Squaring does not move the minimiser, because squaring is increasing on non-negative numbers, and it removes the square root.</p>
+<p>Then substitute. For a line $y=mx+c$, $D$ becomes a parabola in $x$. Sometimes it is easier to remove $x$: on $y=x^2$, writing $x^2=y$ gives $D=y+(y-q)^2$. When you substitute this way, remember the <strong>range</strong>: $x^2=y$ forces $y\ge0$.</p>
+<p>Check three things: (1) the derivative is zero, (2) the value of the removed variable exists and is real, (3) whether two symmetric points tie.</p>
+<p><strong>For a line there is a geometric check:</strong> the segment from the given point to the closest point is perpendicular to the line. So (closest − given) · (direction) $=0$.</p>
+<p><strong>Name the curve correctly.</strong> $x^2+y^2=4$ is a circle. $y^2-x^2=4$ is a hyperbola, even if a question calls it something else. Work from the equation.</p>
+
+<div class="ex"><h4>Worked example: A line</h4><p><b>Problem.</b></p><p>Closest point on $y=x+2$ to $(2,0)$.</p><p><b>Idea.</b></p><p>Substitute and differentiate.</p><ol><li>$D=(x-2)^2+(x+2)^2=2x^2+8$.</li><li>$D'=4x=0$, so $x=0$.</li></ol><p><b>Answer.</b></p><p>$(0,2)$. Check: $(-2,2)\cdot(1,1)=0$.</p><p><b>Common mistake.</b></p><p>Minimising only the vertical distance, which gives $(2,4)$.</p></div>
+<div class="ex"><h4>Worked example: A parabola with two answers</h4><p><b>Problem.</b></p><p>Closest points on $y=x^2$ to $(0,3)$.</p><p><b>Idea.</b></p><p>Use $x^2=y$.</p><ol><li>$D=y+(y-3)^2$ with $y\ge0$.</li><li>$D'=1+2(y-3)=0$, so $y=2.5$.</li><li>$x=\pm\sqrt{2.5}$.</li></ol><p><b>Answer.</b></p><p>Two points; $D=2.5+0.25=2.75$. The vertex $y=0$ has $D=9$.</p><p><b>Common mistake.</b></p><p>Answering the vertex $(0,0)$.</p></div>
+<h4>The recipe</h4><div class="tw"><table><tr><th>Step</th><th>Do this</th><th>Check before moving on</th></tr><tr><td>1</td><td>Write the squared distance to the given point.</td><td>No square root is needed.</td></tr><tr><td>2</td><td>Use the curve to remove one variable.</td><td>Write down the allowed range of the other.</td></tr><tr><td>3</td><td>Differentiate and solve.</td><td>Reject values outside the range.</td></tr><tr><td>4</td><td>Compare all candidates and the ends of the range.</td><td>Report points, or the distance, as asked.</td></tr></table></div>
+<p><strong>Symmetry gives ties.</strong> If the curve and the given point are mirror images of themselves across a line, solutions off that line come in pairs. Reporting only one of them loses marks in a multiple-select question.</p>
+<div class="ex"><h4>Worked example: A circle</h4><p><b>Problem.</b></p><p>Find the point of $x^2+y^2=4$ closest to $(3,4)$, and the distance.</p><p><b>Idea.</b></p><p>The closest point lies on the ray from the centre to the given point.</p><ol><li>The length of $(3,4)$ is $5$.</li><li>Scale to radius 2: $\tfrac25(3,4)=(1.2,1.6)$.</li><li>The distance is $5-2=3$.</li><li>The point on the opposite side, $(-1.2,-1.6)$, is the farthest.</li></ol><p><b>Answer.</b></p><p>$(1.2,1.6)$ at distance $3$.</p><p><b>Common mistake.</b></p><p>Reporting the squared distance 9 when the distance is asked.</p></div>
+<div class="co tip"><b>Check your answer in ten seconds</b><p>The vector from your point to the given point must be perpendicular to the curve's tangent.</p></div>
+<div class="co remember"><b>Memory line</b><p><strong>Minimise the squared distance on the curve.</strong></p></div>
+
+
+</section>
+<section id="l5"><h2>5. Applied problems with constraints</h2><p><em>Use the condition to leave one variable, then differentiate.</em></p><p>word problems with one condition linking the variables</p><p><strong>The question this lesson answers.</strong> A word problem asks for the best design. How do you turn it into calculus?</p>
+<div class="co analogy"><b>Goal and rule</b><p>Every such problem has one quantity to optimise and one rule that links the variables. Use the rule to leave a single variable.</p></div>
+<p>Steps:</p>
+<ol>
+<li>Name the variables, with units.</li>
+<li>Write the <strong>objective</strong>.</li>
+<li>Write the <strong>constraint</strong>.</li>
+<li>Solve the constraint for one variable and substitute.</li>
+<li>Note the allowed range of what remains.</li>
+<li>Differentiate, solve, and check it is a maximum or minimum (sign of the second derivative, or compare with the ends).</li>
+<li>Compute the quantity <strong>asked</strong>, which may not be the variable.</li>
+</ol>
+<p><strong>Cost problems:</strong> multiply each area by its own price. &quot;Top and bottom cost twice as much&quot; applies to <strong>both</strong> discs.</p>
+<p><strong>Inscribed shapes:</strong> the shape must fit inside the region at <strong>every</strong> point. For a circle centred at the origin inside a region, the largest radius is the <strong>smallest</strong> distance from the origin to the boundary. So an inscribed-circle question is a closest-point question.</p>
+<p>If your computed value disagrees with a printed key, redo the set-up once from the wording, test your point against nearby values, and report the disagreement. Do not change the method to reach the printed number.</p>
+
+<div class="co tip"><b>Square root in the objective?</b><p>If the quantity to maximise or minimise is never negative, you may work with its <strong>square</strong> instead: the best point is the same and the square root disappears. For $x\sqrt{4-x^2}$ with $0\le x\le2$, study $x^2(4-x^2)=u(4-u)$ with $u=x^2$. It peaks at $u=2$, so the original has maximum $\sqrt{4}=2$. Remember to take the root again at the end.</p></div>
+<div class="ex"><h4>Worked example: Fixed perimeter</h4><p><b>Problem.</b></p><p>A rectangle has perimeter 20. Maximise its area.</p><p><b>Idea.</b></p><p>Substitute $y=10-x$.</p><ol><li>$A=x(10-x)$ on $0\le x\le10$.</li><li>$A'=10-2x=0$ gives $x=5$.</li></ol><p><b>Answer.</b></p><p>A square of area 25. $A''=-2&lt;0$.</p><p><b>Common mistake.</b></p><p>Using $x+y=20$.</p></div>
+<div class="ex"><h4>Worked example: An open box</h4><p><b>Problem.</b></p><p>A square-based open box has volume 32. Minimise its surface area.</p><p><b>Idea.</b></p><p>$h=32/x^2$.</p><ol><li>$S=x^2+4xh=x^2+128/x$.</li><li>$S'=2x-128/x^2=0$ gives $x^3=64$.</li></ol><p><b>Answer.</b></p><p>$x=4$, $h=2$, area 48.</p><p><b>Common mistake.</b></p><p>Counting a lid, which gives a different box.</p></div>
+<div class="co warn"><b>From the lecture notes: a minimum may not exist</b><p>$\min x$ and $\min\log x$ (for $x&gt;0$) are unbounded below, so there is no minimum. $\min x$ with $0&lt;x\le5$ has infimum $0$ but no minimum, because $0$ is not feasible.</p>
+<p>When a global minimum exists, its <strong>value</strong> is unique but the point need not be: $\sin x$ reaches $-1$ infinitely often. Maximising $-f$ picks the same points as minimising $f$, and the optimal value changes sign.</p></div>
+<div class="co def"><b>From the lecture notes: standard form</b><p>$\min_{x\in\mathbb R^d}f(x)$ subject to $g_i(x)\le0$ and $h_j(x)=0$. The <strong>feasible region</strong> is the set of points that satisfy every constraint.</p></div>
+<p><strong>Why it works this way.</strong> A constraint removes one degree of freedom. After substituting it, ordinary one-variable calculus applies on the allowed range.</p>
+<div class="ex"><h4>Worked example: The best point is at the edge</h4><p><b>Problem.</b></p><p>Maximise $x(10-x)$ for $0\le x\le3$.</p><p><b>Idea.</b></p><p>Check whether the stationary point is allowed.</p><ol><li>The derivative is zero at $x=5$, outside the range.</li><li>The function rises on the whole range.</li></ol><p><b>Answer.</b></p><p>$x=3$ with value $21$.</p><p><b>Common mistake.</b></p><p>Answering $x=5$.</p></div>
+<div class="co tip"><b>Tips and tricks</b><ul>
+<li>Underline what is asked: the point, the value of the function, or a length. They are different answers.</li>
+<li>Substitute the constraint early so only one variable is left, then write the range that variable may take.</li>
+<li>Compare the value at the stationary point with the values at the ends of the range.</li>
+</ul></div>
+<div class="co remember"><b>Memory line</b><p><strong>Objective, constraint, substitute, check.</strong></p></div>
+<h4>Method for any exam question</h4><div class="tw"><table><tr><th>Step</th><th>Do this</th></tr><tr><td>1</td><td>Name the variables.</td></tr><tr><td>2</td><td>Write the objective and the constraint.</td></tr><tr><td>3</td><td>Substitute and note the allowed range.</td></tr><tr><td>4</td><td>Differentiate, then check it is the right kind of extreme.</td></tr></table></div>
+
+
+</section>
+<section id="l6"><h2>6. Gradient descent steps</h2><p><em>Step against the slope; repeat.</em></p><p>carrying out the update by hand</p><p><strong>The question this lesson answers.</strong> When no formula gives the minimum, how can you still walk to it?</p>
+<div class="co analogy"><b>Walking downhill in fog</b><p>You cannot see the valley, but you can feel the slope under your feet. Step against the slope, feel again, and repeat. The step size is how long each stride is.</p></div>
+<p><strong>Why iterate at all?</strong> Linear regression has an exact formula, $(X^TX)^{-1}X^Ty$. Many other problems have none, and even this one is expensive when there are very many features, because a large matrix must be inverted. Gradient descent only needs gradients.</p>
+<p><strong>Why the minus sign?</strong> Take $f(x)=(x-5)^2$. At $x=7$ you must move left, at $x=3$ you must move right, and at $x=5$ you must stay. The value $-f'(x)$ is $-4$, $4$ and $0$ there, which does all three. In general, to first order the change is $\nabla f(x)^T(\eta d)$, and choosing $d=-\nabla f(x)$ makes it $-\eta\lVert\nabla f(x)\rVert^2\le0$.</p>
+
+<p><strong>What the step size does here.</strong> Starting at $7$: with $\eta=1$ the run visits $3,7,3,\dots$; with $\eta=0.5$ it lands on $5$ at once; with $\eta=0.25$ it moves $6,\ 5.5,\dots$ and creeps in.</p>
+<p><strong>Steps that shrink too fast also fail.</strong> The rates $1,\tfrac12,\tfrac14,\dots$ add up to only $2$. If the gradient never has size above 1, the whole run travels at most a distance of 2, so a start farther away never arrives. The rates $\tfrac1{t+1}$ shrink too, but their sum has no limit.</p>
+<div class="co formula"><b>Update rule</b><p>$$x_{t+1}=x_t-\eta_t\,\nabla f(x_t)$$
+$\eta_t&gt;0$ is the <strong>learning rate</strong> (step size). The gradient is evaluated at the <strong>current</strong> point $x_t$.</p></div>
+<p><strong>Why it works this way.</strong> To first order, a step against the gradient changes the function by minus the step size times the squared gradient length, which cannot be positive.</p>
+<p>Method for each iteration:</p>
+<ol>
+<li>Compute the gradient at the current point.</li>
+<li>Compute $\eta_t$ for this iteration.</li>
+<li>Subtract $\eta_t$ times the gradient from every coordinate <strong>at the same time</strong>.</li>
+<li>Only then move to the next iteration.</li>
+</ol>
+<p><strong>Counting the index.</strong> A schedule such as $\eta_t=\frac1{t+1}$ gives different numbers if $t$ starts at 0 or at 1. Read the question. Starting at 0 the rates are $1,\tfrac12,\tfrac13$; starting at 1 they are $\tfrac12,\tfrac13,\tfrac14$.</p>
+<p><strong>Minimise or maximise?</strong> Gradient <strong>descent</strong> subtracts. Gradient <strong>ascent</strong> adds. If a question says &quot;find the optimal value&quot; but names gradient descent, follow descent.</p>
+<p>A large first step can overshoot badly. That does not mean you made an error: compute exactly what the rule says, even if the numbers grow.</p>
+
+<div class="ex"><h4>Worked example: A gradient with a logarithm</h4><p><b>Problem.</b></p><p>$f(x,y)=x^2y+\ln(xy)$ at $(1,2)$ with $\eta=0.1$. Do one descent step.</p><p><b>Idea.</b></p><p>Split the logarithm: $\ln(xy)=\ln x+\ln y$ for positive $x,y$.</p><ol><li>$\partial f/\partial x=2xy+1/x$ and $\partial f/\partial y=x^2+1/y$.</li><li>At $(1,2)$ the gradient is $(5,\;1.5)$.</li><li>New point $=(1,2)-0.1\,(5,1.5)$.</li></ol><p><b>Answer.</b></p><p>$(0.5,\;1.85)$.</p><p><b>Common mistake.</b></p><p>Dropping the terms of the other variable's product, such as $x^2$ in the $y$ derivative.</p></div>
+<div class="ex"><h4>Worked example: Two constant-rate steps</h4><p><b>Problem.</b></p><p>$f=x^2+2y^2$, start $(2,1)$, $\eta=0.1$. Do two steps.</p><p><b>Idea.</b></p><p>Gradient $(2x,4y)$.</p><ol><li>At $(2,1)$: $(4,4)$, giving $(1.6,0.6)$.</li><li>At $(1.6,0.6)$: $(3.2,2.4)$, giving $(1.28,0.36)$.</li></ol><p><b>Answer.</b></p><p>$(1.6,0.6)$ then $(1.28,0.36)$.</p><p><b>Common mistake.</b></p><p>Using the first gradient twice.</p></div>
+<div class="ex"><h4>Worked example: A schedule from t = 1</h4><p><b>Problem.</b></p><p>$f=(x-3)^2$, $x=0$, $\eta_t=1/(t+1)$ for $t=1,2$.</p><p><b>Idea.</b></p><p>Rates $\tfrac12,\tfrac13$.</p><ol><li>$f'(0)=-6$; $x=0+3=3$.</li><li>$f'(3)=0$; $x$ stays 3.</li></ol><p><b>Answer.</b></p><p>3.</p><p><b>Common mistake.</b></p><p>Starting with rate 1, which jumps to 6.</p></div>
+<div class="co tip"><b>From the lecture notes: when to stop, and three ways to fail</b><p>Stop after a fixed number of steps, or when $\lvert f(x_{t+1})-f(x_t)\rvert&lt;\epsilon$.</p>
+<ol>
+<li>Starting where $\nabla f(x_0)=0$, even at a maximum: the iterate never moves.</li>
+<li>A poor starting point: the run can settle in a worse local minimum, or diverge.</li>
+<li>A step size that is too large: overshooting, oscillation or divergence.</li>
+</ol>
+<p>Stochastic gradient descent accepts a less exact gradient in exchange for much cheaper steps.</p></div>
+<div class="ex"><h4>Worked example: A step from a stationary point</h4><p><b>Problem.</b></p><p>Gradient descent on $f=x^2-y^2$ starts at the origin. Where is it after 100 steps?</p><p><b>Idea.</b></p><p>The update uses the gradient.</p><ol><li>The gradient at the origin is zero.</li><li>Every update subtracts zero.</li></ol><p><b>Answer.</b></p><p>Still $(0,0)$, a saddle point.</p><p><b>Common mistake.</b></p><p>Expecting it to slide downhill along $y$.</p></div>
+<div class="co remember"><b>Memory line</b><p><strong>New point = old point minus step size times gradient at the old point.</strong></p></div>
+
+
+</section>
+<section id="l7"><h2>7. Choosing the step size</h2><p><em>Too small is slow, too large overshoots.</em></p><p>when gradient descent converges, oscillates or diverges</p><p><strong>The question this lesson answers.</strong> Why does the same method crawl, jump about or blow up?</p>
+<div class="co analogy"><b>Pouring water to a mark</b><p>Add too little each time and you take forever. Add a bit too much and you overshoot, then correct. Add far too much and every correction is worse than the last.</p></div>
+<div class="co formula"><b>Gradient descent on $f(x)=ax^2$, $a&gt;0$</b><p>$$x_{t+1}=(1-2a\eta)\,x_t\quad\Rightarrow\quad x_t=(1-2a\eta)^t\,x_0$$
+So everything is decided by the factor $r=1-2a\eta$.</p></div>
+<p><strong>Why it works this way.</strong> On a quadratic each step multiplies the distance from the minimum by a fixed factor. Its size decides convergence and its sign decides zigzagging.</p>
+<h4>With $x_0\ne0$</h4><div class="tw"><table><tr><th>Step size</th><th>Factor $r$</th><th>Behaviour</th></tr><tr><td>$0&lt;\eta&lt;\frac1{2a}$</td><td>between 0 and 1</td><td>approaches from one side</td></tr><tr><td>$\eta=\frac1{2a}$</td><td>0</td><td>reaches the minimum in one step</td></tr><tr><td>$\frac1{2a}&lt;\eta&lt;\frac1a$</td><td>between $-1$ and 0</td><td>jumps across, still converges</td></tr><tr><td>$\eta=\frac1a$</td><td>$-1$</td><td>alternates $x_0,-x_0$ for ever</td></tr><tr><td>$\eta&gt;\frac1a$</td><td>below $-1$</td><td>diverges</td></tr></table></div>
+<p>So &quot;a large learning rate&quot; can mean slow bouncing around the minimum or outright divergence, and &quot;a small learning rate&quot; means slow but steady progress.</p>
+<p><strong>Several minima.</strong> Gradient descent follows the local slope. With a very small step, it goes downhill into the <strong>nearby</strong> valley and stays there; it does not know that another valley is deeper. Starting just left of a local minimum $a$ where the slope is negative, it moves right toward $a$. Starting just right of a minimum $b$, the slope is positive, so it moves left toward $b$.</p>
+
+<div class="ex"><h4>Worked example: Find the safe rates</h4><p><b>Problem.</b></p><p>For $f=3x^2$, which $\eta$ converge from any start?</p><p><b>Idea.</b></p><p>$\lvert1-6\eta\rvert&lt;1$.</p><ol><li>$0&lt;6\eta&lt;2$.</li></ol><p><b>Answer.</b></p><p>$0&lt;\eta&lt;\tfrac13$, with one-step convergence at $\tfrac16$.</p><p><b>Common mistake.</b></p><p>Using $a=3$ as $2a$.</p></div>
+<div class="ex"><h4>Worked example: Two valleys</h4><p><b>Problem.</b></p><p>A curve has local minima at $x=1$ (value 0) and $x=4$ (value $-3$). With a tiny rate, where does a run from $x=0.9$ go?</p><p><b>Idea.</b></p><p>Follow the local slope.</p><ol><li>Just left of a minimum the function is falling, so the step goes right.</li><li>Near 1 the slope vanishes.</li></ol><p><b>Answer.</b></p><p>It converges to 1, not to the deeper valley at 4.</p><p><b>Common mistake.</b></p><p>Assuming it finds the global minimum.</p></div>
+<h4>The recipe</h4><div class="tw"><table><tr><th>Step</th><th>Do this</th><th>Check before moving on</th></tr><tr><td>1</td><td>Write the update as new offset = factor times old offset.</td><td>For $a x^2$ the factor is $1-2a\eta$.</td></tr><tr><td>2</td><td>With several coordinates, write one factor for each.</td><td>Use each coordinate's own curvature.</td></tr><tr><td>3</td><td>Require every factor to have size below 1.</td><td>The steepest direction gives the tightest limit.</td></tr><tr><td>4</td><td>Name the behaviour from the sign.</td><td>Positive creeps, negative jumps across.</td></tr></table></div>
+<div class="ex"><h4>Worked example: Two directions, one rate</h4><p><b>Problem.</b></p><p>For $f(x,y)=x^2+4y^2$, which constant rates converge from every start? What happens at $\eta=0.25$ from $(1,1)$?</p><p><b>Idea.</b></p><p>One factor per coordinate.</p><ol><li>The factors are $1-2\eta$ and $1-8\eta$.</li><li>$\lvert1-2\eta\rvert&lt;1$ needs $0&lt;\eta&lt;1$.</li><li>$\lvert1-8\eta\rvert&lt;1$ needs $0&lt;\eta&lt;0.25$.</li><li>At $0.25$ the factors are $0.5$ and $-1$, so $x$ shrinks while $y$ flips between $1$ and $-1$.</li></ol><p><b>Answer.</b></p><p>$0&lt;\eta&lt;0.25$. At $0.25$ it does not converge.</p><p><b>Common mistake.</b></p><p>Using only the flatter direction and answering $0&lt;\eta&lt;1$.</p></div>
+<div class="co tip"><b>Check your answer in ten seconds</b><p>Do one step with your rate. If the function value went up on a quadratic, the rate is too large.</p></div>
+<div class="co remember"><b>Memory line</b><p><strong>The factor must have size below 1.</strong></p></div>
+
+
+</section>
+<section id="l8"><h2>8. Extra: convexity</h2><p><em>A bowl-shaped function has no traps.</em></p><p>a short bonus on functions with no false valleys</p><p><strong>The question this lesson answers.</strong> For which functions is a local minimum guaranteed to be the best one?</p>
+<div class="co analogy"><b>A bowl that holds water</b><p>A convex graph is shaped like a bowl: roll a ball anywhere and there is no second dip to get stuck in. A flat-bottomed bowl is still convex, and a bowl can slope away for ever without reaching a bottom.</p></div>
+<div class="co def"><b>Convex function</b><p>$f$ is <strong>convex</strong> on a convex set if $f(tx+(1-t)y)\le tf(x)+(1-t)f(y)$ for all $x,y$ in it and all $t\in[0,1]$: the graph lies on or below every chord.</p></div>
+<p><strong>Why it works this way.</strong> If a lower point existed anywhere, the chord to it would force lower values right next to the local minimum, which is a contradiction.</p>
+<p>For a twice continuously differentiable $f$ on an open convex set, convexity is the same as a positive semidefinite Hessian <strong>everywhere</strong>, not just at one point. For a convex function every local minimum is a global minimum, and for a differentiable convex function every stationary point is a global minimum. A convex function need not have a minimum at all: $e^x$ never reaches its lower bound 0.</p>
+
+<div class="ex"><h4>Worked example: Test by the second derivative</h4><p><b>Problem.</b></p><p>Is $f=x^4$ convex?</p><p><b>Idea.</b></p><p>$f''=12x^2$.</p><ol><li>$f''\ge0$ everywhere.</li></ol><p><b>Answer.</b></p><p>Yes, even though $f''(0)=0$.</p><p><b>Common mistake.</b></p><p>Demanding $f''&gt;0$.</p></div>
+<div class="ex"><h4>Worked example: Two variables</h4><p><b>Problem.</b></p><p>Is $f=x^2+4xy+y^2$ convex?</p><p><b>Idea.</b></p><p>Hessian.</p><ol><li>$\begin{bmatrix}2&amp;4\\4&amp;2\end{bmatrix}$ has a negative determinant.</li></ol><p><b>Answer.</b></p><p>No: indefinite.</p><p><b>Common mistake.</b></p><p>Checking only the diagonal.</p></div>
+
+<p><strong>Convex sets come first.</strong> A set is <strong>convex</strong> if the straight segment between any two of its points stays inside it. A disc, a line and a half plane are convex. A ring is not, because a segment can cross the hole. The overlap of convex sets is convex; their union need not be.</p>
+<h4>Four ways to decide</h4><div class="tw"><table><tr><th>Test</th><th>Convex when</th><th>Use it when</th></tr><tr><td>Chord</td><td>the graph is on or below every chord</td><td>the function has corners, such as $\lvert x\rvert$</td></tr><tr><td>Tangent</td><td>$f(y)\ge f(x)+\nabla f(x)^T(y-x)$ for all $x,y$</td><td>$f$ is differentiable and a statement mentions tangents</td></tr><tr><td>Second derivative</td><td>$f''(x)\ge0$ everywhere</td><td>one variable</td></tr><tr><td>Hessian</td><td>positive semidefinite everywhere</td><td>several variables</td></tr></table></div>
+<h4>What keeps convexity</h4><div class="tw"><table><tr><th>Operation</th><th>Result</th></tr><tr><td>sum of convex functions</td><td>convex</td></tr><tr><td>convex function times a number $\ge0$</td><td>convex</td></tr><tr><td>maximum of convex functions</td><td>convex</td></tr><tr><td>convex function of $Ax+b$</td><td>convex</td></tr><tr><td>product of convex functions</td><td>not always: $x\cdot(-x)=-x^2$</td></tr></table></div>
+<p><strong>Why every local minimum is global.</strong> Suppose $x$ is a local minimum but some $y$ is lower. Every point on the chord from $x$ to $y$ other than $x$ then has a value below $f(x)$, including points very close to $x$. That contradicts $x$ being a local minimum.</p>
+<div class="ex"><h4>Worked example: Corners and flat parts</h4><p><b>Problem.</b></p><p>Which are convex on all real numbers: $\lvert x\rvert$, $\max(0,x)^2$, $x^3$?</p><p><b>Idea.</b></p><p>Use the chord test or the second derivative where it exists.</p><ol><li>$\lvert x\rvert$ is a maximum of the two linear functions $x$ and $-x$, so it is convex.</li><li>$\max(0,x)$ is convex and never negative; squaring it keeps it convex because squaring is increasing and convex on non-negative numbers.</li><li>For $x^3$, $f''(x)=6x&lt;0$ when $x&lt;0$.</li></ol><p><b>Answer.</b></p><p>$\lvert x\rvert$ and $\max(0,x)^2$.</p><p><b>Common mistake.</b></p><p>Rejecting a function only because it is not differentiable somewhere.</p></div>
+<div class="co tip"><b>Check your answer in ten seconds</b><p>One chord that dips below the graph is enough to prove a function is not convex.</p></div>
+<div class="co remember"><b>Memory line</b><p><strong>Convex: every local minimum is global.</strong></p></div>
+<h4>Method for any exam question</h4><div class="tw"><table><tr><th>Step</th><th>Do this</th></tr><tr><td>1</td><td>Check the domain is a convex set.</td></tr><tr><td>2</td><td>Test the second derivative or Hessian everywhere.</td></tr><tr><td>3</td><td>Or use the rules for sums, maxima and linear changes.</td></tr></table></div></section>
+<p><a class="btn" href="../../#topic/optimization">Practise this topic →</a></p>
+<h2>Weeks covering this topic</h2><ul><li><a href="../week-7/">Week 7: Unconstrained Optimisation</a></li><li><a href="../week-8/">Week 8: Convex sets, functions, and optimisation problems</a></li></ul><h2>Other MLF topics</h2><ul><li><a href="../eigen-diagonalization-notes/">Eigenvalues and Diagonalisation notes</a></li><li><a href="../complex-matrices-notes/">Complex Matrices and Schur Form notes</a></li><li><a href="../quadratic-forms-notes/">Quadratic Forms and Definiteness notes</a></li><li><a href="../svd-notes/">Singular Value Decomposition notes</a></li><li><a href="../pca-notes/">Principal Component Analysis notes</a></li></ul>
+</main>
+<footer><p>IITM BS · Quiz 2 · unofficial, not affiliated with IIT Madras.</p><p><a href="mailto:krishnbhagat01@gmail.com?subject=nerdhub%20feedback%3A%20nerdhub%2Fmlf%2Fstudy%2Foptimization-notes%2F">Report a mistake or ask for something</a> · <a href="/privacy.html">Privacy</a></p></footer>
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/auto-render.min.js"></script>
+<script>addEventListener("DOMContentLoaded",function(){window.renderMathInElement&&renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],ignoredClasses:["dollar"],throwOnError:false})})</script>
+<script defer src="/shared/analytics.js"></script>
+<script defer src="/shared/founding-pass.js"></script>
+</body>
+</html>

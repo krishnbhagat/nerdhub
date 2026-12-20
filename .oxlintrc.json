@@ -1,0 +1,32 @@
+{
+  "$schema": "./tools/lint/node_modules/oxlint/configuration_schema.json",
+  "env": { "browser": true, "node": true, "es2022": true },
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/vendor/**",
+
+    "java/**",
+    "mad1/**",
+    "mlf/**",
+    "mlt/**",
+    "pdsa/**",
+
+    "shared/analytics.js",
+    "shared/founding-pass.js",
+    "shared/pyq-filters.js",
+    "shared/subject-guide.js",
+    "tests/analytics_test.js",
+    "tests/founding_pass_browser_test.js",
+    "tests/hub_pwa_test.js",
+    "tests/progress_reports_rules_test.js",
+    "tests/pyq_filters_browser_test.js",
+    "tests/question_share_test.js",
+    "tests/study_share_browser_test.js",
+    "tests/subject_guide_test.js",
+    "tests/tab_switch_state_test.js",
+    "tests/video_discovery.js",
+    "tools/build-public.js",
+    "tools/build-study.js",
+    "tools/guards/check-sw-version.js"
+  ]
+}

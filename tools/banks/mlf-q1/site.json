@@ -1,0 +1,86 @@
+{
+  "out": "mlf/q1/js/data",
+  "manifest": {
+    "slug": "mlf",
+    "subject": "Machine Learning Foundations",
+    "short": "MLF",
+    "dataVersion": 1,
+    "defaultExam": "q1",
+    "hubUrl": "../../",
+    "fullCourse": false,
+    "officialKeys": true
+  },
+  "exams": {
+    "q1": {
+      "label": "Quiz 1",
+      "status": "ready",
+      "weeks": []
+    }
+  },
+  "topics": [
+    {
+      "bankTitle": "Topic 1: Introduction to Machine Learning & Learning Paradigms",
+      "id": "q1-learning",
+      "name": "Introduction to Machine Learning & Learning Paradigms",
+      "short": "Learning paradigms",
+      "why": "",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 2: Supervised Learning — Regression, Classification & Loss Functions",
+      "id": "q1-supervised",
+      "name": "Supervised Learning — Regression, Classification & Loss Functions",
+      "short": "Supervised learning",
+      "why": "",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 3: Unsupervised Learning — Dimensionality Reduction",
+      "id": "q1-dimensionality",
+      "name": "Unsupervised Learning — Dimensionality Reduction",
+      "short": "Dimensionality reduction",
+      "why": "",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 4: Linear Algebra — Vectors, Geometry & Fundamental Subspaces",
+      "id": "q1-spaces",
+      "name": "Linear Algebra — Vectors, Geometry & Fundamental Subspaces",
+      "short": "Vectors and subspaces",
+      "why": "",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 5: Linear Algebra — Projections & Projection Matrices",
+      "id": "q1-projections",
+      "name": "Linear Algebra — Projections & Projection Matrices",
+      "short": "Projections",
+      "why": "",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 6: Linear Algebra — Eigenvalues, Eigenvectors & Diagonalization",
+      "id": "q1-eigen",
+      "name": "Linear Algebra — Eigenvalues, Eigenvectors & Diagonalization",
+      "short": "Eigenvalues and matrices",
+      "why": "",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 7: Single-Variable Calculus — Limits, Continuity & Differentiability",
+      "id": "q1-calculus",
+      "name": "Single-Variable Calculus — Limits, Continuity & Differentiability",
+      "short": "Single-variable calculus",
+      "why": "",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 8: Multivariable Calculus & Optimization",
+      "id": "q1-optimization",
+      "name": "Multivariable Calculus & Optimization",
+      "short": "Multivariable calculus",
+      "why": "",
+      "sections": []
+    }
+  ]
+}

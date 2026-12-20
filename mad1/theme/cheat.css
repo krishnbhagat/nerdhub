@@ -1,0 +1,192 @@
+/* The visual cheat sheet (#cheatsheet) only. Colours come from the theme tokens, so light and dark both follow. */
+.cs{--cs-top:0px;font-size:.95rem;line-height:1.55}
+.page.cs{max-width:1080px}
+.cs h2{font:700 1.25rem/1.3 var(--sans);margin:0}
+.cs h3{font:700 1.15rem/1.3 var(--sans);margin:0}
+.cs p{margin:0}
+.cs code,.cs .icode{font-family:var(--mono);font-size:.87em;background:var(--code);color:var(--codeink);border-radius:4px;padding:0 .25em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.cs .cs-intro{margin:0 0 10px}
+.cs-bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+.cs-bar [aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+.cs-pills{position:sticky;top:var(--cs-top);z-index:20;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;background:var(--paper);padding:8px 0;border-bottom:1px solid var(--rule);overscroll-behavior-x:contain}
+.cs-pills::-webkit-scrollbar{display:none}
+.cs-pills button{flex:none;font:600 .82rem var(--sans);color:var(--muted);background:var(--card);border:1px solid var(--rule2);border-radius:999px;min-height:40px;padding:4px 14px;cursor:pointer;white-space:nowrap}
+.cs-pills button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.cs-lookup,.cs-topic,.cs-card{scroll-margin-top:var(--cs-land,60px)}
+.cs-nw{white-space:nowrap}
+/* type >= != == exactly as the exam prints them, never as joined symbols */
+.cs code,.cs pre,.cs .cs-ans{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+
+.cs-lookup{margin:22px 0 28px}
+.cs-filter{width:100%;max-width:360px;margin:10px 0}
+.cs table{width:100%;border-collapse:collapse;margin:0;background:var(--card);font-size:.86rem;line-height:1.45}
+.cs th,.cs td{border:0;border-bottom:1px solid var(--rule);padding:7px 10px;text-align:left;vertical-align:top;overflow-wrap:normal;word-break:normal;background:transparent}
+.cs thead th{font:600 .76rem var(--sans);color:var(--muted)}
+.cs-lookup td:first-child{width:40%}
+.cs-lookup td:last-child{width:1%;white-space:nowrap}
+.cs .cs-group th{background:var(--accent-soft);font-size:.82rem;color:var(--ink)}
+.cs-jump{font:600 .8rem var(--sans);color:var(--accent);background:none;border:0;padding:2px 0;min-height:32px;cursor:pointer;white-space:nowrap}
+
+.cs-topic{margin:12px 0}
+.cs-head{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:700 1.05rem/1.3 var(--sans);color:var(--ink);background:var(--card);border:1px solid var(--rule2);border-left:5px solid var(--tc);border-radius:10px;padding:12px 14px;cursor:pointer}
+.cs-head::before{content:"\25B8";color:var(--muted)}
+.cs-head[aria-expanded=true]::before{content:"\25BE"}
+.cs-head span{flex:1;min-width:0}
+.cs-head small{font:500 .78rem var(--sans);color:var(--muted);text-align:right}
+.cs-body{display:none}
+.cs-topic.open>.cs-body{display:block}
+.cs .cs-open{margin:8px 2px;font-size:.84rem}
+
+.cs-card{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:20px;margin:16px 0}
+.cs-card.flash{animation:cs-flash 1.4s ease-out}
+@keyframes cs-flash{0%,35%{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}100%{box-shadow:none}}
+.cs-card header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px}
+.cs-tag{font:600 .76rem var(--sans);color:var(--muted);border:1px solid var(--rule2);border-radius:999px;padding:1px 9px}
+.cs-miss{color:var(--err);border-color:var(--err)}
+.cs .cs-idea{margin-top:8px;font:400 1.08rem/1.5 var(--serif)}
+.cs-lab{display:block;font:700 .72rem var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+.cs-spot{display:flex;gap:10px;margin:12px 0 16px;font-size:.86rem}
+.cs-spot>.cs-lab{flex:none;color:var(--accent);padding-top:3px}
+.cs-spot ul{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0;min-width:0}
+.cs-spot li{margin:0;background:var(--accent-soft);border-radius:6px;padding:2px 8px}
+.cs-spot li code{background:transparent;padding:0}
+.cs-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.cs-grid>div{min-width:0}
+@media (min-width:1280px){.cs-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+
+.cs pre.cs-code{margin:0;padding:10px 12px;background:var(--code);color:var(--codeink);border:1px solid var(--rule);border-radius:10px;overflow-x:auto;max-width:100%;font:400 .8rem/1.6 var(--mono);white-space:pre;tab-size:4}
+.cs pre.cs-code code{background:none;padding:0;font-size:inherit;white-space:pre}
+.cs .c-com{color:var(--muted);font-style:italic}
+.cs .c-str{color:var(--res)}
+.cs .c-dec{color:var(--req);font-weight:600}
+.cs .c-kw{font-weight:700}
+.cs-key{margin:10px 0 0;font-size:.86rem}
+.cs-key>div{display:grid;grid-template-columns:minmax(64px,max-content) minmax(0,1fr);gap:10px;padding:3px 2px;border-bottom:1px dotted var(--rule)}
+.cs-key dt{margin:0;font-weight:600}
+.cs-key dd{margin:0;color:var(--ink2)}
+
+.cs-ex .cs-code{border-radius:10px 10px 0 0}
+.cs-file{display:block;font:600 .74rem var(--mono);color:var(--muted);margin:6px 0 3px}
+.cs-ex .cs-scroll{margin-bottom:6px}
+.cs table.cs-data td{font-family:var(--mono);font-size:.8rem;padding:3px 8px}
+.cs-ans>span{white-space:pre-line}
+.cs-formula{background:var(--wait-soft);border-radius:10px;padding:4px 12px}
+.cs-tex{overflow-x:auto;overflow-y:hidden}
+.cs-formula+.cs-code{margin-top:8px}
+.cs .cs-tex .katex-display{margin:10px 0}
+.cs .cs-tex .katex{font-size:1.02em}
+.cs .cs-steps{border:1px solid var(--rule);border-top:0}
+.cs-steps td:first-child{width:52%}
+/* long statements: the call takes the full width and its result sits underneath */
+.cs .cs-stack,.cs .cs-stack tbody,.cs .cs-stack tr,.cs .cs-stack td{display:block;width:auto}
+.cs .cs-stack thead{display:none}
+.cs .cs-stack tr{border-bottom:1px solid var(--rule);padding:4px 0}
+.cs .cs-steps.cs-stack td{border:0;width:auto;padding:2px 8px}
+.cs-steps td code{background:none;padding:0}
+.cs .cs-steps td{padding:5px 8px;vertical-align:middle}
+.cs-ans{display:block;width:100%;text-align:left;font:600 .8rem/1.5 var(--mono);color:var(--ink);background:var(--res-soft);border:0;border-left:3px solid var(--res);border-radius:5px;padding:4px 8px;cursor:default}
+.cs.hide-ans .cs-ans{cursor:pointer;min-height:32px}
+.cs.hide-ans .cs-ans:not(.shown)>span{filter:blur(6px);user-select:none}
+
+.cs .cs-cap{font:700 .82rem var(--sans);margin:14px 0 6px}
+.cs-scroll{overflow-x:auto;border:1px solid var(--rule);border-radius:10px}
+.cs-scroll tr:last-child td{border-bottom:0}
+
+.cs-fig{margin:14px 0 0}
+.cs-fig svg{display:block;width:100%;max-width:400px;height:auto;margin:0 auto;font:12px var(--sans)}
+.cs-fig text{fill:var(--ink)}
+.cs-fig .s-mut{fill:var(--muted)}
+.cs-fig .s-fill{fill:var(--muted)}
+.cs-fig .s-line,.cs-fig .s-dash,.cs-fig .s-hotline,.cs-fig .s-okline{fill:none;stroke:var(--muted);stroke-width:1.4}
+.cs-fig .s-dash{stroke-dasharray:3 4}
+.cs-fig .s-hotline{stroke:var(--req);stroke-width:2}
+.cs-fig .s-okline{stroke:var(--res);stroke-width:2}
+.cs-fig .s-box{fill:var(--sunk);stroke:var(--rule2);stroke-width:1.4}
+.cs-fig .s-req{fill:var(--wait-soft);stroke:var(--wait);stroke-width:1.4}
+.cs-fig .s-ok{fill:var(--res-soft);stroke:var(--res);stroke-width:1.4}
+.cs-fig .s-bad{fill:var(--err-soft);stroke:var(--err);stroke-width:1.4}
+
+.cs-strips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:10px;margin-top:16px;font-size:.88rem}
+.cs-strips p{border-radius:8px;padding:9px 12px;border-left:4px solid}
+.cs-trick{background:var(--res-soft);border-color:var(--res)}
+.cs-trap{background:var(--err-soft);border-color:var(--err)}
+.cs-trick b{color:var(--res);margin-right:4px}
+.cs-trap b{color:var(--err);margin-right:4px}
+.cs-strips code{background:var(--card)}
+.cs-plain ul{margin:0;padding-left:1.2em}
+
+@media (max-width:640px){
+  .cs-card{padding:14px 12px;border-radius:12px}
+  .cs-head{padding:11px 12px;font-size:.98rem}
+  .cs-spot{flex-direction:column;gap:2px}
+  .cs th,.cs td{padding:7px 7px}
+  /* each lookup row stacks: wording, then rule, then the jump */
+  .cs .cs-lookup table,.cs .cs-lookup tbody,.cs .cs-lookup tr,.cs .cs-lookup td,.cs .cs-lookup th{display:block;width:auto}
+  .cs .cs-lookup thead,.cs .cs-lookup tr[hidden]{display:none}
+  .cs .cs-lookup tr{border-bottom:1px solid var(--rule2);padding:6px 0}
+  .cs .cs-lookup td{border:0;padding:1px 9px;width:auto}
+  .cs .cs-lookup td:first-child{font-weight:600;width:auto}
+  .cs .cs-lookup tr.cs-group{padding:0;border:0}
+  .cs .cs-lookup .cs-group th{padding:7px 9px}
+  .cs pre.cs-code{font-size:.76rem}
+}
+@media (prefers-reduced-motion:reduce){.cs-card.flash{animation:none}}
+
+/* two columns on paper: the exam-eve sheet. Always ink on white, whatever the screen theme. */
+@media print{
+  @page{size:A4;margin:9mm}
+  :root,:root[data-theme="dark"],:root[data-theme="light"]{--paper:#fff;--card:#fff;--sunk:#f2f3f0;--ink:#111;--ink2:#222;--muted:#4b5260;--rule:#c9ccc6;--rule2:#a9ada5;
+    --accent:#0b5a56;--accent-soft:#e3f3f0;--accent-ink:#fff;--req:#9c3a18;--res:#0b5a56;--res-soft:#e9f5f3;--wait:#7a5100;--wait-soft:#fbf0d6;--err:#9e1f15;--err-soft:#fcebe9;--code:#f4f4f1;--codeink:#111;color-scheme:light}
+  html,body{background:#fff!important;color:#111}
+  body[data-page^="cheat"] *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body[data-page^="cheat"] footer,body[data-page^="cheat"] .skiplink,body[data-page^="cheat"] #main~*:not(script):not(style){display:none!important}
+  body[data-page^="cheat"] #main{margin:0;padding:0}
+  .cs .stabs,.cs .cs-intro,.cs .noprint,.cs .cs-jump{display:none!important}
+  .page.cs{max-width:none;font-size:8.5pt;line-height:1.35}
+  .cs h1{font-size:13pt;margin:0 0 4pt}
+  .cs h2{font-size:11pt}
+  .cs h3{font-size:9.5pt}
+  .cs-lookup{margin:0 0 8pt}
+  .cs table{font-size:7.5pt;line-height:1.25}
+  .cs th,.cs td{padding:1.5pt 4pt}
+  .cs thead th,.cs .cs-group th{font-size:7.5pt}
+  .cs-lookup td:last-child,.cs-lookup th:last-child{display:none}
+  .cs-topic{margin:6pt 0}
+  .cs-topic>h2{break-after:avoid}
+  .cs-head{padding:2pt 0 2pt 5pt;border-width:0 0 1.5pt 4pt;border-color:var(--ink) var(--ink) var(--ink) var(--tc);border-radius:0;font-size:11pt}
+  .cs-head::before{display:none}
+  .cs-topic>.cs-body{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6pt;align-items:start}
+  .cs-topic>.cs-body>.cs-plain,.cs-topic>.cs-body>.cs-open{grid-column:1/-1}
+  .cs-plain .cs-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+  .cs-topic>.cs-body>.cs-wide{grid-column:1/-1}
+  .cs-wide .cs-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+  .cs-card{break-inside:avoid;margin:0;padding:6pt;border-radius:6pt;border-color:var(--rule2)}
+  .cs .cs-idea{font-size:8.5pt;margin-top:2pt}
+  .cs-tag{font-size:6.5pt}
+  .cs-lab{font-size:6.5pt;margin-bottom:1pt}
+  .cs-spot{margin:3pt 0;font-size:7.5pt;flex-direction:row;gap:5pt}
+  .cs-spot ul{gap:1pt 6pt}
+  .cs-spot li{background:none;padding:0}
+  .cs-grid{grid-template-columns:minmax(0,1fr)!important;gap:4pt}
+  .cs pre.cs-code,.cs pre.cs-code code{white-space:pre-wrap;font-size:7pt;line-height:1.35}
+  .cs pre.cs-code{padding:3pt 5pt;border-radius:4pt}
+  .cs-key{font-size:7.5pt;margin-top:3pt}
+  .cs-key>div{padding:0}
+  .cs-ans,.cs.hide-ans .cs-ans{font-size:7pt;padding:0 4pt;min-height:0;line-height:1.35}
+  .cs.hide-ans .cs-ans:not(.shown)>span{filter:none}
+  .cs .cs-steps td{padding:.5pt 4pt}
+  .cs-steps thead{display:none}
+  .cs .cs-cap{font-size:7.5pt;margin:4pt 0 2pt}
+  .cs-scroll,.cs-tex{overflow:visible}
+  .cs-file{font-size:6.5pt;margin:2pt 0 1pt}
+  .cs table.cs-data td{font-size:7pt}
+  .cs-formula{padding:1pt 5pt;border-radius:4pt}
+  .cs .cs-tex .katex-display{margin:2pt 0}
+  .cs-fig{margin-top:4pt}
+  .cs-fig svg{max-width:165pt}
+  .cs-card,.cs-card:focus,.cs-card:focus-visible,.cs-card.flash{outline:none;animation:none;box-shadow:none}
+  .cs-scroll th,.cs-scroll td{padding-top:.5pt;padding-bottom:.5pt}
+  .cs-strips{grid-template-columns:1fr;gap:3pt;margin-top:4pt;font-size:7.5pt}
+  .cs-strips p{padding:2pt 5pt}
+}

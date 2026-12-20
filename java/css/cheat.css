@@ -1,0 +1,180 @@
+/* The cheatsheet page (#cheatsheet) only. Screen colours come from theme/tokens.css, so light and dark both follow. */
+.cs{font-family:var(--ui);font-size:.86rem;line-height:1.55}
+.cs h2{font-size:1.15rem;margin:0}
+.cs h3{font-size:1.05rem;margin:0}
+.cs p{margin:0}
+.cs .cs-intro{margin:0 0 4px}
+.cs-h{display:block;font:700 .66rem var(--ui);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+
+.cs-bar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.cs-btn{font:600 .76rem var(--ui);color:var(--ink);background:var(--card);border:1px solid var(--rule2);border-radius:var(--r);min-height:40px;padding:6px 12px}
+.cs-btn[aria-pressed=true]{background:var(--stack);border-color:var(--stack);color:var(--on-stack)}
+
+.cs-pills{position:sticky;top:var(--topbar);z-index:20;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;background:var(--paper);padding:8px 0;border-bottom:1px solid var(--rule);overscroll-behavior-x:contain}
+.cs-pills::-webkit-scrollbar{display:none}
+.cs-pills button{flex:none;font:600 .74rem var(--ui);color:var(--muted);background:var(--card);border:1px solid var(--rule2);border-radius:999px;min-height:36px;padding:4px 13px;white-space:nowrap}
+.cs-pills button.on{background:var(--stack);border-color:var(--stack);color:var(--on-stack)}
+.cs-lookup,.cs-topic,.cs-card{scroll-margin-top:calc(var(--topbar) + 58px)}
+html:has(.cs){scroll-padding-top:0}
+
+.cs-lookup{margin:22px 0 30px}
+.cs .cs-filter{width:100%;max-width:360px;margin:10px 0}
+.cs table{width:100%;min-width:0;font-size:.78rem}
+.cs th,.cs td{overflow-wrap:normal;word-break:normal;padding:7px 10px}
+.cs .cs-group th{background:var(--stack-soft);font-size:.76rem;color:var(--ink)}
+.cs-when{display:inline-block;font:700 .62rem var(--ui);letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:0 7px;white-space:nowrap}
+.cs-when.compile{background:var(--heap-soft);color:var(--heap)}
+.cs-when.run{background:var(--stack-soft);color:var(--stack)}
+.cs-jump{font:600 .74rem var(--ui);color:var(--stack);background:none;border:0;padding:4px 0;min-height:36px;white-space:nowrap}
+
+.cs-topic{margin:12px 0}
+.cs-head{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:700 1rem/1.3 var(--ui);color:var(--ink);background:var(--card);border:1px solid var(--rule2);border-left:3px solid var(--stack);border-radius:var(--r);padding:13px 14px}
+.cs-head::before{content:"\25B8";color:var(--muted)}
+.cs-head[aria-expanded=true]::before{content:"\25BE"}
+.cs-head span{flex:1}
+.cs-head small{font:500 .7rem var(--ui);color:var(--muted);text-align:right}
+.cs-body{display:none}
+.cs-topic.open>.cs-body{display:block}
+.cs .cs-open{margin:8px 2px 0;font-size:.74rem}
+.cs .cs-soon{color:var(--muted);margin-bottom:10px}
+.cs-plain ul{margin:0;padding-left:1.2em}
+
+.cs-card{background:var(--card);border:1px solid var(--rule2);border-radius:8px;padding:20px;margin:16px 0}
+.cs-card.flash{animation:cs-flash 1.4s ease-out}
+@keyframes cs-flash{0%,35%{border-color:var(--stack);box-shadow:0 0 0 3px var(--stack-soft)}100%{box-shadow:none}}
+.cs-card header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}
+.cs-marks{font:600 .68rem var(--ui);color:var(--muted);border:1px solid var(--rule2);border-radius:999px;padding:1px 9px;text-decoration:none}
+.cs .cs-idea{margin-top:8px;font:1rem/1.5 var(--read)}
+.cs-spot{margin:12px 0 14px}
+.cs-spot ul{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+.cs-spot li{background:var(--stack-soft);border-radius:var(--r);padding:2px 8px;font-size:.78rem}
+.cs-spot li .icode,.cs-key .icode{background:none;padding:0}
+.cs-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.cs-grid>div{min-width:0}
+/* wide: rule and pictures on the left, the programs down the right */
+@media screen and (min-width:1240px),print{
+  .cs-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+  .cs-rule{grid-area:1/1}
+  .cs-try{grid-area:1/2/span 2}
+  .cs-vis{grid-area:2/1}
+  .cs-grid{grid-template-rows:auto 1fr}
+}
+.cs .cb{margin:0}
+.cs .cb-n{display:none}
+.cs .cb-ln{padding:0 12px}
+.cs .cb-pre{font-size:.72rem;line-height:1.6}
+.cs-key{margin:10px 0 0;font-size:.78rem}
+.cs-key>div{display:flex;flex-wrap:wrap;gap:0 8px;padding:3px 0;border-bottom:1px dotted var(--rule)}
+.cs-key dt{margin:0;font-weight:700}
+.cs-key dd{margin:0;color:var(--muted);flex:1 1 12em;min-width:0}
+
+.cs-ex+.cs-ex{margin-top:14px}
+.cs-ans{display:block;width:100%;text-align:left;font:600 .78rem/1.5 var(--ui);color:var(--ink);background:var(--sunk);border:1px solid var(--rule2);border-top:0;border-radius:0 0 var(--r) var(--r);padding:8px 12px;cursor:default;position:relative}
+.cs-ans>span{display:block}
+.cs-v{font-weight:800}
+.cs-v.good{color:var(--ok)}
+.cs-v.bad{color:var(--err)}
+.cs-lab{font-size:.64rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.cs-out{font:500 .74rem/1.6 var(--mono);white-space:pre;overflow-x:auto}
+.cs-err{color:var(--err);overflow-wrap:anywhere}
+.cs-note{font-weight:400;color:var(--muted);margin-top:4px}
+.cs.hide-ans .cs-ans:not(.shown){cursor:pointer}
+.cs.hide-ans .cs-ans:not(.shown)>*{filter:blur(6px);user-select:none}
+.cs.hide-ans .cs-ans:not(.shown)::after{content:"Tap to show";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--card);border:1px solid var(--rule2);border-radius:999px;padding:2px 12px;font:700 .72rem var(--ui);white-space:nowrap}
+
+.cs-fig,.cs-tbl{margin:16px 0 0}
+.cs-vis>:first-child{margin-top:0}
+.cs-fig svg{display:block;width:100%;max-width:400px;height:auto;margin:0 auto;font:12px var(--ui)}
+.cs-fig text{fill:var(--ink)}
+.cs-fig .s-mut{fill:var(--muted)}
+.cs-fig .s-b{font-weight:700}
+.cs-fig .s-code{font-family:var(--mono);font-size:11px}
+.cs-fig .s-line{fill:none;stroke:var(--muted);stroke-width:1.4}
+.cs-fig .s-fill{fill:var(--muted)}
+.cs-fig .s-dash{stroke-dasharray:4 3}
+.cs-fig .s-box{fill:var(--heap-soft);stroke:var(--heap);stroke-width:1.2}
+.cs-fig .s-hot{fill:var(--stack-soft);stroke:var(--stack);stroke-width:1.4}
+.cs-fig .s-ok{fill:var(--ok-soft);stroke:var(--ok);stroke-width:1.2}
+.cs-fig .s-err{fill:var(--err-soft);stroke:var(--err);stroke-width:1.2}
+.cs-tbl figcaption{font:700 .76rem var(--ui);margin:0 0 4px}
+.cs-scroll{overflow-x:auto;max-width:100%}
+.cs-scroll .icode{overflow-wrap:normal}
+
+.cs .cs-unseen{margin-top:14px;border:1px dashed var(--rule2);border-radius:var(--r);padding:8px 12px;font-size:.78rem}
+.cs-unseen b{display:block;font-size:.62rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.cs-strips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px;margin-top:16px;font-size:.8rem}
+.cs-trick,.cs-trap{border-radius:var(--r);padding:9px 12px;border-left:4px solid}
+.cs-trick{background:var(--ok-soft);border-color:var(--ok)}
+.cs-trap{background:var(--err-soft);border-color:var(--err)}
+.cs-strips b{display:block;font-size:.66rem;letter-spacing:.07em;text-transform:uppercase}
+.cs-trick b{color:var(--ok)}
+.cs-trap b{color:var(--err)}
+.cs-strips .icode{background:var(--card)}
+
+@media screen and (max-width:640px){
+  .cs-card{padding:14px 11px}
+  .cs-head{padding:11px 10px;font-size:.92rem}
+  .cs th,.cs td{padding:6px}
+  .cs table{font-size:.74rem}
+  .cs-scroll .icode{white-space:normal}
+  /* the lookup becomes a list: question, rule, button */
+  .cs-lookup table,.cs-lookup tbody,.cs-lookup tr,.cs-lookup td,.cs-lookup th{display:block}
+  .cs-lookup thead{display:none}
+  .cs-lookup tr{border:1px solid var(--rule2);border-top:0;background:var(--card)}
+  .cs-lookup td,.cs-lookup th{border:0;background:none}
+  .cs-lookup .cs-group th{background:var(--stack-soft)}
+  .cs-lookup .cs-q{font-weight:700;padding-bottom:0}
+  .cs-lookup .cs-go{padding-top:0;padding-bottom:0;text-align:right}
+}
+@media (prefers-reduced-motion:reduce){.cs-card.flash{animation:none}}
+
+/* Paper: the exam-eve sheet. Each card in two columns and kept whole, every topic open, answers shown, light colours whatever the screen theme. */
+@media print{
+  html:has(.cs),html[data-theme="dark"]:has(.cs){
+    --paper:#fff;--card:#fff;--sunk:#f4f2f3;--ink:#161114;--muted:#4d434a;--stack:#6E1F46;--heap:#35566E;--ok:#2A6636;--err:#9A3A0A;--mark:#FBE0CB;
+    --on-stack:#fff;--stack-soft:#F6E9EF;--heap-soft:#E7EEF3;--ok-soft:#E8F2E9;--err-soft:#FBEDE4;--rule:#d9d1d6;--rule2:#bfb4bb;color-scheme:light}
+  html:has(.cs){font-size:13px}
+  html:has(.cs) body{background:#fff}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .cs-bar,.cs-pills,.cs-filter,.cs-jump,.cs-open,.cs-intro,.cs .stabs,.cs .cb-head,.cs-lookup th:nth-child(3),.cs-go{display:none!important}
+  .page.cs{max-width:none;padding:0;font-size:8.5pt;line-height:1.35}
+  .cs h1{font-size:14pt;margin:0 0 4pt}
+  .cs-lookup{margin:0 0 8pt}
+  .cs table{font-size:7.5pt;line-height:1.3}
+  .cs th,.cs td{padding:1.5pt 4pt}
+  .cs-topic{margin:6pt 0}
+  .cs-topic>h2{break-after:avoid}
+  .cs-head{padding:2pt 0;border:0;border-bottom:1.5pt solid var(--ink);border-radius:0;font-size:11pt}
+  .cs-head::before{display:none}
+  .cs-body{display:block!important;padding-top:6pt}
+  .cs-card{break-inside:avoid;margin:0 0 6pt;padding:6pt;border-radius:4pt}
+  .cs h3{font-size:9.5pt}
+  .cs .cs-idea{font-size:8.5pt;margin-top:2pt}
+  .cs-marks{font-size:6.5pt}
+  .cs-h{font-size:6.5pt;margin-bottom:1pt}
+  .cs-spot{margin:3pt 0}
+  .cs-spot ul{gap:0 8pt}
+  .cs-spot li{background:none;padding:0;font-size:7.5pt}
+  .cs-grid{gap:6pt}
+  .cs-plain .cs-grid{grid-template-rows:auto}
+  .cs .cb-pre{padding:2pt 0;font-size:7pt;line-height:1.35;overflow:visible}
+  .cs .cb-pre code{min-width:0}
+  .cs .cb-ln{padding:0 5pt}
+  .cs .cb-t{white-space:pre-wrap;overflow-wrap:anywhere}
+  .cs-key{font-size:7.5pt;margin-top:2pt}
+  .cs-key>div{padding:0}
+  .cs-ex+.cs-ex{margin-top:4pt}
+  .cs-ans{font-size:7.5pt;padding:2pt 5pt}
+  .cs-out{font-size:7pt;line-height:1.3;white-space:pre-wrap}
+  .cs.hide-ans .cs-ans:not(.shown)>*{filter:none}
+  .cs.hide-ans .cs-ans:not(.shown)::after{content:none}
+  .cs-fig,.cs-tbl{margin-top:4pt}
+  .cs-fig svg{max-width:190pt}
+  .cs-tbl figcaption{font-size:7.5pt;margin:0}
+  .cs-scroll{overflow:visible}
+  .cs-scroll .icode{white-space:normal}
+  .cs .tag,.cs .icode{background:none;padding:0}
+  .cs .cs-unseen{margin-top:4pt;padding:2pt 5pt;font-size:7.5pt}
+  .cs-strips{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6pt;margin-top:4pt;font-size:7.5pt}
+  .cs-trick,.cs-trap{padding:2pt 5pt}
+}

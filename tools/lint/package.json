@@ -1,0 +1,8 @@
+{
+  "name": "nerdhub-lint",
+  "private": true,
+  "description": "Pinned linter for tools/test-quick.sh and CI. Run once: npm ci --prefix tools/lint",
+  "devDependencies": {
+    "oxlint": "1.97.0"
+  }
+}

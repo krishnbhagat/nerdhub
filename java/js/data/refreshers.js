@@ -1,0 +1,40 @@
+/* Short refreshers [{id, title, summary, blocks[], quiz?, upgradesTo?}]. All text is [ADDED]; the programs are compiled
+ * and run by tests/assertions_java_core.py. */
+APP.registerRefreshers([
+{id:"r-run",title:"How javac and java differ",summary:"Compile first, run second, and never mix the two kinds of failure.",
+ blocks:[
+  {t:"p",text:"**`javac`** reads your source files and checks them. If it accepts them, it writes **bytecode** into `.class` files. **`java`** starts the Java Virtual Machine, which runs that bytecode."},
+  {t:"table",title:"Two kinds of failure",head:["Name","Found by","Output before it?"],rows:[["compilation error","`javac`","none: the program never starts"],["runtime exception","`java`, while running","everything printed so far stays"]]},
+  {t:"code",lang:"java",title:"Compiles, then fails",src:"public class Main {\n    public static void main(String[] args) {\n        System.out.println(\"ready\");\n        int[] box = new int[1];\n        box[2] = 5;\n    }\n}",lines:[[3,"runs and prints `ready` [assert:Tjava_core-301]"],[5,"the index does not exist, so an `ArrayIndexOutOfBoundsException` is thrown here"]]}
+ ],
+ quiz:[{id:"r-run-q",type:"TF",concept:"loops",stem:"A program with a compilation error prints the lines that come before the bad line.",key:"False",diff:"easy",hints:["Does a class file exist?","Which tool failed?"],explain:"Nothing runs after a failed compile.",asserts:["Tjava_core-304"],tag:"[ADDED]"}]},
+{id:"r-class",title:"Classes, objects and fields",summary:"A class is the plan; new makes an object with its own fields.",
+ blocks:[
+  {t:"p",text:"A **class** describes what each object holds (**fields**) and can do (**methods**). `new` makes one object. A **constructor** runs at that moment to fill the fields. Inside a method, `this` means the object the method was called on."},
+  {t:"code",lang:"java",title:"Two objects, two sets of fields",src:"class Kettle {\n    int litres;\n    Kettle(int litres) { this.litres = litres; }\n    void fill() { litres++; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Kettle a = new Kettle(1);\n        Kettle b = new Kettle(1);\n        a.fill();\n        System.out.println(a.litres + \" \" + b.litres);\n    }\n}",lines:[[3,"`this.litres` is the field; the plain `litres` is the parameter"],[10,"changes only the object that `a` reaches"],[11,"prints `2 1` [assert:Tjava_core-302]"]]},
+  {t:"table",title:"Words you will meet",head:["Word","Meaning"],rows:[["`static`","belongs to the class, not to one object"],["`extends`","this class builds on a parent class"],["`implements`","this class provides an interface's methods"],["`var`","the compiler infers the variable's type from the right side"]]}
+ ],
+ quiz:[{id:"r-class-q",type:"NUM",concept:"array-refs",stem:"How many objects does `Kettle a = new Kettle(1); Kettle b = a;` create?",key:1,diff:"easy",hints:["Count the uses of `new`.","Assignment copies a reference."],explain:"One `new`, so one object.",tag:"[ADDED]"}]},
+{id:"r-var",title:"var: the compiler writes the type",summary:"var asks javac to take the static type from the value on the right.",
+ blocks:[
+  {t:"p",text:"In a local variable declaration, **`var`** means: take the type from the value on the right. The variable still has one fixed **static type**, chosen when `javac` reads that line. `var` works only for local variables that get a value at once."},
+  {t:"code",lang:"java",title:"One type, fixed at the first line",src:"import java.util.ArrayList;\npublic class Main {\n    public static void main(String[] args) {\n        var names = new ArrayList<String>();\n        names.add(\"Ira\");\n        var first = names.get(0);\n        System.out.println(first.length());\n    }\n}",lines:[[4,"the static type of `names` is `ArrayList<String>`"],[6,"`first` is a `String`"],[7,"prints `3` [assert:Tjava_core-305]"]]},
+  {t:"co",kind:"breaks",title:"When this breaks",text:"`var x = 5;` followed by `x = \"five\";` does not compile: `x` is an `int` for good. [assert:Tjava_core-306]"}
+ ],
+ quiz:[{id:"r-var-q",type:"TF",concept:"loops",stem:"`var total = 10;` The next line `total = 2.5;` compiles.",key:"False",diff:"easy",hints:["Which type does `10` have?","Can a variable change its static type?"],explain:"`total` is an `int`, and a `double` does not fit without a cast.",asserts:["Tjava_core-307"],tag:"[ADDED]"}]},
+{id:"r-references",title:"References: arrows to objects",summary:"A variable of a class type holds an arrow, not the object.",upgradesTo:"java-core",
+ blocks:[
+  {t:"p",text:"A variable of a class or array type holds a **reference**: an arrow to an object on the **heap**. Assigning one such variable to another copies the arrow. Only `new` (or code that calls it) makes an object."},
+  {t:"code",lang:"java",title:"One list, two names",src:"public class Main {\n    public static void main(String[] args) {\n        StringBuilder first = new StringBuilder(\"ab\");\n        StringBuilder second = first;\n        second.append(\"c\");\n        System.out.println(first);\n        second = null;\n        System.out.println(first);\n    }\n}",lines:[[4,"copies the arrow: still one object"],[6,"prints `abc` [assert:Tjava_core-303]"],[7,"removes one arrow; the object and `first` are unaffected"]]}
+ ],
+ quiz:[{id:"r-ref-q",type:"TF",concept:"array-refs",stem:"Setting one of two variables to `null` destroys the object the other one reaches.",key:"False",diff:"easy",hints:["What does `null` change?","The other arrow remains."],explain:"Only that one arrow is removed.",tag:"[ADDED]"}]},
+{id:"r-lambda",title:"Lambdas: a function you hand over",summary:"A short unnamed method body that fills an interface with one method.",upgradesTo:"streams-lambdas",
+ blocks:[
+  {t:"p",text:"Some methods ask you for **a piece of behaviour**, for example how to combine two numbers. A **lambda** writes that behaviour on the spot: parameters, an arrow, then a body. `(a, b) -> a + b` takes two values and gives their sum."},
+  {t:"p",text:"A lambda needs a target: an interface with exactly **one** abstract method, called a **functional interface**. The lambda becomes the body of that method. It runs only when the method is called, not when the lambda is written."},
+  {t:"table",title:"Ways to write the same idea",head:["Form","Meaning"],rows:[["`(a, b) -> a + b`","the value after the arrow is returned"],["`(a, b) -> { return a + b; }`","a block body needs `return`"],["`x -> x * 2`","one parameter needs no brackets"],["`Integer::sum`","a **method reference**: use that existing method as the body"]]},
+  {t:"code",lang:"java",title:"Three bodies, one shape",src:"import java.util.function.BinaryOperator;\npublic class Main {\n    public static void main(String[] args) {\n        BinaryOperator<Integer> add = (a, b) -> a + b;\n        BinaryOperator<Integer> larger = Math::max;\n        BinaryOperator<Integer> newest = (before, now) -> {\n            System.out.println(\"asked\");\n            return now;\n        };\n        System.out.println(add.apply(8, 5));\n        System.out.println(larger.apply(8, 5));\n        System.out.println(newest.apply(8, 5));\n    }\n}",lines:[[1,"`BinaryOperator<T>` is a library interface whose one method `apply` takes two `T` values and returns a `T`"],[4,"stores the behaviour; nothing is added yet"],[10,"runs it and prints `13` [assert:Tcollections-301]"],[11,"prints `8` [assert:Tcollections-301]"],[12,"prints `asked`, then `5`: the body runs at the call [assert:Tcollections-301]"]]},
+  {t:"co",kind:"breaks",title:"When this breaks",text:"A lambda cannot stand where a plain value is wanted. `int n = (a, b) -> a + b;` does not compile, because `int` is not a functional interface."}
+ ],
+ quiz:[{id:"r-lambda-q",type:"NUM",concept:"map-merge",stem:"`BinaryOperator<Integer> f = (p, q) -> q - p;` What does `f.apply(3, 10)` return?",key:7,diff:"easy",hints:["Which parameter receives 3?","The body subtracts `p` from `q`."],explain:"`10 - 3` is 7.",asserts:["Tcollections-302"],tag:"[ADDED]"}]}
+]);

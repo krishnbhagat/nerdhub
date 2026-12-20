@@ -1,0 +1,33 @@
+/* Three real Quiz 2 past questions. Stems and options are filled in verbatim from the bank by build_fixture.py. */
+APP.registerPack("q2","fixture",{
+ pyqs:[
+ {id:"640653586828",paper:"x",date:"x",qno:0,marks:0,type:"MCQ",concept:"downcast-iface",sub:"fx-casting",sec:"fx-refs",seconds:90,tag:"[DERIVED]",
+  stem:__STEM_640653586828__,options:__OPTIONS_640653586828__,key:"B",
+  sol:{asked:"The line that makes the loop print both devices.",given:"An `Object[]` holding a `Phone` and a `Laptop`, both `Computable`.",clues:["`Object[] cArr`","both classes implement `Computable`"],
+   idea:"The written type of each element is `Object`, so a cast must name a type that both objects really have.",method:"Write the static type beside the variable, then cast to the shared interface.",
+   steps:["`cArr[i]` has the static type `Object`.","`Object` has no `compute()`, so a cast is needed.","Both objects are `Computable`, so that cast succeeds for both."],
+   optionNotes:{A:{why:"`Object` declares no `compute()`.",cause:"Looking at the object instead of the written type.",outcome:"COMPILE_ERROR"},B:{why:"Both objects are `Computable`, so both lines print.",outcome:"RUN_OK"},C:{why:"The first element prints, then the `Laptop` cannot be cast to `Phone`.",cause:"Casting to one concrete class.",outcome:"RUN_THROWS"},D:{why:"The first element is a `Phone`, so the cast fails before anything prints.",cause:"Casting to one concrete class.",outcome:"RUN_THROWS"}},
+   other:"one practical method",verify:"One program per choice, compiled and run: only the interface cast prints both lines.",asserts:["Tfixture-30"],
+   trap:"A cast that works for the first element only.",rule:"Cast to the type every element shares.",
+   transfer:{type:"MCQ",twist:"REVERSE",diff:"medium",stem:"The same program must print `Phone compute` and **then** fail with `ClassCastException`. Which line does that?",options:["`((Computable)cArr[i]).compute();`","`((Phone)cArr[i]).compute();`","`cArr[i].compute();`","`((Laptop)cArr[i]).compute();`"],key:"B",hints:["The first object must pass the cast.","The second object must fail it."],explain:"The `Phone` cast succeeds once and then meets a `Laptop`.",optionNotes:{A:{why:"Prints both lines and ends normally.",cause:"Missing the failure asked for.",outcome:"RUN_OK"},B:{why:"One line, then the failure.",outcome:"RUN_THROWS"},C:{why:"Never compiles.",cause:"Mixing the two failures.",outcome:"COMPILE_ERROR"},D:{why:"Fails before the first line.",cause:"Wrong order of elements.",outcome:"RUN_THROWS"}},asserts:["Tfixture-31"]}}},
+ {id:"640653586833",paper:"x",date:"x",qno:0,marks:0,type:"MSQ",concept:"filter-vs-map",sub:"fx-pipelines",sec:"fx-pipes",seconds:150,tag:"[DERIVED]",
+  stem:__STEM_640653586833__,options:__OPTIONS_640653586833__,key:["B","C"],
+  sol:{asked:"Every block that prints the teachers with experience from 2 to 4.",given:"A list of five `Teacher` objects.",clues:["both inclusive","`map` next to `filter`"],
+   idea:"Only `filter` keeps `Teacher` elements; `map` turns them into booleans.",method:"Write the element type after each step.",
+   steps:["After `filter`, the stream still carries `Teacher` objects.","After `map` with a comparison, it carries `Boolean` values.","A `Boolean` has no `name`, so reading `t.name` after such a `map` does not compile.","The one combined `filter` and the two chained `filter` calls both keep 3.5, 2.6 and 3.4."],
+   optionNotes:{A:{why:"The stream holds booleans when `t.name` is read.",cause:"Using `map` as a test.",outcome:"COMPILE_ERROR"},B:{why:"Keeps the three teachers in range.",outcome:"RUN_OK"},C:{why:"Two tests in a row keep the same three teachers.",outcome:"RUN_OK"},D:{why:"The second step turns teachers into booleans.",cause:"Using `map` as a second test.",outcome:"COMPILE_ERROR"}},
+   other:"one practical method",verify:"One program per choice, compiled and run.",asserts:["Tfixture-32"],
+   trap:"A `map` that looks like a test.",rule:"Reading a field after a boolean `map` cannot compile.",
+   transfer:{type:"NUM",twist:"BOUNDARY",diff:"medium",stem:"Five teachers have experience 1.0, 1.9, 4.1, 4.5 and 5.0. A stream keeps those from 2 to 4, both inclusive. How many names print?",key:0,hints:["Test each value against both ends.","Check 1.9 and 4.1 closely."],explain:"No value lies in the range, so the stream ends empty and nothing prints.",asserts:["Tfixture-33"]}}},
+ {id:"6406531338637",paper:"x",date:"x",qno:0,marks:0,type:"MCQ",concept:"name-clash",sub:"fx-signatures",sec:"fx-signatures",seconds:120,tag:"[DERIVED]",
+  stem:__STEM_6406531338637__,options:__OPTIONS_6406531338637__,key:"C",
+  sol:{asked:"Whether the class compiles, and if not, which line is rejected.",given:"Three generic methods named `printDetails`.",clues:["two headers with `extends Number`","one unbounded header"],
+   idea:"Erase each header to its first bound and compare.",method:"Replace each type parameter by its bound, then look for equal signatures.",
+   steps:["The method on `LINE 1` erases to `printDetails(Number)`.","The method on `LINE 2` erases to `printDetails(Number)` as well.","The method on `LINE 3` erases to `printDetails(Object)`, which is different.","`javac` rejects the second declaration of the pair."],
+   optionNotes:{A:{why:"`LINE 3` has a different erasure.",cause:"Ignoring the bound.",outcome:"COMPILE_ERROR"},B:{why:"The headers on these two lines erase differently.",cause:"Ignoring the bound.",outcome:"COMPILE_ERROR"},C:{why:"Only the repeated `Number` signature is reported.",outcome:"COMPILE_ERROR"},D:{why:"Nothing runs because the class does not compile.",cause:"Keeping type-parameter names apart.",outcome:"COMPILE_ERROR"}},
+   other:"one practical method",verify:"Compiled: `javac` reports one error, on the line marked `LINE 2`.",asserts:["Tfixture-34"],
+   trap:"Thinking `T` and `U` make two methods.",rule:"Letters vanish; bounds remain.",
+   transfer:{type:"SA",twist:"FLIP",diff:"hard",stem:"The header on `LINE 2` becomes `<U extends Integer>`; everything else stays. Type the three printed lines.",key:"Double Number: 42.0\nNumber: 10.5\nValue: Java",hints:["The two bounded headers now differ after erasure.","For `7`, the most specific method wins."],explain:"`7` picks the `Integer` method, `3.5` the `Number` method and `\"Java\"` the unbounded one.",asserts:["Tfixture-35"]}}}
+ ],
+ patterns:[{name:"Cast before a call",count:1,cue:"an `Object[]` in a loop",firstMove:"write the static type"},{name:"filter or map",count:1,cue:"a pipeline that reads a field",firstMove:"track the element type"},{name:"Erasure clash",count:1,cue:"several generic headers",firstMove:"erase each header"}]
+});

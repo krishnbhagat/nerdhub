@@ -1,0 +1,14 @@
+.DS_Store
+node_modules/
+tools/lint/node_modules/
+tools/rules-test/node_modules/
+tools/rules-test/*-debug.log
+dist/
+public/
+tools/packs-tmp/
+**/.venv/
+**/__pycache__/
+*.pyc
+.env
+.env.*
+*.log

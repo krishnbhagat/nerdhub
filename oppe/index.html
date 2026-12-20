@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PDSA OPPE · NerdHub</title>
+    <meta
+      name="description"
+      content="Practise PDSA in Python with 15 expected sets, coding drills, visual dry runs and timed mocks."
+    />
+    <link rel="canonical" href="https://nerdhub.tech/oppe/" />
+    <link rel="icon" href="/assets/favicon.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="preload" href="bank.json" as="fetch" crossorigin />
+    <script type="module" src="app.js"></script>
+    <script defer src="/shared/writing.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap row">
+        <a href="../" class="brand"><span aria-hidden="true">&lt;/&gt;</span> nerdhub</a>
+        <span class="crumb">/</span><a href="../#oppe">OPPE</a>
+        <span class="crumb">/</span><a href="#home"><b>PDSA</b></a>
+        <button id="theme" aria-label="Change colour theme"></button>
+      </div>
+    </header>
+    <div id="warning" role="alert"></div>
+    <main class="wrap" id="app" tabindex="-1">Loading exercises…</main>
+    <noscript>Enable JavaScript to use the Python workspace.</noscript>
+  </body>
+</html>

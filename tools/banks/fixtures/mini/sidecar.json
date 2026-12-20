@@ -1,0 +1,9 @@
+[
+  { "id": "1001", "paper_date": "2026-05-06", "paper_label": "06 May 2026", "date_status": "given", "source_pdf": "p1.pdf", "answer": ["3.0"], "answer_indices": [], "answer_letters": [], "options_count": null, "key_source": "accepted_answer", "status": "given" },
+  { "id": "1002", "paper_date": "2026-05-06", "paper_label": "06 May 2026", "date_status": "given", "source_pdf": "p1.pdf", "answer": ["Two with x^2"], "answer_indices": [1], "answer_letters": ["B"], "options_count": 3, "key_source": "option_band", "status": "given" },
+  { "id": "2000", "paper_date": "2026-09-13", "paper_label": "13 Sep 2026", "date_status": "given", "source_pdf": "p2.pdf", "answer": [], "answer_indices": [], "answer_letters": [], "options_count": null, "key_source": null, "status": "MISSING" },
+  { "id": "2001", "paper_date": "2026-09-13", "paper_label": "13 Sep 2026", "date_status": "given", "source_pdf": "p2.pdf", "answer": ["Alpha", "Gamma"], "answer_indices": [0, 2], "answer_letters": ["A", "C"], "options_count": 4, "key_source": "option_band", "status": "given" },
+  { "id": "2002", "paper_date": "2026-09-13", "paper_label": "13 Sep 2026", "date_status": "given", "source_pdf": "p2.pdf", "answer": ["4", "4.0"], "answer_indices": [], "answer_letters": [], "options_count": null, "key_source": "accepted_answer", "status": "given" },
+  { "id": "9001", "paper_date": "2026-09-13", "paper_label": "13 Sep 2026", "date_status": "given", "source_pdf": "p2.pdf", "answer": ["YES"], "answer_indices": [0], "answer_letters": ["A"], "options_count": 2, "key_source": "option_band", "status": "given" },
+  { "id": "3001", "paper_date": "2022-08", "paper_label": "Aug 2022", "date_status": "day-missing", "source_pdf": "old.pdf", "answer": ["Yes"], "answer_indices": [0], "answer_letters": ["A"], "options_count": 2, "key_source": "option_band", "status": "given" }
+]

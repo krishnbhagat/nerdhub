@@ -1,0 +1,202 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Signed in with any Google account whose email Google has verified.
+    function student() {
+      return request.auth != null
+        && request.auth.token.email_verified == true;
+    }
+    // The site owner can read everyone's progress (to improve the sites). Nobody else can.
+    function owner() {
+      return student() && request.auth.token.email == 'krishnbhagat01@gmail.com';
+    }
+    // updatedAt is Date.now() on every site; epoch (MLT) is Date.now() or 0
+    function validDoc(extraKeys) {
+      let d = request.resource.data;
+      return d.keys().hasAll(['state', 'updatedAt', 'email'])
+        && d.keys().hasOnly(['state', 'updatedAt', 'email'].concat(extraKeys))
+        && d.state is string && d.state.size() < 900000
+        && d.updatedAt is number
+        && (!('epoch' in d) || d.epoch is number)
+        && d.email == request.auth.token.email;
+    }
+
+    // MLT site
+    match /users/{uid} {
+      allow read: if student() && request.auth.uid == uid;
+      allow read: if owner();
+      allow create, update: if student() && request.auth.uid == uid && validDoc(['epoch']);
+      allow delete: if student() && request.auth.uid == uid;
+    }
+
+    // PDSA site
+    match /pdsa/{uid} {
+      allow read: if student() && request.auth.uid == uid;
+      allow read: if owner();
+      allow create, update: if student() && request.auth.uid == uid && validDoc([]);
+      allow delete: if student() && request.auth.uid == uid;
+    }
+
+    // MAD 1 site
+    match /mad1/{uid} {
+      allow read: if student() && request.auth.uid == uid;
+      allow read: if owner();
+      allow create, update: if student() && request.auth.uid == uid && validDoc([]);
+      allow delete: if student() && request.auth.uid == uid;
+    }
+
+    // MLF site
+    match /mlf/{uid} {
+      allow read: if student() && request.auth.uid == uid;
+      allow read: if owner();
+      allow create, update: if student() && request.auth.uid == uid && validDoc([]);
+      allow delete: if student() && request.auth.uid == uid;
+    }
+
+    // Java site
+    match /java/{uid} {
+      allow read: if student() && request.auth.uid == uid;
+      allow read: if owner();
+      allow create, update: if student() && request.auth.uid == uid && validDoc([]);
+      allow delete: if student() && request.auth.uid == uid;
+    }
+
+    // Bug and typo reports from the Report buttons on all five sites. A signed-in student can only add one;
+    // only the owner can read or remove them. No name or email is stored in a report.
+    function validReport(d) {
+      return d.keys().hasAll(['subject', 'itemId', 'route', 'timestamp', 'reason', 'note'])
+        && d.keys().hasOnly(['subject', 'itemId', 'route', 'timestamp', 'reason', 'note', 'engineVersion', 'rid'])
+        && d.subject in ['mlt', 'mlf', 'mad1', 'java', 'pdsa']
+        && d.reason in ['Wrong Answer', 'Typo / Wording', 'Math / Typo', 'Visualizer Glitch', 'Other']
+        && d.itemId is string && d.itemId.size() <= 200
+        && d.route is string && d.route.size() <= 300
+        && d.note is string && d.note.size() <= 1000
+        // text on Java and PDSA, milliseconds on MLT, MLF and MAD 1
+        && ((d.timestamp is string && d.timestamp.size() <= 40) || d.timestamp is int)
+        && (!('engineVersion' in d) || (d.engineVersion is string && d.engineVersion.size() <= 60))
+        && (!('rid' in d) || (d.rid is string && d.rid.size() <= 40));
+    }
+    // At most 20 reports per account per UTC day. Each report is written in one transaction with the account's
+    // counter (report_limits/{uid}), and the counter names that report, so one step of the counter never covers two
+    // reports. Reports over the limit wait on the device and go the next day. The counter stores no report content.
+    function dayKey() { return monthKey() + '-' + (request.time.day() < 10 ? '0' : '') + string(request.time.day()); }
+    function rl(u) { return /databases/$(database)/documents/report_limits/$(u); }
+    function counted(id) {
+      let before = exists(rl(request.auth.uid)) ? get(rl(request.auth.uid)).data : {'day': '', 'n': 0};
+      let after = getAfter(rl(request.auth.uid)).data;
+      return after.day == dayKey() && after.last == id
+        && after.n == (before.day == dayKey() ? before.n + 1 : 1) && after.n <= 20;
+    }
+    match /reports/{id} {
+      allow create: if student() && id.matches('[A-Za-z0-9_-]{8,40}') && validReport(request.resource.data) && counted(id);
+      allow read, delete: if owner();
+    }
+    match /report_limits/{uid} {
+      allow get: if student() && request.auth.uid == uid;
+      allow read: if owner();
+      // only together with a brand-new report it names; the report's own rule checks the numbers
+      allow create, update: if student() && request.auth.uid == uid
+        && request.resource.data.keys().hasAll(['day', 'n', 'last']) && request.resource.data.keys().hasOnly(['day', 'n', 'last'])
+        && request.resource.data.day is string && request.resource.data.n is int && request.resource.data.last is string
+        && existsAfter(/databases/$(database)/documents/reports/$(request.resource.data.last))
+        && !exists(/databases/$(database)/documents/reports/$(request.resource.data.last));
+    }
+
+    // ===== Founding Pass =====
+    // Student-to-student invites. Nothing here gates any content. No email, name or roll number is stored.
+    // Only verified IITM Google accounts can hold or earn passes. The subject list below must match
+    // SUBJECTS in nerdhub/shared/founding-pass.js (add a new subject in both places).
+    function iitm() {
+      return request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.email is string
+        && request.auth.token.email.lower().matches('[^@]+@(ds\\.|es\\.)?study\\.iitm\\.ac\\.in');
+    }
+    function subjects() { return ['mad1', 'mlt', 'mlf', 'pdsa', 'java']; }
+    // UTC calendar month, the same "YYYY-MM" the page writes
+    function monthKey() {
+      return string(request.time.year()) + '-' + (request.time.month() < 10 ? '0' : '') + string(request.time.month());
+    }
+    function codeOk(c) { return c is string && c.matches('[A-HJ-KM-NP-Z2-9]{8}'); }
+    function capped(n) { return n < 25 ? n + 1 : n; }   // +1 pass, never above 25 per account
+    function fu(u)  { return /databases/$(database)/documents/founding_users/$(u); }
+    function wc(u)  { return /databases/$(database)/documents/welcome_claims/$(u); }
+    function inv(c) { return /databases/$(database)/documents/invite_codes/$(c); }
+
+    match /founding_users/{uid} {
+      // own record only. Deploy this only after the page that never reads a referrer's record (increment(1))
+      // has been live for a week: older cached pages read the referrer here and their claims would fail.
+      allow get: if iitm() && request.auth.uid == uid;
+      allow read: if owner();          // the owner can list them for growth numbers
+      allow create: if iitm() && request.auth.uid == uid && newUser(uid);
+      allow update: if iitm() && request.auth.uid == uid && (allocate() || lateClaim(uid));
+      allow update: if iitm() && request.auth.uid != uid && referrerBump(uid);
+    }
+    function newUser(uid) {
+      let d = request.resource.data;
+      return d.keys().hasAll(['inviteCode', 'passesEarned', 'passesAllocated', 'subjectPasses', 'monthSubjects', 'allAccessPasses', 'welcomeClaimed', 'createdAt'])
+        && d.keys().hasOnly(['inviteCode', 'passesEarned', 'passesAllocated', 'subjectPasses', 'monthSubjects', 'allAccessPasses', 'welcomeClaimed', 'createdAt'])
+        && codeOk(d.inviteCode) && getAfter(inv(d.inviteCode)).data.ownerUid == uid
+        && d.passesAllocated == 0 && d.subjectPasses == {} && d.monthSubjects == {} && d.allAccessPasses == 0
+        && d.createdAt == request.time
+        && (d.welcomeClaimed == false ? (d.passesEarned == 0 && !existsAfter(wc(uid)))
+                                      : (d.passesEarned == 1 && existsAfter(wc(uid))));
+    }
+    // put one pass on one subject (own document only)
+    function allocate() {
+      let b = resource.data; let a = request.resource.data;
+      let s = a.get('lastAllocated', ''); let m = monthKey();
+      let seen = b.monthSubjects.get(m, {}); let fresh = !(s in seen);
+      return a.diff(b).affectedKeys().hasOnly(['subjectPasses', 'passesAllocated', 'monthSubjects', 'allAccessPasses', 'lastAllocated'])
+        && s in subjects()
+        && a.subjectPasses.diff(b.subjectPasses).affectedKeys().hasOnly([s])
+        && a.subjectPasses[s] == b.subjectPasses.get(s, 0) + 1
+        && a.passesAllocated == b.passesAllocated + 1 && a.passesAllocated <= b.passesEarned
+        && a.monthSubjects.diff(b.monthSubjects).affectedKeys().hasOnly([m])
+        && (fresh ? (a.monthSubjects[m][s] == true && a.monthSubjects[m].diff(seen).affectedKeys().hasOnly([s]))
+                  : a.monthSubjects[m] == seen)
+        && a.allAccessPasses == b.allAccessPasses + ((fresh && seen.keys().size() == 2) ? 1 : 0);
+    }
+    // an existing user claims an invite code later (one welcome claim per account, ever)
+    function lateClaim(uid) {
+      let b = resource.data; let a = request.resource.data;
+      return a.diff(b).affectedKeys().hasOnly(['welcomeClaimed', 'passesEarned'])
+        && b.welcomeClaimed == false && a.welcomeClaimed == true
+        && a.passesEarned == capped(b.passesEarned)
+        && !exists(wc(uid)) && existsAfter(wc(uid));
+    }
+    // the referrer's +1, written by the new user, only together with that user's own welcome claim
+    function referrerBump(uid) {
+      let b = resource.data; let a = request.resource.data;
+      return a.diff(b).affectedKeys().hasOnly(['passesEarned'])
+        && b.passesEarned < 25 && a.passesEarned == b.passesEarned + 1
+        && !exists(wc(request.auth.uid)) && existsAfter(wc(request.auth.uid))
+        && getAfter(wc(request.auth.uid)).data.referrerUid == uid;
+    }
+
+    match /invite_codes/{code} {
+      allow get: if iitm();            // no list
+      allow create: if iitm() && codeOk(code)
+        && request.resource.data.keys().hasOnly(['ownerUid']) && request.resource.data.ownerUid == request.auth.uid
+        && !exists(fu(request.auth.uid)) && getAfter(fu(request.auth.uid)).data.inviteCode == code;   // one code per account
+    }
+    match /welcome_claims/{uid} {
+      allow get: if iitm() && request.auth.uid == uid;
+      allow create: if iitm() && request.auth.uid == uid && validClaim(uid);
+    }
+    function validClaim(uid) {
+      let d = request.resource.data;
+      // v: 2 marks a claim from the page that uses increment(1); pages from before it send no v. Counting claims
+      // without v (Firebase console, welcome_claims) shows whether old pages still claim, before stage 2.
+      return d.keys().hasAll(['code', 'referrerUid', 'at']) && d.keys().hasOnly(['code', 'referrerUid', 'at', 'v'])
+        && (!('v' in d) || d.v == 2)
+        && codeOk(d.code) && d.at == request.time
+        && d.referrerUid == get(inv(d.code)).data.ownerUid && d.referrerUid != uid            // a real code, not your own
+        && (!exists(wc(d.referrerUid)) || get(wc(d.referrerUid)).data.referrerUid != uid)     // no A <-> B swap
+        && getAfter(fu(uid)).data.welcomeClaimed == true
+        && getAfter(fu(d.referrerUid)).data.passesEarned == capped(get(fu(d.referrerUid)).data.passesEarned);
+    }
+
+    match /{document=**} { allow read, write: if false; }
+  }
+}

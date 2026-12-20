@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engine v1 harness (Java data)</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../../../../java/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="../../../theme/surfaces.css">
+</head>
+<body>
+<!-- A test page, never deployed (tests/ is on the build deny list). It runs the v1 engine over the real Java data files, read only:
+     every data file below is the one the live site loads, fetched from the live site's folder. ?fixture=1 adds the engine fixture. -->
+<div id="nh-root"></div>
+<script src="../../../core/data.js"></script>
+<script>
+  window.APP = NHEngine.data.shared;
+  window.JAVA = "../../../../../java/";
+  (function () {
+    var fixture = /[?&]fixture=1/.test(location.search);
+    function s(u) { document.write('<script src="' + u + '"><\/script>'); }
+    ["js/data/manifest.js", "js/data/glossary.js", "js/data/refreshers.js", "js/counts.js"].forEach(function (f) { s(JAVA + f); });
+    if (fixture) { s(JAVA + "tests/fixture/fixture.js"); s(JAVA + "tests/fixture/counts.js"); }
+    s(JAVA + "vendor/katex/katex.min.js"); s(JAVA + "vendor/katex/auto-render.min.js");
+  }());
+</script>
+<script src="../../../boot.js"></script>
+<script>
+  /* Teacher mode: the live site's own slide file, switched on here only (the live manifest is not changed) */
+  APP.manifest.teacher = { file: "js/data/teacher.js", lang: "java" };
+  /* the same for its short video clips */
+  APP.manifest.videos = { file: "js/data/videos.js", global: "NERDHUB_VIDEOS" };
+  /* the topic map, drawn the way the live course map links them: an arrow points to the topic that builds on the other */
+  APP.manifest.conceptMap = {
+    wide: { w: 940, h: 500, at: { "packages-access": [340, 45], "oop-dispatch": [100, 165], "exceptions": [340, 190], "generics": [340, 320], "java-core": [100, 415], "cloning": [600, 100], "collections": [600, 415], "streams-lambdas": [850, 300] } },
+    tall: { w: 340, h: 650, at: { "oop-dispatch": [170, 45], "generics": [58, 180], "exceptions": [170, 200], "packages-access": [282, 180], "java-core": [170, 345], "cloning": [282, 345], "collections": [112, 490], "streams-lambdas": [228, 565] } },
+    nodes: { "oop-dispatch": ["OOP", "OOP dispatch"], "java-core": ["CORE", "Core Java"], "generics": ["GEN", "Generics"], "collections": ["COL", "Collections"], "streams-lambdas": ["STR", "Streams"], "exceptions": ["EXC", "Exceptions"], "cloning": ["CLN", "Cloning"], "packages-access": ["PKG", "Packages"] },
+    edges: [["oop-dispatch", "generics"], ["generics", "collections"], ["java-core", "collections"], ["collections", "streams-lambdas"], ["generics", "streams-lambdas"], ["oop-dispatch", "exceptions"], ["oop-dispatch", "cloning"], ["java-core", "cloning"], ["exceptions", "cloning"], ["oop-dispatch", "packages-access"]]
+  };
+  /* a made-up plug-in: the interface a subject uses to add a block type (core/plugins.js) */
+  var harnessPlugin = { id: "harness", blocks: { harnessNote: function (b) { return '<p class="nh-notice">' + NHEngine.render.esc(b.text) + "</p>"; } } };
+  /* bundled fonts through the theme contract: the subject's own font files, relative paths only (core/theme.js fontFaceCss) */
+  var F = JAVA + "vendor/fonts/";
+  var fonts = [
+    { family: "Figtree", src: F + "figtree-latin-wght-normal.woff2", weight: "300 900" },
+    { family: "Fira Mono", src: F + "fira-mono-latin-400-normal.woff2", weight: "400" }, { family: "Fira Mono", src: F + "fira-mono-latin-500-normal.woff2", weight: "500" }
+  ];
+  /* ?state=new|mid-term|exam-eve|many-mistakes|offline: a canned student, so every surface can be looked at in a state a real student reaches.
+     The clock starts at 2026-12-01 10:00 (local) and runs on; the exam date is set in memory only, from the state, when the state has one.
+     The answers go through the store's own answer(), so they are derived mistakes like any other. Nothing here is written to a data file. */
+  var STATES = { "new": { n: 0 }, "mid-term": { in: 12, n: 30, wrong: 0.4 }, "exam-eve": { in: 1, n: 90, wrong: 0.3 }, "many-mistakes": { in: 8, n: 70, wrong: 0.8 }, "offline": { in: 3, n: 40, wrong: 0.4 } };
+  var qs = {}; location.search.replace(/[?&]([a-z]+)=([^&]*)/g, function (_, k, v) { qs[k] = decodeURIComponent(v); });
+  var st = STATES[qs.state], base = new Date(2026, 11, 1, 10, 0, 0).getTime(), t0 = Date.now();
+  /* the clock keeps running across a reload in the same tab, so a saved mock's deadline means the same thing after it */
+  try { var t = +sessionStorage.getItem("nh-harness-t0"); if (t) t0 = t; else sessionStorage.setItem("nh-harness-t0", String(t0)); } catch (e) { /* no session storage: the clock starts again */ }
+  var clock = st ? function () { return base + (Date.now() - t0); } : undefined;
+  if (st && st.in !== undefined) {
+    var d = new Date(base + st.in * 86400000), pad = function (n) { return (n < 10 ? "0" : "") + n; };
+    APP.manifest.exams[APP.manifest.defaultExam].examDate = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  }
+  function seed(app) {
+    if (!st || !st.n) return Promise.resolve();
+    var exam = app.exam(), r = 7;
+    return app.ensureExam(exam).then(function () {
+      var list = app.pyqsFor(null, exam).filter(function (q) { return q.topic; });
+      for (var i = 0; i < st.n && i < list.length; i++) {
+        var q = list[(i * 7) % list.length]; r = (r * 1103515245 + 12345) % 2147483648;
+        var wrong = (r % 100) / 100 < st.wrong;
+        app.store.answer(q.uid, { ok: !wrong, conf: wrong && r % 3 === 0 ? "Sure" : "Guess", topic: q.topic, concept: q.concept, marks: q.marks, exam: exam, pyq: true });
+      }
+    });
+  }
+  NHEngine.start({ manifest: APP.manifest, siteBase: JAVA, plugins: [harnessPlugin], theme: { fonts: fonts }, now: clock })
+    .then(function (app) { window.app = app; return seed(app); })
+    .then(function () { document.documentElement.setAttribute("data-ready", "1"); })
+    .catch(function (e) { document.documentElement.setAttribute("data-error", String(e && e.message)); });
+</script>
+</body>
+</html>

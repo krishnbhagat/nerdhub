@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Core Java and the Runtime Memory Model notes · Java (IITM BS)</title>
+<meta name="description" content="IIT Madras BS Programming Concepts using Java Quiz 2 notes on Core Java and the Runtime Memory Model: 4 lessons with worked examples and traps. References,…">
+<link rel="canonical" href="https://nerdhub.tech/java/study/java-core-notes/">
+<meta property="og:type" content="article"><meta property="og:title" content="Core Java and the Runtime Memory Model notes · Java (IITM BS)"><meta property="og:description" content="IIT Madras BS Programming Concepts using Java Quiz 2 notes on Core Java and the Runtime Memory Model: 4 lessons with worked examples and traps. References,…"><meta property="og:url" content="https://nerdhub.tech/java/study/java-core-notes/">
+<meta property="og:image" content="https://nerdhub.tech/assets/og/nerdhub.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../study.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"Core Java and the Runtime Memory Model","description":"IIT Madras BS Programming Concepts using Java Quiz 2 notes on Core Java and the Runtime Memory Model: 4 lessons with worked examples and traps. References,…","url":"https://nerdhub.tech/java/study/java-core-notes/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson notes","about":"Programming Concepts using Java","educationalLevel":"Undergraduate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"nerdhub","item":"https://nerdhub.tech/"},{"@type":"ListItem","position":2,"name":"Java guide","item":"https://nerdhub.tech/java/study/"},{"@type":"ListItem","position":3,"name":"Core Java and the Runtime Memory Model notes","item":"https://nerdhub.tech/java/study/java-core-notes/"}]}]}</script>
+</head>
+<body>
+<header><nav aria-label="Breadcrumb"><a href="/">nerdhub</a> / <a href="/java/study/">Java guide</a> / Core Java and the Runtime Memory Model notes</nav><h1>Core Java and the Runtime Memory Model</h1></header>
+<main>
+<p>References, the call stack and what <code>==</code> compares.</p>
+<p class="meta">4 lessons · 3 past questions · 10 marks in the papers collected here</p>
+<p><a class="btn" href="../../#topic/java-core">Open the interactive lessons →</a></p>
+<p class="meta">Diagrams, animations, quizzes and checked solutions are on the interactive pages.</p>
+<h2>Contents</h2><ol><li><a href="#l1">Loops, step by step</a></li><li><a href="#l2">Arrays and references</a></li><li><a href="#l3">Activation records</a></li><li><a href="#l4">Same object or same value</a></li></ol>
+<section id="l1"><h2>1. Loops, step by step</h2><p><em>Some loops look before they leap, and one leaps first.</em></p><p>when a loop body runs, and how nested counters carry over</p><p>A ticket gate can check your ticket <strong>before</strong> you walk through, or let you through and check at the exit. With an invalid ticket the first gate lets nobody in; the second has already let you in once.</p>
+<p>A <code>while</code> loop is the first gate: test, then body. A <code>do</code>-<code>while</code> loop is the second: body, then test. A <code>for</code> loop is a <code>while</code> loop with the start value and the step written in its header. The gate picture stops at counting: the loop keeps whatever the body changed.</p>
+<p><strong>Why does it matter?</strong> When the condition is true at the start, both kinds behave alike. They differ exactly when it is false at the start, which is the case a question likes to set up in an inner loop.</p>
+<div class="ex"><h4>Worked example: A false start</h4><p><b>Problem.</b></p><p><code>n</code> starts at 5 and both loops test <code>n &lt; 5</code>. What prints?</p><pre><code>public class Main {
+    public static void main(String[] args) {
+        int n = 5;
+        while (n &lt; 5) {
+            System.out.println(&quot;while body &quot; + n);
+            n++;
+        }
+        do {
+            System.out.println(&quot;do body &quot; + n);
+            n++;
+        } while (n &lt; 5);
+        System.out.println(&quot;end &quot; + n);
+    }
+}</code></pre><p><b>What is asked.</b></p><p>All lines.</p><p><b>Idea.</b></p><p>Test before the first loop, run the body of the second before testing.</p><ol><li><code>while (n &lt; 5)</code>: 5 is not below 5, so the body is skipped.</li><li><code>do</code>: the body runs, printing <code>do body 5</code>, and <code>n</code> becomes 6.</li><li>The test <code>6 &lt; 5</code> is false, so the loop stops.</li><li>The last line prints <code>end 6</code>.</li></ol><p><b>Answer.</b></p><p><code>do body 5</code>, then <code>end 6</code></p><p><b>Common mistake.</b></p><p>Skipping the <code>do</code> body because the condition is already false.</p></div>
+<div class="co"><b>What if</b><p>The program prints <code>do body 5</code> and <code>end 6</code>.</p><ul><li><code>n</code> starts at 4. What prints?<br><b>It prints <code>while body 4</code>, <code>do body 5</code>, <code>end 6</code>..</b> The <code>while</code> runs once and leaves <code>n</code> at 5; the <code>do</code> body still runs once.</li><li><code>n</code> starts at 9. How many lines, and what is the last?<br><b>It prints <code>do body 9</code> and <code>end 10</code>..</b> The <code>do</code> body does not look at the condition first.</li></ul></div>
+<div class="ex"><h4>Worked example: A counter that remembers</h4><p><b>Problem.</b></p><p><code>k</code> is declared outside both loops. What prints on one line?</p><pre><code>public class Main {
+    public static void main(String[] args) {
+        int k = 0;
+        for (int row = 0; row &lt; 3; row++) {
+            while (k &lt; row * 2) {
+                System.out.print(k);
+                k++;
+            }
+            System.out.print(&quot;|&quot;);
+        }
+    }
+}</code></pre><p><b>What is asked.</b></p><p>The line.</p><p><b>Idea.</b></p><p>Keep one row per outer round and carry <code>k</code> forward.</p><ol><li><code>row = 0</code>: the inner test <code>0 &lt; 0</code> is false, so only <code>|</code> is printed.</li><li><code>row = 1</code>: <code>k</code> runs while below 2, printing <code>01</code>, then <code>|</code>.</li><li><code>row = 2</code>: <code>k</code> is already 2 and runs while below 4, printing <code>23</code>, then <code>|</code>.</li></ol><p><b>Answer.</b></p><p><code>|01|23|</code></p><p><b>Common mistake.</b></p><p>Restarting <code>k</code> at 0 in every outer round.</p></div>
+<h4>Where the counter lives</h4><p><b>Outside</b></p><pre><code>int k = 0;
+for (int r = 0; r &lt; 3; r++) {
+    while (k &lt; r) k++;
+}</code></pre><p><b>Inside</b></p><pre><code>for (int r = 0; r &lt; 3; r++) {
+    int k = 0;
+    while (k &lt; r) k++;
+}</code></pre><p><b>The difference.</b> The line that declares <code>k</code> has moved.</p><p>A variable declared inside a loop body is new in every round; one declared outside keeps its value.</p>
+<div class="co breaks"><b>When this breaks</b><p>&quot;A <code>for</code> loop body runs at least once&quot; is false. If the condition fails at the start, the body never runs and the step expression never runs either.</p></div>
+</section>
+<section id="l2"><h2>2. Arrays and references</h2><p><em>Methods get copies; sometimes the copy is an arrow.</em></p><p>what a method receives when you pass an array or a number</p><p>Give a friend a <strong>copy of your house key</strong>. If they paint the wall, your wall is painted. If they throw their key away and cut a key to another house, your key still opens your house.</p>
+<p>An array variable is such a key. Passing it to a method copies the key, not the house. The analogy stops at plain numbers: an <code>int</code> variable holds the number itself, so the method gets a separate number.</p>
+<p><strong>Why is there no way to move the caller's arrow?</strong> The parameter is a new variable inside the method's own memory. Assigning to it changes that variable only.</p>
+<div class="ex"><h4>Worked example: Write, then replace</h4><p><b>Problem.</b></p><p>What do the two print lines show?</p><pre><code>public class Main {
+    static void bump(int[] data) {
+        data[0] = data[0] + 10;
+    }
+    static void swapOut(int[] data) {
+        data = new int[] {99};
+        data[0]++;
+    }
+    public static void main(String[] args) {
+        int[] v = {1, 2};
+        bump(v);
+        System.out.println(v[0]);
+        swapOut(v);
+        System.out.println(v[0] + &quot; of &quot; + v.length);
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Two lines.</p><p><b>Idea.</b></p><p>Separate writes into the array from assignments to the parameter.</p><ol><li><code>bump</code> writes into the shared array, so <code>v[0]</code> becomes 11.</li><li><code>swapOut</code> assigns a new array to its parameter <code>data</code>.</li><li>The increment changes the new array only.</li><li><code>v</code> still refers to the first array: element 11, length 2.</li></ol><p><b>Answer.</b></p><p><code>11</code>, then <code>11 of 2</code></p><p><b>Common mistake.</b></p><p>Believing <code>swapOut</code> replaces <code>v</code>.</p></div>
+<h4>Passing an array to a method</h4><ol><li><code>v</code> holds a reference to one array object on the heap.</li><li>The call copies the reference into <code>data</code>. Now two names reach one array.</li><li>Writing through <code>data</code> changes the shared array, so the caller sees 11.</li><li>Assigning to <code>data</code> moves only that local arrow to a new array. <code>v</code> is not touched.</li><li>This write lands in the new array only.</li><li>The method's record is gone. <code>v</code> still reaches the first array, which holds 11 and 2.</li></ol>
+<div class="co"><b>What if</b><p>The program prints <code>11</code> and <code>11 of 2</code>.</p><ul><li><code>swapOut</code> returns the new array and <code>main</code> writes <code>v = swapOut(v);</code>. What is the second line?<br><b>It prints <code>100 of 1</code>..</b> Now the caller itself moves its arrow to the returned array.</li><li><code>main</code> calls <code>bump(v.clone());</code> instead of <code>bump(v);</code>. What prints?<br><b>It prints <code>1</code> and <code>1 of 2</code>..</b> <code>bump</code> writes into a separate copy.</li></ul></div>
+<div class="ex"><h4>Worked example: A number, an alias, a new arrow</h4><p><b>Problem.</b></p><p>What are the three values?</p><pre><code>public class Main {
+    static void raise(int x) {
+        x = x + 1;
+    }
+    public static void main(String[] args) {
+        int score = 4;
+        raise(score);
+        int[] p = {4};
+        int[] q = p;
+        q[0] = 7;
+        q = new int[] {0};
+        System.out.println(score + &quot; &quot; + p[0] + &quot; &quot; + q[0]);
+    }
+}</code></pre><p><b>What is asked.</b></p><p>One line.</p><p><b>Idea.</b></p><p>A number is copied; an array arrow is shared until one side moves.</p><ol><li><code>raise</code> changes its own copy of 4, so <code>score</code> stays 4.</li><li><code>q</code> is an alias of <code>p</code>; writing <code>q[0] = 7</code> changes the shared array.</li><li><code>q</code> then moves to a new array holding 0.</li><li><code>p</code> still sees 7.</li></ol><p><b>Answer.</b></p><p><code>4 7 0</code></p><p><b>Common mistake.</b></p><p>Letting the last assignment to <code>q</code> affect <code>p</code>.</p></div>
+<h4>Into the box or move the arrow</h4><p><b>Write into it</b></p><pre><code>static void f(int[] d) {
+    d[0] = 5;
+}</code></pre><p><b>Reassign</b></p><pre><code>static void f(int[] d) {
+    d = new int[] {5};
+}</code></pre><p><b>The difference.</b> An index on the left of <code>=</code> against the bare name.</p><p>The caller sees writes into the shared object, never a reassigned parameter.</p>
+<div class="co breaks"><b>When this breaks</b><p>&quot;<code>clone()</code> gives an independent array&quot; fails for an array of arrays. The copy is only one level deep: both outer arrays still point at the same rows until one is replaced.</p></div>
+<h4>A shallow grid copy</h4><pre><code>public class Main {
+    public static void main(String[] args) {
+        int[][] g = { {1, 2}, {3} };
+        int[][] h = g.clone();
+        h[0][0] = 50;
+        h[1] = new int[] {60};
+        System.out.println(g[0][0] + &quot; &quot; + g[1][0]);
+    }
+}</code></pre></section>
+<section id="l3"><h2>3. Activation records</h2><p><em>Every unfinished call keeps its own notes.</em></p><p>the memory each method call gets, and the order calls finish</p><p>You are reading a book, stop to look up a word, and while reading the entry stop again to check a symbol. You finish the <strong>newest</strong> task first and then go back to the one under it. Each paused task needs a bookmark.</p>
+<p>A method call is a task and its bookmark is the <strong>activation record</strong>. The course lists what it holds: parameters, local variables, a control link, a return address and a return-value link. The bookmark picture stops at one point: a record also holds the task's own variables, not only the place.</p>
+<p><strong>Why a stack?</strong> A caller cannot continue until its callee returns, so the call made last always ends first. That last-in, first-out order is exactly what a stack gives.</p>
+<h4>Inside one record</h4><div class="tw"><table><tr><th>Part</th><th>Answers</th></tr><tr><td>parameters</td><td>what was passed in?</td></tr><tr><td>local variables</td><td>what has this call computed?</td></tr><tr><td>control link</td><td>whose record is below mine?</td></tr><tr><td>return address</td><td>where does the caller continue?</td></tr><tr><td>return-value link</td><td>where does my result go?</td></tr></table></div>
+<div class="ex"><h4>Worked example: Two calls deep</h4><p><b>Problem.</b></p><p>What prints, and how many records exist at the deepest point?</p><pre><code>public class Main {
+    static int add(int a, int b) {
+        return a + b;
+    }
+    static int twice(int n) {
+        int r = add(n, n);
+        return r;
+    }
+    public static void main(String[] args) {
+        System.out.println(twice(6));
+    }
+}</code></pre><p><b>What is asked.</b></p><p>The number and the depth.</p><p><b>Idea.</b></p><p>Push at each call, pop at each return.</p><ol><li><code>main</code> calls <code>twice(6)</code>: two records.</li><li><code>twice</code> calls <code>add(6, 6)</code>: three records.</li><li><code>add</code> returns 12 and its record is removed.</li><li><code>twice</code> returns <code>r</code>, and <code>main</code> prints 12.</li></ol><p><b>Answer.</b></p><p><code>12</code>, with at most three records</p><p><b>Common mistake.</b></p><p>Counting only recursive calls as new records.</p></div>
+<h4>Records push and pop</h4><ol><li><code>main</code> has the only record. It is about to call <code>twice(6)</code>.</li><li>A new record holds the parameter <code>n</code>, the local <code>r</code> and the way back to <code>main</code>.</li><li><code>add</code> gets its own record on top. <code>twice</code> is paused below it.</li><li><code>add</code> returns 12. Its record is popped and the value is stored in <code>r</code>.</li><li><code>twice</code> returns 12 to <code>main</code>, which prints it. One record remains.</li></ol>
+
+<div class="ex"><h4>Worked example: Work on the way back</h4><p><b>Problem.</b></p><p><code>sumTo</code> prints <strong>after</strong> its recursive call. What is the output?</p><pre><code>public class Main {
+    static int sumTo(int n) {
+        if (n == 0) {
+            return 0;
+        }
+        int below = sumTo(n - 1);
+        System.out.println(&quot;back in &quot; + n);
+        return below + n;
+    }
+    public static void main(String[] args) {
+        System.out.println(&quot;total &quot; + sumTo(3));
+    }
+}</code></pre><p><b>What is asked.</b></p><p>All lines.</p><p><b>Idea.</b></p><p>Go down until the stopping case, then print while popping.</p><ol><li><code>sumTo(3)</code> calls <code>sumTo(2)</code>, then <code>sumTo(1)</code>, then <code>sumTo(0)</code>, each in a new record with its own <code>n</code>.</li><li><code>sumTo(0)</code> returns 0 without printing.</li><li>The record for 1 resumes: it prints <code>back in 1</code> and returns 1.</li><li>Then 2 prints and returns 3; then 3 prints and returns 6.</li><li><code>main</code> prints <code>total 6</code>.</li></ol><p><b>Answer.</b></p><p><code>back in 1</code>, <code>back in 2</code>, <code>back in 3</code>, <code>total 6</code></p><p><b>Common mistake.</b></p><p>Printing 3 first because it was called first.</p></div>
+<div class="co"><b>What if</b><p><code>sumTo(3)</code> prints <code>back in 1</code>, <code>back in 2</code>, <code>back in 3</code>, <code>total 6</code>.</p><ul><li>The print moves above the line with the recursive call. In what order do the three lines print?<br><b>It prints <code>back in 3</code>, <code>back in 2</code>, <code>back in 1</code>, <code>total 6</code>..</b> Each call now speaks while the stack is growing.</li><li>The <code>if</code> that returns 0 is deleted. How does the program end?<br><b>It compiles, then fails with <code>StackOverflowError</code>..</b> Records are pushed with no call ever returning, until the stack is full.</li></ul></div>
+<div class="co breaks"><b>When this breaks</b><p>&quot;A record disappears when its variables are no longer used&quot; is false. It stays until the call returns or an exception leaves the method.</p></div></section>
+<section id="l4"><h2>4. Same object or same value</h2><p><em>Two things can look alike without being one thing.</em></p><p>what <code>==</code> answers for text and boxed numbers</p><p>Two identical bus tickets say the same thing but are two pieces of paper. Two friends reading <strong>one</strong> poster look at the same piece of paper. &quot;Same words&quot; and &quot;same paper&quot; are different questions.</p>
+<p><code>equals</code> asks about the words. <code>==</code> between objects asks about the paper. Java saves memory by sometimes handing out the <strong>same</strong> paper: equal string literals are interned. The analogy stops there, because you must know exactly when sharing is guaranteed.</p>
+<p><strong>Why only sometimes?</strong> A literal is known to the compiler, so one pooled object can serve every use. <code>new String</code> asks for a fresh object. Text joined from a variable is built while the program runs, so it is a new object too.</p>
+<div class="ex"><h4>Worked example: Four ways to ask about tea</h4><p><b>Problem.</b></p><p>Predict the four lines.</p><pre><code>public class Main {
+    public static void main(String[] args) {
+        String a = &quot;tea&quot;;
+        String b = &quot;tea&quot;;
+        String c = new String(&quot;tea&quot;);
+        String half = &quot;te&quot;;
+        String d = half + &quot;a&quot;;
+        System.out.println(a == b);
+        System.out.println(a == c);
+        System.out.println(a == d);
+        System.out.println(a.equals(d));
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Four boolean values.</p><p><b>Idea.</b></p><p>Draw where each string object comes from.</p><ol><li><code>a</code> and <code>b</code> use one literal, so <code>a == b</code> is <code>true</code>.</li><li><code>c</code> was made with <code>new</code>: another object, <code>false</code>.</li><li><code>d</code> was joined at run time from a variable: another object, <code>false</code>.</li><li><code>a.equals(d)</code> compares the letters: <code>true</code>.</li></ol><p><b>Answer.</b></p><p><code>true</code>, <code>false</code>, <code>false</code>, <code>true</code></p><p><b>Common mistake.</b></p><p>Answering from the letters alone.</p></div>
+<div class="co"><b>What if</b><p>The program prints <code>true</code>, <code>false</code>, <code>false</code>, <code>true</code>.</p><ul><li><code>half</code> is declared <code>final</code>. What is the third line?<br><b>It prints <code>true</code>..</b> A <code>final</code> variable with a literal value makes <code>half + &quot;a&quot;</code> a constant the compiler can compute and intern.</li><li>The third test becomes <code>a == d.intern()</code>. What is the third line?<br><b>It prints <code>true</code>..</b> <code>intern()</code> returns the pooled object with those letters.</li></ul></div>
+<div class="ex"><h4>Worked example: Boxes small and large</h4><p><b>Problem.</b></p><p>Predict the four lines.</p><pre><code>public class Main {
+    public static void main(String[] args) {
+        Integer x = 100, y = 100;
+        Integer p = 500, q = 500;
+        int raw = 500;
+        System.out.println(x == y);
+        System.out.println(p == q);
+        System.out.println(p.equals(q));
+        System.out.println(p == raw);
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Four boolean values.</p><p><b>Idea.</b></p><p>Small boxes are shared; a plain <code>int</code> forces a number comparison.</p><ol><li>100 lies between -128 and 127, so both variables get the shared box: <code>true</code>.</li><li>500 is outside that range; on this JDK two boxes are made: <code>false</code>.</li><li><code>equals</code> compares the numbers: <code>true</code>.</li><li><code>raw</code> is an <code>int</code>, so <code>p</code> is unboxed and the numbers match: <code>true</code>.</li></ol><p><b>Answer.</b></p><p><code>true</code>, <code>false</code>, <code>true</code>, <code>true</code></p><p><b>Common mistake.</b></p><p>Concluding from the small case that <code>==</code> compares boxed values.</p></div>
+<h4>One declaration, one answer</h4><p><b>Two boxes</b></p><pre><code>Integer a = 900;
+Integer b = 900;
+boolean s = a == b;</code></pre><p><b>A box and a number</b></p><pre><code>Integer a = 900;
+int b = 900;
+boolean s = a == b;</code></pre><p><b>The difference.</b> The declared type of <code>b</code>.</p><p>Two references compare identity; a reference and a primitive compare values.</p>
+<div class="co breaks"><b>When this breaks</b><p>A test with small numbers proves nothing about large ones. The language guarantees shared boxes from -128 to 127; outside that range it promises nothing, and the default on this JDK gives separate objects.</p></div></section>
+<p><a class="btn" href="../../#topic/java-core">Practise this topic →</a></p>
+<h2>Weeks covering this topic</h2><ul><li><a href="../week-1/">Week 1: Java basics, memory, OOP ideas</a></li><li><a href="../week-2/">Week 2: Data types, control flow, classes and objects</a></li></ul><h2>Other Java topics</h2><ul><li><a href="../oop-dispatch-notes/">OOP: Inheritance, Polymorphism, Interfaces and Inner Classes notes</a></li><li><a href="../generics-notes/">Generics and Type Erasure notes</a></li><li><a href="../collections-notes/">Collections Framework notes</a></li><li><a href="../streams-lambdas-notes/">Streams and Functional Interfaces notes</a></li><li><a href="../exceptions-notes/">Exception Handling and Assertions notes</a></li><li><a href="../cloning-notes/">Cloning and Copy Constructors notes</a></li><li><a href="../packages-access-notes/">Packages and Access Modifiers notes</a></li></ul>
+</main>
+<footer><p>IITM BS · Quiz 2 · unofficial, not affiliated with IIT Madras.</p><p><a href="mailto:krishnbhagat01@gmail.com?subject=nerdhub%20feedback%3A%20nerdhub%2Fjava%2Fstudy%2Fjava-core-notes%2F">Report a mistake or ask for something</a> · <a href="/privacy.html">Privacy</a></p></footer>
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/auto-render.min.js"></script>
+<script>addEventListener("DOMContentLoaded",function(){window.renderMathInElement&&renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],ignoredClasses:["dollar"],throwOnError:false})})</script>
+<script defer src="/shared/analytics.js"></script>
+<script defer src="/shared/founding-pass.js"></script>
+</body>
+</html>

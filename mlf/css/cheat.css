@@ -1,0 +1,161 @@
+/* Cheat sheet (#cheatsheet and each topic's cheat tab). Colours come from the theme tokens, so light and dark both follow. */
+.cs{--cs-top:0px;--cs-pad:0px;font-size:.94rem;line-height:1.55;min-width:0}
+.cs h2{font-size:1.25rem;margin:0}
+.cs h3{font-size:1.12rem;margin:0}
+.cs p{margin:0}
+
+.cs-bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.cs-btn{font:600 .84rem var(--sans);color:var(--ink);background:var(--card);border:1px solid var(--rule2);border-radius:8px;min-height:44px;padding:6px 14px;cursor:pointer}
+.cs-btn[aria-pressed=true]{background:var(--in);border-color:var(--in);color:var(--paper)}
+
+.cs-pills{position:sticky;top:var(--cs-top);z-index:20;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;background:var(--paper);padding:8px 0;border-bottom:1px solid var(--rule);overscroll-behavior-x:contain}
+.cs-pills::-webkit-scrollbar{display:none}
+.cs-pills button{flex:none;font:600 .84rem var(--sans);color:var(--muted);background:var(--card);border:1px solid var(--rule2);border-radius:999px;min-height:40px;padding:4px 14px;cursor:pointer;white-space:nowrap}
+.cs-pills button.on{background:var(--in);border-color:var(--in);color:var(--paper)}
+
+.cs-lookup,.cs-topic,.cs-card{scroll-margin-top:var(--cs-pad)}
+.cs-lookup{margin:22px 0 30px}
+.cs-filter{width:100%;max-width:360px;min-height:44px;margin:10px 0;padding:8px 12px;font:1rem var(--sans);color:var(--ink);background:var(--card);border:1px solid var(--rule2);border-radius:8px}
+.cs table{width:100%;border-collapse:collapse;font:.9rem/1.45 var(--sans);background:var(--card);margin:0}
+.cs th,.cs td{border:0;border-bottom:1px solid var(--rule);padding:7px 10px;text-align:left;vertical-align:top;overflow-wrap:break-word}
+.cs thead th{font-size:.78rem;color:var(--muted)}
+.cs .cs-group th{background:var(--in-soft);font-size:.84rem}
+.cs-jump{font:700 .8rem var(--sans);color:var(--in);background:none;border:0;padding:2px 0;min-height:32px;cursor:pointer;white-space:nowrap}
+
+.cs-topic{margin:12px 0}
+.cs-head{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:700 1.05rem/1.3 var(--sans);color:var(--ink);background:var(--card);border:1px solid var(--rule2);border-radius:10px;padding:13px 16px;cursor:pointer}
+.cs-head::before{content:"\25B8";color:var(--muted);transition:transform .15s}
+.cs-head[aria-expanded=true]::before{transform:rotate(90deg)}
+.cs-head span{flex:1}
+.cs-head small{font:500 .8rem var(--sans);color:var(--muted);text-align:right}
+.cs-body{display:none}
+.cs-topic.open>.cs-body{display:block}
+.cs-open{margin:10px 2px 0!important;font-size:.84rem}
+
+.cs-card{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:22px;margin:18px 0}
+.cs-card.flash{animation:cs-flash 1.4s ease-out}
+@keyframes cs-flash{0%,35%{border-color:var(--in);box-shadow:0 0 0 3px var(--in-soft)}100%{box-shadow:none}}
+.cs-card header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}
+.cs-marks{font:600 .76rem var(--sans);color:var(--muted);border:1px solid var(--rule2);border-radius:999px;padding:0 9px;white-space:nowrap}
+.cs-idea{margin-top:8px!important;font:1.12rem/1.5 var(--serif)}
+.cs-spot{display:flex;gap:10px;margin:12px 0 16px;font-size:.86rem}
+.cs-spot>b{flex:none;color:var(--in);font-size:.78rem;padding-top:3px}
+.cs-spot ul{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0;min-width:0}
+.cs-spot li{margin:0;background:var(--in-soft);border-radius:6px;padding:2px 8px}
+.cs-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.cs-grid>div{min-width:0}
+@media (min-width:1180px){.cs-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+
+.cs-formula{background:var(--sunk);border-left:4px solid var(--mark);border-radius:8px;padding:6px 12px}
+.cs-tex{min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+.cs-tex+.cs-tex{border-top:1px solid var(--rule)}
+.cs .cs-tex .katex-display{margin:10px 0}
+.cs .katex{font-size:1.04em}
+.cs-key{margin:10px 0 14px;font-size:.86rem}
+.cs-key>div{display:grid;grid-template-columns:minmax(64px,max-content) minmax(0,1fr);gap:10px;padding:2px}
+.cs-key dt{margin:0;font-weight:700}
+.cs-key dd{margin:0;color:var(--muted)}
+
+.cs-ex{border:1px dashed var(--rule2);border-radius:10px;padding:10px 12px;font-size:.9rem}
+.cs-ex>b{display:block;font-size:.78rem;color:var(--muted);margin-bottom:2px}
+.cs-ex p{padding:3px 0;overflow-x:auto;overflow-y:hidden}
+.cs-ans{display:block;width:100%;min-height:44px;text-align:left;font:700 .94rem/1.5 var(--sans);color:var(--ink);background:var(--ok-soft);border:0;border-left:3px solid var(--ok-c);border-radius:6px;padding:8px 10px;margin-top:6px;cursor:default;overflow-x:auto;overflow-y:hidden}
+.cs.hide-ans .cs-ans:not(.shown){cursor:pointer;position:relative}
+.cs.hide-ans .cs-ans:not(.shown)>*{filter:blur(7px);user-select:none}
+.cs.hide-ans .cs-ans:not(.shown){color:transparent;text-shadow:0 0 9px var(--ink)}
+.cs.hide-ans .cs-ans:not(.shown) .katex{text-shadow:none;color:var(--ink)}
+.cs.hide-ans .cs-ans:not(.shown)::after{content:"Tap to show";position:absolute;right:8px;top:50%;transform:translateY(-50%);font:600 .76rem var(--sans);color:var(--ink);text-shadow:none;background:var(--card);border:1px solid var(--rule2);border-radius:999px;padding:0 8px}
+
+.cs-fig{margin:0 0 12px;border:1px solid var(--rule);border-radius:10px;padding:8px}
+.cs-fig svg{display:block;width:100%;max-width:380px;height:auto;margin:0 auto;font:12.5px var(--sans)}
+.cs-fig text{fill:var(--ink)}
+.cs-fig .s-mut{fill:var(--muted)}
+.cs-fig .s-b{font-weight:700}
+.cs-fig .s-axis{fill:none;stroke:var(--rule2);stroke-width:1.4}
+.cs-fig .s-line{fill:none;stroke:var(--muted);stroke-width:1.4}
+.cs-fig circle.s-fill{fill:var(--muted)}
+.cs-fig rect.s-box{fill:var(--sunk);stroke:var(--rule2);stroke-width:1.2}
+.cs-fig circle.s-hot{fill:var(--mark);stroke:var(--ink);stroke-width:1.4}
+.cs-fig .s-c1{fill:none;stroke:var(--in);stroke-width:2.2}
+.cs-fig .s-c0{fill:none;stroke:var(--out);stroke-width:2.2;stroke-dasharray:6 3}
+.cs-fig .s-score{fill:none;stroke:var(--in);stroke-width:5;opacity:.35}
+.cs-fig .s-t1{fill:var(--in);font-weight:700}
+.cs-fig .s-t0{fill:var(--out);font-weight:700}
+
+.cs-scroll{overflow-x:auto;border:1px solid var(--rule);border-radius:10px}
+.cs .cs-scroll table{font-size:.86rem}
+.cs .cs-scroll tbody tr:last-child td{border-bottom:0}
+
+.cs-strips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px;margin-top:16px;font-size:.88rem}
+.cs-trick,.cs-trap{border-radius:8px;padding:9px 12px;border-left:4px solid}
+.cs-trick{background:var(--ok-soft);border-color:var(--ok-c)}
+.cs-trap{background:var(--err-soft);border-color:var(--err)}
+.cs-trick b{color:var(--ok-c);margin-right:4px}
+.cs-trap b{color:var(--err);margin-right:4px}
+.cs-short h4{margin:0 0 4px}
+
+@media (max-width:640px){
+  .cs-card{padding:15px 12px;border-radius:12px}
+  .cs-head{padding:11px 12px;font-size:.98rem}
+  .cs-spot{flex-direction:column;gap:4px}
+  .cs th,.cs td{padding:7px 6px}
+  .cs-lookup td:nth-child(-n+2){width:46%}
+}
+@media (prefers-reduced-motion:reduce){.cs-card.flash{animation:none}.cs-head::before{transition:none}}
+
+/* two columns on paper, always ink on white whatever the screen theme */
+/* an opening quote never ends a line on its own, away from its formula */
+.cs-lookup .cs-q{white-space:nowrap}
+@media print{
+  /* :root[data-theme] has to be outranked, or the dark tokens print */
+  :root,:root[data-theme=dark]{color-scheme:light;background:#fff;--paper:#fff;--card:#fff;--sunk:#f4f2ea;--ink:#111;--muted:#444;--rule:#bbb;--rule2:#999;--in:#14503e;--out:#6d2255;--mark:#e0b830;--ok-c:#155530;--ok-soft:#eef7f1;--err:#8a1f15;--err-soft:#fbeeec;--in-soft:#eef4f1}
+  html{font-size:16px}
+  body{background:#fff!important}
+  .cs .noprint{display:none!important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  /* only the sheet goes on paper */
+  body[data-page=cheatsheet] #main h1,body[data-page=cheatsheet] #main .sub,body[data-page=cheatsheet] #main .pane-h,body>footer,.cs-jump,.cs-open{display:none!important}
+  body:has(.cs) .nhv-host,body:has(.cs-single) .chap-head,body:has(.cs-single) .pane>*:not(.cs):not(.rv){display:none!important}
+  .page{max-width:none}
+  .cs{font-size:8.5pt;line-height:1.3;zoom:.86}
+  .cs h2{font-size:11pt}
+  .cs-lookup{margin:0 0 6pt}
+  .cs table,.cs .cs-scroll table{font-size:7.5pt;line-height:1.25}
+  .cs th,.cs td{padding:1.5pt 4pt}
+  .cs-lookup th:last-child,.cs-lookup td:last-child{display:none}
+  .cs-lookup tr{break-inside:avoid}
+  .cs-topic{margin:6pt 0}
+  .cs-topic>.cs-body{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6pt;align-items:start}
+  .cs-topic>h2{break-after:avoid}
+  /* a topic without cards: its two short lists side by side across the page */
+  .cs-plain>.cs-body{grid-template-columns:minmax(0,1fr)!important}
+  .cs-short .grid{display:grid;grid-template-columns:1fr 1fr;gap:8pt}
+  .cs-short ul{margin:2pt 0}
+  .cs-head{padding:2pt 0;border:0;border-bottom:1.5pt solid var(--ink);border-radius:0;font-size:11pt;margin-bottom:5pt}
+  .cs-head::before{display:none}
+  .cs-card,.cs-short{break-inside:avoid;margin:0;padding:6pt;border-radius:6pt}
+  .cs h3{font-size:9.5pt}
+  .cs-marks{font-size:7pt}
+  .cs-idea{font-size:8.5pt;margin-top:2pt!important}
+  .cs-spot{margin:3pt 0;font-size:7.5pt;flex-direction:row;gap:5pt}
+  .cs-spot>b{font-size:7.5pt;padding:0}
+  .cs-spot ul{gap:0 7pt}
+  .cs-spot li{background:none;padding:0}
+  .cs-grid{grid-template-columns:minmax(0,1fr)!important;gap:4pt}
+  .cs-formula{padding:0 5pt}
+  .cs .cs-tex .katex-display{margin:2pt 0}
+  .cs .katex{font-size:1em}
+  .cs-key{display:flex;flex-wrap:wrap;gap:0 9pt;font-size:7.5pt;margin:3pt 0}
+  .cs-key>div{display:flex;gap:3pt;padding:0}
+  .cs-ex{font-size:8pt;padding:3pt 5pt}
+  .cs-ex>b{font-size:7.5pt;margin:0}
+  .cs-ex p{padding:0}
+  .cs-ans{min-height:0;font-size:8pt;padding:2pt 5pt;margin-top:2pt}
+  .cs.hide-ans .cs-ans:not(.shown){color:var(--ink);text-shadow:none}
+  .cs.hide-ans .cs-ans:not(.shown)>*{filter:none}
+  .cs.hide-ans .cs-ans:not(.shown)::after{content:none}
+  .cs-fig{margin:0 0 4pt;padding:2pt}
+  .cs-fig svg{max-width:160pt}
+  .cs-strips{grid-template-columns:1fr;gap:3pt;margin-top:4pt;font-size:7.5pt}
+  .cs-trick,.cs-trap{padding:2pt 5pt}
+}

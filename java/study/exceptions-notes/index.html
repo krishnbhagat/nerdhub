@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exception Handling and Assertions notes · Java (IITM BS)</title>
+<meta name="description" content="IIT Madras BS Programming Concepts using Java Quiz 2 notes on Exception Handling and Assertions: 6 lessons with worked examples and traps. Where control goes…">
+<link rel="canonical" href="https://nerdhub.tech/java/study/exceptions-notes/">
+<meta property="og:type" content="article"><meta property="og:title" content="Exception Handling and Assertions notes · Java (IITM BS)"><meta property="og:description" content="IIT Madras BS Programming Concepts using Java Quiz 2 notes on Exception Handling and Assertions: 6 lessons with worked examples and traps. Where control goes…"><meta property="og:url" content="https://nerdhub.tech/java/study/exceptions-notes/">
+<meta property="og:image" content="https://nerdhub.tech/assets/og/nerdhub.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../study.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"Exception Handling and Assertions","description":"IIT Madras BS Programming Concepts using Java Quiz 2 notes on Exception Handling and Assertions: 6 lessons with worked examples and traps. Where control goes…","url":"https://nerdhub.tech/java/study/exceptions-notes/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson notes","about":"Programming Concepts using Java","educationalLevel":"Undergraduate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"nerdhub","item":"https://nerdhub.tech/"},{"@type":"ListItem","position":2,"name":"Java guide","item":"https://nerdhub.tech/java/study/"},{"@type":"ListItem","position":3,"name":"Exception Handling and Assertions notes","item":"https://nerdhub.tech/java/study/exceptions-notes/"}]}]}</script>
+</head>
+<body>
+<header><nav aria-label="Breadcrumb"><a href="/">nerdhub</a> / <a href="/java/study/">Java guide</a> / Exception Handling and Assertions notes</nav><h1>Exception Handling and Assertions</h1></header>
+<main>
+<p>Where control goes when something fails.</p>
+<p class="meta">6 lessons · 19 past questions · 97 marks in the papers collected here</p>
+<p><a class="btn" href="../../#topic/exceptions">Open the interactive lessons →</a></p>
+<p class="meta">Diagrams, animations, quizzes and checked solutions are on the interactive pages.</p>
+<h2>Contents</h2><ol><li><a href="#l1">A throw leaves the line at once</a></li><li><a href="#l2">Your own types: checked or unchecked</a></li><li><a href="#l3">Catch it, note it, throw it on</a></li><li><a href="#l4">Keeping the first reason</a></li><li><a href="#l5">Assertions run in order</a></li><li><a href="#l6">Switching assertions on</a></li></ol>
+<section id="l1"><h2>1. A throw leaves the line at once</h2><p><em>A failing line does not finish. Control jumps to someone who can take over.</em></p><p>which lines run, and which are skipped, when something is thrown</p><p>A vending machine runs three steps: <code>main</code> asks it to <strong>serve</strong>, serving asks it to <strong>drop</strong> a can, and dropping checks the coins. With one coin too few, the innermost step cannot do its job. It also does not know what to tell the customer. Who decides what happens next?</p>
+<p>Think of a worker who meets a problem and passes it to the person who gave them the task, who passes it up again, until someone has instructions for it. The analogy stops here: in Java the workers who pass it on <strong>never finish</strong> their own task. Their remaining lines are dropped.</p>
+<p><strong>Why jump instead of continuing?</strong> The next line usually depends on the failed one: you cannot say &quot;thank you&quot; for a can that never fell. So Java refuses to run on. It builds an <strong>exception</strong>, an object that records what went wrong, and <strong>throws</strong> it: it removes unfinished calls from the stack, newest first, until it finds one waiting inside a <code>try</code> with a <code>catch</code> that fits. This removal is <strong>stack unwinding</strong>.</p>
+<div class="co def"><b>The shape</b><p><code>try { watched lines } catch (Type name) { handler }</code>. If a watched line (or anything it calls) throws an object that is a <code>Type</code>, the handler runs with <code>name</code> pointing at that object. Then execution continues <strong>after</strong> the whole block. If nothing is thrown, the handler is skipped.</p></div>
+<div class="ex"><h4>Worked example: One coin short</h4><p><b>Problem.</b></p><p>What does the vending program print?</p><pre><code>public class Main {
+    static void drop(int coins) {
+        System.out.println(&quot;check coins&quot;);
+        if (coins &lt; 2) {
+            throw new IllegalStateException(&quot;need 2 coins&quot;);
+        }
+        System.out.println(&quot;can drops&quot;);
+    }
+    static void serve(int coins) {
+        System.out.println(&quot;serve start&quot;);
+        drop(coins);
+        System.out.println(&quot;serve end&quot;);
+    }
+    public static void main(String[] args) {
+        try {
+            serve(1);
+            System.out.println(&quot;thank you&quot;);
+        } catch (IllegalStateException e) {
+            System.out.println(&quot;refund: &quot; + e.getMessage());
+        }
+        System.out.println(&quot;ready again&quot;);
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Every printed line, in order.</p><p><b>Idea.</b></p><p>Follow the calls down to the <code>throw</code>, then walk back up and skip everything that was unfinished.</p><ol><li><code>main</code> enters its <code>try</code> and calls <code>serve(1)</code>, which prints <code>serve start</code>.</li><li><code>serve</code> calls <code>drop(1)</code>, which prints <code>check coins</code>.</li><li><code>1 &lt; 2</code> is true, so <code>drop</code> throws. Its line <code>can drops</code> is skipped.</li><li><code>drop</code> has no handler, and <code>serve</code> has none: <code>serve end</code> is skipped.</li><li><code>main</code> has a matching <code>catch</code>. <code>thank you</code> is skipped, and the handler prints <code>refund: need 2 coins</code>.</li><li>After the block, <code>ready again</code> prints.</li></ol><p><b>Answer.</b></p><p><code>serve start</code>, <code>check coins</code>, <code>refund: need 2 coins</code>, <code>ready again</code></p><p><b>Common mistake.</b></p><p>Printing <code>serve end</code> or <code>thank you</code> after the handler, as if the skipped calls resumed.</p></div>
+<div class="co"><b>What if</b><p>The vending program calls <code>serve(1)</code> inside a <code>try</code> whose handler names <code>IllegalStateException</code>.</p><ul><li>The call becomes <code>serve(2)</code>. Which lines print?<br><b>It prints <code>serve start</code>, <code>check coins</code>, <code>can drops</code>, <code>serve end</code>, <code>thank you</code>, <code>ready again</code>..</b> Nothing is thrown, so no line is skipped and the handler is ignored.</li><li>The handler names <code>ArithmeticException</code> instead. What happens?<br><b>It prints <code>serve start</code> and <code>check coins</code>, then the run ends with an uncaught <code>IllegalStateException</code>..</b> The thrown object is not an <code>ArithmeticException</code>, so no handler matches and <code>ready again</code> is never reached.</li><li>The <code>try</code>-<code>catch</code> is moved into <code>serve</code>, around the call <code>drop(coins)</code> only, and <code>main</code> has no <code>try</code>. Is <code>serve end</code> printed now?<br><b>Yes. It prints <code>serve start</code>, <code>check coins</code>, <code>refund: need 2 coins</code>, <code>serve end</code>, <code>thank you</code>, <code>ready again</code>..</b> The exception stops in <code>serve</code>, so <code>serve</code> and <code>main</code> both finish normally.</li></ul></div>
+<h4>A throw climbs down the stack</h4><ol><li><code>drop</code> throws. It has no <code>try</code>, so its remaining line, <code>can drops</code>, will never run.</li><li><code>drop</code> is removed. <code>serve</code> has no <code>try</code> either, so <code>serve end</code> is skipped too.</li><li><code>main</code> was inside a <code>try</code>. The rest of that block, <code>thank you</code>, is skipped and <code>catch</code> is chosen.</li><li>The handler runs and prints <code>refund: need 2 coins</code>. The exception is now finished.</li><li>Execution continues after the whole <code>try</code>-<code>catch</code>: <code>ready again</code>. It never jumps back into <code>drop</code>.</li></ol>
+<div class="ex"><h4>Worked example: A handler inside a loop</h4><p><b>Problem.</b></p><p>The shelf has two slots. What does this print?</p><pre><code>public class Main {
+    public static void main(String[] args) {
+        int[] shelf = {7, 9};
+        int[] asked = {1, 5, 0};
+        for (int slot : asked) {
+            try {
+                System.out.println(&quot;slot &quot; + slot);
+                System.out.println(&quot;holds &quot; + shelf[slot]);
+            } catch (ArrayIndexOutOfBoundsException e) {
+                System.out.println(&quot;no such slot&quot;);
+            }
+        }
+        System.out.println(&quot;done&quot;);
+    }
+}</code></pre><p><b>What is asked.</b></p><p>All printed lines.</p><p><b>Idea.</b></p><p>The <code>try</code> is inside the loop, so a failure ends only the current round.</p><ol><li>Round 1: <code>slot 1</code>, then <code>holds 9</code>.</li><li>Round 2: <code>slot 5</code> prints. Reading <code>shelf[5]</code> throws before the second line can print.</li><li>The handler prints <code>no such slot</code>. The loop body is finished, so the loop moves on.</li><li>Round 3: <code>slot 0</code>, then <code>holds 7</code>.</li><li>The loop ends and <code>done</code> prints.</li></ol><p><b>Answer.</b></p><p><code>slot 1</code>, <code>holds 9</code>, <code>slot 5</code>, <code>no such slot</code>, <code>slot 0</code>, <code>holds 7</code>, <code>done</code></p><p><b>Common mistake.</b></p><p>Stopping the whole loop at the first exception.</p></div>
+<h4>Where the try sits</h4><p><b>Try inside the loop</b></p><pre><code>for (int slot : asked) {
+    try { read(slot); }
+    catch (ArrayIndexOutOfBoundsException e) { }
+}</code></pre><p><b>Try around the loop</b></p><pre><code>try {
+    for (int slot : asked) { read(slot); }
+}
+catch (ArrayIndexOutOfBoundsException e) { }</code></pre><p><b>The difference.</b> The position of <code>try</code> compared with <code>for</code>.</p><p>Inside: one round is lost and the loop goes on. Outside: all remaining rounds are lost.</p>
+
+<div class="co breaks"><b>When this breaks</b><p>&quot;The handler takes over&quot; is true only when the <strong>type</strong> matches. A <code>catch</code> for an unrelated exception class is ignored, the object keeps travelling, and if it leaves <code>main</code> the program ends with an error report.</p></div></section>
+<section id="l2"><h2>2. Your own types: checked or unchecked</h2><p><em>An exception class is a normal class. Its parent decides how strict the compiler is.</em></p><p>how to define an exception class and what the compiler demands for it</p><p>A parcel locker must say <strong>which</strong> bay is full. The built-in exception classes know nothing about lockers or bays. How do you throw a problem with your own name and your own text, and how does the caller know it might happen?</p>
+<p>Write a small class. It is like printing your own complaint form: the form's title is the class name, and the text you fill in is the <strong>message</strong>. The analogy stops here: this form must have an official parent, an existing exception class, or Java will not let you throw it.</p>
+<p><strong>Why a parent?</strong> <code>catch</code> matches by type, so your class must sit in the type family that <code>throw</code> and <code>catch</code> understand. The family is rooted at <code>Throwable</code>. Its two main branches are <code>Error</code> (serious trouble in the machine) and <code>Exception</code> (problems a program may handle). Under <code>Exception</code> sits <code>RuntimeException</code>, mostly programming mistakes.</p>
+<h4>Which branch decides the compiler's attitude</h4><div class="tw"><table><tr><th>You extend</th><th>Kind</th><th>Must the caller catch or declare it?</th></tr><tr><td><code>Exception</code></td><td>checked</td><td>yes</td></tr><tr><td><code>RuntimeException</code></td><td>unchecked</td><td>no</td></tr><tr><td><code>Error</code></td><td>unchecked</td><td>no</td></tr></table></div>
+<div class="co def"><b>The catch-or-declare rule</b><p>If a method body can let a <strong>checked</strong> exception escape, the header must list it (or a parent of it) after <code>throws</code>. Otherwise the body must catch it. <code>javac</code> checks this for every method. <code>throw</code> (a statement) sends an object; <code>throws</code> (in a header) only announces.</p></div>
+<div class="ex"><h4>Worked example: A full bay</h4><p><b>Problem.</b></p><p>What does the locker program print?</p><pre><code>class LockerFullException extends Exception {
+    LockerFullException(int bay) {
+        super(&quot;bay &quot; + bay + &quot; is full&quot;);
+    }
+}
+public class Main {
+    static void store(int bay, boolean full) throws LockerFullException {
+        if (full) {
+            throw new LockerFullException(bay);
+        }
+        System.out.println(&quot;stored in bay &quot; + bay);
+    }
+    public static void main(String[] args) {
+        try {
+            store(3, false);
+            store(4, true);
+            store(5, false);
+        } catch (LockerFullException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+}</code></pre><p><b>What is asked.</b></p><p>The output.</p><p><b>Idea.</b></p><p>The constructor builds the text; the handler reads it back with <code>getMessage()</code>.</p><ol><li><code>store(3, false)</code> skips the <code>if</code> and prints <code>stored in bay 3</code>.</li><li><code>store(4, true)</code> builds a <code>LockerFullException</code>. Its constructor passes <code>bay 4 is full</code> to <code>super</code>.</li><li>The object leaves <code>store</code>. The call <code>store(5, false)</code> is skipped.</li><li>The handler prints <code>e.getMessage()</code>.</li></ol><p><b>Answer.</b></p><p><code>stored in bay 3</code>, then <code>bay 4 is full</code></p><p><b>Common mistake.</b></p><p>Printing the class name, or running the third call after the handler.</p></div>
+<div class="co"><b>What if</b><p>The locker program compiles. <code>LockerFullException</code> extends <code>Exception</code>.</p><ul><li>The words <code>throws LockerFullException</code> are removed from the header of <code>store</code>. Does it compile?<br><b>No: it is a compilation error at the <code>throw</code> line, and <code>javac</code> also rejects the <code>catch</code> in <code>main</code>..</b> A checked exception would escape a method that does not announce it. The handler in <code>main</code> names a checked class that can no longer arrive.</li><li>The class extends <code>RuntimeException</code>, and the <code>throws</code> words stay removed. Does it compile, and what prints?<br><b>It compiles and prints the same two lines..</b> Unchecked exceptions need no announcement. At run time the throw travels in the same way.</li><li>The original class is kept, but <code>main</code> calls <code>store(4, true);</code> with no <code>try</code> and no <code>throws</code>. What happens?<br><b>It is a compilation error at that call..</b> <code>main</code> is a method like any other: it must catch or declare.</li></ul></div>
+<h4>One word in the class header</h4><p><b>Checked</b></p><pre><code>class FullException extends Exception { }
+static void add() {
+    throw new FullException();
+}</code></pre><p><b>Unchecked</b></p><pre><code>class FullException extends RuntimeException { }
+static void add() {
+    throw new FullException();
+}</code></pre><p><b>The difference.</b> <code>Exception</code> against <code>RuntimeException</code>.</p><p>The left method does not compile without <code>throws FullException</code>; the right one does.</p>
+<p><strong>Throwing from a constructor.</strong> A constructor may throw too. Then <code>new</code> does not produce a value: the assignment around it never happens.</p>
+<div class="ex"><h4>Worked example: A refused badge</h4><p><b>Problem.</b></p><p>The second name is blank. What does this print?</p><pre><code>class BlankNameException extends RuntimeException {
+    BlankNameException(String message) {
+        super(message);
+    }
+}
+class Badge {
+    static int started = 0;
+    final String name;
+    Badge(String name) {
+        started++;
+        if (name.isEmpty()) {
+            throw new BlankNameException(&quot;badge &quot; + started + &quot; has no name&quot;);
+        }
+        this.name = name;
+    }
+}
+public class Main {
+    public static void main(String[] args) {
+        Badge last = null;
+        for (String name : new String[] {&quot;Mei&quot;, &quot;&quot;, &quot;Omar&quot;}) {
+            try {
+                last = new Badge(name);
+            } catch (BlankNameException e) {
+                System.out.println(e.getMessage());
+            }
+            System.out.println(last.name + &quot; &quot; + Badge.started);
+        }
+    }
+}</code></pre><p><b>What is asked.</b></p><p>All lines.</p><p><b>Idea.</b></p><p>A constructor that throws never returns a reference, so <code>last</code> keeps its old value. Work done before the <code>throw</code> is not undone.</p><ol><li>Round 1: <code>new Badge(&quot;Mei&quot;)</code> raises <code>started</code> to 1 and returns, so <code>last</code> is that badge: <code>Mei 1</code>.</li><li>Round 2: <code>started</code> becomes 2, then the blank name makes the constructor throw. The assignment to <code>last</code> never happens.</li><li>The handler prints <code>badge 2 has no name</code>.</li><li>The line after the <code>try</code>-<code>catch</code> still runs: <code>last</code> is Mei's badge, and <code>started</code> stayed 2, so it prints <code>Mei 2</code>.</li><li>Round 3: <code>new Badge(&quot;Omar&quot;)</code> succeeds: <code>Omar 3</code>.</li></ol><p><b>Answer.</b></p><p><code>Mei 1</code>, <code>badge 2 has no name</code>, <code>Mei 2</code>, <code>Omar 3</code></p><p><b>Common mistake.</b></p><p>Thinking <code>last</code> becomes <code>null</code>, or that the failed construction also undoes <code>started++</code>.</p></div>
+
+<div class="co breaks"><b>When this breaks</b><p>&quot;Unchecked needs nothing&quot; means nothing for the <strong>compiler</strong>. If no handler catches it, an unchecked exception still ends the program.</p></div></section>
+<section id="l3"><h2>3. Catch it, note it, throw it on</h2><p><em>A handler may do a little and then pass the problem further.</em></p><p>a handler that throws the same exception again</p><p>A ticket booth finds the show sold out. The booth must close its window, but it cannot decide what the customer is offered: that is the office's job. So the booth has to <strong>react</strong> and still let the office <strong>hear</strong> about the problem.</p>
+<p>Like a shop assistant who writes a complaint in the log and then hands the same complaint to the manager. The paper is not copied and not rewritten. The analogy stops at one point: the assistant stops working on that task the moment the paper is handed on.</p>
+<p><strong>Why does the rest follow from what you know?</strong> A <code>catch</code> block is ordinary code. A <code>throw</code> inside it is an ordinary throw. By then control has left the <code>try</code>, so the handlers of that statement are no longer watching. The object goes to the callers.</p>
+<div class="co def"><b>Rethrow</b><p>Inside <code>catch (T e) { ... throw e; }</code> the method ends abruptly with <code>e</code>. If <code>e</code> may be checked, the method header must announce it with <code>throws</code>, exactly as for a new <code>throw</code>.</p></div>
+<div class="ex"><h4>Worked example: The booth and the office</h4><p><b>Problem.</b></p><p>What does the booth program print?</p><pre><code>class SoldOutException extends Exception {
+    SoldOutException(String message) {
+        super(message);
+    }
+}
+public class Main {
+    static void sell(int left) throws SoldOutException {
+        if (left == 0) {
+            throw new SoldOutException(&quot;show is sold out&quot;);
+        }
+        System.out.println(&quot;ticket sold&quot;);
+    }
+    static void queue(int left) throws SoldOutException {
+        try {
+            sell(left);
+            System.out.println(&quot;next person&quot;);
+        } catch (SoldOutException e) {
+            System.out.println(&quot;booth closes&quot;);
+            throw e;
+        }
+    }
+    public static void main(String[] args) {
+        try {
+            queue(4);
+            queue(0);
+            System.out.println(&quot;all served&quot;);
+        } catch (SoldOutException e) {
+            System.out.println(&quot;office: &quot; + e.getMessage());
+        }
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Four lines in order.</p><p><b>Idea.</b></p><p>One object, two handlers: the nearer one prints first, then passes the object on.</p><ol><li><code>queue(4)</code> calls <code>sell(4)</code>, which prints <code>ticket sold</code>; then <code>next person</code> prints.</li><li><code>queue(0)</code> calls <code>sell(0)</code>, which throws. <code>next person</code> is skipped this time.</li><li>The handler in <code>queue</code> prints <code>booth closes</code> and runs <code>throw e;</code>.</li><li>The object leaves <code>queue</code>; <code>all served</code> is skipped.</li><li>The handler in <code>main</code> prints <code>office: show is sold out</code>.</li></ol><p><b>Answer.</b></p><p><code>ticket sold</code>, <code>next person</code>, <code>booth closes</code>, <code>office: show is sold out</code></p><p><b>Common mistake.</b></p><p>Printing the office line before the booth line.</p></div>
+<div class="co"><b>What if</b><p>The booth program prints the booth line and then the office line.</p><ul><li>The line <code>throw e;</code> is deleted. What prints?<br><b>It prints <code>ticket sold</code>, <code>next person</code>, <code>booth closes</code>, <code>all served</code>..</b> The handler in <code>queue</code> finishes the problem, so <code>main</code> never learns of it.</li><li><code>throw e;</code> stays, but <code>throws SoldOutException</code> is removed from the header of <code>queue</code>. Does it compile?<br><b>No: it is a compilation error at <code>throw e;</code>, and <code>javac</code> also rejects the <code>catch</code> in <code>main</code>..</b> A checked exception would leave a method that does not declare it, and <code>main</code> waits for a checked class that no call announces.</li><li>The first call becomes <code>queue(0)</code> and the second <code>queue(4)</code>. What prints?<br><b>It prints <code>booth closes</code>, then <code>office: show is sold out</code>..</b> The first call throws, so the second call is never made.</li></ul></div>
+<h4>Caught, noted, thrown again</h4><ol><li><code>queue(4)</code> already printed two lines. Now <code>sell(0)</code> throws a new <code>SoldOutException</code>.</li><li><code>queue</code> catches it, so <code>next person</code> is skipped. The handler prints <code>booth closes</code>.</li><li><code>throw e;</code> throws the <strong>same object</strong> again, from inside <code>queue</code>.</li><li><code>queue</code> is removed. <code>main</code> skips <code>all served</code> and enters its own <code>catch</code>.</li><li><code>main</code> prints <code>office: show is sold out</code>: the message never changed on the way.</li></ol>
+
+<div class="ex"><h4>Worked example: A second catch that never helps</h4><p><b>Problem.</b></p><p>What does this print?</p><pre><code>public class Main {
+    static void ride() {
+        try {
+            throw new IllegalArgumentException(&quot;flat tyre&quot;);
+        } catch (IllegalArgumentException e) {
+            System.out.println(&quot;first handler&quot;);
+            throw e;
+        } catch (RuntimeException e) {
+            System.out.println(&quot;second handler&quot;);
+        }
+        System.out.println(&quot;ride over&quot;);
+    }
+    public static void main(String[] args) {
+        try {
+            ride();
+        } catch (RuntimeException e) {
+            System.out.println(&quot;shop: &quot; + e.getMessage());
+        }
+    }
+}</code></pre><p><b>What is asked.</b></p><p>The output.</p><p><b>Idea.</b></p><p>The two handlers belong to one <code>try</code>. After the first is chosen, the second is out of the game.</p><ol><li>The <code>try</code> throws an <code>IllegalArgumentException</code>.</li><li>The first handler fits and prints <code>first handler</code>.</li><li><code>throw e;</code> leaves <code>ride</code>. The second handler is not consulted, even though its type fits.</li><li><code>ride over</code> is skipped. <code>main</code> catches the object and prints <code>shop: flat tyre</code>.</li></ol><p><b>Answer.</b></p><p><code>first handler</code>, then <code>shop: flat tyre</code></p><p><b>Common mistake.</b></p><p>Printing <code>second handler</code> because <code>RuntimeException</code> also matches.</p></div>
+<h4>Swallow or pass on</h4><p><b>The handler ends quietly</b></p><pre><code>catch (SoldOutException e) {
+    System.out.println(&quot;booth closes&quot;);
+}</code></pre><p><b>The handler rethrows</b></p><pre><code>catch (SoldOutException e) {
+    System.out.println(&quot;booth closes&quot;);
+    throw e;
+}</code></pre><p><b>The difference.</b> The line <code>throw e;</code>.</p><p>Without it the method carries on normally; with it the method ends with the exception and callers must deal with it.</p>
+<div class="co breaks"><b>When this breaks</b><p>&quot;Two handlers, two lines&quot; needs an outer handler that fits. If no caller catches the rethrown object, you see the inner line and then an uncaught exception.</p></div></section>
+<section id="l4"><h2>4. Keeping the first reason</h2><p><em>A new exception can carry the old one inside it.</em></p><p>putting one exception inside another with <code>initCause</code> and reading it with <code>getCause</code></p><p>A printer has an empty tray. Deep inside, the code that pulls a sheet reports <code>tray is empty</code>. The code that called it deals in <strong>print jobs</strong>, so it wants to report <code>job 7 failed</code>. If it throws only the new message, the real reason is lost. How can it send both?</p>
+<p>Put the old report in an envelope and write the new headline on the front. Whoever receives it can read the headline, then open the envelope. The analogy stops here: nothing is copied. The envelope holds a <strong>reference</strong> to the very same old object.</p>
+<p><strong>Why not just rethrow?</strong> Rethrowing keeps the low-level type, so every caller would need to know about trays. Throwing a new, higher-level exception hides that detail. Storing the old one as the <strong>cause</strong> keeps the detail available for whoever is debugging.</p>
+<div class="co def"><b>Two methods</b><p><code>outer.initCause(inner)</code> stores <code>inner</code> as the cause of <code>outer</code>. <code>outer.getCause()</code> returns that reference, typed as <code>Throwable</code>. Every exception class inherits both from <code>Throwable</code>.</p></div>
+<div class="ex"><h4>Worked example: Job and tray</h4><p><b>Problem.</b></p><p>What does the printer program print?</p><pre><code>class PrintJobException extends Exception {
+    PrintJobException(String message) {
+        super(message);
+    }
+}
+public class Main {
+    static void pull(int sheets) {
+        if (sheets == 0) {
+            throw new IllegalStateException(&quot;tray is empty&quot;);
+        }
+        System.out.println(&quot;sheet pulled&quot;);
+    }
+    static void print(int sheets) throws PrintJobException {
+        try {
+            pull(sheets);
+        } catch (IllegalStateException low) {
+            PrintJobException job = new PrintJobException(&quot;job 7 failed&quot;);
+            job.initCause(low);
+            throw job;
+        }
+    }
+    public static void main(String[] args) {
+        try {
+            print(0);
+        } catch (PrintJobException e) {
+            System.out.println(e.getMessage());
+            System.out.println(e.getCause().getMessage());
+            System.out.println(e.getCause().getClass().getSimpleName());
+        }
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Three lines.</p><p><b>Idea.</b></p><p>Follow the two objects: build, link, throw the outer one, then read each one.</p><ol><li><code>print(0)</code> calls <code>pull(0)</code>, which throws an <code>IllegalStateException</code>. <code>sheet pulled</code> never prints.</li><li><code>print</code> catches it as <code>low</code>, builds <code>job</code>, and calls <code>job.initCause(low)</code>.</li><li><code>throw job;</code> sends the wrapper to <code>main</code>.</li><li><code>e.getMessage()</code> is the wrapper's text: <code>job 7 failed</code>.</li><li><code>e.getCause()</code> is <code>low</code>: its message is <code>tray is empty</code> and its class name is <code>IllegalStateException</code>.</li></ol><p><b>Answer.</b></p><p><code>job 7 failed</code>, <code>tray is empty</code>, <code>IllegalStateException</code></p><p><b>Common mistake.</b></p><p>Printing the inner message first because it happened first.</p></div>
+<div class="co"><b>What if</b><p>The printer program prints the job message, then the tray message, then the class name.</p><ul><li>The line <code>job.initCause(low);</code> is deleted. What happens at the second <code>println</code>?<br><b>It prints <code>job 7 failed</code>, then the run ends with a <code>NullPointerException</code>..</b> <code>getCause()</code> returns <code>null</code>, and calling <code>getMessage()</code> on <code>null</code> fails.</li><li>The second <code>println</code> becomes <code>System.out.println(e.getCause());</code> and the third is deleted. What is the second line?<br><b>It prints <code>java.lang.IllegalStateException: tray is empty</code>..</b> Printing an exception object shows its full class name and then its message.</li><li>The first two lines of the <code>catch</code> body are removed and <code>throw job;</code> becomes <code>throw low;</code>. Does the program still compile and reach the handler in <code>main</code>?<br><b>It compiles, but the handler for <code>PrintJobException</code> does not match, so the run ends with an uncaught <code>IllegalStateException</code>..</b> The thrown type is the low-level one again.</li></ul></div>
+<h4>A low failure wrapped in a high one</h4><ol><li><code>pull(0)</code> throws the low-level problem: <code>tray is empty</code>.</li><li><code>print</code> catches it and calls it <code>low</code>. Callers of <code>print</code> should hear about a print job, not a tray.</li><li>A second object, <code>job</code>, is built. <code>job.initCause(low)</code> stores the first one inside it.</li><li><code>throw job;</code> sends the <strong>new</strong> object upward. <code>low</code> travels inside it.</li><li><code>main</code> catches the high-level type. A <code>catch</code> for <code>IllegalStateException</code> would not match it.</li><li><code>getMessage()</code> reads the outer text; <code>getCause().getMessage()</code> reads the inner one.</li></ol>
+<div class="ex"><h4>Worked example: The cause can be set once</h4><p><b>Problem.</b></p><p>What does this print?</p><pre><code>public class Main {
+    public static void main(String[] args) {
+        Exception root = new Exception(&quot;valve stuck&quot;);
+        RuntimeException alarm = new RuntimeException(&quot;pump alarm&quot;, root);
+        try {
+            alarm.initCause(new Exception(&quot;power cut&quot;));
+        } catch (IllegalStateException refused) {
+            System.out.println(&quot;cause is already set&quot;);
+        }
+        System.out.println(alarm.getCause().getMessage());
+        System.out.println(root.getCause());
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Three lines.</p><p><b>Idea.</b></p><p>A cause given to the constructor counts as already set.</p><ol><li><code>alarm</code> is built with <code>root</code> as its cause.</li><li><code>alarm.initCause(...)</code> is a second attempt, so it throws an <code>IllegalStateException</code>.</li><li>The handler prints <code>cause is already set</code>.</li><li>The stored cause is unchanged: <code>valve stuck</code>.</li><li><code>root</code> was never given a cause, so the last line is <code>null</code>.</li></ol><p><b>Answer.</b></p><p><code>cause is already set</code>, <code>valve stuck</code>, <code>null</code></p><p><b>Common mistake.</b></p><p>Believing the later call replaces the cause.</p></div>
+<h4>Link later or link at birth</h4><p><b><code>initCause</code></b></p><pre><code>JobError job = new JobError(&quot;failed&quot;);
+job.initCause(low);
+throw job;</code></pre><p><b>Constructor with a cause</b></p><pre><code>throw new RuntimeException(&quot;failed&quot;, low);</code></pre><p><b>The difference.</b> Where the cause is handed over.</p><p>Both give the same message and cause. Use <code>initCause</code> when the class has no constructor that accepts a cause.</p>
+<div class="co breaks"><b>When this breaks</b><p>&quot;<code>getCause().getMessage()</code> gives the inner text&quot; needs a cause to exist. With none stored, <code>getCause()</code> is <code>null</code> and the chain of calls throws a <code>NullPointerException</code>.</p></div></section>
+<section id="l5"><h2>5. Assertions run in order</h2><p><em>An <code>assert</code> states something that must be true at that line.</em></p><p>what an <code>assert</code> statement does and which one fails first</p><p>An oven program computes heat from degrees and minutes. The author believes that both inputs are positive and that the heat stays under a limit. If one belief is wrong, the later results are nonsense. How can the program <strong>test its own beliefs</strong> while the author is developing it?</p>
+<p>Think of checkpoints on a walking route: at each one a guard looks at one thing. If it is fine you walk on without noticing. If not, you are stopped <strong>there</strong>, and you never see the later checkpoints. The analogy stops at one point: the guards can all be sent home, which the next lesson shows.</p>
+<p><strong>Why stop immediately?</strong> A false belief means the program is already in a state its author did not plan for. Continuing would only move the failure away from its source. So the first false check throws an <code>AssertionError</code>, and that object unwinds the stack like any other.</p>
+<div class="co def"><b>Syntax</b><p><code>assert condition;</code> or <code>assert condition : detail;</code>. When enabled and the condition is <code>false</code>, Java throws an <code>AssertionError</code>. The detail, if present, is calculated only then and becomes the message. <code>javac</code> needs no special option.</p></div>
+<div class="ex"><h4>Worked example: Two bakes</h4><p><b>Problem.</b></p><p>The program runs with <code>java -ea Main</code>, so assertions are on. What happens?</p><pre><code>public class Main {
+    static int bake(int degrees, int minutes) {
+        assert degrees &gt; 0 : &quot;degrees must be positive&quot;;      // check 1
+        assert minutes &gt; 0 : &quot;minutes must be positive&quot;;      // check 2
+        int heat = degrees * minutes;
+        assert heat &lt; 10000 : &quot;too much heat &quot; + heat;        // check 3
+        return heat;
+    }
+    public static void main(String[] args) {
+        System.out.println(bake(180, 20));
+        System.out.println(bake(200, 60));
+        System.out.println(&quot;shelf clear&quot;);
+    }
+}</code></pre><p><b>What is asked.</b></p><p>The output and the failing check.</p><p><b>Idea.</b></p><p>Walk through the calls in order and test each check when it is reached.</p><ol><li><code>bake(180, 20)</code>: checks 1 and 2 are true; <code>heat</code> is 3600 and check 3 is true. <code>3600</code> prints.</li><li><code>bake(200, 60)</code>: checks 1 and 2 are true.</li><li><code>heat</code> is 12000, so <code>heat &lt; 10000</code> is false. Check 3 throws.</li><li>The detail builds the message <code>too much heat 12000</code>.</li><li>No handler exists, so nothing more prints.</li></ol><p><b>Answer.</b></p><p><code>3600</code>, then an <code>AssertionError</code> from check 3</p><p><b>Common mistake.</b></p><p>Printing <code>12000</code> or <code>shelf clear</code> after the failed check.</p></div>
+<div class="co"><b>What if</b><p>With <code>-ea</code>, the oven program prints <code>3600</code> and fails at check 3.</p><ul><li>The second call becomes <code>bake(0, 60)</code>. Which check fails?<br><b>Check 1 throws, after <code>3600</code> is printed..</b> <code>0 &gt; 0</code> is false and it is the first check reached.</li><li>The second call becomes <code>bake(200, 50)</code>. Is <code>10000</code> allowed?<br><b>No: check 3 throws, because <code>10000 &lt; 10000</code> is false..</b> The boundary value fails a strict <code>&lt;</code>.</li><li>The program is run without <code>-ea</code>. What prints?<br><b>It prints <code>3600</code>, <code>12000</code>, <code>shelf clear</code>..</b> All checks are skipped.</li></ul></div>
+<h4>The first false assert ends the run (-ea)</h4><ol><li>All three checks of <code>bake(180, 20)</code> are true, so they are silent. <code>main</code> prints <code>3600</code>.</li><li>In <code>bake(200, 60)</code>, checks 1 and 2 pass and <code>heat</code> is 12000. Check 3 is false, so an <code>AssertionError</code> with its detail is thrown.</li><li><code>bake</code> never returns a value, so the second <code>println</code> in <code>main</code> cannot run.</li><li>Nobody catches it. The program stops with the error; <code>shelf clear</code> is never printed.</li></ol>
+
+<div class="ex"><h4>Worked example: Check order and null</h4><p><b>Problem.</b></p><p>With <code>-ea</code>, what happens in the badge program?</p><pre><code>public class Main {
+    static String badge(String code) {
+        assert code.length() == 4 : &quot;four characters&quot;;   // check 1
+        assert code != null : &quot;code missing&quot;;            // check 2
+        return &quot;badge &quot; + code;
+    }
+    public static void main(String[] args) {
+        System.out.println(badge(&quot;AB12&quot;));
+        System.out.println(badge(null));
+    }
+}</code></pre><p><b>What is asked.</b></p><p>The output and the failure.</p><p><b>Idea.</b></p><p>A condition must be calculated before it can be judged. Calculating it may itself fail.</p><ol><li><code>badge(&quot;AB12&quot;)</code>: the length is 4 and the text is not <code>null</code>. <code>badge AB12</code> prints.</li><li><code>badge(null)</code>: check 1 calls <code>code.length()</code> on <code>null</code>.</li><li>That call throws a <code>NullPointerException</code> while the condition is being calculated.</li><li>Check 2, written to catch exactly this, is never reached.</li></ol><p><b>Answer.</b></p><p><code>badge AB12</code>, then a <code>NullPointerException</code></p><p><b>Common mistake.</b></p><p>Answering <code>AssertionError</code> with the text <code>code missing</code>.</p></div>
+<h4>Two orders</h4><p><b>Length first</b></p><pre><code>assert code.length() == 4;
+assert code != null;</code></pre><p><b>Null test first</b></p><pre><code>assert code != null;
+assert code.length() == 4;</code></pre><p><b>The difference.</b> Which line comes first.</p><p>For a <code>null</code> argument the left order throws <code>NullPointerException</code>; the right order throws <code>AssertionError</code>.</p>
+<div class="co breaks"><b>When this breaks</b><p>&quot;The first false assertion is the answer&quot; breaks when a condition cannot be calculated at all: a method call on <code>null</code> or a division of an <code>int</code> by zero throws its own exception first. An empty string is <strong>not</strong> <code>null</code>.</p></div></section>
+<section id="l6"><h2>6. Switching assertions on</h2><p><em>The same compiled program behaves differently under different run commands.</em></p><p>how the <code>java</code> command decides which classes check their assertions</p><p>A park has two classes: <code>Gate</code> checks ages and <code>Ride</code> checks heights, both with <code>assert</code>. While testing the ride you want only the ride's checks to complain. How can you choose <strong>without editing the code</strong>?</p>
+<p>Each class has its own light switch for assertions, and the <code>java</code> command flips the switches before the program starts. The analogy stops here: you cannot flip them while the lights are in use, only on the command line (or through rarely used loader calls).</p>
+<p><strong>Why off by default?</strong> Assertions are a development tool. A finished program should not pay for the checks, and should not depend on them. That is also why a check that is off does <strong>nothing</strong>: its condition is not calculated.</p>
+<h4>What the command enables</h4><div class="tw"><table><tr><th>Command</th><th>Classes with checks on</th></tr><tr><td><code>java Main</code></td><td>none</td></tr><tr><td><code>java -ea Main</code></td><td>all your classes</td></tr><tr><td><code>java -ea:Ride Main</code></td><td><code>Ride</code> only</td></tr><tr><td><code>java -ea -da:Gate Main</code></td><td>all your classes except <code>Gate</code></td></tr></table></div>
+<div class="ex"><h4>Worked example: Only the ride</h4><p><b>Problem.</b></p><p>What happens with <code>java -ea:Ride Main</code>?</p><pre><code>class Gate {
+    static boolean admit(int age) {
+        assert age &gt;= 12 : &quot;gate: too young&quot;;
+        return true;
+    }
+}
+class Ride {
+    static boolean board(int height) {
+        assert height &gt;= 120 : &quot;ride: too short&quot;;
+        return true;
+    }
+}
+public class Main {
+    public static void main(String[] args) {
+        System.out.println(&quot;ride &quot; + Ride.board(150));
+        System.out.println(&quot;gate &quot; + Gate.admit(10));
+        System.out.println(&quot;ride &quot; + Ride.board(100));
+        System.out.println(&quot;enjoy&quot;);
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Output and failure.</p><p><b>Idea.</b></p><p>Mark each class on or off first, then trace.</p><ol><li>Only <code>Ride</code> is on. <code>Gate</code> and <code>Main</code> are off.</li><li><code>Ride.board(150)</code> runs its check, which is true, so it silently returns: <code>ride true</code> prints.</li><li><code>Gate.admit(10)</code> skips its false check and returns <code>true</code>: <code>gate true</code> prints.</li><li><code>Ride.board(100)</code> runs its check: <code>100 &gt;= 120</code> is false.</li><li>An <code>AssertionError</code> with message <code>ride: too short</code> is thrown. <code>enjoy</code> never prints.</li></ol><p><b>Answer.</b></p><p><code>ride true</code>, <code>gate true</code>, then an <code>AssertionError</code> from <code>Ride</code></p><p><b>Common mistake.</b></p><p>Failing at the gate, as if one named class switched on all of them.</p></div>
+<div class="co"><b>What if</b><p>With only <code>Ride</code> on, the park program prints <code>ride true</code> and <code>gate true</code>, then fails in <code>Ride</code>.</p><ul><li>The command is plain <code>java Main</code>. What prints?<br><b>It prints <code>ride true</code>, <code>gate true</code>, <code>ride true</code>, <code>enjoy</code>..</b> No class has its checks on.</li><li>The command is <code>java -ea Main</code>. Where does it stop, and what was printed?<br><b>It prints <code>ride true</code>, then throws in <code>Gate</code>..</b> Both classes check now: height 150 passes, and age 10 fails.</li><li>The command is <code>java -ea:Main Main</code>. What prints?<br><b>It prints <code>ride true</code>, <code>gate true</code>, <code>ride true</code>, <code>enjoy</code>..</b> <code>Main</code> is switched on, but it contains no assertion.</li></ul></div>
+<div class="ex"><h4>Worked example: A check with a side effect</h4><p><b>Problem.</b></p><p>How many reads are reported, with <code>java Main</code> and with <code>java -ea Main</code>?</p><pre><code>public class Main {
+    static int reads = 0;
+    static boolean sensorOk() {
+        reads++;
+        return true;
+    }
+    public static void main(String[] args) {
+        assert sensorOk() : &quot;sensor failed&quot;;
+        System.out.println(&quot;reads &quot; + reads);
+    }
+}</code></pre><p><b>What is asked.</b></p><p>The line printed in each run.</p><p><b>Idea.</b></p><p>A disabled assertion does not even call the method in its condition.</p><ol><li>Without <code>-ea</code> the whole statement is skipped, so <code>sensorOk()</code> is never called: <code>reads 0</code>.</li><li>With <code>-ea</code> the condition is calculated: <code>sensorOk()</code> adds 1 and returns <code>true</code>.</li><li>The check passes silently, and the line is <code>reads 1</code>.</li></ol><p><b>Answer.</b></p><p><code>reads 0</code> without the switch, <code>reads 1</code> with it</p><p><b>Common mistake.</b></p><p>Calling the method but only suppressing the error.</p></div>
+
+<h4>All or one</h4><p><b>Every class</b></p><pre><code>java -ea Main</code></pre><p><b>One class</b></p><pre><code>java -ea:Ride Main</code></pre><p><b>The difference.</b> The text <code>:Ride</code>.</p><p><code>-ea</code> alone enables all your classes; <code>-ea:Name</code> enables <code>Name</code> and leaves the others off.</p>
+<div class="co breaks"><b>When this breaks</b><p>&quot;The check protects the input&quot; is false in a normal run: with assertions off, bad values pass straight through. Real input checking uses <code>if</code> and <code>throw</code>.</p></div></section>
+<p><a class="btn" href="../../#topic/exceptions">Practise this topic →</a></p>
+<h2>Weeks covering this topic</h2><ul><li><a href="../week-7/">Week 7: Exceptions, assertions, packages, logging</a></li></ul><h2>Other Java topics</h2><ul><li><a href="../oop-dispatch-notes/">OOP: Inheritance, Polymorphism, Interfaces and Inner Classes notes</a></li><li><a href="../java-core-notes/">Core Java and the Runtime Memory Model notes</a></li><li><a href="../generics-notes/">Generics and Type Erasure notes</a></li><li><a href="../collections-notes/">Collections Framework notes</a></li><li><a href="../streams-lambdas-notes/">Streams and Functional Interfaces notes</a></li><li><a href="../cloning-notes/">Cloning and Copy Constructors notes</a></li><li><a href="../packages-access-notes/">Packages and Access Modifiers notes</a></li></ul>
+</main>
+<footer><p>IITM BS · Quiz 2 · unofficial, not affiliated with IIT Madras.</p><p><a href="mailto:krishnbhagat01@gmail.com?subject=nerdhub%20feedback%3A%20nerdhub%2Fjava%2Fstudy%2Fexceptions-notes%2F">Report a mistake or ask for something</a> · <a href="/privacy.html">Privacy</a></p></footer>
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/auto-render.min.js"></script>
+<script>addEventListener("DOMContentLoaded",function(){window.renderMathInElement&&renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],ignoredClasses:["dollar"],throwOnError:false})})</script>
+<script defer src="/shared/analytics.js"></script>
+<script defer src="/shared/founding-pass.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "nerdhub-rules-test",
+  "private": true,
+  "description": "Pinned tools for the Firestore rules tests in tests/. Needs Java 21 or newer. Run: npm ci && npm test",
+  "scripts": {
+    "test": "firebase emulators:exec --only firestore --project demo-nh --config firebase.json \"node ../../tests/founding_rules_test.js && node ../../tests/progress_reports_rules_test.js\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "6.0.0",
+    "firebase": "13.4.0",
+    "firebase-tools": "15.38.1"
+  }
+}

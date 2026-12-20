@@ -1,0 +1,5 @@
+# nerdhub.tech — everything public may be crawled.
+User-agent: *
+Allow: /
+
+Sitemap: https://nerdhub.tech/sitemap.xml

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Singular Value Decomposition notes · MLF (IITM BS)</title>
+<meta name="description" content="IIT Madras BS Machine Learning Foundations Quiz 2 notes on Singular Value Decomposition: 4 lessons with worked examples and traps. Building and using the…">
+<link rel="canonical" href="https://nerdhub.tech/mlf/study/svd-notes/">
+<meta property="og:type" content="article"><meta property="og:title" content="Singular Value Decomposition notes · MLF (IITM BS)"><meta property="og:description" content="IIT Madras BS Machine Learning Foundations Quiz 2 notes on Singular Value Decomposition: 4 lessons with worked examples and traps. Building and using the…"><meta property="og:url" content="https://nerdhub.tech/mlf/study/svd-notes/">
+<meta property="og:image" content="https://nerdhub.tech/assets/og/nerdhub.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../study.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"Singular Value Decomposition","description":"IIT Madras BS Machine Learning Foundations Quiz 2 notes on Singular Value Decomposition: 4 lessons with worked examples and traps. Building and using the…","url":"https://nerdhub.tech/mlf/study/svd-notes/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson notes","about":"Machine Learning Foundations","educationalLevel":"Undergraduate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"nerdhub","item":"https://nerdhub.tech/"},{"@type":"ListItem","position":2,"name":"MLF guide","item":"https://nerdhub.tech/mlf/study/"},{"@type":"ListItem","position":3,"name":"Singular Value Decomposition notes","item":"https://nerdhub.tech/mlf/study/svd-notes/"}]}]}</script>
+</head>
+<body>
+<header><nav aria-label="Breadcrumb"><a href="/">nerdhub</a> / <a href="/mlf/study/">MLF guide</a> / Singular Value Decomposition notes</nav><h1>Singular Value Decomposition</h1></header>
+<main>
+<p>Building and using the singular value decomposition. PCA is closely tied to it.</p>
+<p class="meta">4 lessons · 22 past questions · 60 marks in the papers collected here</p>
+<p><a class="btn" href="../../#topic/svd">Open the interactive lessons →</a></p>
+<p class="meta">Diagrams, animations, quizzes and checked solutions are on the interactive pages.</p>
+<h2>Contents</h2><ol><li><a href="#l1">Singular values and the Gram matrix</a></li><li><a href="#l2">Left and right singular vectors</a></li><li><a href="#l3">Assembling and rebuilding</a></li><li><a href="#l4">Reading rank, subspaces and action</a></li></ol>
+<section id="l1"><h2>1. Singular values and the Gram matrix</h2><p><em>Find how much the matrix stretches along its best directions.</em></p><p>where singular values come from and what shape Σ has</p><p><strong>The question this lesson answers.</strong> How much can a matrix stretch a vector, even when it is not square?</p>
+<div class="co analogy"><b>Circle to ellipse</b><p>A matrix turns the unit circle into an ellipse. The half lengths of the ellipse are the singular values.</p></div>
+<div class="co def"><b>Singular value</b><p>For a real $m\times n$ matrix $A$, the <strong>singular values</strong> are $\sigma_i=\sqrt{\lambda_i}$, where $\lambda_i$ are the eigenvalues of $A^TA$. They are real and <strong>never negative</strong>.</p></div>
+<p><strong>Why it works this way.</strong> The squared length of $Av$ is $v^T(A^TA)v$, so the stretching is governed by the eigenvalues of $A^TA$. Their square roots are the singular values.</p>
+<p>Why this works: $A^TA$ is symmetric, and $x^TA^TAx=\lVert Ax\rVert^2\ge0$. So its eigenvalues are real and at least zero. If $v$ is a unit eigenvector with eigenvalue $\lambda$, then $\lVert Av\rVert^2=v^TA^TAv=\lambda$. So $\sigma=\lVert Av\rVert$ is exactly how long the unit vector $v$ becomes.</p>
+<p>The two Gram matrices $A^TA$ ($n\times n$) and $AA^T$ ($m\times m$) have the <strong>same non-zero eigenvalues</strong>. So for a wide $2\times3$ matrix use the $2\times2$ matrix $AA^T$; for a tall $3\times2$ matrix use $A^TA$. The larger one only has extra zeros.</p>
+<p><strong>Shape of Σ.</strong> $\Sigma$ is $m\times n$, the same shape as $A$. The singular values sit on its main diagonal in decreasing order, and every other entry is 0. A $2\times3$ matrix has two singular values (one of them may be 0). It does not have three.</p>
+<p>Two quick checks: $\sum\sigma_i^2=\sum a_{jk}^2$, and for a square matrix $\prod\sigma_i=\lvert\det A\rvert$. For a symmetric matrix, the singular values are the <strong>absolute values</strong> of the eigenvalues.</p>
+<div class="co formula"><b>Condition number</b><p>$$\kappa(A)=\frac{\sigma_{\max}}{\sigma_{\min}}$$
+Condition: $A$ square and invertible, so $\sigma_{\min}&gt;0$. It is at least 1. It is <strong>not</strong> in general the ratio of the eigenvalues of $A$. Only if $A$ is symmetric is it $\lvert\lambda\rvert_{\max}/\lvert\lambda\rvert_{\min}$, with absolute values.</p></div>
+<div class="ex"><h4>Worked example: Wide matrix</h4><p><b>Problem.</b></p><p>Find the singular values of $A=\begin{bmatrix}2&amp;0&amp;0\\0&amp;1&amp;2\end{bmatrix}$.</p><p><b>Idea.</b></p><p>$AA^T$ is the smaller Gram matrix.</p><ol><li>$AA^T=\begin{bmatrix}4&amp;0\\0&amp;5\end{bmatrix}$.</li><li>Eigenvalues 5 and 4.</li><li>Singular values $\sqrt5$ and $2$.</li></ol><p><b>Answer.</b></p><p>$\sigma_1=\sqrt5$, $\sigma_2=2$.</p><p><b>Common mistake.</b></p><p>Listing them as $2,\sqrt5$, in the wrong order.</p></div>
+<div class="ex"><h4>Worked example: Symmetric with a negative eigenvalue</h4><p><b>Problem.</b></p><p>Find the singular values and condition number of $\begin{bmatrix}1&amp;3\\3&amp;1\end{bmatrix}$.</p><p><b>Idea.</b></p><p>Symmetric: take absolute values of eigenvalues.</p><ol><li>Eigenvalues 4 and $-2$.</li><li>Singular values 4 and 2.</li><li>Condition number $4/2=2$.</li></ol><p><b>Answer.</b></p><p>$4, 2$; $\kappa=2$.</p><p><b>Common mistake.</b></p><p>Reporting $-2$ as a singular value.</p></div>
+
+<div class="ex"><h4>Worked example: Zero eigenvalues, large stretch</h4><p><b>Problem.</b></p><p>Find the eigenvalues and singular values of $\begin{bmatrix}0&amp;5\\0&amp;0\end{bmatrix}$.</p><p><b>Idea.</b></p><p>Singular values come from $A^TA$.</p><ol><li>Both eigenvalues are 0.</li><li>$A^TA=\mathrm{diag}(0,25)$.</li></ol><p><b>Answer.</b></p><p>Eigenvalues $0,0$; singular values $5,0$.</p><p><b>Common mistake.</b></p><p>Taking singular values equal to eigenvalues.</p></div>
+<div class="co tip"><b>Tips and tricks</b><ul>
+<li>Pick the smaller of $A^TA$ and $AA^T$: the non-zero eigenvalues are the same.</li>
+<li>Check: the sum of $\sigma_i^2$ equals the sum of the squares of all entries of $A$.</li>
+<li>For a square matrix the product of the singular values equals $|\det A|$.</li>
+</ul></div>
+<div class="co remember"><b>Memory line</b><p><strong>Square roots of the Gram eigenvalues.</strong></p></div>
+<h4>Method for any exam question</h4><div class="tw"><table><tr><th>Step</th><th>Do this</th></tr><tr><td>1</td><td>Form the smaller of $A^TA$ and $AA^T$.</td></tr><tr><td>2</td><td>Find its eigenvalues.</td></tr><tr><td>3</td><td>Take non-negative square roots.</td></tr><tr><td>4</td><td>Order them from largest to smallest.</td></tr></table></div>
+
+
+</section>
+<section id="l2"><h2>2. Left and right singular vectors</h2><p><em>One set of axes for inputs, one for outputs, matched pair by pair.</em></p><p>the two orthonormal bases and how they are linked</p><p><strong>The question this lesson answers.</strong> Which input directions become which output directions?</p>
+<div class="co analogy"><b>Matched pairs of arrows</b><p>Each input arrow $v_i$ is sent to one output arrow $u_i$, stretched by $\sigma_i$.</p></div>
+<div class="co formula"><b>The linking equations</b><p>$$Av_i=\sigma_iu_i,\qquad A^Tu_i=\sigma_iv_i$$
+$v_i$ are unit eigenvectors of $A^TA$; $u_i$ are unit eigenvectors of $AA^T$. They are numbered in the same decreasing order of $\sigma_i$. When $\sigma_i&gt;0$, one vector of the pair <strong>determines</strong> the other, including its sign.</p></div>
+<p><strong>Why it works this way.</strong> Multiplying $A^TAv=\sigma^2v$ by $A$ shows that $Av$ is an eigenvector of $AA^T$ with the same value, so one side determines the other.</p>
+<p>Method for a $2\times3$ matrix:</p>
+<ol>
+<li>Compute $AA^T$ and its eigen-pairs. Normalise to get $u_1,u_2$.</li>
+<li>For each $\sigma_i&gt;0$ set $v_i=A^Tu_i/\sigma_i$. It is automatically a unit vector.</li>
+<li>For the missing $v_3$, find a unit vector orthogonal to $v_1,v_2$. It satisfies $Av_3=0$.</li>
+</ol>
+<p>Do <strong>not</strong> compute $u_i$ and $v_i$ separately and hope the signs agree. In $A=Q_1\Sigma Q_2^T$, the matrix $Q_2^T$ lists the $v_i$ as its <strong>rows</strong>.</p>
+<p><strong>Testing an option.</strong> First test orthogonality: each column must have length 1 and different columns must be perpendicular. A matrix with a repeated column, or a column of length not 1, is rejected at once. Only then test the link with $A$.</p>
+<p>The vectors are not unique. Flipping the signs of $u_i$ and $v_i$ together leaves the product unchanged. When two singular values are equal, any orthonormal basis of that plane will do, provided the other side is computed from it by the linking equation.</p>
+<div class="co formula"><b>Tool: a vector perpendicular to two others</b><p>In three dimensions the <strong>cross product</strong> gives it at once:
+$$a\times b=(a_2b_3-a_3b_2,\;\;a_3b_1-a_1b_3,\;\;a_1b_2-a_2b_1).$$
+Divide by its length to get a unit vector. Its negative is equally valid. This shortcut is for real three-component vectors only.</p></div>
+<div class="ex"><h4>Worked example: All the vectors when $AA^T$ is not diagonal</h4><p><b>Problem.</b></p><p>Find $U$, $\Sigma$ and $V$ for $A=\begin{bmatrix}3&amp;2&amp;2\\2&amp;3&amp;-2\end{bmatrix}$.</p><p><b>Idea.</b></p><p>Work on the smaller product $AA^T$ ($2\times2$). Get each $v_i$ from its $u_i$, then fill the one direction still missing.</p><ol><li>Multiply rows with rows: $AA^T=\begin{bmatrix}17&amp;8\\8&amp;17\end{bmatrix}$.</li><li>Trace 34 and determinant $289-64=225$ give $\lambda^2-34\lambda+225=0$, so $\lambda=25,9$. Hence $\sigma_1=5$, $\sigma_2=3$.</li><li>For 25: $-8x+8y=0$, so $u_1=\tfrac1{\sqrt2}(1,1)$. For 9: $8x+8y=0$, so $u_2=\tfrac1{\sqrt2}(1,-1)$. Divide by the length <strong>now</strong>.</li><li>$A^Tu_1=\tfrac1{\sqrt2}(5,5,0)$. Divide by $\sigma_1=5$: $v_1=\tfrac1{\sqrt2}(1,1,0)$.</li><li>$A^Tu_2=\tfrac1{\sqrt2}(1,-1,4)$. Divide by $\sigma_2=3$: $v_2=\tfrac1{\sqrt{18}}(1,-1,4)$. Check the length: $\sqrt{18}/\sqrt{18}=1$.</li><li>$v_3$ has no $u$ partner, so take it perpendicular to both. $(1,1,0)\times(1,-1,4)=(4,-4,-2)$. Divide by its length 6: $v_3=\tfrac13(2,-2,-1)$.</li><li>Check: $Av_3=\tfrac13(6-4-2,\;4-6+2)=(0,0)$.</li></ol><p><b>Answer.</b></p><p>$U=[u_1\,u_2]$, $\Sigma=\begin{bmatrix}5&amp;0&amp;0\\0&amp;3&amp;0\end{bmatrix}$, $V=[v_1\,v_2\,v_3]$, and $A=U\Sigma V^T$.</p><p><b>Common mistake.</b></p><p>Finding $u_i$ and $v_i$ separately, so the signs may not match; or writing the $v_i$ as columns of $V^T$ instead of its rows.</p></div>
+<div class="ex"><h4>Worked example: Repeated singular value</h4><p><b>Problem.</b></p><p>For $M=\begin{bmatrix}1&amp;1&amp;0\\1&amp;-1&amp;0\end{bmatrix}$, may we take $V=I_3$?</p><p><b>Idea.</b></p><p>Check whether $M^TM$ is diagonal.</p><ol><li>$M^TM=\operatorname{diag}(2,2,0)$, already diagonal.</li><li>So $e_1,e_2,e_3$ are right singular vectors.</li><li>$u_i=Me_i/\sqrt2$ gives $(1,1)/\sqrt2$ and $(1,-1)/\sqrt2$.</li></ol><p><b>Answer.</b></p><p>Yes, with $U=\tfrac1{\sqrt2}\begin{bmatrix}1&amp;1\\1&amp;-1\end{bmatrix}$. Choosing $U=I$ too would be wrong.</p><p><b>Common mistake.</b></p><p>Taking $U=I$ and $V=I$ together, which rebuilds Σ, not $M$.</p></div>
+<div class="co warn"><b>Rows or columns</b><p>An option for $Q_2^T$ shows the right singular vectors as rows. An option for $Q_2$ shows them as columns.</p></div>
+
+<div class="ex"><h4>Worked example: A negative eigenvalue</h4><p><b>Problem.</b></p><p>What are the singular values of $\mathrm{diag}(3,-3)$?</p><p><b>Idea.</b></p><p>Singular values are never negative.</p><ol><li>$A^TA=\mathrm{diag}(9,9)$.</li><li>The square roots are 3 and 3.</li></ol><p><b>Answer.</b></p><p>$3,3$</p><p><b>Common mistake.</b></p><p>Answering $3,-3$.</p></div>
+<div class="co tip"><b>Tips and tricks</b><ul>
+<li>Find one side by eigenvectors and get the other from $u_i=Av_i/\sigma_i$. This keeps the signs matched.</li>
+<li>In $A=Q_1\Sigma Q_2^T$ the right singular vectors are the <strong>rows</strong> of $Q_2^T$.</li>
+<li>To test an option, multiply $A v_i$ and see whether you get $\sigma_i u_i$.</li>
+</ul></div>
+<div class="co remember"><b>Memory line</b><p><strong>Find one side, compute the other.</strong></p></div>
+<h4>Method for any exam question</h4><div class="tw"><table><tr><th>Step</th><th>Do this</th></tr><tr><td>1</td><td>Find unit eigenvectors on one side.</td></tr><tr><td>2</td><td>Compute the partner by multiplying by $A$ or $A^T$.</td></tr><tr><td>3</td><td>Divide by $\sigma$.</td></tr><tr><td>4</td><td>Check the length is 1.</td></tr></table></div>
+
+
+</section>
+<section id="l3"><h2>3. Assembling and rebuilding</h2><p><em>Check each matched pair; rebuild the matrix from its outputs.</em></p><p>putting $U$, Σ and $V^T$ together and going backwards</p><p><strong>The question this lesson answers.</strong> How is the whole matrix rebuilt from its pieces?</p>
+<div class="co analogy"><b>Layers of a picture</b><p>Think of $A$ as an image built from transparent sheets. Each sheet $\sigma_iu_iv_i^T$ has rank 1. The sheet with the largest $\sigma_i$ shows the most; the last ones add fine detail. The analogy stops here: the sheets are matrices and are added, not stacked visually.</p></div>
+<div class="co formula"><b>The decomposition</b><p>$$A=U\Sigma V^T=\sum_{i=1}^{r}\sigma_i\,u_iv_i^T$$
+Shapes: $U$ is $m\times m$ orthogonal, Σ is $m\times n$, $V$ is $n\times n$ orthogonal, and $r$ is the number of non-zero singular values. This exists for <strong>every</strong> real matrix.</p></div>
+<p><strong>Why it works this way.</strong> The $v_i$ form a basis, and $A$ and the sum of layers agree on every one of them, so they are the same matrix.</p>
+<p><strong>Testing a full SVD option</strong>, cheapest first:</p>
+<ol>
+<li>Σ: are its non-zero entries the square roots of the Gram eigenvalues?</li>
+<li>$U,V$: orthonormal?</li>
+<li>Pairs: is $Av_i=\sigma_iu_i$ for each row $v_i^T$ of the right factor?</li>
+</ol>
+<p><strong>Going backwards.</strong> Suppose you know orthonormal $q_1,\dots,q_n$ and the outputs $Aq_i$. Let $Q=[q_1\dots q_n]$. Then $AQ=[Aq_1\dots Aq_n]$, and since $Q^{-1}=Q^T$,
+$$A=\big[Aq_1\ \cdots\ Aq_n\big]\,Q^T.$$
+No square roots and no $U$ are needed.</p>
+<p>The sum form shows $A$ as a stack of rank-one layers. Keeping only the largest layers gives the best low-rank approximation in the sum-of-squares sense (the Eckart–Young theorem, stated here without proof).</p>
+<div class="ex"><h4>Worked example: Rank-one SVD</h4><p><b>Problem.</b></p><p>Write $A=\begin{bmatrix}3&amp;4\\0&amp;0\end{bmatrix}$ as $\sigma_1u_1v_1^T$.</p><p><b>Idea.</b></p><p>One independent row means rank one.</p><ol><li>$AA^T=\operatorname{diag}(25,0)$, so $\sigma_1=5$ and $u_1=(1,0)$.</li><li>$v_1=A^Tu_1/5=(0.6,0.8)$.</li></ol><p><b>Answer.</b></p><p>$A=5\,u_1v_1^T$.</p><p><b>Common mistake.</b></p><p>Forgetting to divide $v_1$ by 5.</p></div>
+<div class="ex"><h4>Worked example: Rebuilding from outputs</h4><p><b>Problem.</b></p><p>$q_1=(1,1)/\sqrt2$, $q_2=(1,-1)/\sqrt2$, $Aq_1=(2,2)/\sqrt2$, $Aq_2=(4,0)/\sqrt2$. Find $A$.</p><p><b>Idea.</b></p><p>$A=[Aq_1\,Aq_2]\,Q^T$.</p><ol><li>The product of the two $1/\sqrt2$ factors is $1/2$.</li><li>$\tfrac12\begin{bmatrix}2&amp;4\\2&amp;0\end{bmatrix}\begin{bmatrix}1&amp;1\\1&amp;-1\end{bmatrix}=\tfrac12\begin{bmatrix}6&amp;-2\\2&amp;2\end{bmatrix}$.</li></ol><p><b>Answer.</b></p><p>$\begin{bmatrix}3&amp;-1\\1&amp;1\end{bmatrix}$.</p><p><b>Common mistake.</b></p><p>Multiplying by $Q$ on the left.</p></div>
+<div class="co tip"><b>Exam tip</b><p>In &quot;find $A$&quot; options, test one product: apply each option to $q_1$ and compare with the given $Aq_1$. If two survive, test $q_2$.</p></div>
+<h4>The recipe</h4><div class="tw"><table><tr><th>Step</th><th>Do this</th><th>Check before moving on</th></tr><tr><td>1</td><td>Find the eigenvalues of the smaller of $A^TA$ and $AA^T$, then take square roots.</td><td>No singular value is negative.</td></tr><tr><td>2</td><td>Find unit eigenvectors on that side.</td><td>Each has length 1 and they are perpendicular.</td></tr><tr><td>3</td><td>Get the partner vector with $u_i=Av_i/\sigma_i$ or $v_i=A^Tu_i/\sigma_i$.</td><td>Never choose both sides separately.</td></tr><tr><td>4</td><td>Add the layers $\sigma_iu_iv_i^T$.</td><td>One entry of the sum matches $A$.</td></tr></table></div>
+<p><strong>Why keep the largest layers?</strong> The layers are perpendicular to one another in the sum-of-squares sense, so $\lVert A\rVert_F^2=\sigma_1^2+\sigma_2^2+\cdots$. Dropping layers loses exactly the squares of their singular values. To lose as little as possible, drop the smallest ones.</p>
+<div class="ex"><h4>Worked example: Best rank-one approximation</h4><p><b>Problem.</b></p><p>For $A=\begin{bmatrix}0&amp;2\\1&amp;0\end{bmatrix}$ find the best rank-one approximation and its squared error.</p><p><b>Idea.</b></p><p>Keep only the largest layer.</p><ol><li>$A^TA=\mathrm{diag}(1,4)$, so $\sigma_1=2$ and $\sigma_2=1$.</li><li>The larger value belongs to $v_1=(0,1)$, and $u_1=Av_1/2=(1,0)$.</li><li>$B=2\,u_1v_1^T=\begin{bmatrix}0&amp;2\\0&amp;0\end{bmatrix}$.</li><li>$A-B$ has a single entry 1, so the squared error is $1=\sigma_2^2$.</li></ol><p><b>Answer.</b></p><p>$B=\begin{bmatrix}0&amp;2\\0&amp;0\end{bmatrix}$, squared error $1$.</p><p><b>Common mistake.</b></p><p>Taking the first coordinate direction as $v_1$ just because it is listed first.</p></div>
+<div class="co tip"><b>Check your answer in ten seconds</b><p>The sum of the squares of all entries of $A$ must equal the sum of the squares of your singular values.</p></div>
+<div class="co remember"><b>Memory line</b><p><strong>A matrix is a stack of rank-one layers, largest first.</strong></p></div>
+
+
+</section>
+<section id="l4"><h2>4. Reading rank, subspaces and action</h2><p><em>Count the non-zero stretches; follow each input axis.</em></p><p>what the three factors tell you without multiplying them</p><p><strong>The question this lesson answers.</strong> What do the three factors tell you about rank and the four subspaces?</p>
+<div class="co analogy"><b>Three moves</b><p>To apply $A=U\Sigma V^T$ to a vector: first read its coordinates along the $v_i$, then stretch each coordinate by $\sigma_i$ (a zero erases it), then rebuild along the $u_i$. Rank counts the coordinates that survive.</p></div>
+<p><strong>Why it works this way.</strong> Only directions with a non-zero singular value survive. The survivors span the row space and the column space; the others span the two null spaces.</p>
+<h4>With rank $r$</h4><div class="tw"><table><tr><th>Subspace</th><th>Spanned by</th><th>Dimension</th></tr><tr><td>column space of $A$</td><td>$u_1,\dots,u_r$</td><td>$r$</td></tr><tr><td>null space of $A$</td><td>$v_{r+1},\dots,v_n$</td><td>$n-r$</td></tr><tr><td>row space of $A$</td><td>$v_1,\dots,v_r$</td><td>$r$</td></tr><tr><td>left null space ($A^Tx=0$)</td><td>$u_{r+1},\dots,u_m$</td><td>$m-r$</td></tr></table></div>
+<p>The rank is the number of <strong>non-zero</strong> singular values, not the size of Σ.</p>
+<p>A span does not care about scale: if $u_1=(4,5,-2)/(3\sqrt5)$, then $(4,5,-2)$ spans the same line. So options usually drop the square roots.</p>
+<p><strong>Action on a vector.</strong> Write $x=\sum c_iv_i$. Then
+$$Ax=\sum_{i\le r}c_i\sigma_iu_i,\qquad\lVert Ax\rVert^2=\sum_{i\le r}(c_i\sigma_i)^2.$$
+The second formula holds because the $u_i$ are orthonormal: there are no cross terms. Any part of $x$ along a null direction contributes nothing.</p>
+<p>From the same formula, over unit vectors $x$, the largest value of $\lVert Ax\rVert$ is $\sigma_1$, reached at $v_1$.</p>
+
+<div class="ex"><h4>Worked example: Rank and null space</h4><p><b>Problem.</b></p><p>$\Sigma=\operatorname{diag}(6,2,0)$ for a $3\times3$ matrix. Find rank and nullity.</p><p><b>Idea.</b></p><p>Count non-zero entries.</p><ol><li>Two non-zero values: rank 2.</li><li>Nullity $3-2=1$, spanned by $v_3$.</li></ol><p><b>Answer.</b></p><p>2 and 1.</p><p><b>Common mistake.</b></p><p>Answering rank 3 because Σ is $3\times3$.</p></div>
+<div class="ex"><h4>Worked example: Length of an image</h4><p><b>Problem.</b></p><p>$\sigma=3,2,0$ and $x=v_1+2v_2+5v_3$. Find $Ax$ and $\lVert Ax\rVert^2$.</p><p><b>Idea.</b></p><p>Multiply each coordinate by its singular value.</p><ol><li>$Ax=3u_1+4u_2$.</li><li>$\lVert Ax\rVert^2=9+16=25$.</li></ol><p><b>Answer.</b></p><p>$3u_1+4u_2$; 25.</p><p><b>Common mistake.</b></p><p>Adding $5^2$ for the null direction.</p></div>
+<h4>The recipe</h4><div class="tw"><table><tr><th>Step</th><th>Do this</th><th>Check before moving on</th></tr><tr><td>1</td><td>Count the non-zero singular values. That is $r$.</td><td>$r\le\min(m,n)$.</td></tr><tr><td>2</td><td>Split the $v_i$: the first $r$ span the row space, the rest the null space.</td><td>These live in $\mathbb R^n$.</td></tr><tr><td>3</td><td>Split the $u_i$: the first $r$ span the column space, the rest the left null space.</td><td>These live in $\mathbb R^m$.</td></tr><tr><td>4</td><td>Compare dimensions.</td><td>$r+(n-r)=n$ and $r+(m-r)=m$.</td></tr></table></div>
+<p><strong>A memory hook.</strong> $v$ is for the input side and $u$ is for the output side. If a question asks about vectors that $A$ accepts, look at the $v_i$. If it asks about vectors that $A$ produces, look at the $u_i$.</p>
+<div class="ex"><h4>Worked example: All four subspaces</h4><p><b>Problem.</b></p><p>$A=\begin{bmatrix}1&amp;2\\2&amp;4\\0&amp;0\end{bmatrix}$. Give the rank, $\sigma_1$ and a basis for each of the four subspaces.</p><p><b>Idea.</b></p><p>Every column is a multiple of one vector.</p><ol><li>The second column is twice the first, so $r=1$.</li><li>$\sigma_1^2$ is the sum of all squared entries, $1+4+4+16=25$, so $\sigma_1=5$.</li><li>Row space: $(1,2)$. Null space: $(-2,1)$.</li><li>Column space: $(1,2,0)$. Left null space: $(-2,1,0)$ and $(0,0,1)$.</li></ol><p><b>Answer.</b></p><p>Rank 1, $\sigma_1=5$, dimensions $1,1,1,2$.</p><p><b>Common mistake.</b></p><p>Giving only one vector for the left null space, which has dimension $m-r=2$.</p></div>
+<div class="co tip"><b>Check your answer in ten seconds</b><p>A null space vector must give zero when multiplied by $A$, and must be perpendicular to every row.</p></div>
+<div class="co remember"><b>Memory line</b><p><strong>$v$ for inputs, $u$ for outputs, zeros for null spaces.</strong></p></div>
+
+
+</section>
+<p><a class="btn" href="../../#topic/svd">Practise this topic →</a></p>
+<h2>Weeks covering this topic</h2><ul><li><a href="../week-6/">Week 6: Linear Algebra - Singular value decomposition, Principal Component Analysis in Image Processing</a></li></ul><h2>Other MLF topics</h2><ul><li><a href="../eigen-diagonalization-notes/">Eigenvalues and Diagonalisation notes</a></li><li><a href="../complex-matrices-notes/">Complex Matrices and Schur Form notes</a></li><li><a href="../quadratic-forms-notes/">Quadratic Forms and Definiteness notes</a></li><li><a href="../pca-notes/">Principal Component Analysis notes</a></li><li><a href="../optimization-notes/">Taylor, Optimality and Gradient Descent notes</a></li></ul>
+</main>
+<footer><p>IITM BS · Quiz 2 · unofficial, not affiliated with IIT Madras.</p><p><a href="mailto:krishnbhagat01@gmail.com?subject=nerdhub%20feedback%3A%20nerdhub%2Fmlf%2Fstudy%2Fsvd-notes%2F">Report a mistake or ask for something</a> · <a href="/privacy.html">Privacy</a></p></footer>
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/auto-render.min.js"></script>
+<script>addEventListener("DOMContentLoaded",function(){window.renderMathInElement&&renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],ignoredClasses:["dollar"],throwOnError:false})})</script>
+<script defer src="/shared/analytics.js"></script>
+<script defer src="/shared/founding-pass.js"></script>
+</body>
+</html>

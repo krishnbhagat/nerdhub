@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OOP: Inheritance, Polymorphism, Interfaces and Inner Classes notes · Java (IITM BS)</title>
+<meta name="description" content="IIT Madras BS Programming Concepts using Java Quiz 2 notes on OOP: Inheritance, Polymorphism, Interfaces and Inner Classes: 8 lessons with worked examples…">
+<link rel="canonical" href="https://nerdhub.tech/java/study/oop-dispatch-notes/">
+<meta property="og:type" content="article"><meta property="og:title" content="OOP: Inheritance, Polymorphism, Interfaces and Inner Classes notes · Java (IITM BS)"><meta property="og:description" content="IIT Madras BS Programming Concepts using Java Quiz 2 notes on OOP: Inheritance, Polymorphism, Interfaces and Inner Classes: 8 lessons with worked examples…"><meta property="og:url" content="https://nerdhub.tech/java/study/oop-dispatch-notes/">
+<meta property="og:image" content="https://nerdhub.tech/assets/og/nerdhub.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../study.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"OOP: Inheritance, Polymorphism, Interfaces and Inner Classes","description":"IIT Madras BS Programming Concepts using Java Quiz 2 notes on OOP: Inheritance, Polymorphism, Interfaces and Inner Classes: 8 lessons with worked examples…","url":"https://nerdhub.tech/java/study/oop-dispatch-notes/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson notes","about":"Programming Concepts using Java","educationalLevel":"Undergraduate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"nerdhub","item":"https://nerdhub.tech/"},{"@type":"ListItem","position":2,"name":"Java guide","item":"https://nerdhub.tech/java/study/"},{"@type":"ListItem","position":3,"name":"OOP: Inheritance, Polymorphism, Interfaces and Inner Classes notes","item":"https://nerdhub.tech/java/study/oop-dispatch-notes/"}]}]}</script>
+</head>
+<body>
+<header><nav aria-label="Breadcrumb"><a href="/">nerdhub</a> / <a href="/java/study/">Java guide</a> / OOP: Inheritance, Polymorphism, Interfaces and Inner Classes notes</nav><h1>OOP: Inheritance, Polymorphism, Interfaces and Inner Classes</h1></header>
+<main>
+<p>Which method runs and what compiles: the base for most other topics.</p>
+<p class="meta">8 lessons · 23 past questions · 111 marks in the papers collected here</p>
+<p><a class="btn" href="../../#topic/oop-dispatch">Open the interactive lessons →</a></p>
+<p class="meta">Diagrams, animations, quizzes and checked solutions are on the interactive pages.</p>
+<h2>Contents</h2><ol><li><a href="#l1">Constructors and super</a></li><li><a href="#l2">Override or overload?</a></li><li><a href="#l3">Dynamic dispatch</a></li><li><a href="#l4">final and private</a></li><li><a href="#l5">toString and equals</a></li><li><a href="#l6">Static type, casts and instanceof</a></li><li><a href="#l7">Abstract classes and interfaces</a></li><li><a href="#l8">Callbacks and private inner classes</a></li></ol>
+<section id="l1"><h2>1. Constructors and super</h2><p><em>One <code>new</code> can run several constructors on one object.</em></p><p>the order in which an object of a subclass is built</p><p>A <code>VipTicket</code> is a kind of <code>Ticket</code>. It has the <code>seat</code> that every ticket has, plus a <code>lounge</code> number of its own. When you write <code>new VipTicket(2)</code>, someone has to fill <strong>both</strong> fields. Which code does which part, and in what order?</p>
+<p>Think of a house: the ground floor is built before the first floor, because the upper floor rests on it. Here the ground floor is the parent class. The analogy stops at one point: you still get <strong>one</strong> house, so one object, never a separate parent object.</p>
+<p><strong>Why this order?</strong> The child's code is allowed to use what the parent provides. That is only safe if the parent part is ready first. So Java makes the first line of every constructor hand control upwards: either <code>super(...)</code> (a constructor of the parent) or <code>this(...)</code> (another constructor of the same class, which in turn goes upwards).</p>
+<div class="co def"><b>The first-line rule</b><p>On this JDK, <code>this(...)</code> or <code>super(...)</code> must be the <strong>first</strong> statement of a constructor. If you write neither, the compiler inserts <code>super();</code>, the parent's constructor with no arguments.</p></div>
+<p>Here is the whole program. Read it once, then step through the picture.</p>
+<h4>Three constructors</h4><pre><code>class Ticket {
+    String seat;
+    Ticket() {
+        this(&quot;open&quot;);
+        System.out.println(&quot;Ticket()&quot;);
+    }
+    Ticket(String s) {
+        seat = s;
+        System.out.println(&quot;Ticket(String) &quot; + s);
+    }
+}
+class VipTicket extends Ticket {
+    int lounge;
+    VipTicket(int n) {
+        super();
+        lounge = n;
+        System.out.println(&quot;VipTicket(int) &quot; + n);
+    }
+}
+public class Main {
+    public static void main(String[] args) {
+        VipTicket t = new VipTicket(2);
+        System.out.println(t.seat + &quot; / &quot; + t.lounge);
+    }
+}</code></pre>
+<h4>One object, three constructors</h4><ol><li><code>new</code> makes one object with default field values, then enters <code>VipTicket(int)</code>.</li><li>The first line, <code>super()</code>, pauses this body and enters the parent constructor.</li><li><code>this(&quot;open&quot;)</code> hands over to another constructor of the same class. Still one object.</li><li>The deepest constructor finishes first: it fills <code>seat</code> and prints.</li><li>Control returns to <code>Ticket()</code>, which prints its own line.</li><li>Only now does the child body run: it sets <code>lounge</code> and prints last.</li><li><code>new</code> hands back one reference, and <code>main</code> stores it in <code>t</code>.</li></ol>
+<div class="ex"><h4>Worked example: The line you did not write</h4><p><b>Problem.</b></p><p>What does this program print?</p><pre><code>class Lamp {
+    Lamp() { System.out.println(&quot;base ready&quot;); }
+}
+class DeskLamp extends Lamp {
+    DeskLamp() { System.out.println(&quot;arm ready&quot;); }
+}
+public class Main {
+    public static void main(String[] args) {
+        new DeskLamp();
+    }
+}</code></pre><p><b>What is asked.</b></p><p>The printed lines, in order.</p><p><b>Idea.</b></p><p>Add the hidden <code>super();</code> and then run from the top.</p><ol><li><code>new DeskLamp()</code> enters <code>DeskLamp()</code>.</li><li><code>DeskLamp()</code> writes no first-line call, so the compiler has inserted <code>super();</code>.</li><li><code>Lamp()</code> runs and prints <code>base ready</code>.</li><li>Control returns, and <code>DeskLamp()</code> prints <code>arm ready</code>.</li></ol><p><b>Answer.</b></p><p><code>base ready</code>, then <code>arm ready</code></p><p><b>Common mistake.</b></p><p>Thinking only the constructor named after <code>new</code> runs.</p></div>
+<div class="co"><b>What if</b><p>The <code>Lamp</code> program prints <code>base ready</code> and then <code>arm ready</code>.</p><ul><li><code>Lamp</code> gets only a constructor with a parameter: <code>Lamp(int w) { }</code> replaces <code>Lamp()</code>. What happens to <code>DeskLamp</code>?<br><b>It no longer compiles..</b> The inserted <code>super();</code> looks for a parent constructor with no arguments, and there is none.</li><li><code>DeskLamp()</code> becomes <code>this(3);</code> followed by its print, and <code>DeskLamp(int h) { System.out.println(&quot;height &quot; + h); }</code> is added. What prints?<br><b>It prints <code>base ready</code>, <code>height 3</code>, <code>arm ready</code>..</b> <code>this(3)</code> goes sideways first; the sideways constructor still gets the inserted <code>super();</code>. The parent runs once.</li><li><code>Lamp()</code> is marked <code>private</code>. Does the program compile?<br><b>It does not compile..</b> The child must call a parent constructor, and a private one is invisible to it.</li></ul></div>
+<div class="ex"><h4>Worked example: A private field in the parent</h4><p><b>Problem.</b></p><p><code>FruitCrate</code> must label itself. The field <code>label</code> is private in <code>Crate</code>. What prints?</p><pre><code>class Crate {
+    private String label;
+    Crate(String label) { this.label = label; }
+    String label() { return label; }
+}
+class FruitCrate extends Crate {
+    int kg;
+    FruitCrate(String fruit, int kg) {
+        super(fruit + &quot;-box&quot;);
+        this.kg = kg;
+    }
+}
+public class Main {
+    public static void main(String[] args) {
+        FruitCrate f = new FruitCrate(&quot;mango&quot;, 12);
+        System.out.println(f.label() + &quot; &quot; + f.kg);
+    }
+}</code></pre><p><b>What is asked.</b></p><p>The printed line.</p><p><b>Idea.</b></p><p>A child sets a parent's private field only by passing a value to the parent's constructor.</p><ol><li><code>FruitCrate(&quot;mango&quot;, 12)</code> first calls <code>super(&quot;mango-box&quot;)</code>.</li><li><code>Crate</code> stores that text in its private <code>label</code>.</li><li>Back in the child, <code>this.kg = kg;</code> stores 12.</li><li><code>label()</code> is an inherited method, so it can read the private field for us.</li></ol><p><b>Answer.</b></p><p><code>mango-box 12</code></p><p><b>Common mistake.</b></p><p>Writing <code>label = fruit;</code> in the child. The child cannot see a private field, so that line is rejected.</p></div>
+<h4>Sideways or upwards</h4><p><b>this(...)</b></p><p>Calls another constructor of the <strong>same</strong> class.</p><pre><code>Box() { this(10); }
+Box(int s) { size = s; }</code></pre><p><b>super(...)</b></p><p>Calls a constructor of the <strong>parent</strong> class.</p><pre><code>Box() { super(10); }</code></pre><p><b>The difference.</b> The first word of the first line.</p><p><code>this(...)</code> reuses your own class; <code>super(...)</code> builds the inherited part. A constructor can start with only one of them.</p>
+<div class="co breaks"><b>When this breaks</b><p>&quot;The parent is fully built first&quot; does <strong>not</strong> mean a parent constructor only runs parent code. If it calls a method that the child overrides, the child's body runs while the child's fields still hold their defaults.</p></div>
+<h4>The early call</h4><pre><code>class Frame {
+    Frame() { System.out.println(&quot;size seen: &quot; + size()); }
+    int size() { return 1; }
+}
+class Poster extends Frame {
+    private int width = 40;
+    @Override
+    int size() { return width; }
+}
+public class Main {
+    public static void main(String[] args) {
+        Poster p = new Poster();
+        System.out.println(&quot;size now: &quot; + p.size());
+    }
+}</code></pre></section>
+<section id="l2"><h2>2. Override or overload?</h2><p><em>Two methods can share a name for two very different reasons.</em></p><p>how Java chooses among methods that share a name</p><p>A <code>Tuba</code> is a <code>Horn</code>. The parent can blow a number of times, <code>blow(int)</code>, or blow a tune, <code>blow(String)</code>. The tuba wants its own sound for <strong>one</strong> of the two. What happens to the other one, and how does Java know which you meant? The parent also has <code>practice()</code>, which calls <code>blow(2)</code>. A call written like that inside a parent method is a call on the object itself, so a child's override answers it; the next lesson shows why.</p>
+<p>Think of a form with a name and a number of blanks. &quot;blow, one number blank&quot; and &quot;blow, one text blank&quot; are <strong>different forms</strong>, even with the same title. A child can rewrite the answer to one form and leave the other untouched. The analogy stops at types: two forms can differ only in what <strong>kind</strong> of thing goes into a blank.</p>
+<p><strong>Why two mechanisms?</strong> The compiler must know, before the program runs, that some method accepts your arguments. So it chooses the <strong>signature</strong> from what is written. The object's class is unknown at that time, so the choice of <strong>body</strong> for that signature is left until the program runs.</p>
+<h4>Two steps for every call</h4><div class="tw"><table><tr><th>Step</th><th>When</th><th>Uses</th></tr><tr><td>1. pick the signature</td><td>compile time</td><td>type of the variable and of each argument, as written</td></tr><tr><td>2. pick the body</td><td>run time</td><td>class of the object</td></tr></table></div>
+<div class="ex"><h4>Worked example: One override, one untouched</h4><p><b>Problem.</b></p><p>What does this print?</p><pre><code>class Horn {
+    String blow(int times) { return &quot;toot x&quot; + times; }
+    String blow(String tune) { return &quot;toot &quot; + tune; }
+    String practice() { return blow(2); }
+}
+class Tuba extends Horn {
+    @Override
+    String blow(int times) { return &quot;oompah x&quot; + times; }
+}
+public class Main {
+    public static void main(String[] args) {
+        Horn h = new Tuba();
+        System.out.println(h.practice());
+        System.out.println(h.blow(&quot;march&quot;));
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Both lines.</p><p><b>Idea.</b></p><p>For each call, fix the signature first, then ask the object.</p><ol><li><code>h.practice()</code> is not overridden, so the body in <code>Horn</code> runs and calls <code>blow(2)</code> on this object.</li><li>The argument <code>2</code> is an <code>int</code>, so the signature is <code>blow(int)</code>. <code>Tuba</code> overrides it and returns <code>oompah x2</code>.</li><li><code>h.blow(&quot;march&quot;)</code> fixes the signature <code>blow(String)</code>.</li><li><code>Tuba</code> has no <code>blow(String)</code>, so the inherited body returns <code>toot march</code>.</li></ol><p><b>Answer.</b></p><p><code>oompah x2</code>, then <code>toot march</code></p><p><b>Common mistake.</b></p><p>Believing that overriding one <code>blow</code> replaces both.</p></div>
+<div class="co"><b>What if</b><p>The <code>Horn</code> program prints <code>oompah x2</code> and <code>toot march</code>.</p><ul><li>The tuba's method becomes <code>String blow(long times)</code> and <code>@Override</code> is removed. What prints for the first call?<br><b>It prints <code>toot x2</code>..</b> <code>blow(long)</code> is a new overload. The call <code>blow(2)</code> written in <code>Horn</code> fixes <code>blow(int)</code>, which nobody overrides now.</li><li>Same change, but <code>@Override</code> stays. Compile or not?<br><b>It does not compile..</b> <code>@Override</code> asks the compiler to confirm that a parent method is really being replaced. It is not.</li><li>The tuba's <code>blow(int)</code> returns <code>int</code> instead of <code>String</code>. Compile or not?<br><b>It does not compile..</b> The signature matches, so it is an override, and an override cannot swap the return type for an unrelated one.</li></ul></div>
+<div class="ex"><h4>Worked example: The written type of an argument</h4><p><b>Problem.</b></p><p>The same text is passed twice. Does it land in the same bin?</p><pre><code>class Sorter {
+    String take(Object o) { return &quot;object bin&quot;; }
+    String take(String s) { return &quot;text bin&quot;; }
+}
+public class Main {
+    public static void main(String[] args) {
+        Sorter s = new Sorter();
+        Object x = &quot;pen&quot;;
+        System.out.println(s.take(x));
+        System.out.println(s.take(&quot;pen&quot;));
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Both lines.</p><p><b>Idea.</b></p><p>Overloads are chosen from the argument's written type, never from the object.</p><ol><li><code>x</code> is written as <code>Object</code>, although it holds a <code>String</code>.</li><li>For <code>s.take(x)</code> only <code>take(Object)</code> accepts an <code>Object</code>.</li><li>The literal <code>&quot;pen&quot;</code> is written as a <code>String</code>, so both overloads accept it.</li><li>Of two that fit, Java takes the more specific one, <code>take(String)</code>.</li></ol><p><b>Answer.</b></p><p><code>object bin</code>, then <code>text bin</code></p><p><b>Common mistake.</b></p><p>Expecting Java to look inside <code>x</code> at run time.</p></div>
+<h4>One type in the parameter list</h4><p><b>Override</b></p><pre><code>class Kid extends Dad {
+    void hum(String tune) { }
+}</code></pre><p><b>Overload</b></p><pre><code>class Kid extends Dad {
+    void hum(Object tune) { }
+}</code></pre><p><b>The difference.</b> <code>String</code> against <code>Object</code>, with <code>Dad</code> declaring <code>hum(String)</code>.</p><p>Same signature replaces; a different parameter list adds a second method.</p>
+<div class="co breaks"><b>When this breaks</b><p>&quot;The child's version wins&quot; fails for a method the child only <strong>adds</strong>. Through a parent-typed variable the compiler never sees the added overload, even when it fits better.</p></div>
+<div class="ex"><h4>Worked example: Same object, two answers</h4><p><b>Problem.</b></p><p>Both variables hold a <code>KitchenScale</code>. Do both calls print the same?</p><pre><code>class Scale {
+    String read(long grams) { return &quot;base long&quot;; }
+}
+class KitchenScale extends Scale {
+    @Override
+    String read(long grams) { return &quot;kitchen long&quot;; }
+    String read(int grams) { return &quot;kitchen int&quot;; }
+}
+public class Main {
+    public static void main(String[] args) {
+        Scale a = new KitchenScale();
+        KitchenScale b = new KitchenScale();
+        System.out.println(a.read(5));
+        System.out.println(b.read(5));
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Both lines.</p><p><b>Idea.</b></p><p>The variable's type limits which signatures can be chosen.</p><ol><li>For <code>a.read(5)</code> the compiler searches <code>Scale</code>, which has only <code>read(long)</code>. The <code>int</code> 5 is converted to the wider type <code>long</code>.</li><li>At run time <code>KitchenScale</code> overrides <code>read(long)</code>, so the first line is <code>kitchen long</code>.</li><li>For <code>b.read(5)</code> the compiler searches <code>KitchenScale</code> and finds <code>read(int)</code>, an exact fit.</li><li>That body prints <code>kitchen int</code>.</li></ol><p><b>Answer.</b></p><p><code>kitchen long</code>, then <code>kitchen int</code></p><p><b>Common mistake.</b></p><p>Assuming the object alone decides.</p></div></section>
+<section id="l3"><h2>3. Dynamic dispatch</h2><p><em>The object answers method calls, whatever the variable is called.</em></p><p>which body runs when a parent-typed variable holds a child object</p><p>A café menu lists &quot;drink: serve&quot;. The barista behind the counter holds whatever was actually made, perhaps a latte. When you ask for &quot;serve&quot;, you get the latte's way of serving, although the menu only said &quot;drink&quot;.</p>
+<p>In code: <code>Drink d = new Latte();</code>. The left side is the menu entry, the <strong>static type</strong>. The right side is the thing made, the <strong>runtime class</strong>. Storing a child in a parent variable is an <strong>upcast</strong>; it changes nothing inside the object. The café analogy stops at fields, as you will see.</p>
+<p><strong>Why ask the object?</strong> Code written for <code>Drink</code> must keep working for drinks invented later. If the variable's type chose the body, a new subclass could never change how old code behaves. So Java checks the <strong>name</strong> early and chooses the <strong>body</strong> late.</p>
+<div class="ex"><h4>Worked example: Call through the parent</h4><p><b>Problem.</b></p><p>What does this print?</p><pre><code>class Drink {
+    String kind = &quot;plain&quot;;
+    static String shelf() { return &quot;drink shelf&quot;; }
+    String serve() { return &quot;pour&quot;; }
+    String order() { return &quot;order: &quot; + serve(); }
+}
+class Latte extends Drink {
+    String kind = &quot;latte&quot;;
+    static String shelf() { return &quot;coffee shelf&quot;; }
+    @Override
+    String serve() { return &quot;steam, pour&quot;; }
+    String art() { return &quot;heart&quot;; }
+}
+public class Main {
+    public static void main(String[] args) {
+        Drink d = new Latte();
+        System.out.println(d.serve());
+        System.out.println(d.order());
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Both lines.</p><p><b>Idea.</b></p><p>Search for each body starting at the class <code>Latte</code> and walking upwards.</p><ol><li><code>d.serve()</code>: <code>Latte</code> has <code>serve()</code>, so it returns <code>steam, pour</code>.</li><li><code>d.order()</code>: <code>Latte</code> has no <code>order()</code>, so the search moves up to <code>Drink</code>.</li><li><code>Drink.order()</code> calls <code>serve()</code> on <code>this</code>, which is still the <code>Latte</code>.</li><li>That inner call again finds <code>Latte.serve()</code>.</li></ol><p><b>Answer.</b></p><p><code>steam, pour</code>, then <code>order: steam, pour</code></p><p><b>Common mistake.</b></p><p>Thinking a call written inside <code>Drink</code> must use <code>Drink.serve()</code>.</p></div>
+<div class="co"><b>What if</b><p>The program prints <code>steam, pour</code> and <code>order: steam, pour</code>.</p><ul><li><code>serve()</code> is deleted from <code>Latte</code>. What prints?<br><b>It prints <code>pour</code> and <code>order: pour</code>..</b> The search from <code>Latte</code> now ends in <code>Drink</code> for <code>serve()</code>.</li><li>A third line prints <code>d.art()</code>. Compile or not?<br><b>It does not compile..</b> <code>Drink</code> declares no <code>art()</code>. Dispatch never gets a chance, because the name check comes first.</li></ul></div>
+<h4>Upcast, then dispatch</h4><ol><li>A <code>Drink</code> variable points at a <code>Latte</code> object. The variable and the object keep different types.</li><li>Compile time: for <code>d.serve()</code> the compiler checks that <code>Drink</code> declares <code>serve()</code>. It does.</li><li>Run time: Java asks the object. A <code>Latte</code> overrides <code>serve()</code>, so that body runs.</li><li><code>Latte</code> does not override <code>order()</code>, so the inherited <code>Drink</code> body runs, with <code>this</code> still the <code>Latte</code>.</li><li>Inside the parent's code, <code>serve()</code> means <code>this.serve()</code>. The object decides again.</li></ol>
+<p>Now read <strong>data</strong> and a <code>static</code> method through the same variable. A field is a slot, not a behaviour: both classes declared <code>kind</code>, so the object holds two slots. A <code>static</code> method belongs to the class itself, so there is no object to ask. Read the example, then step through its picture.</p>
+<div class="ex"><h4>Worked example: Fields and static methods</h4><p><b>Problem.</b></p><p><code>main</code> now prints a field, a static method and a field through a cast. What appears?</p><pre><code>class Drink {
+    String kind = &quot;plain&quot;;
+    static String shelf() { return &quot;drink shelf&quot;; }
+    String serve() { return &quot;pour&quot;; }
+    String order() { return &quot;order: &quot; + serve(); }
+}
+class Latte extends Drink {
+    String kind = &quot;latte&quot;;
+    static String shelf() { return &quot;coffee shelf&quot;; }
+    @Override
+    String serve() { return &quot;steam, pour&quot;; }
+    String art() { return &quot;heart&quot;; }
+}
+public class Main {
+    public static void main(String[] args) {
+        Drink d = new Latte();
+        System.out.println(d.kind);
+        System.out.println(d.shelf());
+        System.out.println(((Latte) d).kind);
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Three lines.</p><p><b>Idea.</b></p><p>For fields and <code>static</code> methods, use the type written in front of the dot.</p><ol><li><code>d.kind</code>: the static type of <code>d</code> is <code>Drink</code>, so the <code>Drink</code> slot holds the answer, <code>plain</code>.</li><li><code>d.shelf()</code>: <code>shelf</code> is <code>static</code>, so <code>Drink.shelf()</code> runs and returns <code>drink shelf</code>.</li><li><code>((Latte) d).kind</code>: the cast makes the static type <code>Latte</code>, so the other slot is read, <code>latte</code>.</li></ol><p><b>Answer.</b></p><p><code>plain</code>, <code>drink shelf</code>, <code>latte</code></p><p><b>Common mistake.</b></p><p>Applying dispatch to everything after the dot.</p></div>
+<h4>Fields and static methods ignore the object</h4><ol><li>The object carries two separate fields named <code>kind</code>: one from each class.</li><li>A field is picked at compile time from the static type. <code>d.kind</code> reads <code>plain</code>.</li><li>A <code>static</code> method belongs to a class, not to the object. The variable's type picks it.</li><li>The cast gives a <code>Latte</code> view of the same object, so now the <code>Latte</code> field is read.</li></ol>
+<h4>Method call or field read</h4><p><b>Instance method</b></p><pre><code>Drink d = new Latte();
+String s = d.serve();</code></pre><p><b>Field</b></p><pre><code>Drink d = new Latte();
+String s = d.kind;</code></pre><p><b>The difference.</b> Parentheses make it a method call.</p><p>Instance methods follow the object; fields and <code>static</code> methods follow the written type.</p>
+<div class="co breaks"><b>When this breaks</b><p>A child <code>static</code> method with the parent's signature does not override anything. It <strong>hides</strong> the parent's method, and <code>d.shelf()</code> through a <code>Drink</code> variable still runs the parent's body.</p></div></section>
+<section id="l4"><h2>4. final and private</h2><p><em>Some members are locked, and some are invisible to the child.</em></p><p>which members a subclass may not replace or even see</p><p>A bank lets each account type describe itself, but nobody may change the bank's name, and the audit code must use the bank's <strong>own</strong> secret routine. How do you say &quot;do not replace this&quot; and &quot;this is mine alone&quot;?</p>
+<p><code>final</code> is a <strong>seal</strong>: the child can see and use the method, but cannot write a new one. <code>private</code> is a <strong>closed drawer</strong>: the child cannot even see inside, so it may own a drawer with the same label that has nothing to do with yours. The analogy stops at objects: a sealed variable can still point at a box whose contents change.</p>
+<p><strong>Why does this change dispatch?</strong> Overriding means a child replaces a method it inherits. A private method is not inherited into the child's view, so there is nothing to replace. The parent's own calls to it are settled at compile time.</p>
+<h4>Three different locks</h4><div class="tw"><table><tr><th>Written</th><th>Child may see it</th><th>Child may replace it</th></tr><tr><td>plain method</td><td>yes</td><td>yes, by overriding</td></tr><tr><td><code>final</code> method</td><td>yes</td><td>no: compile error</td></tr><tr><td><code>private</code> method</td><td>no</td><td>it can only add its own</td></tr><tr><td><code>static</code> method</td><td>yes</td><td>no, it can only hide it</td></tr></table></div>
+<div class="ex"><h4>Worked example: Whose secret?</h4><p><b>Problem.</b></p><p>What does this print?</p><pre><code>class Account {
+    private String code() { return &quot;parent code&quot;; }
+    String audit() { return code(); }
+    final String bank() { return &quot;North Bank&quot;; }
+}
+class Savings extends Account {
+    String code() { return &quot;child code&quot;; }
+}
+public class Main {
+    public static void main(String[] args) {
+        Savings s = new Savings();
+        System.out.println(s.audit());
+        System.out.println(s.code());
+        System.out.println(s.bank());
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Three lines.</p><p><b>Idea.</b></p><p>Check whether the method being called is private in the class where the call is written.</p><ol><li><code>s.audit()</code> runs the inherited <code>Account.audit()</code>.</li><li>Inside it, <code>code()</code> is private in <code>Account</code>, so it means <code>Account.code()</code>: <code>parent code</code>.</li><li><code>s.code()</code> is a call on a <code>Savings</code>, which declares its own <code>code()</code>: <code>child code</code>.</li><li><code>bank()</code> is inherited and sealed: <code>North Bank</code>.</li></ol><p><b>Answer.</b></p><p><code>parent code</code>, <code>child code</code>, <code>North Bank</code></p><p><b>Common mistake.</b></p><p>Dispatching <code>code()</code> to the child from inside <code>audit()</code>.</p></div>
+<div class="co"><b>What if</b><p>The <code>Account</code> program prints <code>parent code</code>, <code>child code</code>, <code>North Bank</code>.</p><ul><li>The word <code>private</code> is removed from <code>Account.code()</code>. What is the first line now?<br><b>It prints <code>child code</code>..</b> The child now overrides the method, so the call inside <code>audit()</code> dispatches on the <code>Savings</code> object.</li><li><code>Savings</code> adds <code>String bank() { return &quot;mine&quot;; }</code>. Compile or not?<br><b>It does not compile..</b> A <code>final</code> method cannot be overridden.</li><li><code>main</code> declares <code>Account s = new Savings();</code> and keeps the same three calls. Compile or not?<br><b>It does not compile..</b> <code>s.code()</code> now asks <code>Account</code> for <code>code()</code>, which is private there.</li></ul></div>
+<div class="ex"><h4>Worked example: Using a private value without touching it</h4><p><b>Problem.</b></p><p><code>Clicker</code> calls <code>bump()</code> twice. The step size is private and static. What prints?</p><pre><code>class Counter {
+    private static int step = 5;
+    int total;
+    final int bump() {
+        total = total + step;
+        return total;
+    }
+}
+class Clicker extends Counter {
+    int twice() {
+        bump();
+        return bump();
+    }
+}
+public class Main {
+    public static void main(String[] args) {
+        System.out.println(new Clicker().twice());
+    }
+}</code></pre><p><b>What is asked.</b></p><p>The number.</p><p><b>Idea.</b></p><p>An inherited method may use private members of its own class on the child's behalf.</p><ol><li><code>new Clicker()</code> starts with <code>total</code> equal to 0.</li><li><code>bump()</code> is <code>final</code> but inherited, so the child may call it.</li><li>The first call makes <code>total</code> 5 and the second makes it 10.</li><li><code>twice()</code> returns the result of the second call.</li></ol><p><b>Answer.</b></p><p><code>10</code></p><p><b>Common mistake.</b></p><p>Saying the program fails because <code>Clicker</code> cannot see <code>step</code>. It never names <code>step</code>.</p></div>
+<h4>A sealed arrow, an open box</h4><p><b>Change the contents</b></p><pre><code>final int[] jar = {3, 4};
+jar[0] = 30;</code></pre><p><b>Change the arrow</b></p><pre><code>final int[] jar = {3, 4};
+jar = new int[2];</code></pre><p><b>The difference.</b> An index on the left side of the assignment.</p><p><code>final</code> freezes the variable, not the object it points at.</p>
+<div class="co breaks"><b>When this breaks</b><p>&quot;<code>final</code> means nothing can change&quot; is false. The <code>final</code> array below accepts a new first element, and the program prints the sum with the new value.</p></div>
+<h4>A final array that changes</h4><pre><code>public class Main {
+    public static void main(String[] args) {
+        final int[] jar = {3, 4};
+        jar[0] = 30;
+        System.out.println(jar[0] + jar[1]);
+    }
+}</code></pre></section>
+<section id="l5"><h2>5. toString and equals</h2><p><em>Printing and comparing an object call methods you can replace.</em></p><p>the two methods every object inherits from <code>Object</code></p><p>You print a coin and want to read <code>Coin(5)</code>. You compare two cinema seats with the same row and number and want <code>true</code>. Out of the box Java gives you neither, because it cannot know which fields matter to you.</p>
+<p>Every class inherits from <code>Object</code>. Its <code>toString()</code> returns the class name, an <code>@</code> sign and a hexadecimal number. Its <code>equals(Object)</code> answers <code>true</code> only for the very same object. These are ordinary methods, so you replace them by <strong>overriding</strong>, and the rules of overriding apply in full.</p>
+<p><strong>Why must the header match exactly?</strong> <code>println</code> and the library's lists only know <code>Object</code>. They call <code>toString()</code> and <code>equals(Object)</code>. A method with another header is invisible to them. Also, an override may not be <strong>less</strong> visible than the method it replaces, and both of these are <code>public</code>.</p>
+<div class="ex"><h4>Worked example: Print a coin</h4><p><b>Problem.</b></p><p>What does this print?</p><pre><code>class Coin {
+    private final int value;
+    Coin(int v) { value = v; }
+    @Override
+    public String toString() { return &quot;Coin(&quot; + value + &quot;)&quot;; }
+}
+public class Main {
+    public static void main(String[] args) {
+        Coin c = new Coin(5);
+        System.out.println(c);
+        System.out.println(&quot;kept &quot; + c);
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Two lines.</p><p><b>Idea.</b></p><p>Both <code>println(c)</code> and <code>&quot;kept &quot; + c</code> turn the object into text by calling <code>toString()</code>.</p><ol><li><code>println(c)</code> calls <code>c.toString()</code>, which returns <code>Coin(5)</code>.</li><li><code>&quot;kept &quot; + c</code> also calls <code>toString()</code> before joining the texts.</li></ol><p><b>Answer.</b></p><p><code>Coin(5)</code>, then <code>kept Coin(5)</code></p><p><b>Common mistake.</b></p><p>Writing a <code>void</code> method that prints. <code>toString</code> must <strong>return</strong> the text.</p></div>
+<div class="co"><b>What if</b><p>The <code>Coin</code> program prints <code>Coin(5)</code> and <code>kept Coin(5)</code>.</p><ul><li>The word <code>public</code> is removed from <code>toString</code>. Compile or not?<br><b>It does not compile..</b> Package access is weaker than <code>public</code>, and an override cannot reduce access.</li><li>The method is renamed <code>tostring</code> and <code>@Override</code> is removed. What kind of text prints first?<br><b>It prints <code>Coin@</code> followed by hexadecimal digits..</b> Java names are case-sensitive. The inherited <code>toString()</code> is still in charge.</li><li>The return type becomes <code>void</code>, with a print inside. Compile or not?<br><b>It does not compile..</b> The signature equals <code>toString()</code> in <code>Object</code>, but <code>void</code> cannot replace <code>String</code>.</li></ul></div>
+<p>Now equality. Because the parameter is an <code>Object</code>, the body does three things in order: <strong>test</strong> that the argument is a seat, <strong>cast</strong> it so the compiler lets you reach the fields, then <strong>compare</strong> field by field. Text fields need <code>equals</code>, because <code>==</code> compares arrows, and equal text may sit in two different objects.</p>
+<div class="ex"><h4>Worked example: Two seats, one place</h4><p><b>Problem.</b></p><p><code>b</code> is built from a fresh copy of the text <code>C</code>. What are the three lines?</p><pre><code>class Seat {
+    private final String row;
+    private final int num;
+    Seat(String row, int num) { this.row = row; this.num = num; }
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof Seat)) return false;
+        Seat other = (Seat) o;
+        return num == other.num &amp;&amp; row.equals(other.row);
+    }
+}
+public class Main {
+    public static void main(String[] args) {
+        Seat a = new Seat(&quot;C&quot;, 7);
+        Seat b = new Seat(new String(&quot;C&quot;), 7);
+        System.out.println(a == b);
+        System.out.println(a.equals(b));
+        System.out.println(a.equals(&quot;C7&quot;));
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Three boolean lines.</p><p><b>Idea.</b></p><p><code>==</code> compares the arrows; this <code>equals</code> compares the contents.</p><ol><li><code>a</code> and <code>b</code> are two objects, so <code>a == b</code> is <code>false</code>.</li><li>In <code>a.equals(b)</code> the test passes, the cast gives <code>other</code>, the numbers match and <code>row.equals</code> compares the letters: <code>true</code>.</li><li>The argument <code>&quot;C7&quot;</code> is a <code>String</code>, so the test fails and the method returns <code>false</code>.</li></ol><p><b>Answer.</b></p><p><code>false</code>, <code>true</code>, <code>false</code></p><p><b>Common mistake.</b></p><p>Comparing <code>row == other.row</code>. The two row texts are different objects here.</p></div>
+
+<p>One surprise to settle before the past questions. Two equal <strong>literals</strong> (text written directly in the code, in quotes) are stored once and shared. This sharing is called <strong>interning</strong>, so <code>==</code> happens to be <code>true</code> for them. <code>new String(...)</code> always makes a separate object.</p>
+<div class="ex"><h4>Worked example: One literal or a new object</h4><p><b>Problem.</b></p><p>What are the three lines?</p><pre><code>public class Main {
+    public static void main(String[] args) {
+        String a = &quot;mint&quot;;
+        String b = &quot;mint&quot;;
+        String c = new String(&quot;mint&quot;);
+        System.out.println(a == b);
+        System.out.println(a == c);
+        System.out.println(a.equals(c));
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Three boolean lines.</p><p><b>Idea.</b></p><p>Count the string objects, then ask which operator looks at the letters.</p><ol><li><code>a</code> and <code>b</code> come from the same literal, so both reach one object: <code>a == b</code> is <code>true</code>.</li><li><code>c</code> was made with <code>new</code>, a second object: <code>a == c</code> is <code>false</code>.</li><li><code>equals</code> compares the letters: <code>true</code>.</li></ol><p><b>Answer.</b></p><p><code>true</code>, <code>false</code>, <code>true</code></p><p><b>Common mistake.</b></p><p>Saying <code>==</code> is always <code>false</code> for two string variables, or always safe because it worked with literals.</p></div>
+<h4>Identity or contents</h4><p><b>==</b></p><pre><code>Seat a = new Seat(&quot;C&quot;, 7);
+Seat b = new Seat(&quot;C&quot;, 7);
+boolean same = a == b;</code></pre><p><b>equals</b></p><pre><code>Seat a = new Seat(&quot;C&quot;, 7);
+Seat b = new Seat(&quot;C&quot;, 7);
+boolean same = a.equals(b);</code></pre><p><b>The difference.</b> The operator against the method call.</p><p><code>==</code> asks &quot;one object?&quot;; an overridden <code>equals</code> asks &quot;same contents?&quot;.</p>
+<div class="co breaks"><b>When this breaks</b><p><code>boolean equals(Tag other)</code> looks right but is an <strong>overload</strong>. As soon as the argument's written type is <code>Object</code>, the inherited identity test runs instead.</p></div>
+<h4>The overloaded equals</h4><pre><code>class Tag {
+    private final int id;
+    Tag(int id) { this.id = id; }
+    public boolean equals(Tag other) { return other != null &amp;&amp; id == other.id; }
+}
+public class Main {
+    public static void main(String[] args) {
+        Tag a = new Tag(9);
+        Tag b = new Tag(9);
+        Object o = b;
+        System.out.println(a.equals(b));
+        System.out.println(a.equals(o));
+    }
+}</code></pre></section>
+<section id="l6"><h2>6. Static type, casts and instanceof</h2><p><em>The compiler checks the written type; the running program checks the object.</em></p><p>what a line may call, and when a cast is safe</p><p>You are handed a flute, a metal stand and a harp, one at a time. One method must accept all three, so its parameter is written <code>Object</code>. Now you want every <strong>instrument</strong> to play. The compiler only knows each item is &quot;some object&quot;. What may you ask of it?</p>
+<p>Think of parcels labelled only &quot;item&quot;. The warehouse rules let you do only what <strong>every</strong> item allows, until you relabel a parcel. Relabelling does not change what is inside; if the label turns out wrong when you open it, you have a problem. The analogy stops here: Java checks the label at the moment you relabel it: the cast itself fails, even if you never use the result.</p>
+<p><strong>Why two checks?</strong> The compiler cannot know what an <code>Object</code> variable will hold, so it allows only <code>Object</code> methods. A <strong>cast</strong> is your claim that the object is more specific. The compiler accepts a claim that could be true, and the running program verifies it.</p>
+<h4>Three outcomes, never mixed</h4><div class="tw"><table><tr><th>Line</th><th>Result</th></tr><tr><td><code>item.play()</code> on an <code>Object</code></td><td>compilation error</td></tr><tr><td><code>((Harp) item).play()</code> on a <code>Flute</code> object</td><td>compiles, then throws <code>ClassCastException</code></td></tr><tr><td><code>((Playable) item).play()</code> on a <code>Flute</code> object</td><td>runs</td></tr></table></div>
+<div class="ex"><h4>Worked example: Guarded cast</h4><p><b>Problem.</b></p><p>What does the shelf program print?</p><pre><code>interface Playable { String play(); }
+class Flute implements Playable {
+    public String play() { return &quot;toot&quot;; }
+}
+class Harp implements Playable {
+    public String play() { return &quot;pluck&quot;; }
+}
+class Stand { }
+public class Main {
+    static String sound(Object item) {
+        if (!(item instanceof Playable)) {
+            return &quot;silent&quot;;
+        }
+        return ((Playable) item).play();
+    }
+    public static void main(String[] args) {
+        System.out.println(sound(new Flute()));
+        System.out.println(sound(new Stand()));
+        System.out.println(sound(new Harp()));
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Three lines.</p><p><b>Idea.</b></p><p>Test the object, then cast to the type that has the method.</p><ol><li><code>sound</code> receives a <code>Flute</code>: the test passes, so the cast runs and returns <code>toot</code>.</li><li>A <code>Stand</code> does not fit, so the method returns <code>silent</code> before any cast.</li><li>A <code>Harp</code> fits: <code>pluck</code>.</li></ol><p><b>Answer.</b></p><p><code>toot</code>, <code>silent</code>, <code>pluck</code></p><p><b>Common mistake.</b></p><p>Casting to <code>Flute</code>, which only the first item fits.</p></div>
+<div class="co"><b>What if</b><p>The shelf program prints <code>toot</code>, <code>silent</code>, <code>pluck</code>.</p><ul><li>Both the test and the cast say <code>Harp</code> instead of <code>Playable</code>. What prints?<br><b>It prints <code>silent</code>, <code>silent</code>, <code>pluck</code>..</b> Only the third object fits <code>Harp</code>.</li><li>The whole <code>if</code> block is removed, leaving only the cast and call. What happens?<br><b>It prints <code>toot</code> and then throws <code>ClassCastException</code>..</b> The second cast meets a <code>Stand</code>. Output printed before the failure stays printed.</li><li>The second call becomes <code>sound(null)</code>. What is the second line?<br><b>It prints <code>silent</code>..</b> <code>null instanceof</code> anything is <code>false</code>.</li></ul></div>
+<h4>One parameter, three objects</h4><ol><li>The <code>Flute</code> passes the test, so the cast is safe and <code>play()</code> runs.</li><li>A <code>Stand</code> is not <code>Playable</code>. The cast is never attempted.</li><li>The <code>Harp</code> passes the same test, and its own <code>play()</code> body runs.</li></ol>
+<p>The same test works on the elements of an <code>Object[]</code> array, because each element is also written as <code>Object</code>. This loop counts the instruments without calling them.</p>
+<h4>Counting instruments in a mixed array</h4><pre><code>interface Playable { }
+class Flute implements Playable { }
+class Harp implements Playable { }
+public class Main {
+    public static void main(String[] args) {
+        Object[] bag = {new Harp(), &quot;reed&quot;, new Flute()};
+        int found = 0;
+        for (int i = 0; i &lt; bag.length; i++) {
+            if (bag[i] instanceof Playable) {
+                found++;
+            }
+        }
+        System.out.println(found + &quot; of &quot; + bag.length);
+    }
+}</code></pre>
+<div class="ex"><h4>Worked example: The compiler believes you</h4><p><b>Problem.</b></p><p>A <code>Van</code> is cast to a <code>Bike</code>. Compile error, or something else?</p><pre><code>class Vehicle { }
+class Bike extends Vehicle {
+    String ring() { return &quot;ding&quot;; }
+}
+class Van extends Vehicle { }
+public class Main {
+    public static void main(String[] args) {
+        Vehicle v = new Van();
+        System.out.println(&quot;start&quot;);
+        Bike b = (Bike) v;
+        System.out.println(b.ring());
+    }
+}</code></pre><p><b>What is asked.</b></p><p>The output and the ending.</p><p><b>Idea.</b></p><p>A downcast along the family tree compiles; the object is checked at run time.</p><ol><li><code>v</code> is written as <code>Vehicle</code>. A <code>Vehicle</code> might be a <code>Bike</code>, so the compiler accepts <code>(Bike) v</code>.</li><li><code>start</code> is printed.</li><li>At run time the object is a <code>Van</code>, which is not a <code>Bike</code>.</li><li>The cast throws <code>ClassCastException</code>; the last line never runs.</li></ol><p><b>Answer.</b></p><p><code>start</code>, then <code>ClassCastException</code></p><p><b>Common mistake.</b></p><p>Calling this a compilation error.</p></div>
+<h4>One class or the shared interface</h4><p><b>Cast to a class</b></p><pre><code>((Flute) item).play();</code></pre><p><b>Cast to the interface</b></p><pre><code>((Playable) item).play();</code></pre><p><b>The difference.</b> The type inside the parentheses.</p><p>In a loop over mixed objects, cast to a type that <strong>all</strong> of them belong to.</p>
+<div class="co breaks"><b>When this breaks</b><p>&quot;Any cast compiles&quot; is false. If two classes are unrelated, such as <code>String</code> and <code>Integer</code>, no object can be both, so the compiler rejects the cast.</p></div>
+</section>
+<section id="l7"><h2>7. Abstract classes and interfaces</h2><p><em>Some types describe work that another class must finish.</em></p><p>types that promise methods, and what happens when two promises meet</p><p>Every plant needs care, and care always starts with water. What else a plant needs depends on the plant. A parent class can write the shared part and leave one blank for each child to fill.</p>
+<p>An <strong>abstract class</strong> is a recipe with a missing step. You cannot cook from it, so <code>new</code> is refused. A child that fills every blank is a complete recipe. An <strong>interface</strong> is a list of promised steps that any class can sign, and a class can sign several. The recipe analogy stops at state: abstract classes can have fields and constructors; interfaces cannot hold per-object fields.</p>
+<p><strong>Why the strictness?</strong> If an object existed with a blank step, a call to that step would have no body to run. The compiler prevents this at the moment the class is declared, not when the call is made.</p>
+<div class="ex"><h4>Worked example: Parent calls the blank</h4><p><b>Problem.</b></p><p>What does this print?</p><pre><code>abstract class Plant {
+    abstract String need();
+    String care() { return &quot;water; &quot; + need(); }
+}
+class Cactus extends Plant {
+    @Override
+    String need() { return &quot;sun&quot;; }
+    @Override
+    String care() { return super.care() + &quot;; rarely&quot;; }
+}
+public class Main {
+    public static void main(String[] args) {
+        Plant p = new Cactus();
+        System.out.println(p.care());
+    }
+}</code></pre><p><b>What is asked.</b></p><p>The line.</p><p><b>Idea.</b></p><p><code>super.care()</code> runs the parent body, and the call to <code>need()</code> inside it still dispatches.</p><ol><li><code>p.care()</code> dispatches to <code>Cactus.care()</code>.</li><li>It calls <code>super.care()</code>, the body in <code>Plant</code>.</li><li>That body calls <code>need()</code>, which dispatches to <code>Cactus.need()</code>: <code>sun</code>.</li><li><code>Plant.care()</code> returns <code>water; sun</code>, and the child appends <code>; rarely</code>.</li></ol><p><b>Answer.</b></p><p><code>water; sun; rarely</code></p><p><b>Common mistake.</b></p><p>Stopping after the parent text, or expecting <code>super.care()</code> to use a parent <code>need()</code>.</p></div>
+<div class="co"><b>What if</b><p>The plant program prints <code>water; sun; rarely</code>.</p><ul><li><code>need()</code> is deleted from <code>Cactus</code>. Compile or not?<br><b>It does not compile..</b> <code>Cactus</code> would be a creatable class with a method that has no body.</li><li><code>main</code> says <code>new Plant()</code>. Compile or not?<br><b>It does not compile..</b> An abstract class cannot be created.</li><li><code>care()</code> is deleted from <code>Cactus</code>. What prints?<br><b>It prints <code>water; sun</code>..</b> The inherited body runs, and it still calls the child's <code>need()</code>.</li></ul></div>
+<p>Interfaces may give a body too. A <code>default</code> method is inherited by implementing classes. A <code>static</code> method is <strong>not</strong>: it is called only through the interface's own name. What if two interfaces offer the same default?</p>
+<div class="ex"><h4>Worked example: Two defaults, one answer</h4><p><b>Problem.</b></p><p>What does this print?</p><pre><code>interface Camera {
+    default String mode() { return &quot;photo&quot;; }
+    static String maker() { return &quot;LensCo&quot;; }
+}
+interface Recorder {
+    default String mode() { return &quot;audio&quot;; }
+}
+class Gadget implements Camera, Recorder {
+    @Override
+    public String mode() {
+        return Camera.super.mode() + &quot;+&quot; + Recorder.super.mode();
+    }
+}
+public class Main {
+    public static void main(String[] args) {
+        Camera c = new Gadget();
+        System.out.println(c.mode());
+        System.out.println(Camera.maker());
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Two lines.</p><p><b>Idea.</b></p><p>The class settles the conflict; <code>Interface.super.method()</code> picks a particular default.</p><ol><li><code>Gadget</code> overrides <code>mode()</code>, so the clash is resolved and the class compiles.</li><li><code>c.mode()</code> runs the class body, which returns <code>photo+audio</code>.</li><li><code>Camera.maker()</code> is a static call through the interface name: <code>LensCo</code>.</li></ol><p><b>Answer.</b></p><p><code>photo+audio</code>, then <code>LensCo</code></p><p><b>Common mistake.</b></p><p>Expecting the first interface listed to win.</p></div>
+<h4>Two defaults, one class must decide</h4><ol><li>Both interfaces offer a body for <code>mode()</code>. Java refuses to guess, so <code>Gadget</code> must write its own.</li><li><code>c.mode()</code> dispatches on the object, so the class's own body runs.</li><li><code>Camera.super.mode()</code> names exactly one default and runs it.</li><li>The second call picks the other default. The class joins the two results.</li></ol>
+<div class="ex"><h4>Worked example: A class against a default</h4><p><b>Problem.</b></p><p><code>Mango</code> inherits <code>price()</code> twice, and a default calls it. Which price is printed?</p><pre><code>interface Priced {
+    default int price() { return 0; }
+    default String label() { return &quot;costs &quot; + price(); }
+}
+class Stock {
+    public int price() { return 25; }
+}
+class Mango extends Stock implements Priced { }
+public class Main {
+    public static void main(String[] args) {
+        Priced p = new Mango();
+        System.out.println(p.label());
+    }
+}</code></pre><p><b>What is asked.</b></p><p>The output.</p><p><b>Idea.</b></p><p>A method inherited from a class beats an equal default from an interface, even for calls made inside the interface.</p><ol><li><code>Stock</code> gives <code>Mango</code> a public <code>price()</code> with a body.</li><li><code>Priced</code> offers a default with the same signature, so the class method wins and there is no error.</li><li><code>p.label()</code> has no class version, so the default <code>label()</code> runs.</li><li>Its call <code>price()</code> dispatches on the <code>Mango</code> and finds the class method, 25.</li></ol><p><b>Answer.</b></p><p><code>costs 25</code></p><p><b>Common mistake.</b></p><p>Reporting a conflict, or thinking a default calls its own interface's <code>price()</code>.</p></div>
+<h4>Default against default, class against default</h4><p><b>Two interfaces</b></p><pre><code>class Mango implements Priced, Taxed { }</code></pre><p><b>Class and interface</b></p><pre><code>class Mango extends Stock implements Priced { }</code></pre><p><b>The difference.</b> One of the two sources is a class.</p><p>Equal defaults from unrelated interfaces need your override; a class method wins by itself.</p>
+<div class="co breaks"><b>When this breaks</b><p>&quot;A class method wins&quot; still demands a legal method. If the superclass method is not <code>public</code>, it cannot stand in for an interface method, and the subclass does not compile.</p></div></section>
+<section id="l8"><h2>8. Callbacks and private inner classes</h2><p><em>An object can be called back later, and a hidden class can still be used.</em></p><p>passing yourself to another object, and hiding a class behind a public type</p><p>A kitchen timer should tell an egg every time a minute passes, so the egg can be turned. The timer was built to work with anything, not only eggs. How can it call back without knowing what an <code>Egg</code> is?</p>
+<p>The egg leaves a <strong>phone number</strong>: a reference to itself, typed as the interface <code>Tick</code>. The timer rings <code>at(minute)</code> on it. The analogy stops at timing: here the call is an ordinary method call, so the timer's loop pauses until the callback returns.</p>
+<p><strong>Why an interface?</strong> The timer should depend only on what it needs, one method named <code>at</code>. Any class that provides it can be passed in. So can a <strong>lambda</strong>, a short unnamed method body such as <code>m -&gt; System.out.println(m)</code>, which Java turns into an object for an interface with exactly one abstract method.</p>
+<div class="ex"><h4>Worked example: Order of a callback</h4><p><b>Problem.</b></p><p>What does the timer program print?</p><pre><code>interface Tick { void at(int minute); }
+class Timer {
+    static void run(int minutes, Tick listener) {
+        for (int m = 1; m &lt;= minutes; m++) {
+            listener.at(m);
+        }
+        System.out.println(&quot;timer done&quot;);
+    }
+}
+class Egg implements Tick {
+    private int turns;
+    public void at(int minute) {
+        turns++;
+        System.out.println(&quot;turn &quot; + turns + &quot; at minute &quot; + minute);
+    }
+}
+public class Main {
+    public static void main(String[] args) {
+        Timer.run(2, new Egg());
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Three lines, in order.</p><p><b>Idea.</b></p><p>Trace nested calls: the inner method finishes before the loop continues.</p><ol><li><code>main</code> passes a new <code>Egg</code> to <code>Timer.run</code> with 2 minutes.</li><li>At <code>m = 1</code>, <code>listener.at(1)</code> runs <code>Egg.at</code>: <code>turns</code> becomes 1 and the first line prints.</li><li>At <code>m = 2</code> the same object is called again: <code>turns</code> becomes 2.</li><li>The loop ends and <code>run</code> prints <code>timer done</code>.</li></ol><p><b>Answer.</b></p><p><code>turn 1 at minute 1</code>, <code>turn 2 at minute 2</code>, <code>timer done</code></p><p><b>Common mistake.</b></p><p>Printing the callbacks after the whole method has finished, or restarting <code>turns</code> for each call.</p></div>
+<div class="co"><b>What if</b><p>The program prints two turn lines and then <code>timer done</code>.</p><ul><li>The line <code>listener.at(m);</code> is deleted. What prints?<br><b>It prints only <code>timer done</code>..</b> Passing a reference does nothing by itself; only a call runs the callback.</li><li><code>main</code> instead says <code>Timer.run(2, m -&gt; System.out.println(&quot;beep &quot; + m));</code> What prints?<br><b>It prints <code>beep 1</code>, <code>beep 2</code>, <code>timer done</code>..</b> The lambda supplies the single method of <code>Tick</code>.</li></ul></div>
+<h4>A callback goes out and comes back</h4><ol><li><code>main</code> creates an <code>Egg</code>. Its <code>turns</code> field starts at 0. It is about to call <code>Timer.run</code>.</li><li><code>run</code> receives a reference to the egg. It only knows that the object is a <code>Tick</code>.</li><li><code>listener.at(m)</code> calls back into the egg. <code>run</code> is paused underneath.</li><li>The loop calls the same object again, so its field keeps counting.</li><li>The last callback has returned. The loop ends and <code>run</code> prints its own line.</li></ol>
+<p>Now the second move. A playlist wants to hand out its songs one by one without showing its array. It declares a <strong>private inner class</strong> that walks the array, and returns it as a <code>Cursor</code>. Being inner, the walker can read the playlist's private <code>songs</code>.</p>
+<div class="ex"><h4>Worked example: A hidden walker</h4><p><b>Problem.</b></p><p><code>Walk</code> is private. Can <code>main</code> still use it, and what prints?</p><pre><code>interface Cursor {
+    boolean more();
+    String take();
+}
+class Playlist {
+    private final String[] songs = {&quot;dawn&quot;, &quot;noon&quot;};
+    public Cursor cursor() { return new Walk(); }
+    private class Walk implements Cursor {
+        private int at;
+        public boolean more() { return at &lt; songs.length; }
+        public String take() { return songs[at++]; }
+        public int position() { return at; }
+    }
+}
+public class Main {
+    public static void main(String[] args) {
+        Cursor c = new Playlist().cursor();
+        while (c.more()) {
+            System.out.println(c.take());
+        }
+    }
+}</code></pre><p><b>What is asked.</b></p><p>The output.</p><p><b>Idea.</b></p><p><code>main</code> never writes the name <code>Walk</code>; it works through <code>Cursor</code>.</p><ol><li><code>cursor()</code> is a factory method inside <code>Playlist</code>, so it may write <code>new Walk()</code>.</li><li>It returns the object typed as <code>Cursor</code>, which <code>main</code> can see.</li><li><code>more()</code> and <code>take()</code> are declared in <code>Cursor</code>, so <code>main</code> may call them.</li><li>The loop prints <code>dawn</code>, then <code>noon</code>, and stops when <code>at</code> reaches 2.</li></ol><p><b>Answer.</b></p><p><code>dawn</code>, then <code>noon</code></p><p><b>Common mistake.</b></p><p>Saying the program cannot compile because the class is private.</p></div>
+<h4>Hold it or name it</h4><p><b>Through the interface</b></p><pre><code>Cursor c = new Playlist().cursor();</code></pre><p><b>By the private name</b></p><pre><code>Playlist.Walk c =
+    (Playlist.Walk) new Playlist().cursor();</code></pre><p><b>The difference.</b> The type written on the left (and in the cast).</p><p>A private class may be <strong>used</strong> through a visible type, never <strong>named</strong> from outside.</p>
+<div class="co breaks"><b>When this breaks</b><p>Hiding is by visible type. <code>position()</code> is public inside <code>Walk</code>, yet <code>c.position()</code> does not compile in <code>main</code>, because <code>Cursor</code> does not declare it.</p></div></section>
+<p><a class="btn" href="../../#topic/oop-dispatch">Practise this topic →</a></p>
+<h2>Weeks covering this topic</h2><ul><li><a href="../week-3/">Week 3: Inheritance, polymorphism, class hierarchy, modifiers</a></li><li><a href="../week-4/">Week 4: Abstract classes, interfaces, private classes, callbacks, iterators</a></li></ul><h2>Other Java topics</h2><ul><li><a href="../java-core-notes/">Core Java and the Runtime Memory Model notes</a></li><li><a href="../generics-notes/">Generics and Type Erasure notes</a></li><li><a href="../collections-notes/">Collections Framework notes</a></li><li><a href="../streams-lambdas-notes/">Streams and Functional Interfaces notes</a></li><li><a href="../exceptions-notes/">Exception Handling and Assertions notes</a></li><li><a href="../cloning-notes/">Cloning and Copy Constructors notes</a></li><li><a href="../packages-access-notes/">Packages and Access Modifiers notes</a></li></ul>
+</main>
+<footer><p>IITM BS · Quiz 2 · unofficial, not affiliated with IIT Madras.</p><p><a href="mailto:krishnbhagat01@gmail.com?subject=nerdhub%20feedback%3A%20nerdhub%2Fjava%2Fstudy%2Foop-dispatch-notes%2F">Report a mistake or ask for something</a> · <a href="/privacy.html">Privacy</a></p></footer>
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/auto-render.min.js"></script>
+<script>addEventListener("DOMContentLoaded",function(){window.renderMathInElement&&renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],ignoredClasses:["dollar"],throwOnError:false})})</script>
+<script defer src="/shared/analytics.js"></script>
+<script defer src="/shared/founding-pass.js"></script>
+</body>
+</html>

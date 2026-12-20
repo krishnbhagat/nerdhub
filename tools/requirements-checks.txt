@@ -1,0 +1,7 @@
+# Python packages for the NerdHub MLF and MLT checks (tools/verify-nerdhub.sh). MAD 1 has its own pins in
+# mad1/tests/requirements.txt.
+#   python3 -m venv ~/dev/.venvs/nerdhub-checks
+#   ~/dev/.venvs/nerdhub-checks/bin/pip install -r tools/requirements-checks.txt
+# NumPy stays below 2.5: from 2.5, eig returns complex numbers and mlf/tests/viz_frames.py breaks.
+numpy>=2.4,<2.5
+sympy

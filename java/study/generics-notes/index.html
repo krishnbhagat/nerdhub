@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generics and Type Erasure notes · Java (IITM BS)</title>
+<meta name="description" content="IIT Madras BS Programming Concepts using Java Quiz 2 notes on Generics and Type Erasure: 6 lessons with worked examples and traps. Type parameters sit inside…">
+<link rel="canonical" href="https://nerdhub.tech/java/study/generics-notes/">
+<meta property="og:type" content="article"><meta property="og:title" content="Generics and Type Erasure notes · Java (IITM BS)"><meta property="og:description" content="IIT Madras BS Programming Concepts using Java Quiz 2 notes on Generics and Type Erasure: 6 lessons with worked examples and traps. Type parameters sit inside…"><meta property="og:url" content="https://nerdhub.tech/java/study/generics-notes/">
+<meta property="og:image" content="https://nerdhub.tech/assets/og/nerdhub.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../study.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"Generics and Type Erasure","description":"IIT Madras BS Programming Concepts using Java Quiz 2 notes on Generics and Type Erasure: 6 lessons with worked examples and traps. Type parameters sit inside…","url":"https://nerdhub.tech/java/study/generics-notes/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson notes","about":"Programming Concepts using Java","educationalLevel":"Undergraduate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"nerdhub","item":"https://nerdhub.tech/"},{"@type":"ListItem","position":2,"name":"Java guide","item":"https://nerdhub.tech/java/study/"},{"@type":"ListItem","position":3,"name":"Generics and Type Erasure notes","item":"https://nerdhub.tech/java/study/generics-notes/"}]}]}</script>
+</head>
+<body>
+<header><nav aria-label="Breadcrumb"><a href="/">nerdhub</a> / <a href="/java/study/">Java guide</a> / Generics and Type Erasure notes</nav><h1>Generics and Type Erasure</h1></header>
+<main>
+<p>Type parameters sit inside every collection.</p>
+<p class="meta">6 lessons · 23 past questions · 130 marks in the papers collected here</p>
+<p><a class="btn" href="../../#topic/generics">Open the interactive lessons →</a></p>
+<p class="meta">Diagrams, animations, quizzes and checked solutions are on the interactive pages.</p>
+<h2>Contents</h2><ol><li><a href="#l1">A type you choose later</a></li><li><a href="#l2">What is left at run time</a></li><li><a href="#l3">Two methods, one signature</a></li><li><a href="#l4">Arrays bend, lists do not</a></li><li><a href="#l5">Saying &quot;some type&quot;</a></li><li><a href="#l6">Containers and their limits</a></li></ol>
+<section id="l1"><h2>1. A type you choose later</h2><p><em>A placeholder for a type, filled in by whoever uses the code.</em></p><p>how a letter such as <code>T</code> is declared, where it can be used, and how to limit it</p><p>You need a parcel that can carry any one thing. A first idea is a field of type <code>Object</code>, because every object fits in it. Read this program and decide where it fails.</p>
+<h4>The Object parcel</h4><pre><code>class OldParcel {
+    private Object item;
+    void put(Object x) { item = x; }
+    Object take() { return item; }
+}
+public class Main {
+    public static void main(String[] args) {
+        OldParcel p = new OldParcel();
+        p.put(&quot;socks&quot;);
+        p.put(42);
+        System.out.println(&quot;packed&quot;);
+        String s = (String) p.take();
+        System.out.println(s);
+    }
+}</code></pre>
+<p>The mistake was made on one line and noticed on another, and only while the program ran. Think of a box with a label on the lid. If the label says &quot;socks&quot;, whoever fills it is stopped at the door. The analogy stops here: the Java label is read by the compiler, not by the running program.</p>
+<p><strong>Why a placeholder works.</strong> The class cannot know today what you will store tomorrow. So it writes a name, <code>T</code>, for &quot;the type you will pick&quot;. When you pick <code>String</code>, the compiler checks every <code>put</code> and every <code>take</code> against <code>String</code>.</p>
+<div class="co def"><b>Declaring a type variable</b><p><code>class Parcel&lt;T&gt;</code> declares <code>T</code> for the whole class. <code>static &lt;E&gt; E pick(E x)</code> declares <code>E</code> for that one method. The brackets after the class name, or before the return type, are the declaration.</p></div>
+<div class="ex"><h4>Worked example: A parcel with a label</h4><p><b>Problem.</b></p><p>What does this program print?</p><pre><code>class Parcel&lt;T&gt; {
+    private T item;
+    void put(T x) { item = x; }
+    T take() { return item; }
+}
+public class Main {
+    public static void main(String[] args) {
+        Parcel&lt;String&gt; p = new Parcel&lt;&gt;();
+        p.put(&quot;socks&quot;);
+        String s = p.take();
+        System.out.println(s.toUpperCase());
+    }
+}</code></pre><p><b>What is asked.</b></p><p>The printed line.</p><p><b>Idea.</b></p><p>Replace <code>T</code> by <code>String</code> in your head and read the class again.</p><ol><li><code>new Parcel&lt;&gt;()</code> takes its type argument from the left side, so <code>T</code> is <code>String</code> here.</li><li><code>put(&quot;socks&quot;)</code> accepts a <code>String</code>.</li><li><code>take()</code> returns a <code>String</code>, so no cast is written and <code>toUpperCase()</code> is allowed.</li></ol><p><b>Answer.</b></p><p><code>SOCKS</code></p><p><b>Common mistake.</b></p><p>Writing a cast before <code>toUpperCase()</code>. The compiler already knows the type.</p></div>
+<div class="co"><b>What if</b><p><code>Parcel&lt;String&gt;</code> stores <code>socks</code> and prints <code>SOCKS</code>.</p><ul><li>Add <code>p.put(42);</code> after the first <code>put</code>. Does it compile?<br><b>It does not compile..</b> <code>put</code> now expects a <code>String</code>, so the wrong value is caught on its own line.</li><li>Use <code>Parcel&lt;Integer&gt;</code>, call <code>put(42)</code> and print <code>p.take() + 1</code>. What prints?<br><b>It prints <code>43</code>..</b> <code>take()</code> returns an <code>Integer</code>, which unboxes for the addition.</li><li>Write <code>Parcel&lt;int&gt;</code> instead of <code>Parcel&lt;Integer&gt;</code>. Does it compile?<br><b>It does not compile..</b> A type argument must be a reference type. Primitive types such as <code>int</code> are not allowed.</li></ul></div>
+<div class="ex"><h4>Worked example: A method with its own letter</h4><p><b>Problem.</b></p><p><code>lastOf</code> works on two different arrays. What are the two lines?</p><pre><code>public class Main {
+    static &lt;T&gt; T lastOf(T[] row) {
+        return row[row.length - 1];
+    }
+    public static void main(String[] args) {
+        String[] pets = {&quot;cat&quot;, &quot;eel&quot;};
+        Integer[] rolls = {4, 9, 6};
+        System.out.println(lastOf(pets).length());
+        System.out.println(lastOf(rolls) + 1);
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Both printed lines.</p><p><b>Idea.</b></p><p>The compiler chooses <code>T</code> freshly for each call, from the argument.</p><ol><li>For <code>lastOf(pets)</code> the argument is a <code>String[]</code>, so <code>T</code> is <code>String</code> and the result has <code>length()</code>.</li><li>The last pet is <code>eel</code>, whose length is 3.</li><li>For <code>lastOf(rolls)</code> the argument is an <code>Integer[]</code>, so <code>T</code> is <code>Integer</code>.</li><li>The last roll is 6, and adding 1 gives 7.</li></ol><p><b>Answer.</b></p><p><code>3</code>, then <code>7</code></p><p><b>Common mistake.</b></p><p>Thinking <code>T</code> stays <code>String</code> after the first call.</p></div>
+<p>Choosing <code>T</code> from the arguments is called <strong>type inference</strong>. You do not write the type argument at the call.</p>
+<p><strong>Who can see which letter?</strong> A class's letter belongs to each object, because each object was built with its own type argument. A <code>static</code> member belongs to the class itself and is shared by all of them, so it has no single <code>T</code> to use.</p>
+<h4>Where a letter is visible</h4><div class="tw"><table><tr><th>Declared</th><th>Visible in</th><th>Not visible in</th></tr><tr><td><code>class Shelf&lt;T&gt;</code></td><td>instance fields, constructors, instance methods</td><td><code>static</code> fields and <code>static</code> methods</td></tr><tr><td><code>&lt;U&gt; String label(U tag)</code></td><td>that method only</td><td>every other method</td></tr><tr><td><code>static &lt;V&gt; V same(V v)</code></td><td>that method only</td><td>every other method</td></tr></table></div>
+<h4>Three letters, three scopes</h4><pre><code>class Shelf&lt;T&gt; {
+    T top;
+    &lt;U&gt; String label(U tag) {
+        return tag + &quot;:&quot; + top;
+    }
+    static &lt;V&gt; V same(V v) {
+        return v;
+    }
+}
+public class Main {
+    public static void main(String[] args) {
+        Shelf&lt;Integer&gt; s = new Shelf&lt;&gt;();
+        s.top = 5;
+        System.out.println(s.label(&quot;row&quot;));
+        System.out.println(Shelf.same(&quot;ok&quot;));
+    }
+}</code></pre>
+<div class="co"><b>What if</b><p><code>Shelf</code> has the class letter <code>T</code>, a method letter <code>U</code> and a static method with its own <code>V</code>.</p><ul><li>Add the field <code>static T spare;</code> to <code>Shelf</code>. Compile or not?<br><b>It does not compile..</b> A <code>static</code> field is shared by every kind of shelf, so it cannot have the object's <code>T</code>.</li><li>Add <code>static void drop(T x) { }</code> to <code>Shelf</code>. Compile or not?<br><b>It does not compile..</b> A <code>static</code> method cannot use the class's letter.</li><li>Add <code>static &lt;T&gt; void drop(T x) { }</code> to <code>Shelf</code>. Compile or not?<br><b>It compiles..</b> The method declares a new <code>T</code> of its own. It only shares the spelling with the class's letter.</li></ul></div>
+<p>Now a new need. <code>total</code> should add the weights of two things. With a plain <code>T</code>, the compiler knows nothing about the value except that it is an <code>Object</code>. You may call only the methods of <code>Object</code>. A <strong>bound</strong> buys you more: <code>&lt;T extends Weighable&gt;</code> promises that every <code>T</code> is <code>Weighable</code>.</p>
+<div class="ex"><h4>Worked example: A bound unlocks a method</h4><p><b>Problem.</b></p><p>What prints, and why may <code>total</code> call <code>grams()</code>?</p><pre><code>interface Weighable {
+    int grams();
+}
+class Loaf implements Weighable {
+    public int grams() { return 400; }
+}
+public class Main {
+    static &lt;T extends Weighable&gt; int total(T a, T b) {
+        return a.grams() + b.grams();
+    }
+    public static void main(String[] args) {
+        System.out.println(total(new Loaf(), new Loaf()));
+    }
+}</code></pre><p><b>What is asked.</b></p><p>The printed line and the reason.</p><p><b>Idea.</b></p><p>The bound tells the compiler which methods every <code>T</code> has.</p><ol><li>The header says <code>&lt;T extends Weighable&gt;</code>, so <code>a</code> and <code>b</code> are at least <code>Weighable</code>.</li><li><code>Weighable</code> declares <code>grams()</code>, so both calls are legal.</li><li>Each loaf returns 400, and the sum is 800.</li></ol><p><b>Answer.</b></p><p><code>800</code></p><p><b>Common mistake.</b></p><p>Writing <code>implements</code> in the bound. A bound always uses <code>extends</code>, also for an interface.</p></div>
+<h4>Bound or no bound</h4><p><b>Bounded</b></p><p><code>grams()</code> is allowed.</p><pre><code>static &lt;T extends Weighable&gt; int one(T a) {
+    return a.grams();
+}</code></pre><p><b>Unbounded</b></p><p><code>grams()</code> is rejected.</p><pre><code>static &lt;T&gt; int one(T a) {
+    return a.grams();
+}</code></pre><p><b>The difference.</b> The words <code>extends Weighable</code>.</p><p>Without a bound, a type variable offers only the methods of <code>Object</code>.</p>
+<div class="co breaks"><b>When this breaks</b><p>&quot;The brackets declare a letter&quot; fails when you write the letter only in the parameter list, as in <code>static void f(T x)</code>. Nothing declares <code>T</code>, so the compiler searches for a class called <code>T</code> and reports that it cannot find the symbol. </p></div></section>
+<section id="l2"><h2>2. What is left at run time</h2><p><em>After checking, the compiler removes the type placeholders.</em></p><p>how the compiler rewrites generic code into ordinary code</p><p>You make a list of words and a list of counts. The compiler treats them as different types and stops you from mixing them. Does the running program also see two different classes?</p>
+<h4>Two lists, one class</h4><pre><code>import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        List&lt;String&gt; words = new ArrayList&lt;&gt;();
+        List&lt;Integer&gt; counts = new ArrayList&lt;&gt;();
+        System.out.println(words.getClass() == counts.getClass());
+        System.out.println(words.getClass().getSimpleName());
+    }
+}</code></pre>
+<p>Think of stage directions in a play script. The director reads them to check every move, but the audience hears only the lines. The compiler reads your type arguments, checks every move, and leaves them out of what runs. The analogy stops at one point: Java keeps the <strong>bound</strong> as a real type in the result.</p>
+<p><strong>Why remove them?</strong> Java added generics after a large amount of code already existed. Removing the extra information lets new and old code share the same classes. The price is that the running program cannot ask what <code>T</code> was. This removal is called <strong>erasure</strong>.</p>
+<h4>The replacement rules</h4><div class="tw"><table><tr><th>You wrote</th><th>Erased form</th><th>Reason</th></tr><tr><td><code>T</code> with no bound</td><td><code>Object</code></td><td>anything may be stored</td></tr><tr><td><code>T extends B</code></td><td><code>B</code></td><td>every <code>T</code> is at least a <code>B</code></td></tr><tr><td><code>T extends B &amp; C</code></td><td><code>B</code></td><td>the first bound is used</td></tr><tr><td><code>List&lt;T&gt;</code></td><td><code>List</code></td><td>brackets and their content go</td></tr><tr><td><code>T[]</code></td><td>the erased type of <code>T</code>, then <code>[]</code></td><td>an array stays an array</td></tr><tr><td><code>int</code>, <code>String</code></td><td>unchanged</td><td>nothing generic in them</td></tr></table></div>
+<h4>Jar before erasure</h4><pre><code>import java.util.*;
+class Jar&lt;T extends Number&gt; {
+    private T value;
+    T get() { return value; }
+    void set(T v) { value = v; }
+    static &lt;E&gt; E first(List&lt;E&gt; items) { return items.get(0); }
+    static &lt;C extends Comparable&lt;C&gt;&gt; C larger(C a, C b) {
+        return a.compareTo(b) &gt;= 0 ? a : b;
+    }
+}</code></pre>
+<h4>Erase one class, line by line</h4><ol><li>The class header loses <code>&lt;T extends Number&gt;</code>. Remember the bound: every <code>T</code> inside will become it.</li><li>Field and method use the class's <code>T</code>, so both now say <code>Number</code>, not <code>Object</code>.</li><li><code>E</code> is the method's own variable with no bound: <code>E</code> becomes <code>Object</code>. <code>List&lt;E&gt;</code> becomes plain <code>List</code>.</li><li>A bound that is itself generic, <code>Comparable&lt;C&gt;</code>, also loses its brackets.</li></ol>
+<div class="ex"><h4>Worked example: Erase a tray</h4><p><b>Problem.</b></p><p>Write the field and the three methods of <code>Tray</code> as they look after erasure.</p><pre><code>class Tray&lt;T&gt; {
+    private T cup;
+    T peek() { return cup; }
+    &lt;E extends CharSequence&gt; int width(E text) {
+        return text.length();
+    }
+    void fill(T[] cups) { cup = cups[0]; }
+}</code></pre><p><b>What is asked.</b></p><p>Four erased declarations.</p><p><b>Idea.</b></p><p>Take each letter, find its bound, and substitute.</p><ol><li><code>T</code> belongs to the class and has no bound, so <code>cup</code> and <code>peek()</code> use <code>Object</code>.</li><li><code>E</code> belongs to <code>width</code> and has the bound <code>CharSequence</code>, so the parameter becomes <code>CharSequence</code>.</li><li>The return type <code>int</code> is not generic and stays.</li><li><code>T[] cups</code> is an array of <code>T</code>, so it becomes <code>Object[]</code>.</li></ol><p><b>Answer.</b></p><p><code>Object cup;</code> <code>Object peek()</code> <code>int width(CharSequence text)</code> <code>void fill(Object[] cups)</code></p><p><b>Common mistake.</b></p><p>Writing <code>Object width(...)</code>. A return type that was never a letter does not change.</p></div>
+<div class="co"><b>What if</b><p><code>Tray&lt;T&gt;</code> erases to <code>Object cup</code>, <code>Object peek()</code>, <code>int width(CharSequence)</code> and <code>void fill(Object[])</code>.</p><ul><li>The class header becomes <code>class Tray&lt;T extends Number&gt;</code>. Which declarations change?<br><b>The field <code>cup</code> becomes <code>Number</code>, <code>peek()</code> returns <code>Number</code> and <code>fill</code> takes <code>Number[]</code>; <code>width</code> is unchanged..</b> Only the class's <code>T</code> got a bound. <code>E</code> has its own.</li><li>A parameter <code>T[][] grid</code> is added to <code>fill</code>. What is its erased type with the original header?<br><b>It becomes <code>Object[][]</code>..</b> Each pair of brackets stays; only the letter is replaced.</li></ul></div>
+<div class="ex"><h4>Worked example: Two bounds and a map</h4><p><b>Problem.</b></p><p>Erase <code>peak</code>, <code>order</code> and <code>lookup</code>.</p><pre><code>import java.util.*;
+class Ledger {
+    &lt;T extends Number &amp; Comparable&lt;T&gt;&gt; T peak(List&lt;T&gt; xs) {
+        return xs.get(0);
+    }
+    &lt;T extends Comparable&lt;T&gt;&gt; void order(T[] xs) { }
+    &lt;K, V extends Number&gt; V lookup(Map&lt;K, V&gt; m, K key) {
+        return m.get(key);
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Three erased headers.</p><p><b>Idea.</b></p><p>Replace letters by first bounds, then drop every pair of angle brackets that follows a type name.</p><ol><li>In <code>peak</code>, the first bound of <code>T</code> is <code>Number</code>, so it returns <code>Number</code>, and <code>List&lt;T&gt;</code> becomes <code>List</code>.</li><li>In <code>order</code>, the bound is <code>Comparable&lt;T&gt;</code>; its brackets go too, so the parameter is <code>Comparable[]</code>.</li><li>In <code>lookup</code>, <code>K</code> has no bound and becomes <code>Object</code>.</li><li><code>V</code> becomes <code>Number</code>, and <code>Map&lt;K, V&gt;</code> becomes <code>Map</code>.</li></ol><p><b>Answer.</b></p><p><code>Number peak(List xs)</code> <code>void order(Comparable[] xs)</code> <code>Number lookup(Map m, Object key)</code></p><p><b>Common mistake.</b></p><p>Writing <code>List&lt;Number&gt; xs</code>. Nothing is left between angle brackets.</p></div>
+<p><strong>Checking the result.</strong> The JDK tool <code>javap -s</code> prints the <strong>descriptor</strong> of each compiled method: the parameter types inside round brackets, then the return type. For <code>Number peak(List xs)</code> it prints <code>(Ljava/util/List;)Ljava/lang/Number;</code>. Read it as: takes a <code>List</code>, returns a <code>Number</code>. </p>
+<h4>Reading a descriptor</h4><div class="tw"><table><tr><th>Symbol</th><th>Meaning</th></tr><tr><td><code>Ljava/lang/Object;</code></td><td>the class between <code>L</code> and <code>;</code></td></tr><tr><td><code>[</code></td><td>an array of what follows</td></tr><tr><td><code>I</code></td><td><code>int</code></td></tr><tr><td><code>D</code></td><td><code>double</code></td></tr><tr><td><code>Z</code></td><td><code>boolean</code></td></tr><tr><td><code>V</code></td><td><code>void</code>, no result</td></tr></table></div>
+<div class="co notice"><b>Notice</b><p>For <code>Tray</code>, the method <code>fill</code> is listed as <code>([Ljava/lang/Object;)V</code> and <code>width</code> as <code>(Ljava/lang/CharSequence;)I</code>. </p></div>
+<h4>A lone letter or a letter in brackets</h4><p><b>Lone letter</b></p><p>The parameter turns into the bound.</p><pre><code>&lt;T extends Number&gt; void put(T x)
+// erased: void put(Number x)</code></pre><p><b>Letter in brackets</b></p><p>The brackets vanish and the bound is not written there.</p><pre><code>&lt;T extends Number&gt; void put(List&lt;T&gt; x)
+// erased: void put(List x)</code></pre><p><b>The difference.</b> <code>T</code> against <code>List&lt;T&gt;</code>.</p><p>A lone letter is replaced; a letter inside brackets disappears with the brackets.</p>
+<div class="co notice"><b>Notice</b><p>Some exam choices write <code>List&lt;Number&gt;</code> or <code>List&lt;Object&gt;</code> for an erased parameter. The compiled signature is the plain <code>List</code>. When no choice says so, pick the one whose other types are all right and whose bracket content matches the bound, and know that it is only the closest.</p></div>
+<div class="co breaks"><b>When this breaks</b><p>&quot;The compiler checked it, so it is safe&quot; fails when a raw type is used. A <strong>raw type</strong> switches the check off, a wrong value slips in, and the failure appears later at an innocent-looking line.</p></div>
+<h4>A raw list lets the wrong thing in</h4><pre><code>import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        List&lt;String&gt; names = new ArrayList&lt;&gt;();
+        List raw = names;
+        raw.add(7);
+        System.out.println(names.size());
+        String first = names.get(0);
+        System.out.println(first);
+    }
+}</code></pre>
+</section>
+<section id="l3"><h2>3. Two methods, one signature</h2><p><em>Erase first, then ask whether the class has the same method twice.</em></p><p>when two generic declarations are rejected as the same method</p><p>A <code>Bell</code> wants one <code>ring</code> for text-like things and another for everything else. Both take &quot;some letter&quot;. Will Java accept two methods that both look like <code>ring(T x)</code>?</p>
+<p>Think of two forms in an office that have different headings, but the clerk files them by the boxes to be filled. If the boxes are the same, the clerk cannot keep both. The analogy stops here: the clerk is the compiler, and it files by the <strong>erased</strong> types.</p>
+<p><strong>Why judge after erasure?</strong> Java tells the methods of one class apart by name and parameter types. After erasure, only the erased parameter types are left in the method's signature. Two methods that match there cannot be kept apart, so the compiler refuses them.</p>
+<div class="co def"><b>The clash test</b><ol>
+<li>Erase each parameter type. 2. Compare method names and erased parameter lists. 3. If both are equal within one class, the declaration is rejected. Return types and letter names are not compared.</li>
+</ol></div>
+<div class="ex"><h4>Worked example: Different bounds, two methods</h4><p><b>Problem.</b></p><p>What does this print?</p><pre><code>class Bell {
+    &lt;T extends CharSequence&gt; void ring(T x) {
+        System.out.println(&quot;chars &quot; + x.length());
+    }
+    &lt;T&gt; void ring(T x) {
+        System.out.println(&quot;any &quot; + x);
+    }
+}
+public class Main {
+    public static void main(String[] args) {
+        Bell b = new Bell();
+        b.ring(&quot;dong&quot;);
+        b.ring(8);
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Two lines.</p><p><b>Idea.</b></p><p>Erase both methods, then pick the most specific one that accepts the argument.</p><ol><li>The first erases to <code>ring(CharSequence)</code>, the second to <code>ring(Object)</code>. No clash.</li><li><code>ring(&quot;dong&quot;)</code>: a <code>String</code> fits both, and <code>CharSequence</code> is the more specific, so it prints <code>chars 4</code>.</li><li><code>ring(8)</code>: an <code>Integer</code> is not a <code>CharSequence</code>, so only the second fits and prints <code>any 8</code>.</li></ol><p><b>Answer.</b></p><p><code>chars 4</code>, then <code>any 8</code></p><p><b>Common mistake.</b></p><p>Calling it a duplicate because both are written <code>ring(T x)</code>.</p></div>
+<div class="co"><b>What if</b><p><code>Bell</code> has <code>&lt;T extends CharSequence&gt; ring(T)</code> and <code>&lt;T&gt; ring(T)</code> and compiles.</p><ul><li>The first header becomes <code>&lt;T extends Object&gt; void ring(T x)</code> and its body prints <code>x</code> only. Compile or not?<br><b>It does not compile..</b> <code>T extends Object</code> erases to <code>Object</code>, the same as the second method.</li><li>Add <code>&lt;U&gt; void ring(U y) { }</code>. Compile or not?<br><b>It does not compile..</b> <code>U</code> with no bound erases to <code>Object</code>, which is already taken.</li><li>Add <code>void ring(String s) { }</code>. Compile or not?<br><b>It compiles..</b> Its erased parameter is <code>String</code>, which no other <code>ring</code> has.</li></ul></div>
+<h4>Two names, one erased signature</h4><ol><li>The first <code>ring</code> erases to <code>ring(CharSequence)</code>.</li><li>The second erases to <code>ring(Object)</code>. The parameter types differ, so the two can live together.</li><li>A third one with <code>U</code> erases to <code>ring(Object)</code> too. A new letter is not a new signature.</li><li><code>javac</code> rejects the later declaration. No class is built, so nothing at all is printed.</li></ol>
+<div class="ex"><h4>Worked example: Brackets do not count</h4><p><b>Problem.</b></p><p>Exactly one marked line is rejected. Which one?</p><pre><code>import java.util.*;
+class Desk {
+    void file(List&lt;String&gt; a) { }              // LINE 1
+    void file(List&lt;Integer&gt; b) { }             // LINE 2
+    int stamp(Set&lt;String&gt; s) { return 0; }     // LINE 3
+    &lt;T&gt; void stamp(T[] t) { }                  // LINE 4
+}
+public class Main {
+    public static void main(String[] args) {
+        System.out.println(&quot;desk ready&quot;);
+    }
+}</code></pre><p><b>What is asked.</b></p><p>The line number of the clash.</p><p><b>Idea.</b></p><p>Drop every pair of brackets, then look for equal pairs.</p><ol><li><code>file(List&lt;String&gt;)</code> and <code>file(List&lt;Integer&gt;)</code> both erase to <code>file(List)</code>.</li><li><code>stamp(Set&lt;String&gt;)</code> erases to <code>stamp(Set)</code>; <code>stamp(T[])</code> erases to <code>stamp(Object[])</code>. These differ, even though the return types differ too.</li><li>The compiler accepts the first <code>file</code> and rejects the second, on <code>LINE 2</code>.</li></ol><p><b>Answer.</b></p><p><code>LINE 2</code></p><p><b>Common mistake.</b></p><p>Saying <code>List&lt;String&gt;</code> and <code>List&lt;Integer&gt;</code> are different enough. They are different at compile time but identical after erasure.</p></div>
+
+<div class="co breaks"><b>When this breaks</b><p>&quot;Different erased parameters, so two separate methods&quot; is not the rule between a parent and a child. A child method may <strong>override</strong> a generic parent method even though the raw erasures differ. Java then adds a hidden method to connect them.</p></div>
+<h4>Overriding a generic parent</h4><pre><code>class Alarm&lt;T&gt; {
+    void arm(T code) {
+        System.out.println(&quot;alarm &quot; + code);
+    }
+}
+class DoorAlarm extends Alarm&lt;String&gt; {
+    @Override
+    void arm(String code) {
+        System.out.println(&quot;door &quot; + code);
+    }
+}
+public class Main {
+    public static void main(String[] args) {
+        Alarm&lt;String&gt; a = new DoorAlarm();
+        a.arm(&quot;k7&quot;);
+    }
+}</code></pre></section>
+<section id="l4"><h2>4. Arrays bend, lists do not</h2><p><em>Is a box of owls also a box of birds? It depends on the kind of box.</em></p><p>when an array or list of a child type may stand where the parent type is written</p><p><code>Integer</code> is a child of <code>Number</code>. So you may store an <code>Integer</code> in a <code>Number</code> variable. Does it follow that an array of integers may be used as an array of numbers? Run this in your head.</p>
+<h4>An array seen as its parent</h4><pre><code>public class Main {
+    public static void main(String[] args) {
+        Number[] slots = new Integer[2];
+        slots[0] = 4;
+        System.out.println(slots[0]);
+        slots[1] = 2.5;
+        System.out.println(slots[1]);
+    }
+}</code></pre>
+<h4>The array remembers what it was built as</h4><ol><li><code>javac</code> allows this: an <code>Integer[]</code> counts as a <code>Number[]</code>. The object keeps its own class.</li><li>Storing 4 works: the boxed value is an <code>Integer</code>, which this array accepts.</li><li>The first line of output appears. Output made before a failure stays on the screen.</li><li>The compiler saw a <code>Number</code> going into a <code>Number[]</code>. The array object refuses it while running.</li></ol>
+<p>Think of a shelf built for mugs only, with a card on it saying &quot;for crockery&quot;. Someone who reads the card may try to put a plate there, and the shelf itself refuses. The analogy stops at the check: only <strong>arrays</strong> carry this knowledge while the program runs.</p>
+<p><strong>Why arrays are allowed to bend.</strong> Reading is safe: whatever comes out of an <code>Owl[]</code> really is a <code>Bird</code>. Writing is the danger, so each array remembers its element class and checks every store.</p>
+<p><strong>Why lists may not.</strong> After erasure a list has no memory of its type argument, so nothing could check a store while running. The compiler therefore forbids the risky view completely.</p>
+<h4>The list is refused</h4><pre><code>import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        List&lt;Integer&gt; whole = new ArrayList&lt;&gt;();
+        List&lt;Number&gt; any = whole;
+        any.add(2.5);
+    }
+}</code></pre>
+<div class="ex"><h4>Worked example: Owls in a bird array</h4><p><b>Problem.</b></p><p>What does this print?</p><pre><code>class Bird {
+    String call() { return &quot;chirp&quot;; }
+}
+class Owl extends Bird {
+    @Override
+    String call() { return &quot;hoot&quot;; }
+}
+public class Main {
+    static void chorus(Bird[] flock) {
+        for (Bird b : flock) {
+            System.out.println(b.call());
+        }
+    }
+    public static void main(String[] args) {
+        Owl[] owls = {new Owl(), new Owl()};
+        chorus(owls);
+    }
+}</code></pre><p><b>What is asked.</b></p><p>The printed lines.</p><p><b>Idea.</b></p><p>The parameter type decides what is accepted; the object decides which method runs.</p><ol><li>The parameter is <code>Bird[]</code> and the argument is an <code>Owl[]</code>. Arrays are covariant, so it is accepted.</li><li>Each element is an <code>Owl</code> object, so <code>call()</code> runs the owl's body.</li><li>Two elements print two lines.</li></ol><p><b>Answer.</b></p><p><code>hoot</code> and <code>hoot</code></p><p><b>Common mistake.</b></p><p>Expecting <code>chirp</code> because the variable type is <code>Bird</code>.</p></div>
+<div class="co"><b>What if</b><p><code>chorus(Bird[] flock)</code> accepts an <code>Owl[]</code> and prints <code>hoot</code> twice.</p><ul><li>The parameter becomes <code>List&lt;Bird&gt;</code> and <code>main</code> passes a <code>List&lt;Owl&gt;</code>. Compile or not?<br><b>It does not compile..</b> A list of owls is not a list of birds.</li><li>Inside <code>chorus</code> the first statement is <code>flock[0] = new Bird();</code>. What happens?<br><b>It compiles and throws <code>ArrayStoreException</code>..</b> The object is an <code>Owl[]</code>, which refuses a plain <code>Bird</code>.</li><li><code>main</code> writes <code>Owl[] x = new Bird[]{new Owl()};</code>. Compile or not?<br><b>It does not compile..</b> A <code>Bird[]</code> may hold other birds, so it cannot be treated as an <code>Owl[]</code>.</li></ul></div>
+<div class="ex"><h4>Worked example: The written type travels back</h4><p><b>Problem.</b></p><p>Both array elements are owls. Does <code>Owl found = first(mixed);</code> compile?</p><pre><code>class Bird { }
+class Owl extends Bird { }
+public class Main {
+    static &lt;T extends Bird&gt; T first(T[] a) {
+        return a[0];
+    }
+    public static void main(String[] args) {
+        Bird[] mixed = {new Owl(), new Owl()};
+        Owl found = first(mixed);
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Compile or not, with the reason.</p><p><b>Idea.</b></p><p>The letter is filled from the written type of the argument, not from the objects inside.</p><ol><li>The header takes a <code>T[]</code> and returns a <code>T</code>.</li><li><code>mixed</code> is written as <code>Bird[]</code>, so <code>T</code> must be <code>Bird</code>.</li><li>The result is therefore a <code>Bird</code> to the compiler, and a <code>Bird</code> cannot be stored in an <code>Owl</code> variable without a cast.</li></ol><p><b>Answer.</b></p><p>It does not compile.</p><p><b>Common mistake.</b></p><p>Looking at the objects. The compiler never looks inside the array.</p></div>
+<h4>Array parameter or list parameter</h4><p><b>Array</b></p><p>Accepts <code>Bird[]</code>, <code>Owl[]</code> and any other bird array.</p><pre><code>static void count(Bird[] flock) {
+    System.out.println(flock.length);
+}</code></pre><p><b>List</b></p><p>Accepts <code>List&lt;Bird&gt;</code> only.</p><pre><code>static void count(List&lt;Bird&gt; flock) {
+    System.out.println(flock.size());
+}</code></pre><p><b>The difference.</b> <code>Bird[]</code> against <code>List&lt;Bird&gt;</code>.</p><p>Arrays accept child arrays; a list parameter demands exactly its type argument.</p>
+<div class="ex"><h4>Worked example: One header for both lists</h4><p><b>Problem.</b></p><p>What does this print?</p><pre><code>import java.util.*;
+class Bird {
+    public String toString() { return &quot;Bird&quot;; }
+}
+class Owl extends Bird {
+    public String toString() { return &quot;Owl&quot;; }
+}
+public class Main {
+    static &lt;T extends Bird&gt; void roll(List&lt;T&gt; flock) {
+        for (T b : flock) {
+            System.out.print(b + &quot;;&quot;);
+        }
+        System.out.println();
+    }
+    public static void main(String[] args) {
+        List&lt;Owl&gt; owls = new ArrayList&lt;&gt;();
+        owls.add(new Owl());
+        List&lt;Bird&gt; birds = new ArrayList&lt;&gt;();
+        birds.add(new Bird());
+        birds.add(new Owl());
+        roll(owls);
+        roll(birds);
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Two lines.</p><p><b>Idea.</b></p><p>A bounded letter lets each call pick its own list type.</p><ol><li>For <code>roll(owls)</code>, <code>T</code> is <code>Owl</code>, which satisfies the bound <code>Bird</code>.</li><li>The one owl prints <code>Owl;</code>.</li><li>For <code>roll(birds)</code>, <code>T</code> is <code>Bird</code>.</li><li>The bird and the owl print their own text: <code>Bird;Owl;</code>.</li></ol><p><b>Answer.</b></p><p><code>Owl;</code>, then <code>Bird;Owl;</code></p><p><b>Common mistake.</b></p><p>Thinking a bounded letter has the same limit as <code>List&lt;Bird&gt;</code>.</p></div>
+<div class="co breaks"><b>When this breaks</b><p>&quot;Arrays accept a child type&quot; does not make the store safe. A header like <code>Bird[]</code> accepts an <code>Owl[]</code>, and writing any other bird into it compiles but fails while running. </p></div></section>
+<section id="l5"><h2>5. Saying &quot;some type&quot;</h2><p><em>A wildcard stands for one type that you choose not to name.</em></p><p>the question mark in a type argument, with and without a bound</p><p>You want one <code>sum</code> method for a list of integers and for a list of decimals. <code>List&lt;Number&gt;</code> accepts neither, as the last lesson showed. What can the header say instead?</p>
+<p>Think of a sealed envelope marked &quot;some kind of number inside&quot;. You may take the contents out and treat them as a number. You may not push your own paper in, because you do not know what kind the envelope is for. The analogy stops at <code>null</code>, which fits any kind.</p>
+<p><strong>Why reading works and adding does not.</strong> The method receives some list, perhaps of <code>Double</code>. Every element is surely a <code>Number</code>, so reading is safe. An <code>Integer</code> you add might not belong in a list of <code>Double</code>, and the compiler cannot know which list arrived.</p>
+<div class="co def"><b>Upper-bounded wildcard</b><p><code>List&lt;? extends Number&gt;</code> means a list of one unknown type that is <code>Number</code> or a child of it.</p></div>
+<div class="ex"><h4>Worked example: One sum for two lists</h4><p><b>Problem.</b></p><p>What are the two lines?</p><pre><code>import java.util.*;
+public class Main {
+    static double sum(List&lt;? extends Number&gt; xs) {
+        double total = 0;
+        for (Number n : xs) {
+            total += n.doubleValue();
+        }
+        return total;
+    }
+    public static void main(String[] args) {
+        List&lt;Integer&gt; a = List.of(1, 2, 3);
+        List&lt;Double&gt; b = List.of(1.5, 2.5);
+        System.out.println(sum(a));
+        System.out.println(sum(b));
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Two printed numbers.</p><p><b>Idea.</b></p><p>Each call picks its own unknown type; the body only reads <code>Number</code>s.</p><ol><li><code>sum(a)</code> accepts a <code>List&lt;Integer&gt;</code>, since <code>Integer</code> is a <code>Number</code>.</li><li>It adds 1.0, 2.0 and 3.0 to get 6.0.</li><li><code>sum(b)</code> accepts a <code>List&lt;Double&gt;</code> and adds 1.5 and 2.5 to get 4.0.</li></ol><p><b>Answer.</b></p><p><code>6.0</code>, then <code>4.0</code></p><p><b>Common mistake.</b></p><p>Writing <code>6</code> for the first line. The variable <code>total</code> is a <code>double</code>.</p></div>
+<div class="co"><b>What if</b><p><code>sum(List&lt;? extends Number&gt; xs)</code> prints <code>6.0</code> and <code>4.0</code>.</p><ul><li>Inside <code>sum</code>, add the statement <code>xs.add(1);</code>. Compile or not?<br><b>It does not compile..</b> The unknown type may be <code>Double</code>, so an <code>Integer</code> cannot be added.</li><li>Inside <code>sum</code>, add <code>xs.add(null);</code> and pass <code>new ArrayList&lt;Integer&gt;()</code> from <code>main</code>. Compile or not?<br><b>It compiles..</b> <code>null</code> is a value of every reference type.</li><li>The parameter becomes <code>List&lt;Number&gt;</code>. What happens to <code>sum(a)</code>?<br><b>The program no longer compiles..</b> A <code>List&lt;Integer&gt;</code> is not a <code>List&lt;Number&gt;</code>.</li></ul></div>
+<p>A wildcard also helps a generic class look at another object of its own kind. Here a label compares its length with a second label, which may hold a different type of text. A parameter <code>Label&lt;S&gt;</code> would accept only a label with the same type argument as this one; <code>Label&lt;?&gt;</code> accepts a label with any allowed one. </p>
+<div class="ex"><h4>Worked example: Comparing two labels</h4><p><b>Problem.</b></p><p><code>door</code> holds a <code>String</code> and <code>jar</code> holds a <code>StringBuilder</code>. What prints?</p><pre><code>class Label&lt;S extends CharSequence&gt; {
+    private S text;
+    Label(S start) { text = start; }
+    S text() { return text; }
+    void rename(S next) { text = next; }
+    boolean longerThan(Label&lt;?&gt; other) {
+        return text.length() &gt; other.text().length();
+    }
+}
+public class Main {
+    public static void main(String[] args) {
+        Label&lt;String&gt; door = new Label&lt;&gt;(&quot;pantry&quot;);
+        Label&lt;StringBuilder&gt; jar = new Label&lt;&gt;(new StringBuilder(&quot;rye&quot;));
+        System.out.println(door.longerThan(jar));
+    }
+}</code></pre><p><b>What is asked.</b></p><p>One line.</p><p><b>Idea.</b></p><p><code>Label&lt;?&gt;</code> accepts any label, and the class bound still gives <code>CharSequence</code>.</p><ol><li><code>door.longerThan(jar)</code> passes a <code>Label&lt;StringBuilder&gt;</code> to a <code>Label&lt;?&gt;</code> parameter, which is allowed.</li><li><code>other.text()</code> has some unknown type, but the class says every <code>S</code> is a <code>CharSequence</code>, so <code>length()</code> exists.</li><li><code>pantry</code> has 6 letters and <code>rye</code> has 3.</li><li>6 is greater than 3.</li></ol><p><b>Answer.</b></p><p><code>true</code></p><p><b>Common mistake.</b></p><p>Thinking nothing can be called on a value of unknown type. The class bound still applies.</p></div>
+<div class="co"><b>What if</b><p><code>boolean longerThan(Label&lt;?&gt; other)</code> compiles and <code>door.longerThan(jar)</code> prints <code>true</code>.</p><ul><li>The body first calls <code>other.rename(text);</code>. Compile or not?<br><b>It does not compile..</b> <code>rename</code> needs the unknown type of <code>other</code>, and nothing is known to be of that type.</li><li><code>jar</code> is declared as <code>Label&lt;Integer&gt;</code> and built from <code>7</code>. Compile or not?<br><b>It does not compile..</b> <code>Integer</code> is outside the bound <code>CharSequence</code>, so no such label type exists.</li><li>The call becomes <code>door.longerThan(door)</code>. What prints?<br><b>It prints <code>false</code>..</b> A length is never greater than itself.</li></ul></div>
+<h4>Unknown type or named type</h4><p><b>Wildcard</b></p><p>The element read cannot be written back.</p><pre><code>static void rotate(List&lt;?&gt; xs) {
+    xs.set(0, xs.get(1));
+}</code></pre><p><b>Type variable</b></p><p>The same name ties the two operations together.</p><pre><code>static &lt;T&gt; void rotate(List&lt;T&gt; xs) {
+    xs.set(0, xs.get(1));
+}</code></pre><p><b>The difference.</b> <code>?</code> against <code>&lt;T&gt;</code> and <code>T</code>.</p><p>Use a letter when two places must share one type; a wildcard when you only need to accept it.</p>
+<div class="ex"><h4>Worked example: A swap needs a name</h4><p><b>Problem.</b></p><p>What does this print?</p><pre><code>import java.util.*;
+public class Main {
+    static &lt;T&gt; void swapEnds(List&lt;T&gt; xs) {
+        T head = xs.get(0);
+        xs.set(0, xs.get(xs.size() - 1));
+        xs.set(xs.size() - 1, head);
+    }
+    public static void main(String[] args) {
+        List&lt;String&gt; days = new ArrayList&lt;&gt;(List.of(&quot;mon&quot;, &quot;tue&quot;, &quot;wed&quot;));
+        swapEnds(days);
+        System.out.println(days);
+    }
+}</code></pre><p><b>What is asked.</b></p><p>The printed list.</p><p><b>Idea.</b></p><p><code>T</code> is <code>String</code>, so the element taken out may be put back.</p><ol><li><code>head</code> receives the first element, <code>mon</code>.</li><li>Position 0 is overwritten by the last element, <code>wed</code>.</li><li>The last position receives <code>head</code>.</li><li>Printing a list shows square brackets and commas.</li></ol><p><b>Answer.</b></p><p><code>[wed, tue, mon]</code></p><p><b>Common mistake.</b></p><p>Forgetting the saved <code>head</code> and writing <code>wed</code> twice.</p></div>
+<div class="co breaks"><b>When this breaks</b><p>&quot;<code>?</code> accepts anything&quot; fails where a <strong>type</strong> must be created or declared. <code>new ArrayList&lt;?&gt;()</code> is rejected, and so is a method header such as <code>static void f(&lt;?&gt; x)</code>. A wildcard lives only inside the brackets of a type. </p></div></section>
+<section id="l6"><h2>6. Containers and their limits</h2><p><em>A generic class stores items; some things it can never do with its letter.</em></p><p>generic classes that hold a map, and what erasure forbids inside them</p><p>A word book remembers in which position each new word was first noted, and adds up the letters of the different words. How can one generic class do that for any kind of text?</p>
+<p>Think of a coat check with numbered tickets: you hand over a ticket and get the coat, or the attendant says there is none. A <strong>map</strong> works like that, from a key to a value. The analogy stops at one point: storing a second coat under a used ticket simply replaces the first.</p>
+<p><strong>Why a bound belongs here.</strong> The book calls <code>length()</code> on what it stored. That call is only legal if every key type surely has it. So the class declares <code>&lt;K extends CharSequence&gt;</code>.</p>
+<h4>Four map calls</h4><div class="tw"><table><tr><th>Call</th><th>Present key</th><th>Missing key</th></tr><tr><td><code>get(k)</code></td><td>the value</td><td><code>null</code></td></tr><tr><td><code>getOrDefault(k, d)</code></td><td>the value</td><td><code>d</code></td></tr><tr><td><code>containsKey(k)</code></td><td><code>true</code></td><td><code>false</code></td></tr><tr><td><code>put(k, v)</code></td><td>replaces the value</td><td>adds an entry</td></tr></table></div>
+<div class="co notice"><b>Notice</b><p>A short program confirms every cell of that table. </p></div>
+<div class="ex"><h4>Worked example: The word book</h4><p><b>Problem.</b></p><p>What does this print?</p><pre><code>import java.util.*;
+class WordBook&lt;K extends CharSequence&gt; {
+    private final Map&lt;K, Integer&gt; seen = new LinkedHashMap&lt;&gt;();
+    void note(K word) {
+        if (!seen.containsKey(word)) {
+            seen.put(word, seen.size() + 1);
+        }
+    }
+    int position(K word) {
+        return seen.getOrDefault(word, 0);
+    }
+    int letters() {
+        int total = 0;
+        for (K word : seen.keySet()) {
+            total += word.length();
+        }
+        return total;
+    }
+}
+public class Main {
+    public static void main(String[] args) {
+        WordBook&lt;String&gt; book = new WordBook&lt;&gt;();
+        book.note(&quot;oak&quot;);
+        book.note(&quot;cedar&quot;);
+        book.note(&quot;oak&quot;);
+        System.out.println(book.position(&quot;oak&quot;));
+        System.out.println(book.letters());
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Two lines.</p><p><b>Idea.</b></p><p>Fill <code>K</code> with <code>String</code>, then follow each call through the map.</p><ol><li><code>new WordBook&lt;&gt;()</code> makes <code>K</code> equal to <code>String</code>.</li><li>The first <code>oak</code> stores position 1 and <code>cedar</code> stores position 2. The second <code>oak</code> is already a key, so nothing changes and <code>position(&quot;oak&quot;)</code> is 1.</li><li><code>letters()</code> visits each key once: <code>oak</code> has 3 letters and <code>cedar</code> has 5, so the sum is 8.</li></ol><p><b>Answer.</b></p><p><code>1</code>, then <code>8</code></p><p><b>Common mistake.</b></p><p>Counting <code>oak</code> twice in <code>letters()</code>. A map holds each key once.</p></div>
+<div class="co"><b>What if</b><p>The word book prints <code>1</code> and <code>8</code>.</p><ul><li><code>main</code> declares <code>WordBook&lt;Integer&gt;</code>. Compile or not?<br><b>It does not compile..</b> <code>Integer</code> does not satisfy the bound <code>CharSequence</code>.</li><li>The class header becomes <code>class WordBook&lt;K&gt;</code>. Compile or not?<br><b>It does not compile..</b> <code>word.length()</code> needs the bound. An unbounded <code>K</code> offers only the methods of <code>Object</code>.</li><li><code>main</code> also calls <code>book.position(&quot;elm&quot;)</code> and prints it. What prints for it?<br><b>It prints <code>0</code>..</b> The key was never stored, so <code>getOrDefault</code> returns the second argument.</li></ul></div>
+<div class="ex"><h4>Worked example: Replaced and missing</h4><p><b>Problem.</b></p><p>What are the four lines?</p><pre><code>import java.util.*;
+class Registry&lt;K, V&gt; {
+    private final Map&lt;K, V&gt; data = new LinkedHashMap&lt;&gt;();
+    void add(K k, V v) { data.put(k, v); }
+    V find(K k) { return data.get(k); }
+    boolean has(K k) { return data.containsKey(k); }
+    int size() { return data.size(); }
+}
+public class Main {
+    public static void main(String[] args) {
+        Registry&lt;Integer, String&gt; lockers = new Registry&lt;&gt;();
+        lockers.add(12, &quot;Asha&quot;);
+        lockers.add(15, &quot;Ben&quot;);
+        lockers.add(12, &quot;Chen&quot;);
+        System.out.println(lockers.size());
+        System.out.println(lockers.find(12));
+        System.out.println(lockers.find(99));
+        System.out.println(lockers.has(99));
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Four lines.</p><p><b>Idea.</b></p><p>Update the map in order, then answer each question from its state.</p><ol><li><code>add(12, &quot;Asha&quot;)</code> and <code>add(15, &quot;Ben&quot;)</code> create two entries.</li><li><code>add(12, &quot;Chen&quot;)</code> reuses key 12, so the size stays 2.</li><li><code>find(12)</code> gives <code>Chen</code>.</li><li><code>find(99)</code> gives <code>null</code>, and <code>has(99)</code> gives <code>false</code>.</li></ol><p><b>Answer.</b></p><p><code>2</code>, <code>Chen</code>, <code>null</code>, <code>false</code></p><p><b>Common mistake.</b></p><p>Counting three entries.</p></div>
+<p>Now the other side of erasure. Inside a class <code>Box&lt;T&gt;</code>, the code cannot create a <code>new T()</code> or ask whether an object is a <code>T</code>. While the program runs, <code>T</code> has been removed, so there is nothing to create or test.</p>
+<h4>What survives without the letter</h4><div class="tw"><table><tr><th>You write</th><th>Verdict</th><th>What to do instead</th></tr><tr><td><code>new T()</code></td><td>compilation error</td><td>pass the object in</td></tr><tr><td><code>new T[3]</code></td><td>compilation error</td><td>use a list</td></tr><tr><td><code>o instanceof T</code></td><td>compilation error</td><td>keep a <code>Class</code> object</td></tr><tr><td><code>T.class</code></td><td>compilation error</td><td>pass a <code>Class</code> object in</td></tr><tr><td><code>static T shared;</code></td><td>compilation error</td><td>use an instance field</td></tr><tr><td><code>List&lt;int&gt;</code></td><td>compilation error</td><td><code>List&lt;Integer&gt;</code></td></tr><tr><td><code>o instanceof List&lt;?&gt;</code></td><td>accepted</td><td>only the raw class is tested</td></tr></table></div>
+<div class="co notice"><b>Notice</b><p>Every row of that table is compiled by itself. </p></div>
+<div class="ex"><h4>Worked example: One counter for every kind</h4><p><b>Problem.</b></p><p>What does this print?</p><pre><code>class Ticket&lt;T&gt; {
+    static int made;
+    Ticket() { made++; }
+}
+public class Main {
+    public static void main(String[] args) {
+        new Ticket&lt;String&gt;();
+        new Ticket&lt;Integer&gt;();
+        System.out.println(Ticket.made);
+    }
+}</code></pre><p><b>What is asked.</b></p><p>One line.</p><p><b>Idea.</b></p><p>There is one class <code>Ticket</code> at run time, so one static field.</p><ol><li><code>new Ticket&lt;String&gt;()</code> increases <code>made</code> to 1.</li><li><code>new Ticket&lt;Integer&gt;()</code> uses the same class, so <code>made</code> becomes 2.</li><li>The static field is read through the plain class name.</li></ol><p><b>Answer.</b></p><p><code>2</code></p><p><b>Common mistake.</b></p><p>Believing each type argument gets its own counter.</p></div>
+<h4>A list or an array of T</h4><p><b>List</b></p><p>Allowed.</p><pre><code>class Rack&lt;T&gt; {
+    java.util.List&lt;T&gt; make() {
+        return new java.util.ArrayList&lt;T&gt;();
+    }
+}</code></pre><p><b>Array</b></p><p>Refused.</p><pre><code>class Rack&lt;T&gt; {
+    T[] make() {
+        return new T[3];
+    }
+}</code></pre><p><b>The difference.</b> <code>ArrayList&lt;T&gt;</code> against <code>T[3]</code>.</p><p>An array needs its element class while running; a list does not.</p>
+<div class="co breaks"><b>When this breaks</b><p>Casting an <code>Object[]</code> to <code>T[]</code> compiles with a warning, so it looks like a way round the rule. The array is still an <code>Object[]</code>, and handing it out as a <code>String[]</code> fails while running. </p></div>
+<h4>The unchecked array</h4><pre><code>class Stash&lt;T&gt; {
+    private final T[] cells;
+    @SuppressWarnings(&quot;unchecked&quot;)
+    Stash(int n) {
+        cells = (T[]) new Object[n];
+    }
+    void set(int i, T v) { cells[i] = v; }
+    T get(int i) { return cells[i]; }
+    T[] all() { return cells; }
+}
+public class Main {
+    public static void main(String[] args) {
+        Stash&lt;String&gt; s = new Stash&lt;&gt;(2);
+        s.set(0, &quot;map&quot;);
+        System.out.println(s.get(0));
+        String[] out = s.all();
+        System.out.println(out.length);
+    }
+}</code></pre></section>
+<p><a class="btn" href="../../#topic/generics">Practise this topic →</a></p>
+<h2>Weeks covering this topic</h2><ul><li><a href="../week-5/">Week 5: Generic programming, subtyping, runtime behaviour</a></li></ul><h2>Other Java topics</h2><ul><li><a href="../oop-dispatch-notes/">OOP: Inheritance, Polymorphism, Interfaces and Inner Classes notes</a></li><li><a href="../java-core-notes/">Core Java and the Runtime Memory Model notes</a></li><li><a href="../collections-notes/">Collections Framework notes</a></li><li><a href="../streams-lambdas-notes/">Streams and Functional Interfaces notes</a></li><li><a href="../exceptions-notes/">Exception Handling and Assertions notes</a></li><li><a href="../cloning-notes/">Cloning and Copy Constructors notes</a></li><li><a href="../packages-access-notes/">Packages and Access Modifiers notes</a></li></ul>
+</main>
+<footer><p>IITM BS · Quiz 2 · unofficial, not affiliated with IIT Madras.</p><p><a href="mailto:krishnbhagat01@gmail.com?subject=nerdhub%20feedback%3A%20nerdhub%2Fjava%2Fstudy%2Fgenerics-notes%2F">Report a mistake or ask for something</a> · <a href="/privacy.html">Privacy</a></p></footer>
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/auto-render.min.js"></script>
+<script>addEventListener("DOMContentLoaded",function(){window.renderMathInElement&&renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],ignoredClasses:["dollar"],throwOnError:false})})</script>
+<script defer src="/shared/analytics.js"></script>
+<script defer src="/shared/founding-pass.js"></script>
+</body>
+</html>

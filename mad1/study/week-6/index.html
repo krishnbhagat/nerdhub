@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAD 1 Week 6 notes and PYQ: APIs &amp; REST (IITM BS)</title>
+<meta name="description" content="IIT Madras BS Modern Application Development I week 6 (APIs &amp; REST): notes and past year questions on REST APIs &amp; Flask-RESTful.">
+<link rel="canonical" href="https://nerdhub.tech/mad1/study/week-6/">
+<meta property="og:type" content="article"><meta property="og:title" content="MAD 1 Week 6 notes and PYQ: APIs &amp; REST (IITM BS)"><meta property="og:description" content="IIT Madras BS Modern Application Development I week 6 (APIs &amp; REST): notes and past year questions on REST APIs &amp; Flask-RESTful."><meta property="og:url" content="https://nerdhub.tech/mad1/study/week-6/">
+<meta property="og:image" content="https://nerdhub.tech/assets/og/nerdhub.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../study.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"Week 6: APIs & REST","description":"IIT Madras BS Modern Application Development I week 6 (APIs & REST): notes and past year questions on REST APIs & Flask-RESTful.","url":"https://nerdhub.tech/mad1/study/week-6/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Weekly study guide","about":"Modern Application Development I","educationalLevel":"Undergraduate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"nerdhub","item":"https://nerdhub.tech/"},{"@type":"ListItem","position":2,"name":"MAD 1 guide","item":"https://nerdhub.tech/mad1/study/"},{"@type":"ListItem","position":3,"name":"Week 6","item":"https://nerdhub.tech/mad1/study/week-6/"}]}]}</script>
+</head>
+<body>
+<header><nav aria-label="Breadcrumb"><a href="/">nerdhub</a> / <a href="/mad1/study/">MAD 1 guide</a> / Week 6</nav><h1>Week 6: APIs &amp; REST</h1></header>
+<main>
+<p>Serve data to programs through REST endpoints, described with OpenAPI.</p>
+<h2>Lectures this week</h2><ul><li>API Design</li><li>REST</li><li>REST APIs – Examples I</li><li>REST APIs – Examples II</li><li>OpenAPI</li><li>Important Concepts of an API</li></ul>
+<h2>Key points, notes and past questions</h2>
+<h3>REST APIs &amp; Flask-RESTful</h3><p>JSON endpoints, flask_restful resources and curl.</p><ul><li>Start here: JSON and HTTP for programs, from zero<ul><li>An API answers programs with JSON.</li><li>True/None/tuple become true/null/array; keys become strings.</li><li>Flask serialises returned dicts and parses request.json.</li><li>Without Content-Type: application/json, request.json gives 415.</li></ul></li><li>APIs, SDKs, OpenAPI and documentation<ul><li>API = exposed operations.</li><li>SDK contains API libraries and tools.</li><li>OAS = standard description format for REST APIs.</li><li>API docs list endpoints, parameters, responses.</li></ul></li><li>HTTP methods with curl<ul><li>No flag = GET.</li><li><code>-X</code> sets the method.</li><li><code>-d</code> = form data unless a JSON Content-Type header is given.</li><li>Methods are upper-cased by Flask.</li></ul></li><li>JSON responses in Flask<ul><li>jsonify and dict returns give JSON, 200.</li><li>Mimetype application/json.</li><li>Lists stay lists.</li></ul></li><li>Resource classes and method mapping<ul><li>Verb → method of the same name.</li><li>Every URL of a resource accepts all its methods.</li><li>Missing method → 405.</li><li>Arguments must match the URL's placeholders, or 500.</li></ul></li><li>URLs and arguments for resources<ul><li>One segment per placeholder; converters filter.</li><li><code>name=value</code> in a path is just text.</li><li>Trailing slash rules still apply (308).</li><li>Method parameters must match the URL.</li></ul></li><li>reqparse and marshal_with<ul><li>reqparse reads named arguments; type converts; required → 400 if missing.</li><li>marshal_with keeps only listed fields and converts types.</li><li>Missing optional arguments are None.</li></ul></li><li>Caching and status codes<ul><li>Caching reduces latency and server load.</li><li>GET is cacheable by default; POST is not.</li><li>201 Created for a successful POST; 405 for a missing verb; 415 for a non-JSON body.</li></ul></li></ul><p><a class="btn" href="../rest-api-notes/">Notes</a></p>
+<p class="meta">23 past questions are linked to this week's topics. A topic taught over several weeks appears on each of them.</p>
+<p><a class="btn" href="../week-5/">Week 5: Controllers &amp; CRUD</a><a class="btn" href="../week-7/">Week 7: Backend Systems</a><a class="btn" href="../">All MAD 1 topics and weeks</a></p>
+</main>
+<footer><p>IITM BS · Quiz 2 · unofficial, not affiliated with IIT Madras.</p><p><a href="mailto:krishnbhagat01@gmail.com?subject=nerdhub%20feedback%3A%20nerdhub%2Fmad1%2Fstudy%2Fweek-6%2F">Report a mistake or ask for something</a> · <a href="/privacy.html">Privacy</a></p></footer>
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/auto-render.min.js"></script>
+<script>addEventListener("DOMContentLoaded",function(){window.renderMathInElement&&renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],ignoredClasses:["dollar"],throwOnError:false})})</script>
+<script defer src="/shared/analytics.js"></script>
+<script defer src="/shared/founding-pass.js"></script>
+</body>
+</html>

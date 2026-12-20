@@ -1,0 +1,130 @@
+{
+  "out": "mlf/et/js/data",
+  "manifest": {
+    "slug": "mlf",
+    "subject": "Machine Learning Foundations",
+    "short": "MLF",
+    "dataVersion": 1,
+    "defaultExam": "et",
+    "hubUrl": "../../",
+    "fullCourse": false,
+    "officialKeys": true,
+    "coming": [
+      "proof",
+      "cheat"
+    ]
+  },
+  "exams": {
+    "et": {
+      "label": "End term",
+      "status": "ready",
+      "weeks": []
+    }
+  },
+  "topics": [
+    {
+      "bankTitle": "Topic 1: Introduction to Machine Learning & Learning Paradigms",
+      "id": "et-learning",
+      "name": "Introduction to Machine Learning & Learning Paradigms",
+      "short": "Learning paradigms",
+      "why": "",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 2: Supervised Learning — Regression, Classification & Loss Functions",
+      "id": "et-supervised",
+      "name": "Supervised Learning — Regression, Classification & Loss Functions",
+      "short": "Supervised learning",
+      "why": "",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 3: Unsupervised Learning — Dimensionality Reduction",
+      "id": "et-dimensionality",
+      "name": "Unsupervised Learning — Dimensionality Reduction",
+      "short": "Dimensionality reduction",
+      "why": "",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 4: Linear Algebra — Vectors, Geometry & Fundamental Subspaces",
+      "id": "et-spaces",
+      "name": "Linear Algebra — Vectors, Geometry & Fundamental Subspaces",
+      "short": "Vectors and subspaces",
+      "why": "",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 5: Linear Algebra — Projections & Projection Matrices",
+      "id": "et-projections",
+      "name": "Linear Algebra — Projections & Projection Matrices",
+      "short": "Projections",
+      "why": "",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 6: Linear Algebra — Eigenvalues, Eigenvectors & Diagonalization",
+      "id": "et-eigen",
+      "name": "Linear Algebra — Eigenvalues, Eigenvectors & Diagonalization",
+      "short": "Eigenvalues and matrices",
+      "why": "",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 7: Single-Variable Calculus — Limits, Continuity & Differentiability",
+      "id": "et-calculus",
+      "name": "Single-Variable Calculus — Limits, Continuity & Differentiability",
+      "short": "Single-variable calculus",
+      "why": "",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 8: Multivariable Calculus & Optimization",
+      "id": "et-multivariable",
+      "name": "Multivariable Calculus & Optimization",
+      "short": "Multivariable calculus",
+      "why": "",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 9: Principal Component Analysis (PCA)",
+      "id": "et-pca",
+      "name": "Principal Component Analysis (PCA)",
+      "short": "PCA",
+      "why": "",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 10: Convexity & Optimization",
+      "id": "et-convexity",
+      "name": "Convexity & Optimization",
+      "short": "Convex optimization",
+      "why": "",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 11: Probability & Random Variables",
+      "id": "et-probability",
+      "name": "Probability & Random Variables",
+      "short": "Random variables",
+      "why": "",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 12: Joint Distributions & Transformations",
+      "id": "et-distributions",
+      "name": "Joint Distributions & Transformations",
+      "short": "Joint distributions",
+      "why": "",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 13: Probability Bounds & Statistical Estimation",
+      "id": "et-bounds",
+      "name": "Probability Bounds & Statistical Estimation",
+      "short": "Bounds and estimation",
+      "why": "",
+      "sections": []
+    }
+  ]
+}

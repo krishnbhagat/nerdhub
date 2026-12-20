@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Packages and Access Modifiers notes · Java (IITM BS)</title>
+<meta name="description" content="IIT Madras BS Programming Concepts using Java Quiz 2 notes on Packages and Access Modifiers: 4 lessons with worked examples and traps. Who may see a member,…">
+<link rel="canonical" href="https://nerdhub.tech/java/study/packages-access-notes/">
+<meta property="og:type" content="article"><meta property="og:title" content="Packages and Access Modifiers notes · Java (IITM BS)"><meta property="og:description" content="IIT Madras BS Programming Concepts using Java Quiz 2 notes on Packages and Access Modifiers: 4 lessons with worked examples and traps. Who may see a member,…"><meta property="og:url" content="https://nerdhub.tech/java/study/packages-access-notes/">
+<meta property="og:image" content="https://nerdhub.tech/assets/og/nerdhub.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../study.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"Packages and Access Modifiers","description":"IIT Madras BS Programming Concepts using Java Quiz 2 notes on Packages and Access Modifiers: 4 lessons with worked examples and traps. Who may see a member,…","url":"https://nerdhub.tech/java/study/packages-access-notes/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson notes","about":"Programming Concepts using Java","educationalLevel":"Undergraduate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"nerdhub","item":"https://nerdhub.tech/"},{"@type":"ListItem","position":2,"name":"Java guide","item":"https://nerdhub.tech/java/study/"},{"@type":"ListItem","position":3,"name":"Packages and Access Modifiers notes","item":"https://nerdhub.tech/java/study/packages-access-notes/"}]}]}</script>
+</head>
+<body>
+<header><nav aria-label="Breadcrumb"><a href="/">nerdhub</a> / <a href="/java/study/">Java guide</a> / Packages and Access Modifiers notes</nav><h1>Packages and Access Modifiers</h1></header>
+<main>
+<p>Who may see a member, within and across packages.</p>
+<p class="meta">4 lessons · 9 past questions · 45 marks in the papers collected here</p>
+<p><a class="btn" href="../../#topic/packages-access">Open the interactive lessons →</a></p>
+<p class="meta">Diagrams, animations, quizzes and checked solutions are on the interactive pages.</p>
+<h2>Contents</h2><ol><li><a href="#l1">Packages, imports and full names</a></li><li><a href="#l2">The four access levels</a></li><li><a href="#l3">Protected across packages</a></li><li><a href="#l4">The static type and access</a></li></ol>
+<section id="l1"><h2>1. Packages, imports and full names</h2><p><em>Two classes may share a short name if they live in different packages.</em></p><p>how a class gets a full name and how a file refers to it</p><p>A cinema app has a class called <code>Pass</code>. A railway app also has a class called <code>Pass</code>. One day you join the two apps. Which <code>Pass</code> does <code>new Pass()</code> mean?</p>
+<p>Think of two people called Meera in one college. The first name is not enough, so you add the family name. For classes, the <strong>package</strong> plays that part. The analogy stops here: Java never guesses from context which one you meant.</p>
+<p><strong>Why this works.</strong> Each source file may start with a <code>package</code> line. From then on, the class's real name includes the package. Two real names differ, so both classes can exist in one program. By convention the file sits in a folder with the same name as the package, and <code>javac -d</code> writes the <code>.class</code> files into matching folders.</p>
+<div class="co def"><b>Full name and simple name</b><p>With <code>package rail;</code> at the top, <code>class Pass</code> has the <strong>fully qualified name</strong> <code>rail.Pass</code>. Its <strong>simple name</strong> is <code>Pass</code>. A file with no <code>package</code> line puts its classes in the <strong>unnamed package</strong>, which no named package can import from. </p></div>
+<p>Below are three files. The line <code>// File:</code> shows where each one is saved.</p>
+<h4>Two classes called Pass</h4><pre><code>// File: cinema/Pass.java
+package cinema;
+
+public class Pass {
+    public String show() { return &quot;film at 7&quot;; }
+}
+// File: rail/Pass.java
+package rail;
+
+public class Pass {
+    public String show() { return &quot;train at 9&quot;; }
+}
+// File: Main.java
+public class Main {
+    public static void main(String[] args) {
+        cinema.Pass a = new cinema.Pass();
+        rail.Pass b = new rail.Pass();
+        System.out.println(a.show());
+        System.out.println(b.show());
+        System.out.println(a.getClass().getName());
+    }
+}</code></pre>
+<p>Writing full names everywhere is tiring. An <strong>import</strong> is a line above the classes that says: when this file writes the short name, it means that full name. A <strong>single-class import</strong> names one class (<code>import rail.Pass;</code>). A <strong><code>*</code> import</strong> offers every class of one package (<code>import rail.*;</code>). Neither one copies any code.</p>
+<p>When a file writes a short name, the compiler searches in a fixed order. Step through it.</p>
+<h4>Screen and Pass</h4><pre><code>// File: cinema/Pass.java
+package cinema;
+
+public class Pass {
+    public String show() { return &quot;film at 7&quot;; }
+}
+// File: cinema/Screen.java
+package cinema;
+
+public class Screen {
+    public String show() { return &quot;screen 2&quot;; }
+}
+// File: rail/Pass.java
+package rail;
+
+public class Pass {
+    public String show() { return &quot;train at 9&quot;; }
+}
+// File: Main.java
+import cinema.*;
+import rail.Pass;
+
+public class Main {
+    public static void main(String[] args) {
+        Screen s = new Screen();
+        Pass p = new Pass();
+        System.out.println(s.show());
+        System.out.println(p.show());
+    }
+}</code></pre>
+<h4>Where javac finds a short name</h4><ol><li><code>Main</code> writes the short name <code>Screen</code>. The compiler must turn it into one full name.</li><li>First it reads the imports that name one class. <code>rail.Pass</code> is not a <code>Screen</code>.</li><li>Next it looks in the file's own package. <code>Main</code> has no <code>Screen</code> there.</li><li>Last come the <code>*</code> imports. <code>cinema.*</code> supplies <code>Screen</code>.</li><li>For <code>Pass</code>, the single-name import answers at once. The <code>Pass</code> inside <code>cinema.*</code> is never asked.</li></ol>
+<h4>Search order for a simple name</h4><div class="tw"><table><tr><th>Order</th><th>Where the compiler looks</th><th>If two match there</th></tr><tr><td>1</td><td>this file's own declarations and single-class imports</td><td>two single-class imports of one name are rejected</td></tr><tr><td>2</td><td>other classes of the file's own package</td><td>not possible: names are unique in a package</td></tr><tr><td>3</td><td><code>*</code> imports, including the automatic <code>java.lang</code></td><td>the name is <strong>ambiguous</strong> when you use it</td></tr></table></div>
+<div class="ex"><h4>Worked example: One import, one full name</h4><p><b>Problem.</b></p><p>The program must use both passes. One is imported. What does it print?</p><pre><code>// File: cinema/Pass.java
+package cinema;
+
+public class Pass {
+    public String show() { return &quot;film at 7&quot;; }
+}
+// File: rail/Pass.java
+package rail;
+
+public class Pass {
+    public String show() { return &quot;train at 9&quot;; }
+}
+// File: Main.java
+import cinema.Pass;
+
+public class Main {
+    public static void main(String[] args) {
+        Pass a = new Pass();
+        rail.Pass b = new rail.Pass();
+        System.out.println(a.show() + &quot;, &quot; + b.show());
+    }
+}</code></pre><p><b>What is asked.</b></p><p>The printed line.</p><p><b>Idea.</b></p><p>An import settles the short name once. The other class must be written in full.</p><ol><li><code>import cinema.Pass;</code> makes <code>Pass</code> mean <code>cinema.Pass</code> in <code>Main</code>.</li><li><code>a</code> is therefore a <code>cinema.Pass</code>.</li><li><code>b</code> is written as <code>rail.Pass</code>, a full name, so no import is involved.</li><li>The two <code>show()</code> texts are joined with a comma.</li></ol><p><b>Answer.</b></p><p><code>film at 7, train at 9</code></p><p><b>Common mistake.</b></p><p>Adding <code>import rail.Pass;</code> too. Two single-class imports cannot claim one short name.</p></div>
+<div class="co"><b>What if</b><p>In the <code>Pass</code> program with one import, <code>Pass</code> means <code>cinema.Pass</code> and <code>rail.Pass</code> is written in full.</p><ul><li>A second line <code>import rail.Pass;</code> is added under the first. Does it compile?<br><b>It does not compile..</b> The two single-class imports collide on the simple name <code>Pass</code>. <code>javac</code> rejects the second import line, and it also calls the later use of <code>Pass</code> ambiguous.</li><li>The import becomes <code>import cinema.*;</code> and a line <code>import rail.*;</code> is added. Which line is now rejected?<br><b>The line that uses the short name <code>Pass</code> does not compile..</b> Two <code>*</code> imports may both be written. The clash is reported only where the simple name is used, as ambiguous.</li><li>The import line is deleted and <code>a</code> is declared as <code>cinema.Pass a = new cinema.Pass();</code>. What happens?<br><b>It compiles and prints the same line, <code>film at 7, train at 9</code>..</b> Both classes are now written in full, so no short name needs to be searched.</li></ul></div>
+<div class="ex"><h4>Worked example: Your own package against a star</h4><p><b>Problem.</b></p><p><code>desk.Main</code> imports <code>rail.*</code>. Both <code>desk</code> and <code>rail</code> have a <code>Pass</code>. What prints?</p><pre><code>// File: rail/Pass.java
+package rail;
+
+public class Pass {
+    public String show() { return &quot;train at 9&quot;; }
+}
+// File: desk/Pass.java
+package desk;
+
+public class Pass {
+    public String show() { return &quot;desk visitor&quot;; }
+}
+// File: desk/Main.java
+package desk;
+
+import rail.*;
+
+public class Main {
+    public static void main(String[] args) {
+        System.out.println(new Pass().show());
+        System.out.println(new rail.Pass().show());
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Two lines.</p><p><b>Idea.</b></p><p>The file's own package is searched before any <code>*</code> import.</p><ol><li><code>Main</code> is in package <code>desk</code>, as its first line says.</li><li><code>new Pass()</code> looks for a single-class import: there is none.</li><li>Next comes the own package, and <code>desk.Pass</code> exists. The search stops.</li><li><code>new rail.Pass()</code> is a full name, so it needs no search.</li></ol><p><b>Answer.</b></p><p><code>desk visitor</code>, then <code>train at 9</code></p><p><b>Common mistake.</b></p><p>Reporting an ambiguity. The star import never competes with the own package.</p></div>
+<h4>One name or a whole shelf</h4><p><b>Single-class import</b></p><p>Claims one short name firmly.</p><pre><code>import cinema.Pass;
+import rail.*;</code></pre><p><b>Two star imports</b></p><p>Offers two shelves, with no preference.</p><pre><code>import cinema.*;
+import rail.*;</code></pre><p><b>The difference.</b> Whether one line names the class itself.</p><p>With a single-class import, <code>Pass</code> is settled. With two stars only, using <code>Pass</code> is ambiguous.</p>
+
+<div class="co breaks"><b>When this breaks</b><p>&quot;A star import brings in everything below that name&quot; is <strong>false</strong>. <code>import farm.*;</code> offers the classes of package <code>farm</code> only. A package <code>farm.tools</code> is a separate package, so a class <code>farm.tools.Rake</code> still needs its own import or its full name. </p></div></section>
+<section id="l2"><h2>2. The four access levels</h2><p><em>Each member carries a rule about who may mention it.</em></p><p>which classes may use a field, method or class</p><p>A bank <code>Locker</code> stores a secret <code>pin</code>, a shelf <code>tag</code>, a <code>floor</code> number and an <code>owner</code> name. The pin is nobody's business. The tag is for bank staff. The owner's name may be printed anywhere. How does one class say all of that?</p>
+<p>Picture four doors in a building: your own room, your office floor, the family branch offices, and the street. Each wider door admits everyone from the narrower one. The picture stops at the family door, which has an extra condition that the next section explains.</p>
+<p><strong>Why have levels at all?</strong> Whatever other code can touch, you can no longer change freely. A narrow level keeps the freedom to rewrite a class without breaking others. The compiler enforces this, so a forbidden line never runs.</p>
+<h4>The access table</h4><div class="tw"><table><tr><th>Written</th><th>Same class</th><th>Same package</th><th>Subclass in another package</th><th>Other class in another package</th></tr><tr><td><code>private</code></td><td>yes</td><td>no</td><td>no</td><td>no</td></tr><tr><td>(no modifier)</td><td>yes</td><td>yes</td><td>no</td><td>no</td></tr><tr><td><code>protected</code></td><td>yes</td><td>yes</td><td>yes, with a condition</td><td>no</td></tr><tr><td><code>public</code></td><td>yes</td><td>yes</td><td>yes</td><td>yes</td></tr></table></div>
+<div class="co def"><b>The four levels</b><p>From closed to open: <strong><code>private</code></strong>, <strong>package-private</strong> (no modifier written), <strong><code>protected</code></strong>, <strong><code>public</code></strong>. <code>protected</code> includes everything package-private allows.</p></div>
+<h4>Four callers of one field</h4><pre><code>// File: bank/Vault.java
+package bank;
+
+public class Vault { public int gold = 3; }
+// File: bank/Guard.java
+package bank;
+
+public class Guard { public int look() { return new Vault().gold; } }
+// File: town/SafeVault.java
+package town;
+
+public class SafeVault extends bank.Vault { public int own() { return this.gold; } }
+// File: town/Tourist.java
+package town;
+
+public class Tourist { public int peek() { return new bank.Vault().gold; } }</code></pre>
+<h4>One field, four callers, four levels</h4><ol><li><code>private</code> stops at the class that declares the field.</li><li>No modifier opens the field to the whole package <code>bank</code>, and nothing outside it.</li><li><code>protected</code> adds subclasses in other packages, using the field of their own objects.</li><li><code>public</code> opens the field to every class that can see <code>Vault</code>.</li></ol>
+<h4>A locker and its clerk</h4><pre><code>// File: bank/Locker.java
+package bank;
+
+public class Locker {
+    private int pin;
+    String tag;
+    protected int floor;
+    public String owner;
+
+    public Locker(int pin, String tag, int floor, String owner) {
+        this.pin = pin;
+        this.tag = tag;
+        this.floor = floor;
+        this.owner = owner;
+    }
+
+    public boolean samePin(Locker other) {
+        return pin == other.pin;
+    }
+}
+// File: bank/Clerk.java
+package bank;
+
+public class Clerk {
+    public String read(Locker k) {
+        return k.tag + &quot; / &quot; + k.floor + &quot; / &quot; + k.owner;
+    }
+}
+// File: Main.java
+import bank.Clerk;
+import bank.Locker;
+
+public class Main {
+    public static void main(String[] args) {
+        Locker a = new Locker(41, &quot;L1&quot;, 2, &quot;Ira&quot;);
+        Locker b = new Locker(41, &quot;L2&quot;, 3, &quot;Om&quot;);
+        System.out.println(a.samePin(b));
+        System.out.println(new Clerk().read(b));
+    }
+}</code></pre>
+<div class="ex"><h4>Worked example: Private belongs to the class</h4><p><b>Problem.</b></p><p><code>samePin</code> reads <code>other.pin</code>, a private field of a different object. What does the program print?</p><pre><code>// File: bank/Locker.java
+package bank;
+
+public class Locker {
+    private int pin;
+    String tag;
+    protected int floor;
+    public String owner;
+
+    public Locker(int pin, String tag, int floor, String owner) {
+        this.pin = pin;
+        this.tag = tag;
+        this.floor = floor;
+        this.owner = owner;
+    }
+
+    public boolean samePin(Locker other) {
+        return pin == other.pin;
+    }
+}
+// File: bank/Clerk.java
+package bank;
+
+public class Clerk {
+    public String read(Locker k) {
+        return k.tag + &quot; / &quot; + k.floor + &quot; / &quot; + k.owner;
+    }
+}
+// File: Main.java
+import bank.Clerk;
+import bank.Locker;
+
+public class Main {
+    public static void main(String[] args) {
+        Locker a = new Locker(41, &quot;L1&quot;, 2, &quot;Ira&quot;);
+        Locker b = new Locker(41, &quot;L2&quot;, 3, &quot;Om&quot;);
+        System.out.println(a.samePin(b));
+        System.out.println(new Clerk().read(b));
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Two lines.</p><p><b>Idea.</b></p><p><code>private</code> is a limit on the <strong>class</strong> that writes the line, not on the object.</p><ol><li><code>a.samePin(b)</code> runs code written inside <code>Locker</code>.</li><li>Inside <code>Locker</code>, <code>other.pin</code> is legal for any <code>Locker</code> object.</li><li>Both pins are 41, so the first line is <code>true</code>.</li><li><code>Clerk</code> shares the package, so it may read <code>tag</code>, <code>floor</code> and <code>owner</code> of <code>b</code>.</li></ol><p><b>Answer.</b></p><p><code>true</code>, then <code>L2 / 3 / Om</code></p><p><b>Common mistake.</b></p><p>Thinking one object can never see another object's private field.</p></div>
+
+<div class="ex"><h4>Worked example: Which lines are rejected</h4><p><b>Problem.</b></p><p>Which of the marked lines stop compilation?</p><pre><code>// File: bank/Locker.java
+package bank;
+
+public class Locker {
+    private int pin;
+    String tag;
+    protected int floor;
+    public String owner;
+
+    public Locker(int pin, String tag, int floor, String owner) {
+        this.pin = pin;
+        this.tag = tag;
+        this.floor = floor;
+        this.owner = owner;
+    }
+
+    public boolean samePin(Locker other) {
+        return pin == other.pin;
+    }
+}
+// File: bank/Clerk.java
+package bank;
+
+public class Clerk {
+    public String read(Locker k) {
+        return k.tag + &quot; / &quot; + k.floor + &quot; / &quot; + k.owner;
+    }
+}
+// File: Main.java
+import bank.Locker;
+
+public class Main {
+    public static void main(String[] args) {
+        Locker a = new Locker(41, &quot;L1&quot;, 2, &quot;Ira&quot;);
+        Locker b = new Locker(41, &quot;L2&quot;, 3, &quot;Om&quot;);
+        System.out.println(b.owner); // LINE 1
+        System.out.println(b.floor); // LINE 2
+        System.out.println(b.tag);   // LINE 3
+        System.out.println(b.pin);   // LINE 4
+    }
+}</code></pre><p><b>What is asked.</b></p><p>The line numbers with errors.</p><p><b>Idea.</b></p><p>Name the caller first, then read one row of the table per field.</p><ol><li>The caller is <code>Main</code>: another package, no <code>extends</code>. Only the last column of the table applies.</li><li><code>owner</code> is <code>public</code>: allowed.</li><li><code>floor</code> is <code>protected</code>, and <code>Main</code> is not a subclass: rejected.</li><li><code>tag</code> has no modifier and <code>Main</code> is outside <code>bank</code>: rejected.</li><li><code>pin</code> is <code>private</code>: rejected.</li></ol><p><b>Answer.</b></p><p><code>LINE 2</code>, <code>LINE 3</code> and <code>LINE 4</code></p><p><b>Common mistake.</b></p><p>Allowing the <code>protected</code> field because it sounds more open than no modifier. For an unrelated outsider, both are closed.</p></div>
+<div class="co"><b>What if</b><p><code>Main</code> is outside <code>bank</code>, and only <code>b.owner</code> is accepted.</p><ul><li>The four reads move into a new method of <code>Clerk</code>, inside package <code>bank</code>. Which lines are still rejected?<br><b>Only the <code>pin</code> line does not compile..</b> <code>Clerk</code> is a package neighbour, so only <code>private</code> still blocks it.</li><li>The reads move into a method of <code>Locker</code> itself. How many errors remain?<br><b>None: all four compile..</b> Inside the declaring class every level is open.</li><li><code>tag</code> is changed to <code>public String tag;</code> and <code>Main</code> stays outside. Which lines are rejected now?<br><b>The <code>floor</code> and <code>pin</code> lines do not compile..</b> Only the modifier of <code>tag</code> changed, so only its line is repaired.</li></ul></div>
+<h4>No modifier against protected</h4><p><b>No modifier</b></p><p>A subclass in another package gets <strong>nothing</strong>.</p><pre><code>int floor;</code></pre><p><b>protected</b></p><p>A subclass in another package may use it on its own objects.</p><pre><code>protected int floor;</code></pre><p><b>The difference.</b> The single word <code>protected</code>.</p><p>The two differ only for subclasses outside the package. Inside the package they behave the same.</p>
+<div class="co breaks"><b>When this breaks</b><p>&quot;I called it with a <code>String</code>, so the <code>String</code> method ran, so I have access to it&quot; can be <strong>false</strong>. The compiler first throws away every method it may not use, then chooses the best remaining one. A hidden overload can silently lose to a wider visible one.</p></div>
+<div class="ex"><h4>Worked example: The overload that is not there</h4><p><b>Problem.</b></p><p><code>Mixer</code> has three <code>set</code> methods. The one taking a <code>String</code> has no modifier. What does <code>Main</code> print?</p><pre><code>// File: studio/Mixer.java
+package studio;
+
+public class Mixer {
+    public String set(int level) { return &quot;number&quot;; }
+    String set(String preset) { return &quot;preset&quot;; }
+    public String set(Object any) { return &quot;anything&quot;; }
+}
+// File: Main.java
+import studio.Mixer;
+
+public class Main {
+    public static void main(String[] args) {
+        Mixer m = new Mixer();
+        System.out.println(m.set(4));
+        System.out.println(m.set(&quot;loud&quot;));
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Two lines.</p><p><b>Idea.</b></p><p>Overload choice looks only at methods the caller may use.</p><ol><li><code>m.set(4)</code> fits the public <code>int</code> method: <code>number</code>.</li><li>For <code>m.set(&quot;loud&quot;)</code>, the <code>String</code> method is package-private in <code>studio</code>, and <code>Main</code> is outside.</li><li>It is removed from the list of candidates.</li><li>The public <code>Object</code> method still accepts a <code>String</code>, so it runs.</li></ol><p><b>Answer.</b></p><p><code>number</code>, then <code>anything</code></p><p><b>Common mistake.</b></p><p>Predicting a compilation error, or <code>preset</code>. The call is legal because another method accepts the value.</p></div></section>
+<section id="l3"><h2>3. Protected across packages</h2><p><em>Being a child is not enough: the line must be written in the child and aimed at the child's own kind.</em></p><p>when a subclass, or anyone else, may use a protected member from another package</p><p><code>Plant</code>, in package <code>garden</code>, offers a <code>protected</code> method <code>water()</code>. A team in package <code>yard</code> writes <code>Rose extends Plant</code>. Inside <code>Rose</code>, which of these may call the method, and may a visitor to the yard call it too?</p>
+<p>Think of a family recipe. A daughter may cook it in her own kitchen. She may not walk into her cousin's kitchen and cook there, and a guest who visits her may not either. The picture stops here: Java judges the <strong>written type</strong> of a variable, not who really owns the kitchen.</p>
+<p><strong>Why the condition?</strong> <code>protected</code> exists so that a child class can build on its parent. If <code>Rose</code> could use the method on <strong>any</strong> <code>Plant</code>, then by declaring a subclass anyone could reach into every plant, including unrelated kinds such as a <code>Tulip</code>. So Java asks for proof that the object is one of the child's own.</p>
+<div class="co def"><b>The protected rule</b><p>For code in class <code>S</code>, in a different package from the declaring class: the line <code>q.m()</code> is legal only if <code>S</code> is a subclass of the declaring class <strong>and</strong> the written type of <code>q</code> is <code>S</code> or a subclass of <code>S</code>. <code>super.m()</code> and a plain <code>m()</code> inside <code>S</code> are legal too.</p></div>
+<h4>Rose uses what it inherits</h4><pre><code>// File: garden/Plant.java
+package garden;
+
+public class Plant {
+    protected int height = 10;
+    protected String water() { return &quot;water &quot; + height; }
+}
+// File: yard/Rose.java
+package yard;
+
+import garden.Plant;
+
+public class Rose extends Plant {
+    public String care() {
+        height = height + 5;
+        return water() + &quot;, &quot; + this.water() + &quot;, &quot; + super.water();
+    }
+    public String help(Rose other) {
+        return other.water();
+    }
+}
+// File: Main.java
+import yard.Rose;
+
+public class Main {
+    public static void main(String[] args) {
+        Rose r = new Rose();
+        System.out.println(r.care());
+        System.out.println(r.help(new Rose()));
+    }
+}</code></pre>
+<div class="ex"><h4>Worked example: Three spellings, one method</h4><p><b>Problem.</b></p><p>What do <code>care()</code> and <code>help(...)</code> print?</p><pre><code>// File: garden/Plant.java
+package garden;
+
+public class Plant {
+    protected int height = 10;
+    protected String water() { return &quot;water &quot; + height; }
+}
+// File: yard/Rose.java
+package yard;
+
+import garden.Plant;
+
+public class Rose extends Plant {
+    public String care() {
+        height = height + 5;
+        return water() + &quot;, &quot; + this.water() + &quot;, &quot; + super.water();
+    }
+    public String help(Rose other) {
+        return other.water();
+    }
+}
+// File: Main.java
+import yard.Rose;
+
+public class Main {
+    public static void main(String[] args) {
+        Rose r = new Rose();
+        System.out.println(r.care());
+        System.out.println(r.help(new Rose()));
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Two lines.</p><p><b>Idea.</b></p><p>All the calls are inside <code>Rose</code> on <code>Rose</code> objects, so all are legal; then trace the field.</p><ol><li><code>new Rose()</code> starts with <code>height</code> equal to 10.</li><li><code>care()</code> adds 5 to this object's <code>height</code>, giving 15.</li><li><code>water()</code>, <code>this.water()</code> and <code>super.water()</code> all run the only version, in <code>Plant</code>.</li><li><code>help(new Rose())</code> asks a <strong>fresh</strong> rose, whose <code>height</code> is still 10.</li></ol><p><b>Answer.</b></p><p><code>water 15, water 15, water 15</code>, then <code>water 10</code></p><p><b>Common mistake.</b></p><p>Carrying the 15 over to the second object.</p></div>
+<h4>Who may call a protected method?</h4><ol><li>Inside <code>Rose</code>, <code>super.water()</code> reaches the protected method of the object's own parent part.</li><li>Another object is fine when its written type is <code>Rose</code> or a subclass of <code>Rose</code>.</li><li>Through a <code>Plant</code> variable the object might be any plant, so <code>Rose</code> is refused.</li><li><code>Visitor</code> is no subclass of <code>Plant</code>. A <code>Rose</code> variable does not help it.</li><li><code>Keeper</code> shares the package of <code>Plant</code>, where <code>water()</code> is declared, so it is allowed.</li></ol>
+<div class="ex"><h4>Worked example: Four references, inside Rose</h4><p><b>Problem.</b></p><p><code>Climber</code> extends <code>Rose</code>. <code>Tulip</code> extends <code>Plant</code>. Which marked lines are rejected?</p><pre><code>// File: garden/Plant.java
+package garden;
+
+public class Plant {
+    protected String water() { return &quot;water&quot;; }
+}
+// File: yard/Rose.java
+package yard;
+
+import garden.Plant;
+
+public class Rose extends Plant {
+    public void check(Plant p, Rose r, Climber c, Tulip t) {
+        p.water(); // LINE 1
+        r.water(); // LINE 2
+        c.water(); // LINE 3
+        t.water(); // LINE 4
+    }
+}
+// File: yard/Climber.java
+package yard;
+
+public class Climber extends Rose { }
+// File: yard/Tulip.java
+package yard;
+
+import garden.Plant;
+
+public class Tulip extends Plant { }
+// File: Main.java
+public class Main {
+    public static void main(String[] args) { }
+}</code></pre><p><b>What is asked.</b></p><p>The line numbers with errors.</p><p><b>Idea.</b></p><p>For each qualifier, ask whether its written type is <code>Rose</code> or lower.</p><ol><li>The code is written in <code>Rose</code>, in package <code>yard</code>; <code>water()</code> is declared in <code>garden</code>.</li><li><code>p</code> is a <code>Plant</code>: higher than <code>Rose</code>, so rejected.</li><li><code>r</code> is a <code>Rose</code>: allowed.</li><li><code>c</code> is a <code>Climber</code>, below <code>Rose</code>: allowed.</li><li><code>t</code> is a <code>Tulip</code>, a sibling and not below <code>Rose</code>: rejected.</li></ol><p><b>Answer.</b></p><p><code>LINE 1</code> and <code>LINE 4</code></p><p><b>Common mistake.</b></p><p>Allowing the sibling because it is also a subclass of <code>Plant</code>.</p></div>
+<div class="co"><b>What if</b><p>Inside <code>Rose</code>, the <code>Plant</code> and <code>Tulip</code> references are rejected; the <code>Rose</code> and <code>Climber</code> references are accepted.</p><ul><li>The same four lines are written inside <code>Climber</code> instead. Which lines are rejected now?<br><b>The <code>Plant</code>, <code>Rose</code> and <code>Tulip</code> lines do not compile; only the <code>Climber</code> line is accepted..</b> The bar is now <code>Climber</code> or lower, and a <code>Rose</code> is higher than that.</li><li><code>Rose.java</code> is moved to package <code>garden</code> (and the other files import it from there). Which lines are rejected?<br><b>None: all four compile..</b> <code>Rose</code> now shares the declaring package, so ordinary package access applies and no condition remains.</li><li><code>Rose</code> gets its own method <code>protected String water() { return &quot;rose&quot;; }</code>, and the <code>Plant</code> line stays. Is the <code>Plant</code> line accepted now?<br><b>It still does not compile..</b> The compiler looks up <code>water()</code> in <code>Plant</code>, the written type of <code>p</code>. The child's version changes nothing there.</li></ul></div>
+<div class="ex"><h4>Worked example: A neighbour of the parent</h4><p><b>Problem.</b></p><p><code>Keeper</code> is in <code>garden</code>. <code>Rose</code> is in <code>yard</code> and declares nothing. Does <code>Keeper</code> compile, and what prints?</p><pre><code>// File: garden/Plant.java
+package garden;
+
+public class Plant {
+    protected String water() { return &quot;plant watered&quot;; }
+}
+// File: garden/Keeper.java
+package garden;
+
+import yard.Rose;
+
+public class Keeper {
+    public String visit() { return new Rose().water(); }
+}
+// File: yard/Rose.java
+package yard;
+
+import garden.Plant;
+
+public class Rose extends Plant { }
+// File: Main.java
+import garden.Keeper;
+
+public class Main {
+    public static void main(String[] args) {
+        System.out.println(new Keeper().visit());
+    }
+}</code></pre><p><b>What is asked.</b></p><p>The output.</p><p><b>Idea.</b></p><p>The relevant package is the one where the method is <strong>declared</strong>.</p><ol><li><code>new Rose().water()</code> names a method that <code>Rose</code> only inherits.</li><li>The declaration is in <code>Plant</code>, package <code>garden</code>.</li><li><code>Keeper</code> is also in <code>garden</code>, so package access applies.</li><li>The call is legal and runs the <code>Plant</code> body.</li></ol><p><b>Answer.</b></p><p><code>plant watered</code></p><p><b>Common mistake.</b></p><p>Rejecting the call because the object's class lives in another package.</p></div>
+<h4>Same call, different reference</h4><p><b>Own type</b></p><p>Written inside <code>Rose</code>: accepted.</p><pre><code>String f(Rose x) { return x.water(); }</code></pre><p><b>Parent type</b></p><p>Written inside <code>Rose</code>: rejected.</p><pre><code>String f(Plant x) { return x.water(); }</code></pre><p><b>The difference.</b> The written type of the parameter.</p><p>Outside the package, the qualifier must be the writing class or lower.</p>
+
+<div class="co breaks"><b>When this breaks</b><p>&quot;The qualifier must be my own type&quot; is a rule for <strong>instance</strong> members. For a <code>protected static</code> method, any subclass may write <code>Plant.kind()</code>, because there is no object whose kind could matter. </p></div></section>
+<section id="l4"><h2>4. The static type and access</h2><p><em>The compiler asks the variable's class for permission; the program asks the object for the body.</em></p><p>how access is checked when a parent variable holds a child object</p><p>A <code>Parcel</code> from package <code>post</code> keeps <code>weigh()</code> <code>protected</code>. A <code>Crate</code> from package <code>depot</code> extends it and makes <code>weigh()</code> <code>public</code>. In <code>Main</code>, one variable written as <code>Parcel</code> and one written as <code>Crate</code> point at the <strong>same</strong> crate. Which of them may ask for the weight?</p>
+<p>Think of one building with two entrances. The front entrance lets visitors into more rooms than the side entrance. The building is the same; the entrance you use decides what you may ask for. Here the entrance is the type written on the variable.</p>
+<p><strong>Why not look at the object?</strong> The compiler works before the program runs, so it cannot know which object a variable will hold. It can only promise safety from what is written. After that promise, the running program picks the most specific body for the actual object.</p>
+<div class="co def"><b>Two questions, in order</b><p><strong>1. Compile time:</strong> does the static type declare or inherit this member, and may this line use it at that level? <strong>2. Run time:</strong> for an overridable method, which body does the object's class supply?</p></div>
+<h4>Parcel and Crate</h4><pre><code>// File: post/Parcel.java
+package post;
+
+public class Parcel {
+    public String kind() { return &quot;parcel&quot;; }
+    protected int weigh() { return 2; }
+    private String seal() { return &quot;wax&quot;; }
+    public String slip() { return kind() + &quot; &quot; + weigh() + &quot; &quot; + seal(); }
+}
+// File: depot/Crate.java
+package depot;
+
+import post.Parcel;
+
+public class Crate extends Parcel {
+    @Override
+    public String kind() { return &quot;crate&quot;; }
+    @Override
+    public int weigh() { return 30; }
+    public String seal() { return &quot;tape&quot;; }
+}
+// File: Main.java
+import depot.Crate;
+import post.Parcel;
+
+public class Main {
+    public static void main(String[] args) {
+        Parcel p = new Crate();
+        Crate c = (Crate) p;
+        System.out.println(p.kind());
+        System.out.println(p.slip());
+        System.out.println(c.weigh() + &quot; &quot; + c.seal());
+    }
+}</code></pre>
+<div class="ex"><h4>Worked example: Same object, two views</h4><p><b>Problem.</b></p><p>What does the program print?</p><pre><code>// File: post/Parcel.java
+package post;
+
+public class Parcel {
+    public String kind() { return &quot;parcel&quot;; }
+    protected int weigh() { return 2; }
+    private String seal() { return &quot;wax&quot;; }
+    public String slip() { return kind() + &quot; &quot; + weigh() + &quot; &quot; + seal(); }
+}
+// File: depot/Crate.java
+package depot;
+
+import post.Parcel;
+
+public class Crate extends Parcel {
+    @Override
+    public String kind() { return &quot;crate&quot;; }
+    @Override
+    public int weigh() { return 30; }
+    public String seal() { return &quot;tape&quot;; }
+}
+// File: Main.java
+import depot.Crate;
+import post.Parcel;
+
+public class Main {
+    public static void main(String[] args) {
+        Parcel p = new Crate();
+        Crate c = (Crate) p;
+        System.out.println(p.kind());
+        System.out.println(p.slip());
+        System.out.println(c.weigh() + &quot; &quot; + c.seal());
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Three lines.</p><p><b>Idea.</b></p><p>Check access through the written type, then run the object's bodies.</p><ol><li><code>p.kind()</code> is public in <code>Parcel</code>; the object is a <code>Crate</code>, so it gives <code>crate</code>.</li><li><code>p.slip()</code> is public and not overridden, so the <code>Parcel</code> body runs on the crate.</li><li>Inside it, <code>kind()</code> and <code>weigh()</code> are overridden: <code>crate</code> and <code>30</code>.</li><li><code>seal()</code> is private in <code>Parcel</code>, so the parent's own method is used: <code>wax</code>.</li><li><code>c</code> is a <code>Crate</code>, whose <code>weigh()</code> and <code>seal()</code> are public: <code>30 tape</code>.</li></ol><p><b>Answer.</b></p><p><code>crate</code>, then <code>crate 30 wax</code>, then <code>30 tape</code></p><p><b>Common mistake.</b></p><p>Writing <code>tape</code> in the second line. A private method is never replaced by a child method.</p></div>
+<h4>The variable decides access, the object decides the body</h4><ol><li><code>p</code> is written as <code>Parcel</code>. The object is a <code>Crate</code>, which made <code>weigh</code> <code>public</code>.</li><li>For <code>p.kind()</code> the compiler reads the <code>Parcel</code> declaration. It is <code>public</code>, so the call is allowed.</li><li>At run time the object decides, so the <code>Crate</code> body runs.</li><li><code>p.weigh()</code> is judged by <code>Parcel</code>: protected, and <code>Main</code> is no subclass. The public <code>Crate</code> version cannot help.</li><li>After the cast, <code>c</code> has static type <code>Crate</code>. There <code>weigh()</code> is <code>public</code>, so the same object now answers.</li></ol>
+
+<div class="ex"><h4>Worked example: Which view is refused</h4><p><b>Problem.</b></p><p><code>b</code> is written as the interface <code>Beeps</code>. Which marked lines are rejected?</p><pre><code>// File: metro/Beeps.java
+package metro;
+
+public interface Beeps { String beep(); }
+// File: metro/Turnstile.java
+package metro;
+
+public class Turnstile implements Beeps {
+    public String beep() { return &quot;beep&quot;; }
+    public String count() { return &quot;7 riders&quot;; }
+    String reset() { return &quot;reset&quot;; }
+}
+// File: Main.java
+import metro.Beeps;
+import metro.Turnstile;
+
+public class Main {
+    public static void main(String[] args) {
+        Beeps b = new Turnstile();
+        System.out.println(b.beep());                  // LINE 1
+        System.out.println(b.count());                 // LINE 2
+        System.out.println(((Turnstile) b).count());   // LINE 3
+        System.out.println(((Turnstile) b).reset());   // LINE 4
+    }
+}</code></pre><p><b>What is asked.</b></p><p>The line numbers with errors.</p><p><b>Idea.</b></p><p>For each line, find the type written in front of the dot. Does it declare the method, and may <code>Main</code> use it there?</p><ol><li><code>b.beep()</code>: <code>Beeps</code> declares it, and this interface method is public: accepted.</li><li><code>b.count()</code>: <code>Beeps</code> declares no <code>count</code>, so the line is rejected, although the object has one.</li><li><code>((Turnstile) b).count()</code>: the cast opens <code>Turnstile</code>, where <code>count</code> is <code>public</code>: accepted.</li><li><code>((Turnstile) b).reset()</code>: the cast finds <code>reset</code>, but it has no modifier and <code>Main</code> is outside <code>metro</code>: rejected.</li></ol><p><b>Answer.</b></p><p><code>LINE 2</code> and <code>LINE 4</code></p><p><b>Common mistake.</b></p><p>Thinking a cast opens every method. It changes which class is read; the access level written there still applies.</p></div>
+<div class="co"><b>What if</b><p><code>Main</code> is outside package <code>metro</code>. <code>LINE 1</code> and <code>LINE 3</code> are accepted; <code>LINE 2</code> and <code>LINE 4</code> are not.</p><ul><li><code>Beeps</code> also declares <code>String count();</code> What happens to <code>LINE 2</code>?<br><b>It compiles and prints <code>7 riders</code>..</b> The written type now declares the method.</li><li><code>reset()</code> in <code>Turnstile</code> is written <code>public</code>. What does <code>LINE 4</code> print?<br><b>It prints <code>reset</code>..</b> The cast already finds the method, and now <code>Main</code> may use it.</li><li>The word <code>public</code> is removed from <code>beep()</code> in <code>Turnstile</code>. What happens?<br><b><code>Turnstile</code> does not compile..</b> A method that implements an interface method may not be narrower than <code>public</code>.</li></ul></div>
+<h4>Which entrance</h4><p><b>Parent view</b></p><p>Rejected from <code>Main</code>.</p><pre><code>Parcel x = new Crate();
+x.weigh();</code></pre><p><b>Child view</b></p><p>Accepted from <code>Main</code>.</p><pre><code>Crate x = new Crate();
+x.weigh();</code></pre><p><b>The difference.</b> The type written before the variable name.</p><p>The object is identical; permission comes from the static type.</p>
+<div class="co breaks"><b>When this breaks</b><p>&quot;The object's class picks the body&quot; fails for a <strong>package-private</strong> method redeclared in another package. The child cannot see the parent's method, so it does not override it. The parent's own code keeps calling the parent's version.</p></div>
+<div class="ex"><h4>Worked example: A method that was never overridden</h4><p><b>Problem.</b></p><p><code>RedStamp</code> declares a public <code>ink()</code>. The parent's <code>ink()</code> has no modifier. What prints?</p><pre><code>// File: post/Stamp.java
+package post;
+
+public class Stamp {
+    String ink() { return &quot;blue&quot;; }
+    public String press() { return ink(); }
+}
+// File: depot/RedStamp.java
+package depot;
+
+import post.Stamp;
+
+public class RedStamp extends Stamp {
+    public String ink() { return &quot;red&quot;; }
+}
+// File: Main.java
+import depot.RedStamp;
+import post.Stamp;
+
+public class Main {
+    public static void main(String[] args) {
+        Stamp s = new RedStamp();
+        System.out.println(s.press());
+        System.out.println(new RedStamp().ink());
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Two lines.</p><p><b>Idea.</b></p><p>First decide whether the child overrides at all.</p><ol><li><code>Stamp.ink()</code> is package-private in <code>post</code>; <code>RedStamp</code> is in <code>depot</code>.</li><li>So <code>RedStamp.ink()</code> is a separate new method.</li><li><code>s.press()</code> runs in <code>Stamp</code> and calls <code>Stamp</code>'s <code>ink()</code>: <code>blue</code>.</li><li><code>new RedStamp().ink()</code> is a call on the static type <code>RedStamp</code>: <code>red</code>.</li></ol><p><b>Answer.</b></p><p><code>blue</code>, then <code>red</code></p><p><b>Common mistake.</b></p><p>Expecting <code>red</code> twice. Adding <code>@Override</code> to the child method would make <code>javac</code> reject it.</p></div></section>
+<p><a class="btn" href="../../#topic/packages-access">Practise this topic →</a></p>
+<h2>Weeks covering this topic</h2><ul><li><a href="../week-7/">Week 7: Exceptions, assertions, packages, logging</a></li></ul><h2>Other Java topics</h2><ul><li><a href="../oop-dispatch-notes/">OOP: Inheritance, Polymorphism, Interfaces and Inner Classes notes</a></li><li><a href="../java-core-notes/">Core Java and the Runtime Memory Model notes</a></li><li><a href="../generics-notes/">Generics and Type Erasure notes</a></li><li><a href="../collections-notes/">Collections Framework notes</a></li><li><a href="../streams-lambdas-notes/">Streams and Functional Interfaces notes</a></li><li><a href="../exceptions-notes/">Exception Handling and Assertions notes</a></li><li><a href="../cloning-notes/">Cloning and Copy Constructors notes</a></li></ul>
+</main>
+<footer><p>IITM BS · Quiz 2 · unofficial, not affiliated with IIT Madras.</p><p><a href="mailto:krishnbhagat01@gmail.com?subject=nerdhub%20feedback%3A%20nerdhub%2Fjava%2Fstudy%2Fpackages-access-notes%2F">Report a mistake or ask for something</a> · <a href="/privacy.html">Privacy</a></p></footer>
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/auto-render.min.js"></script>
+<script>addEventListener("DOMContentLoaded",function(){window.renderMathInElement&&renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],ignoredClasses:["dollar"],throwOnError:false})})</script>
+<script defer src="/shared/analytics.js"></script>
+<script defer src="/shared/founding-pass.js"></script>
+</body>
+</html>

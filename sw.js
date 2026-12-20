@@ -1,0 +1,189 @@
+/* nerdhub service worker, scope /. Keeps the hub and every visited study page usable offline.
+ *
+ *   pages (HTML)                     network first; the saved copy when offline, or when the network has not answered in 3.5 seconds
+ *   vendor libraries, fonts, images  saved copy first (they only change with a new VERSION)
+ *   the sites' own JS, CSS and data  saved copy first, refreshed in the background for the next visit
+ *
+ * Only same-origin GET requests under / and /assets/ are touched. Sign-in, sync, reports, YouTube,
+ * visit counting, analytics (/e/) and every other host go straight to the network.
+ *
+ * Bump VERSION when a vendor file, font or icon changes, or when PRECACHE changes. */
+"use strict";
+var VERSION = "nerdhub-v36";
+var PREFIX = "nerdhub-";
+var NAV_WAIT = 3500;   /* a page that has not started arriving by then is answered from the saved copy, if there is one (slow data, a bad signal) */
+var PRECACHE = [
+  "/",
+  "/dashboard.css",
+  "/dashboard.js",
+  "/search.js",
+  "/pwa.js",
+  "/shared/analytics.js",
+  "/shared/founding-pass.js",
+  "/shared/founding-pass.css",
+  "/shared/pyq-filters.js",
+  "/shared/present.js",
+  "/shared/writing.js",
+  "/shared/solve.js",
+  "/engine/v1/surfaces/_classroom.js",
+  "/shared/vendor/qr/qr.js",
+  "/shared/subject-guide.js",
+  "/shared/subject-guide.css",
+  "/shared/sync-core.js",
+  "/manifest.webmanifest",
+  "/privacy.html",
+  "/icons/icon-192.png",
+  "/icons/icon-512.png",
+  "/icons/icon-maskable-512.png",
+  "/assets/css/tokens.css",
+  "/assets/css/base.css",
+  "/assets/css/nerdhub.css",
+  "/assets/js/main.js",
+  "/assets/js/motion.js",
+  "/assets/fonts/inter-latin-wght-normal.woff2",
+  "/assets/fonts/source-serif-4-latin-wght-normal.woff2",
+  "/assets/fonts/source-serif-4-latin-wght-italic.woff2",
+  "/assets/fonts/jetbrains-mono-latin-wght-normal.woff2",
+  "/assets/favicon.svg",
+  "/assets/favicon-96.png",
+  "/assets/apple-touch-icon.png",
+  "/favicon.ico"
+];
+/* catalog */
+PRECACHE.push("/mlf/et/",
+  "/mlf/et/study/",
+  "/mlf/q1/",
+  "/mlf/q1/study/",
+  "/mlt/q1/",
+  "/mlt/q1/study/",
+  "/study.css",
+  "/shared/exam-start.js");
+/* end catalog */
+
+/* the URL a request is handled under, or null when this worker must not touch it */
+function ours(href) {
+  var url = new URL(href, self.location.origin);
+  if (url.origin !== self.location.origin) return null;
+  var p = url.pathname;
+  if (p.indexOf("/admin") === 0 || p === "/sw.js") return null;
+  return p.indexOf("/") === 0 || p.indexOf("/assets/") === 0 || p === "/favicon.ico" ? url : null;
+}
+/* one saved copy per file: query strings and "index.html" do not make a new one */
+function keyOf(url) { return url.origin + url.pathname.replace(/\/index\.html$/, "/"); }
+function isFixed(path) { return /\/(vendor|fonts|icons)\//.test(path) || /\.(png|jpe?g|webp|gif|ico|woff2?|ttf)$/.test(path); }
+function keepable(res) { return res && res.status === 200 && res.type === "basic" && !res.redirected; }
+function put(key, res) {
+  if (!keepable(res)) return Promise.resolve();
+  var copy = res.clone();
+  /* a full disk must not break the page */
+  return caches.open(VERSION).then(function (c) { return c.put(key, copy); }).catch(function () {});
+}
+function saved(key) { return caches.open(VERSION).then(function (c) { return c.match(key, { ignoreVary: true }); }); }
+
+/* what an older version had saved is fetched again into the new one, so an update never takes a subject offline */
+function carryOver(cache) {
+  return caches.keys().then(function (names) {
+    var old = names.filter(function (n) { return n.indexOf(PREFIX) === 0 && n !== VERSION; });
+    return old.reduce(function (chain, name) {
+      return chain.then(function () { return caches.open(name); }).then(function (from) {
+        return from.keys().then(function (reqs) {
+          return reqs.reduce(function (p, req) {
+            return p.then(function () { return cache.match(req.url, { ignoreVary: true }); }).then(function (have) {
+              if (have) return;
+              return fetch(req.url, { cache: "no-cache" }).then(function (res) {
+                if (keepable(res)) return cache.put(req.url, res);
+                if (res.status !== 404) return from.match(req).then(function (o) { return o && cache.put(req.url, o); });
+              }, function () { return from.match(req).then(function (o) { return o && cache.put(req.url, o); }); }).catch(function () {});
+            });
+          }, Promise.resolve());
+        });
+      });
+    }, Promise.resolve());
+  });
+}
+
+self.addEventListener("install", function (e) {
+  e.waitUntil(caches.open(VERSION).then(function (c) {
+    return c.addAll(PRECACHE.map(function (u) { return new Request(u, { cache: "reload" }); }))
+      .then(function () { return carryOver(c); });
+  }).then(function () { return self.skipWaiting(); }));
+});
+
+self.addEventListener("activate", function (e) {
+  e.waitUntil(caches.keys().then(function (names) {
+    return Promise.all(names.filter(function (n) { return n.indexOf(PREFIX) === 0 && n !== VERSION; }).map(function (n) { return caches.delete(n); }));
+  }).then(function () { return self.clients.claim(); }));
+});
+
+function offlinePage() {
+  return new Response('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline · nerdhub</title>'
+    + '<body style="margin:0;padding:48px 24px;background:#0f1115;color:#e8eaed;font:16px/1.6 system-ui,sans-serif"><h1>Not saved for offline yet</h1>'
+    + '<p>Open this page once while online and it will work without a connection.</p><p><a style="color:#7ee787" href="/">Back to nerdhub</a></p>',
+    { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } });
+}
+
+/* The network and a timer race. The network answering first is the old behaviour. The timer winning, with a saved copy to show, serves
+ * the copy now; the request carries on and refreshes the copy for the next visit. With no saved copy there is nothing better, so it waits. */
+function navigate(e, req, key) {
+  var network = fetch(req), timer;
+  e.waitUntil(network.then(function (res) { return put(key, res); }).catch(function () {}));   /* registered now: the event may be over when the network answers */
+  var late = new Promise(function (resolve) { timer = setTimeout(function () { resolve(null); }, NAV_WAIT); });
+  var early = network.then(function (res) { clearTimeout(timer); return res; });
+  return Promise.race([early, late]).then(function (res) {
+    if (res) return res;
+    return saved(key).then(function (hit) { return hit || network.catch(function () { return offlinePage(); }); });
+  }, function () {
+    clearTimeout(timer);
+    return saved(key).then(function (hit) { return hit || offlinePage(); });
+  });
+}
+
+self.addEventListener("fetch", function (e) {
+  var req = e.request;
+  if (req.method !== "GET" || req.headers.has("range")) return;
+  if (new URL(req.url).pathname.indexOf("/e/") === 0) return;   /* the analytics proxy is never cached or intercepted */
+  var url = ours(req.url);
+  if (!url) return;
+  var key = keyOf(url);
+
+  if (req.mode === "navigate") {
+    e.respondWith(navigate(e, req, key));
+    return;
+  }
+
+  e.respondWith(saved(key).then(function (hit) {
+    if (hit && isFixed(url.pathname)) return hit;
+    /* "no-cache" asks the server whether the file changed instead of trusting the browser's HTTP cache */
+    var fresh = fetch(req.url, { cache: "no-cache", credentials: "same-origin" }).then(function (res) {
+      return put(key, res).then(function () { return res; });
+    });
+    if (!hit) return fresh;
+    e.waitUntil(fresh.catch(function () {}));
+    return hit;
+  }));
+});
+
+/* A page loaded before this worker took control sends the files it had already used, so the first visit is saved too.
+ * The "Save for offline" button sends the same message with a port: it hears {type: "progress"|"done", done, total, failed} on it. A file
+ * that is already saved counts as done; one that cannot be fetched (or is not a plain 200) counts as failed and the rest carry on. */
+self.addEventListener("message", function (e) {
+  var d = e.data;
+  if (!d || d.type !== "save" || !Array.isArray(d.urls)) return;
+  var port = e.ports && e.ports[0], keys = [], seen = {};
+  d.urls.slice(0, 300).forEach(function (href) {
+    var url = ours(String(href));
+    if (!url) return;
+    var key = keyOf(url);
+    if (!seen[key]) { seen[key] = 1; keys.push(key); }
+  });
+  var done = 0, failed = 0;
+  function tell(type) { try { if (port) port.postMessage({ type: type, done: done, total: keys.length, failed: failed }); } catch { /* the page went away */ } }
+  e.waitUntil(keys.reduce(function (p, key) {
+    return p.then(function () {
+      return saved(key).then(function (hit) {
+        if (hit) return true;
+        return fetch(key).then(function (res) { return keepable(res) ? put(key, res).then(function () { return true; }) : false; });
+      }).catch(function () { return false; }).then(function (ok) { if (ok) done++; else failed++; tell("progress"); });
+    });
+  }, Promise.resolve()).then(function () { tell("done"); }));
+});

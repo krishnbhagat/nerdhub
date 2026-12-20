@@ -1,0 +1,107 @@
+/* Client-side JSON Import / Export utility for NerdHub local progress.
+ * Handles all localStorage keys used by Engine v1 ("nerdhub:<slug>:v<N>"),
+ * OPPE ("nerdhub:oppe:pdsa:v1"), legacy sync keys ("nerdhub:*"), and legacy PDSA ("pdsa-q2-v1").
+ * Safe offline — zero network requests. */
+(function (root) {
+  "use strict";
+
+  var FORMAT = "nerdhub-progress-export";
+  var ALLOWED_PREFIX = "nerdhub:";
+  var ALLOWED_EXACT = { "pdsa-q2-v1": true };
+
+  function isAllowedKey(k) {
+    return typeof k === "string" && (k.indexOf(ALLOWED_PREFIX) === 0 || ALLOWED_EXACT[k] === true);
+  }
+
+  function exportAll() {
+    var items = {};
+    for (var i = 0; i < root.localStorage.length; i++) {
+      var k = root.localStorage.key(i);
+      if (isAllowedKey(k)) items[k] = root.localStorage.getItem(k);
+    }
+    return {
+      format: FORMAT,
+      schema: 1,
+      exportedAt: new Date().toISOString(),
+      origin: root.location ? root.location.origin : "",
+      keyCount: Object.keys(items).length,
+      localStorage: items
+    };
+  }
+
+  function downloadExport() {
+    var data = exportAll();
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "nerdhub-progress-" + new Date().toISOString().slice(0, 10) + ".json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    return data;
+  }
+
+  function importPayload(payload, opts) {
+    opts = opts || {};
+    if (!payload || typeof payload !== "object" || payload.format !== FORMAT || !payload.localStorage || typeof payload.localStorage !== "object") {
+      throw new Error("Invalid NerdHub progress file.");
+    }
+    var keys = Object.keys(payload.localStorage).filter(isAllowedKey);
+    if (!opts.dryRun) {
+      keys.forEach(function (k) {
+        var val = payload.localStorage[k];
+        if (typeof val === "string") root.localStorage.setItem(k, val);
+      });
+    }
+    return { imported: keys.length, keys: keys, sourceOrigin: payload.origin || "unknown" };
+  }
+
+  function mountWidget(container) {
+    if (!container) return;
+    container.innerHTML =
+      '<section class="nh-transfer" aria-label="Import or export local progress" style="margin:1.5rem 0;padding:1rem;border:1px solid var(--line,#2a3340);border-radius:10px;background:var(--card,rgba(255,255,255,0.03));">' +
+      '<h2 style="margin:0 0 .35rem;font-size:1rem;">Move your progress (local JSON)</h2>' +
+      '<p style="margin:0 0 .75rem;font-size:.9rem;opacity:.85;">Studying signed out? Export your saved answers and OPPE drafts to JSON, or import a file from another device or domain. Signed-in learners sync automatically via Google sign-in.</p>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;">' +
+      '<button type="button" data-nh-export class="nh-btn">Export progress</button>' +
+      '<label class="nh-btn" style="cursor:pointer;">Import JSON<input type="file" accept="application/json,.json" data-nh-import hidden></label>' +
+      '</div>' +
+      '<p data-nh-status aria-live="polite" style="margin:.6rem 0 0;font-size:.85rem;"></p>' +
+      '</section>';
+
+    var status = container.querySelector("[data-nh-status]");
+    container.querySelector("[data-nh-export]").addEventListener("click", function () {
+      var data = downloadExport();
+      status.textContent = "Exported " + data.keyCount + " saved key(s).";
+    });
+    container.querySelector("[data-nh-import]").addEventListener("change", function (ev) {
+      var file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var parsed = JSON.parse(String(reader.result || ""));
+          var res = importPayload(parsed);
+          status.textContent = "Imported " + res.imported + " key(s). Reloading…";
+          setTimeout(function () { root.location.reload(); }, 700);
+        } catch (err) {
+          status.textContent = "Import failed: " + (err && err.message ? err.message : "invalid JSON");
+        }
+      };
+      reader.readAsText(file);
+    });
+  }
+
+  root.NHProgressTransfer = { FORMAT: FORMAT, isAllowedKey: isAllowedKey, exportAll: exportAll, downloadExport: downloadExport, importPayload: importPayload, mountWidget: mountWidget };
+
+  if (typeof document !== "undefined") {
+    var auto = function () {
+      var el = document.getElementById("nh-progress-transfer");
+      if (el) mountWidget(el);
+    };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", auto);
+    else auto();
+  }
+})(typeof window !== "undefined" ? window : globalThis);

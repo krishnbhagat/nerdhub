@@ -1,0 +1,33 @@
+/* The MLF test page's skin for the engine's --nh-* token contract (core/theme.js), in a light set and a dark set: the same family
+ * page, cards and pens as every subject, with blue as MLF's own accent. Nothing here changes the live site. */
+:root {
+  --nh-paper: #F3F2F9; --nh-raised: #FFFFFF; --nh-ink: #1C1A2E; --nh-rule: #DDDAEC; --nh-accent: #0A57C0; --nh-accent-2: #46506B;
+  --nh-highlight: #FFE39A; --nh-good: #007A52; --nh-bad: #430314; --nh-warn: #7E4A00;
+  --nh-chart: #FFC94D; --nh-cue: #C98A06; --nh-trap: #D6456A;
+  --nh-hl-bg: #FFE39A; --nh-hl-trap: #FFD3E4; --nh-hl-rule: #CFE4FF;
+  --nh-ok-wash: #DDF5E9; --nh-no-wash: #FFE4E7; --nh-ok-edge: #087A55; --nh-no-edge: #E5485D;
+  --nh-hue-1: #2563EB; --nh-hue-2: #7C3AED; --nh-hue-3: #0D9488; --nh-hue-4: #EA580C; --nh-hue-5: #16A34A; --nh-hue-6: #DB2777; --nh-hue-7: #CA8A04; --nh-hue-8: #4F46E5;
+  --nh-syn-kw: #4B2FC2; --nh-syn-str: #176040; --nh-syn-num: #854500; --nh-syn-com: #4F566A; --nh-syn-fn: #1B5275; --nh-syn-ty: #5A3D7A;
+  --nh-font-read: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif; --nh-font-ui: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --nh-font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace; --nh-measure: 68ch;
+}
+:root[data-theme="dark"] {
+  --nh-paper: #12121C; --nh-raised: #1B1B29; --nh-ink: #DCDAEA; --nh-rule: #32324A; --nh-accent: #8FC0FF; --nh-accent-2: #AEB9D4;
+  --nh-highlight: #54461A; --nh-good: #DDFCEC; --nh-bad: #E45E63; --nh-warn: #F2C46D;
+  --nh-chart: #C9A227; --nh-cue: #F2C46D; --nh-trap: #F08CA4;
+  --nh-hl-bg: #54461A; --nh-hl-trap: #552A42; --nh-hl-rule: #213F66;
+  --nh-ok-wash: #15312A; --nh-no-wash: #2E1B26; --nh-ok-edge: #4FD1A0; --nh-no-edge: #E45E63;
+  --nh-hue-1: #7AA7FF; --nh-hue-2: #B79CFF; --nh-hue-3: #4FD1C5; --nh-hue-4: #FB9D5B; --nh-hue-5: #5BD08A; --nh-hue-6: #F48FC0; --nh-hue-7: #F2D15C; --nh-hue-8: #9D9EFA;
+  --nh-syn-kw: #B9C4FF; --nh-syn-str: #93D5AE; --nh-syn-num: #F2C46D; --nh-syn-com: #A9ACC2; --nh-syn-fn: #9CCDE8; --nh-syn-ty: #CDB8EC;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --nh-paper: #12121C; --nh-raised: #1B1B29; --nh-ink: #DCDAEA; --nh-rule: #32324A; --nh-accent: #8FC0FF; --nh-accent-2: #AEB9D4;
+    --nh-highlight: #54461A; --nh-good: #DDFCEC; --nh-bad: #E45E63; --nh-warn: #F2C46D;
+    --nh-chart: #C9A227; --nh-cue: #F2C46D; --nh-trap: #F08CA4;
+    --nh-hl-bg: #54461A; --nh-hl-trap: #552A42; --nh-hl-rule: #213F66;
+    --nh-ok-wash: #15312A; --nh-no-wash: #2E1B26; --nh-ok-edge: #4FD1A0; --nh-no-edge: #E45E63;
+    --nh-hue-1: #7AA7FF; --nh-hue-2: #B79CFF; --nh-hue-3: #4FD1C5; --nh-hue-4: #FB9D5B; --nh-hue-5: #5BD08A; --nh-hue-6: #F48FC0; --nh-hue-7: #F2D15C; --nh-hue-8: #9D9EFA;
+    --nh-syn-kw: #B9C4FF; --nh-syn-str: #93D5AE; --nh-syn-num: #F2C46D; --nh-syn-com: #A9ACC2; --nh-syn-fn: #9CCDE8; --nh-syn-ty: #CDB8EC;
+  }
+}

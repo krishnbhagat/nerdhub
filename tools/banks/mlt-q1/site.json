@@ -1,0 +1,1346 @@
+{
+  "out": "mlt/q1/js/data",
+  "manifest": {
+    "slug": "mlt",
+    "subject": "Machine Learning Techniques",
+    "short": "MLT",
+    "dataVersion": 1,
+    "defaultExam": "q1",
+    "hubUrl": "../../",
+    "fullCourse": false,
+    "officialKeys": true
+  },
+  "exams": {
+    "q1": {
+      "label": "Quiz 1",
+      "status": "ready",
+      "weeks": []
+    }
+  },
+  "refreshers": [
+    {
+      "id": "r-dot-length",
+      "title": "Dot product, length and unit vectors",
+      "summary": "The **dot product** multiplies matching places and adds: $(2,3)\\cdot(4,-1)=8-3=5$. The **length** of $(3,4)$ is $\\sqrt{9+16}=5$. A **unit** vector has length 1: dividing $(3,4)$ by 5 gives $(0.6,0.8)$. A dot product of 0 means the two arrows meet at a right angle."
+    },
+    {
+      "id": "r-mean-spread",
+      "title": "Mean, distance from the mean and variance",
+      "summary": "Scores 2, 4 and 9 have mean $15/3=5$. Their distances from it are $-3,-1,4$, which add to 0. Square them to get 9, 1, 16 and average: $26/3\\approx8.67$. That average of squared distances is the **variance**: how far values sit from their middle."
+    },
+    {
+      "id": "r-matvec-eigen",
+      "title": "A matrix times a vector, and eigenvectors",
+      "summary": "$\\begin{bmatrix}2&1\\\\1&2\\end{bmatrix}\\begin{bmatrix}1\\\\1\\end{bmatrix}=\\begin{bmatrix}3\\\\3\\end{bmatrix}=3\\begin{bmatrix}1\\\\1\\end{bmatrix}$: each row is multiplied against the vector. When the output is only a stretched copy of the input, the vector is an **eigenvector** and the stretch (here 3) is its **eigenvalue**."
+    },
+    {
+      "id": "r-expand-square",
+      "title": "Expanding a square of a sum",
+      "summary": "$(a+b)^2=a^2+2ab+b^2$. With three terms every pair appears twice: $(1+a+b)^2=1+a^2+b^2+2a+2b+2ab$. Check with $a=1,b=2$: $(1+3)^2=16$ and $1+1+4+2+4+4=16$."
+    },
+    {
+      "id": "r-choose",
+      "title": "Counting choices: $\\binom{n}{k}$",
+      "summary": "$\\binom{n}{k}$ counts the ways to pick $k$ items from $n$, ignoring order. $\\binom{5}{2}=\\frac{5\\times4}{2\\times1}=10$ and $\\binom{7}{2}=\\frac{7\\times6}{2\\times1}=21$. Always $\\binom{n}{1}=n$ and $\\binom{n}{0}=1$."
+    },
+    {
+      "id": "r-psd-2x2",
+      "title": "The $2\\times2$ determinant",
+      "summary": "For $\\begin{bmatrix}a&b\\\\c&d\\end{bmatrix}$ the **determinant** is $ad-bc$. $\\begin{bmatrix}5&2\\\\2&1\\end{bmatrix}$ gives $5-4=1$. A symmetric matrix $\\begin{bmatrix}a&b\\\\b&d\\end{bmatrix}$ with $a,d\\ge0$ and $ad-b^2\\ge0$ never gives a negative $v^\\top Mv$."
+    },
+    {
+      "id": "r-exp-neg",
+      "title": "The exponential $e^{-u}$",
+      "summary": "$e^{0}=1$, and $e^{-u}$ shrinks as $u$ grows: $e^{-0.5}\\approx0.61$, $e^{-1}\\approx0.37$, $e^{-2}\\approx0.14$. It is never 0 or negative."
+    },
+    {
+      "id": "r-sq-distance",
+      "title": "Squared distance between two points",
+      "summary": "The **squared distance** between $(1,2)$ and $(4,6)$ is $(4-1)^2+(6-2)^2=9+16=25$. Square each gap so a negative gap cannot cancel a positive one, then add. The straight-line distance is the root, $5$. A point's squared distance to itself is $0$."
+    },
+    {
+      "id": "r-share",
+      "title": "A share is a part over the whole",
+      "summary": "Scores $1,4,5$ add to $10$, so their **shares** are $0.1,\\ 0.4,\\ 0.5$, and the shares add to $1$. A score of $0$ has share $0$. Multiply every score by $10$ and every share stays the same."
+    },
+    {
+      "id": "r-log-rules",
+      "title": "Logarithm rules that turn products into sums",
+      "summary": "$\\ln(ab)=\\ln a+\\ln b$, so a product of many chances becomes a **sum**. Also $\\ln(a^k)=k\\ln a$ and $\\ln 1=0$. Probabilities below $1$ have negative logs, and a bigger number has a bigger log, so the best value before and after taking logs is the same. Example: $\\ln(0.7^2\\cdot0.3)=2\\ln0.7+\\ln0.3\\approx-1.917$."
+    },
+    {
+      "id": "r-slope-step",
+      "title": "Slope tells which way is up",
+      "summary": "The **slope** of $f(x)=x^2$ is $2x$: at $x=3$ it is $6$ (going up to the right), at $x=-3$ it is $-6$, at $0$ it is $0$ (the flat bottom). At the top or bottom of a smooth curve the slope is $0$. To go downhill, step against the slope: $x-\\eta\\cdot\\text{slope}$. Two more slopes: $\\ln x$ has slope $1/x$, and $\\ln(1-p)$ has slope $-1/(1-p)$ because $1-p$ falls as $p$ rises. A constant times $\\lambda$ has that constant as its slope: $7\\lambda$ has slope $7$."
+    }
+  ],
+  "topics": [
+    {
+      "bankTitle": "PCA & Representation Learning",
+      "id": "q1-t1",
+      "name": "PCA & Representation Learning",
+      "short": "PCA & Representation Learning",
+      "why": "Centring, covariance, principal directions, coordinates, reconstruction error and how many components to keep.",
+      "sections": [
+        {
+          "id": "centre",
+          "title": "Centre first, then measure",
+          "plain": "PCA looks at spread around the mean, so move the mean to zero before anything else.",
+          "concepts": [
+            "covariance-centering"
+          ],
+          "core": [
+            {
+              "t": "p",
+              "text": "Put one data point per column, $x_1,\\dots,x_n\\in\\mathbb{R}^d$. The mean is $\\mu=\\tfrac1n\\sum x_i$ and the covariance is $$C=\\frac1n\\sum_i (x_i-\\mu)(x_i-\\mu)^\\top$$ It is $d\\times d$: one row and column per **feature**."
+            },
+            {
+              "t": "p",
+              "text": "Take the points (1, 3), (3, 5), (5, 7). The mean is (3, 5)."
+            },
+            {
+              "t": "table",
+              "head": [
+                "Point",
+                "Centred",
+                "Square, square, product"
+              ],
+              "rows": [
+                [
+                  "(1, 3)",
+                  "(−2, −2)",
+                  "4, 4, 4"
+                ],
+                [
+                  "(3, 5)",
+                  "(0, 0)",
+                  "0, 0, 0"
+                ],
+                [
+                  "(5, 7)",
+                  "(2, 2)",
+                  "4, 4, 4"
+                ]
+              ]
+            },
+            {
+              "t": "p",
+              "text": "Average each column: $C=\\tfrac13\\begin{bmatrix}8&8\\\\8&8\\end{bmatrix}$."
+            },
+            {
+              "t": "co",
+              "kind": "def",
+              "text": "Adding the same vector to every point moves the mean and nothing else. Also, the point $v$ with the smallest total squared distance to the data is the mean.",
+              "title": "Two facts worth keeping"
+            }
+          ]
+        },
+        {
+          "id": "directions",
+          "title": "What a principal component is",
+          "plain": "It is a direction, chosen to keep as much spread as possible.",
+          "concepts": [
+            "pca-properties-directions"
+          ],
+          "core": [
+            {
+              "t": "fig",
+              "caption": "The first direction runs along the cloud. The second is at right angles to it.",
+              "svg": "<svg viewBox=\"0 0 300 170\" role=\"img\" aria-label=\"The first direction runs along the cloud. The second is at right angles to it.\"><path d=\"M20 140H285M40 160V10\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:1\"/><circle cx=\"70\" cy=\"125\" r=\"4\" style=\"fill:var(--nh-accent)\"/><circle cx=\"95\" cy=\"100\" r=\"4\" style=\"fill:var(--nh-accent)\"/><circle cx=\"110\" cy=\"112\" r=\"4\" style=\"fill:var(--nh-accent)\"/><circle cx=\"135\" cy=\"90\" r=\"4\" style=\"fill:var(--nh-accent)\"/><circle cx=\"150\" cy=\"98\" r=\"4\" style=\"fill:var(--nh-accent)\"/><circle cx=\"165\" cy=\"72\" r=\"4\" style=\"fill:var(--nh-accent)\"/><circle cx=\"190\" cy=\"78\" r=\"4\" style=\"fill:var(--nh-accent)\"/><circle cx=\"205\" cy=\"52\" r=\"4\" style=\"fill:var(--nh-accent)\"/><circle cx=\"230\" cy=\"55\" r=\"4\" style=\"fill:var(--nh-accent)\"/><circle cx=\"250\" cy=\"30\" r=\"4\" style=\"fill:var(--nh-accent)\"/><path d=\"M55 132L265 30\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:2\"/><path d=\"M143 57L173 119\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:2\"/><text x=\"250\" y=\"22\" style=\"font:13px sans-serif;fill:var(--nh-ink)\">w₁</text><text x=\"178\" y=\"126\" style=\"font:13px sans-serif;fill:var(--nh-ink)\">w₂</text></svg>"
+            },
+            {
+              "t": "p",
+              "text": "$w_1$ is the unit vector with the largest variance. $w_2$ is the best one at right angles to $w_1$, and so on. They are the unit eigenvectors of $C$, ordered by eigenvalue."
+            },
+            {
+              "t": "p",
+              "text": "So the components are **orthonormal**. To test a candidate, take its dot product with each earlier one: every result must be 0. Its sign is free, since $w$ and $-w$ are the same line."
+            },
+            {
+              "t": "p",
+              "text": "Written in these coordinates the data has no correlation: a scatter of the first two never leans diagonally, and the first is at least as wide as the second."
+            }
+          ]
+        },
+        {
+          "id": "variance",
+          "title": "Variance along a direction",
+          "plain": "For any unit direction it is one short product.",
+          "concepts": [
+            "variance-along-components"
+          ],
+          "core": [
+            {
+              "t": "p",
+              "text": "For a unit vector $w$, $$\\text{variance along } w = w^\\top Cw$$ If $w$ is an eigenvector, this is its eigenvalue."
+            },
+            {
+              "t": "p",
+              "text": "A shortcut for equal diagonals: $\\begin{bmatrix}a&b\\\\b&a\\end{bmatrix}$ has eigenvalues $a+b$ along (1, 1) and $a-b$ along (1, −1)."
+            },
+            {
+              "t": "table",
+              "head": [
+                "C",
+                "Along (1, 0)",
+                "Top eigenvalue"
+              ],
+              "rows": [
+                [
+                  "a = 5, b = 3",
+                  "5",
+                  "8"
+                ],
+                [
+                  "a = 4, b = −1",
+                  "4",
+                  "5"
+                ],
+                [
+                  "a = 2, b = 0",
+                  "2",
+                  "2"
+                ]
+              ]
+            },
+            {
+              "t": "p",
+              "text": "If every point is $t_i\\,u$ for one vector $u$, centre the numbers $t_i$, average their squares, and multiply by $\\|u\\|^2$."
+            },
+            {
+              "t": "co",
+              "kind": "warn",
+              "text": "Centre before you square. Without centring you get the mean squared length, which is larger whenever the mean is not zero."
+            }
+          ]
+        },
+        {
+          "id": "coords",
+          "title": "Coordinates on the components",
+          "plain": "A coordinate is a dot product with a unit direction.",
+          "concepts": [
+            "projections-pc-coordinates"
+          ],
+          "core": [
+            {
+              "t": "fig",
+              "caption": "The point splits into its shadow on w and a residue at right angles.",
+              "svg": "<svg viewBox=\"0 0 300 170\" role=\"img\" aria-label=\"The point splits into its shadow on w and a residue at right angles.\"><path d=\"M20 140H285M40 160V10\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:1\"/><path d=\"M40 140L260 50\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:1\"/><path d=\"M40 140L190 30\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:2\"/><path d=\"M40 140L207 72\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:4\"/><path d=\"M190 30L207 72\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:2;stroke-dasharray:4 4\"/><circle cx=\"190\" cy=\"30\" r=\"4\" style=\"fill:var(--nh-accent)\"/><text x=\"178\" y=\"22\" style=\"font:13px sans-serif;fill:var(--nh-ink)\">x</text><text x=\"120\" y=\"126\" style=\"font:13px sans-serif;fill:var(--nh-ink)\">shadow (x·w)w</text><text x=\"208\" y=\"48\" style=\"font:13px sans-serif;fill:var(--nh-ink)\">residue</text><text x=\"262\" y=\"48\" style=\"font:13px sans-serif;fill:var(--nh-ink)\">w</text></svg>"
+            },
+            {
+              "t": "p",
+              "text": "The coordinate of $x$ on $w_k$ is $w_k^\\top x$, one number. The projected point is $(w_k^\\top x)\\,w_k$, a vector."
+            },
+            {
+              "t": "p",
+              "text": "With $w=\\tfrac15(3,4)$ and $x=(5,5)$: the coordinate is $7$, and the projected point is $(4.2,\\,5.6)$."
+            },
+            {
+              "t": "p",
+              "text": "If $w$ is not a unit vector, divide by its length first. Using all $d$ components only rotates the axes, so the point keeps its length: a quick check."
+            }
+          ]
+        },
+        {
+          "id": "error",
+          "title": "What the projection loses",
+          "plain": "The error is the squared length of the part left over.",
+          "concepts": [
+            "reconstruction-error-line-fitting"
+          ],
+          "core": [
+            {
+              "t": "p",
+              "text": "The residue is $r=x-\\sum_{k\\le m}(w_k^\\top x)w_k$. It is at right angles to every component used, so Pythagoras gives $$\\|r\\|^2=\\|x\\|^2-\\sum_{k\\le m}(w_k^\\top x)^2$$"
+            },
+            {
+              "t": "p",
+              "text": "In the example above, $\\|x\\|^2=50$ and the coordinate squared is $49$, so the error is $1$."
+            },
+            {
+              "t": "p",
+              "text": "For a dataset, average over the points. Keeping more variance and losing less error are the same goal, because the two add to a constant."
+            },
+            {
+              "t": "co",
+              "kind": "warn",
+              "text": "Fitting a line by perpendicular distance (PCA) is not linear regression, which measures error up and down in the label. A regression question is checked by putting each row into the model."
+            }
+          ]
+        },
+        {
+          "id": "keep",
+          "title": "How many components to keep",
+          "plain": "Read it off the eigenvalues, then count what you must store.",
+          "concepts": [
+            "explained-variance-compression"
+          ],
+          "core": [
+            {
+              "t": "p",
+              "text": "The share kept by the top $k$ is $$\\frac{\\lambda_1+\\dots+\\lambda_k}{\\lambda_1+\\dots+\\lambda_d}$$"
+            },
+            {
+              "t": "table",
+              "head": [
+                "k",
+                "Eigenvalues 6, 3, 0.8, 0.2",
+                "Share"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "6",
+                  "60%"
+                ],
+                [
+                  "2",
+                  "9",
+                  "90%"
+                ],
+                [
+                  "3",
+                  "9.8",
+                  "98%"
+                ]
+              ]
+            },
+            {
+              "t": "p",
+              "text": "For a 95% target here, two components fall short, so $k=3$."
+            },
+            {
+              "t": "p",
+              "text": "Compressed storage is $k$ coordinates for each of $n$ points plus $k$ component vectors of length $d$: $k(n+d)$ numbers instead of $nd$."
+            },
+            {
+              "t": "p",
+              "text": "When the variance piles into a few components, the features are strongly related. When nearly all are needed, they are close to unrelated."
+            }
+          ]
+        },
+        {
+          "id": "rank",
+          "title": "Zero eigenvalues and rank",
+          "plain": "A rule that every point obeys means a direction with no spread.",
+          "concepts": [
+            "rank-zero-eigenvalues"
+          ],
+          "core": [
+            {
+              "t": "p",
+              "text": "The number of non-zero eigenvalues of $C$ equals the rank of the centred data. Once $k$ reaches the rank, the reconstruction error is zero."
+            },
+            {
+              "t": "table",
+              "head": [
+                "What the data obeys",
+                "What it means"
+              ],
+              "rows": [
+                [
+                  "x₂ = 2x₁",
+                  "One zero eigenvalue"
+                ],
+                [
+                  "x₃ is always 0",
+                  "One zero eigenvalue"
+                ],
+                [
+                  "a·x = 0 for all points",
+                  "a points along a zero-variance component"
+                ],
+                [
+                  "Points fill a 3D subspace",
+                  "3 non-zero eigenvalues"
+                ]
+              ]
+            },
+            {
+              "t": "p",
+              "text": "If $m$ features are copies of one feature with variance $v$, together they give a single eigenvalue $mv$ and $m-1$ zeros."
+            }
+          ]
+        }
+      ],
+      "remember": {
+        "formulas": [
+          {
+            "tex": "$C = \\frac1n\\sum_i (x_i-\\mu)(x_i-\\mu)^\\top$",
+            "means": "Covariance, d by d. Subtract the mean first and divide by the number of points"
+          },
+          {
+            "tex": "$Cw_k = \\lambda_k w_k,\\ \\|w_k\\|=1$",
+            "means": "Principal components are unit eigenvectors, ordered from the largest eigenvalue; they are orthogonal"
+          },
+          {
+            "tex": "$\\mathrm{Var}(w) = w^\\top C w$",
+            "means": "Spread along a unit direction; for a principal component it is the eigenvalue"
+          },
+          {
+            "tex": "$a \\pm b$",
+            "means": "Eigenvalues of a 2 by 2 matrix with a on the diagonal and b off it"
+          },
+          {
+            "tex": "$\\hat x = \\sum_{k\\le m}(w_k^\\top x)\\,w_k$",
+            "means": "Reconstruction from m components; add the mean back if the data was centred"
+          },
+          {
+            "tex": "$\\frac1n\\sum_i\\|x_i-\\hat x_i\\|^2 = \\sum_{k>m}\\lambda_k$",
+            "means": "Average reconstruction error of centred data is the sum of the dropped eigenvalues"
+          },
+          {
+            "tex": "$k(n+d)$",
+            "means": "Numbers stored after compression: coordinates plus component vectors"
+          }
+        ]
+      }
+    },
+    {
+      "bankTitle": "Kernel Methods & Kernel PCA",
+      "id": "q1-t2",
+      "name": "Kernel Methods & Kernel PCA",
+      "short": "Kernel Methods & Kernel PCA",
+      "why": "",
+      "sections": [
+        {
+          "id": "maps",
+          "title": "A kernel is a dot product in a new space",
+          "plain": "Map each point to more features, then take the dot product without ever building them.",
+          "concepts": [
+            "feature-maps-kernel-values"
+          ],
+          "core": [
+            {
+              "t": "p",
+              "text": "A **feature map** $\\phi$ sends a point to a longer list of numbers, so that a curve in the old space can become a straight line in the new one. A **kernel** gives the dot product there: $$k(x,y)=\\phi(x)^\\top\\phi(y)$$"
+            },
+            {
+              "t": "p",
+              "text": "Take $k(x,y)=(x^\\top y)^2$ in two dimensions. Expanding gives $$x_1^2y_1^2+2x_1x_2y_1y_2+x_2^2y_2^2$$ so $\\phi(x)=(x_1^2,\\ \\sqrt2\\,x_1x_2,\\ x_2^2)$."
+            },
+            {
+              "t": "p",
+              "text": "Check with $x=(1,2)$, $y=(3,1)$: $x^\\top y=5$, so $k=25$. The long way, $\\phi(x)^\\top\\phi(y)=9+12+4=25$."
+            },
+            {
+              "t": "table",
+              "head": [
+                "Kernel",
+                "Formula",
+                "Features"
+              ],
+              "rows": [
+                [
+                  "Polynomial, degree p",
+                  "(1 + xᵀy)ᵖ",
+                  "(d + p) choose p"
+                ],
+                [
+                  "Gaussian",
+                  "exp(−‖x − y‖² / 2σ²)",
+                  "infinitely many"
+                ]
+              ]
+            },
+            {
+              "t": "co",
+              "kind": "warn",
+              "text": "A constant $c$ in front of a kernel becomes $\\sqrt{c}$ in each feature vector.",
+              "title": "Where the constant goes"
+            }
+          ]
+        },
+        {
+          "id": "valid",
+          "title": "Which functions are kernels",
+          "plain": "Symmetric, and never a negative squared length.",
+          "concepts": [
+            "valid-kernel-rules"
+          ],
+          "core": [
+            {
+              "t": "p",
+              "text": "$k$ is a valid kernel when it is **symmetric** and every matrix of its values on a set of points is **positive semi-definite**. Equivalently, some $\\phi$ gives $k(x,y)=\\phi(x)^\\top\\phi(y)$."
+            },
+            {
+              "t": "table",
+              "head": [
+                "If k₁ and k₂ are kernels",
+                "Then"
+              ],
+              "rows": [
+                [
+                  "a k₁ + b k₂ with a, b ≥ 0",
+                  "kernel"
+                ],
+                [
+                  "k₁ × k₂, or a power of k₁",
+                  "kernel"
+                ],
+                [
+                  "g(x) g(y) k₁(x, y)",
+                  "kernel"
+                ],
+                [
+                  "k₁ − k₂",
+                  "not in general"
+                ]
+              ]
+            },
+            {
+              "t": "p",
+              "text": "To reject a candidate, look for one of three failures: swapping $x$ and $y$ changes it; $k(x,x)<0$ somewhere; or two points give a $2\\times2$ matrix with negative determinant."
+            },
+            {
+              "t": "p",
+              "text": "Example: $f(x,y)=x_1y_1-5$ has $f(0,0)=-5<0$, so it is not a kernel."
+            },
+            {
+              "t": "co",
+              "kind": "def",
+              "text": "Its entry $(i,j)$ is $k(x_i,x_j)$. With no kernel it is simply $X^\\top X$, the **Gram matrix**, where the columns of $X$ are the points.",
+              "title": "A kernel matrix"
+            }
+          ]
+        },
+        {
+          "id": "gram-psd",
+          "title": "Gram matrices and centring",
+          "plain": "Spot a possible kernel matrix, then move the feature-space mean to zero.",
+          "concepts": [
+            "gram-matrix-psd-centering"
+          ],
+          "core": [
+            {
+              "t": "p",
+              "text": "A real matrix equals $X^\\top X$ for some $X$ exactly when it is symmetric and positive semi-definite, since $v^\\top X^\\top Xv=\\|Xv\\|^2\\ge0$."
+            },
+            {
+              "t": "table",
+              "head": [
+                "2 by 2 matrix",
+                "Verdict"
+              ],
+              "rows": [
+                [
+                  "rows (2, 3) and (3, 5)",
+                  "yes: determinant 1"
+                ],
+                [
+                  "rows (2, 3) and (3, 4)",
+                  "no: determinant −1"
+                ],
+                [
+                  "rows (2, 1) and (0, 2)",
+                  "no: not symmetric"
+                ]
+              ]
+            },
+            {
+              "t": "p",
+              "text": "PCA needs centred data, but we never see $\\phi(x)$. So centre the matrix instead: $$K^c_{ij}=K_{ij}-(\\text{row }i\\text{ mean})-(\\text{column }j\\text{ mean})+(\\text{overall mean})$$"
+            },
+            {
+              "t": "p",
+              "text": "For the points $1$ and $3$ with the linear kernel, $K$ has rows $(1,3)$ and $(3,9)$. The row means are $2$ and $6$, the overall mean is $4$. So $K^c$ has rows $(1,-1)$ and $(-1,1)$."
+            },
+            {
+              "t": "co",
+              "kind": "def",
+              "text": "Every row and every column of a centred kernel matrix adds to zero.",
+              "title": "A check that costs nothing"
+            }
+          ]
+        },
+        {
+          "id": "dual",
+          "title": "Two matrices, one set of eigenvalues",
+          "plain": "The d by d covariance and the n by n Gram matrix tell the same story.",
+          "concepts": [
+            "gram-vs-covariance-eigenpairs"
+          ],
+          "core": [
+            {
+              "t": "p",
+              "text": "$C=\\tfrac1nXX^\\top$ is $d\\times d$. $K=X^\\top X$ is $n\\times n$. If $K\\alpha=\\lambda\\alpha$ with $\\lambda>0$, multiply by $X$: $$XX^\\top(X\\alpha)=\\lambda\\,(X\\alpha)$$"
+            },
+            {
+              "t": "table",
+              "head": [
+                "",
+                "K = XᵀX",
+                "C = XXᵀ / n"
+              ],
+              "rows": [
+                [
+                  "Size",
+                  "n × n",
+                  "d × d"
+                ],
+                [
+                  "Non-zero eigenvalue",
+                  "λ",
+                  "λ / n"
+                ],
+                [
+                  "Unit eigenvector",
+                  "α",
+                  "Xα / √λ"
+                ]
+              ]
+            },
+            {
+              "t": "p",
+              "text": "When $d\\gg n$, or when $\\phi$ has a huge number of features, work with $K$: it is far smaller."
+            },
+            {
+              "t": "p",
+              "text": "Because the factor $\\tfrac1n$ is the same for every eigenvalue, the **share** of variance can be read straight from $K$. Eigenvalues 8, 4, 4 give the first component $8/16=50\\%$."
+            },
+            {
+              "t": "co",
+              "kind": "warn",
+              "text": "$\\alpha$ has $n$ entries and $w$ has $d$. Only the eigenvalues carry over directly.",
+              "title": "Not the same eigenvectors"
+            }
+          ]
+        },
+        {
+          "id": "kpca",
+          "title": "Kernel PCA and projections",
+          "plain": "Run PCA in feature space using only the kernel values.",
+          "concepts": [
+            "kernel-pca-dual-projections"
+          ],
+          "core": [
+            {
+              "t": "p",
+              "text": "1. Build $K$ from $k(x_i,x_j)$. 2. Centre it. 3. Take its top eigenpairs $(\\lambda_k,\\alpha_k)$. 4. Scale: $\\beta_k=\\alpha_k/\\sqrt{\\lambda_k}$."
+            },
+            {
+              "t": "p",
+              "text": "The component is $w_k=\\phi(X)\\,\\beta_k$, a unit vector we never write out. The coordinate of point $x_i$ on it is $$w_k^\\top\\phi(x_i)=\\frac{(K^c\\alpha_k)_i}{\\sqrt{\\lambda_k}}=\\sqrt{\\lambda_k}\\,(\\alpha_k)_i$$"
+            },
+            {
+              "t": "p",
+              "text": "Example: $\\lambda=4$ and $\\alpha=\\tfrac1{\\sqrt2}(1,-1)$. Then $\\beta=\\alpha/2$, and the two points have coordinates $\\sqrt2$ and $-\\sqrt2$."
+            },
+            {
+              "t": "table",
+              "head": [
+                "",
+                "PCA",
+                "Kernel PCA"
+              ],
+              "rows": [
+                [
+                  "Works on",
+                  "C, d × d",
+                  "centred K, n × n"
+                ],
+                [
+                  "Most components",
+                  "d",
+                  "n − 1, can exceed d"
+                ],
+                [
+                  "Shapes captured",
+                  "straight directions",
+                  "curved, set by the kernel"
+                ]
+              ]
+            },
+            {
+              "t": "co",
+              "kind": "warn",
+              "text": "Forgetting the $1/\\sqrt{\\lambda}$ leaves $w$ with length $\\sqrt{\\lambda}$. And if $\\lambda$ is an eigenvalue of $C$ instead of $K$, use $n\\lambda$.",
+              "title": "Two easy slips"
+            }
+          ]
+        }
+      ],
+      "remember": {
+        "formulas": [
+          {
+            "tex": "$k(x,y)=\\phi(x)^\\top\\phi(y)$",
+            "means": "A kernel is a dot product in feature space"
+          },
+          {
+            "tex": "$(1+x^\\top y)^p$",
+            "means": "Polynomial kernel of degree p"
+          },
+          {
+            "tex": "$\\binom{d+p}{p}$",
+            "means": "Number of features of that kernel on d inputs"
+          },
+          {
+            "tex": "$\\exp\\left(-\\frac{\\|x-y\\|^2}{2\\sigma^2}\\right)$",
+            "means": "Gaussian kernel; it equals 1 when x = y"
+          },
+          {
+            "tex": "$ak_1+bk_2,\\ \\ k_1k_2$",
+            "means": "Still kernels when a, b are not negative; a difference need not be"
+          },
+          {
+            "tex": "$K=X^\\top X$",
+            "means": "Gram matrix: symmetric and positive semi-definite"
+          },
+          {
+            "tex": "$K^c_{ij}=K_{ij}-\\bar K_{i\\cdot}-\\bar K_{\\cdot j}+\\bar K$",
+            "means": "Centring: row mean, column mean, overall mean"
+          },
+          {
+            "tex": "$\\lambda_C=\\lambda_K/n$",
+            "means": "Covariance and Gram matrix share non-zero eigenvalues, apart from 1/n"
+          },
+          {
+            "tex": "$w=\\phi(X)\\,\\alpha/\\sqrt{\\lambda}$",
+            "means": "Unit principal component from a unit eigenvector of K"
+          },
+          {
+            "tex": "$w^\\top\\phi(x_i)=\\sqrt{\\lambda}\\,\\alpha_i$",
+            "means": "Coordinate of a training point on that component"
+          }
+        ]
+      }
+    },
+    {
+      "bankTitle": "K-Means & Clustering",
+      "id": "q1-t3",
+      "name": "K-Means & Clustering",
+      "short": "K-Means & Clustering",
+      "why": "",
+      "sections": [
+        {
+          "id": "assign",
+          "title": "Assign each point to the nearest mean",
+          "plain": "Compare squared distances. The smallest wins.",
+          "concepts": [
+            "cluster-assignment-geometry"
+          ],
+          "core": [
+            {
+              "t": "p",
+              "text": "K-means splits the data into $K$ groups, each with a **mean**. In the assignment step every point goes to the nearest one: $$z_i=\\arg\\min_k\\|x_i-\\mu_k\\|^2$$"
+            },
+            {
+              "t": "p",
+              "text": "With $\\mu_1=(0,0)$ and $\\mu_2=(4,0)$, the point $(1,2)$ has squared distances $5$ and $13$, so it joins cluster 1. There is no need for square roots."
+            },
+            {
+              "t": "p",
+              "text": "The border between two means is the perpendicular bisector of the segment joining them. So each cluster region is **convex**: if two points are in it, every point between them is too."
+            },
+            {
+              "t": "table",
+              "head": [
+                "Point, relative to μ₁ and μ₂",
+                "Goes to"
+              ],
+              "rows": [
+                [
+                  "nearer to μ₁",
+                  "cluster 1"
+                ],
+                [
+                  "on the bisector",
+                  "a tie, settled by the stated rule"
+                ],
+                [
+                  "between two members of a cluster",
+                  "that same cluster"
+                ]
+              ]
+            },
+            {
+              "t": "co",
+              "kind": "warn",
+              "text": "From $-5$ to $10$ is a gap of $15$, not $5$.",
+              "title": "Watch the signs"
+            }
+          ]
+        },
+        {
+          "id": "update",
+          "title": "Move each mean, and measure the cost",
+          "plain": "The new mean is the average. The cost adds squared gaps.",
+          "concepts": [
+            "centroid-updates-objective-value"
+          ],
+          "core": [
+            {
+              "t": "p",
+              "text": "After assigning, each mean moves to the average of its members: $$\\mu_k=\\frac{1}{n_k}\\sum_{z_i=k}x_i$$"
+            },
+            {
+              "t": "p",
+              "text": "The **objective** is the total squared distance from points to their own means: $$F=\\sum_{i=1}^{n}\\|x_i-\\mu_{z_i}\\|^2$$"
+            },
+            {
+              "t": "p",
+              "text": "Points $2,4$ with mean $3$ and points $9,11$ with mean $10$ give $F=1+1+1+1=4$."
+            },
+            {
+              "t": "table",
+              "head": [
+                "Change",
+                "New mean"
+              ],
+              "rows": [
+                [
+                  "add a point x to a cluster of n",
+                  "(nμ + x) / (n + 1)"
+                ],
+                [
+                  "remove a point x",
+                  "(nμ − x) / (n − 1)"
+                ]
+              ]
+            },
+            {
+              "t": "co",
+              "kind": "def",
+              "text": "In one dimension two centres $c_1<c_2$ split the line at $(c_1+c_2)/2$.",
+              "title": "Which side of the border"
+            }
+          ]
+        },
+        {
+          "id": "run",
+          "title": "Running K-means until it stops",
+          "plain": "Assign, average, repeat until nothing moves.",
+          "concepts": [
+            "running-k-means-to-convergence"
+          ],
+          "core": [
+            {
+              "t": "p",
+              "text": "1. Start with $K$ means. 2. Assign every point. 3. Recompute the means. 4. Repeat until the assignment no longer changes."
+            },
+            {
+              "t": "p",
+              "text": "Points $0,1,5$ with starting means $0$ and $1$: the clusters are $\\{0\\}$ and $\\{1,5\\}$, so the means become $0$ and $3$. Now $1$ is nearer to $0$. The clusters become $\\{0,1\\}$ and $\\{5\\}$, means $0.5$ and $5$. Nothing moves again."
+            },
+            {
+              "t": "p",
+              "text": "A starting mean is often one of the data points. Then it is a member too and counts in the average."
+            },
+            {
+              "t": "table",
+              "head": [
+                "If you are given",
+                "Do first"
+              ],
+              "rows": [
+                [
+                  "starting means",
+                  "assign the points"
+                ],
+                [
+                  "a starting assignment",
+                  "compute the means"
+                ]
+              ]
+            },
+            {
+              "t": "co",
+              "kind": "warn",
+              "text": "The first assignment is not always the final one. Check once more with the new means.",
+              "title": "Do not stop early"
+            }
+          ]
+        },
+        {
+          "id": "properties",
+          "title": "Why it stops, and what it does not promise",
+          "plain": "The cost only goes down, and there are finitely many splits.",
+          "concepts": [
+            "convergence-objective-properties"
+          ],
+          "core": [
+            {
+              "t": "p",
+              "text": "Reassigning can only lower $F$, and so can moving each mean to its average. In the order they happen: $$F(z^{t},\\mu^{t})\\ \\ge\\ F(z^{t+1},\\mu^{t})\\ \\ge\\ F(z^{t+1},\\mu^{t+1})$$"
+            },
+            {
+              "t": "p",
+              "text": "While the assignment changes, $F$ strictly falls (with a fixed tie rule). So no split is ever revisited. There are finitely many splits, hence **Lloyd's algorithm always converges**."
+            },
+            {
+              "t": "table",
+              "head": [
+                "It does",
+                "It does not"
+              ],
+              "rows": [
+                [
+                  "always stop",
+                  "always find the best clustering"
+                ],
+                [
+                  "depend on the starting means",
+                  "choose K for you"
+                ],
+                [
+                  "react to outliers",
+                  "allow relabelled clusters to count as new"
+                ]
+              ]
+            },
+            {
+              "t": "p",
+              "text": "More clusters never raise the best cost. With $K=n$ every point is its own mean and $F=0$, so $F$ alone cannot choose $K$."
+            },
+            {
+              "t": "co",
+              "kind": "warn",
+              "text": "EM for mixture models can also stop at a local optimum and depends on where it starts.",
+              "title": "EM is local too"
+            }
+          ]
+        },
+        {
+          "id": "kpp",
+          "title": "Choosing the starting means: K-means++",
+          "plain": "Spread the seeds: far points are likelier.",
+          "concepts": [
+            "k-means-initialization"
+          ],
+          "core": [
+            {
+              "t": "p",
+              "text": "Pick the first mean at random. For every other point, take its distance $d(x)$ to the **nearest** mean already chosen. Pick the next mean with probability $$P(x)=\\frac{d(x)^2}{\\sum_{x'}d(x')^2}$$"
+            },
+            {
+              "t": "p",
+              "text": "First mean $0$, other points $1,2,3$: scores $1,4,9$, total $14$. So $P(3)=9/14$. The likeliest is not certain to be picked."
+            },
+            {
+              "t": "table",
+              "head": [
+                "Step",
+                "Do"
+              ],
+              "rows": [
+                [
+                  "after the first seed",
+                  "score every point by d²"
+                ],
+                [
+                  "after another seed",
+                  "keep the smaller d² for each point"
+                ],
+                [
+                  "chosen points",
+                  "score 0"
+                ]
+              ]
+            },
+            {
+              "t": "co",
+              "kind": "warn",
+              "text": "Standard K-means++ uses $d^2$. One past paper weights by plain distance, so follow the wording and notice when a key does that.",
+              "title": "Read the weighting"
+            }
+          ]
+        }
+      ],
+      "remember": {
+        "formulas": [
+          {
+            "tex": "$z_i=\\arg\\min_k\\|x_i-\\mu_k\\|^2$",
+            "means": "Assignment: the nearest mean"
+          },
+          {
+            "tex": "$\\mu_k=\\frac{1}{n_k}\\sum_{z_i=k}x_i$",
+            "means": "Update: the average of the members"
+          },
+          {
+            "tex": "$F=\\sum_i\\|x_i-\\mu_{z_i}\\|^2$",
+            "means": "Objective: squared gaps to own mean"
+          },
+          {
+            "tex": "$F(z^t,\\mu^t)\\ge F(z^{t+1},\\mu^t)\\ge F(z^{t+1},\\mu^{t+1})$",
+            "means": "Each half step cannot raise the cost"
+          },
+          {
+            "tex": "$c=(c_1+c_2)/2$",
+            "means": "Border between two centres on a line"
+          },
+          {
+            "tex": "$P(x)=d(x)^2/\\sum d^2$",
+            "means": "K-means++, d to the nearest chosen mean"
+          },
+          {
+            "tex": "$K=n\\ \\Rightarrow\\ F=0$",
+            "means": "A lower cost alone does not choose K"
+          }
+        ]
+      }
+    },
+    {
+      "bankTitle": "Estimation, GMM & EM Algorithm",
+      "id": "q1-t4",
+      "name": "Estimation, GMM & EM Algorithm",
+      "short": "Estimation, GMM & EM Algorithm",
+      "why": "",
+      "sections": [
+        {
+          "id": "likelihood",
+          "title": "Likelihood and log-likelihood",
+          "plain": "Multiply the densities, then take logs to get a sum.",
+          "concepts": [
+            "likelihood-log-likelihood"
+          ],
+          "core": [
+            {
+              "t": "p",
+              "text": "The **likelihood** is the probability, or density, of the data you saw, read as a function of the parameter. For independent points it is a product: $$L(\\theta)=\\prod_{i=1}^{n}f(x_i;\\theta)$$"
+            },
+            {
+              "t": "p",
+              "text": "Logs turn the product into a sum, and the best $\\theta$ stays the same because $\\ln$ is increasing: $$\\ell(\\theta)=\\sum_{i=1}^{n}\\ln f(x_i;\\theta)$$"
+            },
+            {
+              "t": "p",
+              "text": "For a **mixture**, each point's density is itself a weighted sum, so the sum over components sits inside the log: $$\\ell(\\theta)=\\sum_{i=1}^{n}\\ln\\Big(\\sum_{k=1}^{K}\\pi_k f_k(x_i)\\Big)$$"
+            },
+            {
+              "t": "table",
+              "head": [
+                "Model",
+                "Log of one term"
+              ],
+              "rows": [
+                [
+                  "Bernoulli",
+                  "$x\\ln p+(1-x)\\ln(1-p)$"
+                ],
+                [
+                  "Exponential",
+                  "$\\ln\\lambda-\\lambda x$"
+                ],
+                [
+                  "Poisson",
+                  "$-\\lambda+x\\ln\\lambda-\\ln(x!)$"
+                ],
+                [
+                  "mixture",
+                  "$\\ln\\sum_k\\pi_k f_k(x)$"
+                ]
+              ]
+            },
+            {
+              "t": "co",
+              "kind": "warn",
+              "text": "A likelihood is a product over points. A log-likelihood is a sum over points. An option that takes a product of logs is neither.",
+              "title": "Product or sum"
+            }
+          ]
+        },
+        {
+          "id": "mle",
+          "title": "Maximum likelihood estimates",
+          "plain": "Pick the parameter that makes the data most likely.",
+          "concepts": [
+            "maximum-likelihood-estimates"
+          ],
+          "core": [
+            {
+              "t": "p",
+              "text": "The **maximum likelihood estimate** (MLE) is the $\\theta$ with the largest likelihood. Usually you set the derivative of the log-likelihood to zero: $$\\frac{d\\ell}{d\\theta}=0$$"
+            },
+            {
+              "t": "p",
+              "text": "Coin example: $7$ heads and $3$ tails give $\\ell=7\\ln p+3\\ln(1-p)$. So $\\frac7p=\\frac3{1-p}$ and $\\hat p=0.7$, the fraction of heads."
+            },
+            {
+              "t": "table",
+              "head": [
+                "Model",
+                "MLE"
+              ],
+              "rows": [
+                [
+                  "Bernoulli, $p$",
+                  "ones $\\div\\;n$"
+                ],
+                [
+                  "Exponential, rate $\\lambda$",
+                  "$1/\\bar x$"
+                ],
+                [
+                  "Poisson, $\\lambda$",
+                  "$\\bar x$"
+                ],
+                [
+                  "trials until first success, $p$",
+                  "$n/\\sum x_i$"
+                ],
+                [
+                  "Pareto, $\\theta x^{-\\theta-1}$",
+                  "$n/\\sum\\ln x_i$"
+                ]
+              ]
+            },
+            {
+              "t": "p",
+              "text": "If $\\theta$ can only take a few listed values, do not differentiate. Work out the likelihood for each value and keep the largest."
+            },
+            {
+              "t": "co",
+              "kind": "warn",
+              "text": "If experiments share one $p$, pool them: total successes over total trials.",
+              "title": "Count every trial"
+            }
+          ]
+        },
+        {
+          "id": "bayes",
+          "title": "Bayesian estimation: Beta prior, Bernoulli data",
+          "plain": "Add the counts to the prior's two numbers.",
+          "concepts": [
+            "beta-bernoulli-bayesian-estimation"
+          ],
+          "core": [
+            {
+              "t": "p",
+              "text": "A **prior** says what you believe about $p$ before the data. With a $\\text{Beta}(\\alpha,\\beta)$ prior and Bernoulli data with $n_1$ ones and $n_0$ zeros, the **posterior** is again a Beta: $$p\\mid D\\sim\\text{Beta}(\\alpha+n_1,\\;\\beta+n_0)$$"
+            },
+            {
+              "t": "p",
+              "text": "A $\\text{Beta}(2,2)$ prior with $6$ ones and $2$ zeros gives $\\text{Beta}(8,4)$. Its mean is $8/12\\approx0.667$, between the prior mean $0.5$ and the data fraction $0.75$."
+            },
+            {
+              "t": "table",
+              "head": [
+                "For Beta(a, b)",
+                "Formula"
+              ],
+              "rows": [
+                [
+                  "mean",
+                  "$\\dfrac{a}{a+b}$"
+                ],
+                [
+                  "mode, when $a,b>1$",
+                  "$\\dfrac{a-1}{a+b-2}$"
+                ],
+                [
+                  "$a<b$",
+                  "leans towards 0, and the mode is left of the mean"
+                ],
+                [
+                  "$a=b=1$",
+                  "flat: every $p$ equally likely"
+                ]
+              ]
+            },
+            {
+              "t": "co",
+              "kind": "warn",
+              "text": "Add the ones to $\\alpha$ and the zeros to $\\beta$. The number of zeros is $n-n_1$, not $n$.",
+              "title": "Zeros go to beta"
+            }
+          ]
+        },
+        {
+          "id": "estep",
+          "title": "GMM and the E-step",
+          "plain": "Score each component, then divide by the total.",
+          "concepts": [
+            "e-step-responsibilities"
+          ],
+          "core": [
+            {
+              "t": "p",
+              "text": "A **Gaussian mixture model** (GMM) makes a point in two moves: pick a component $z=k$ with probability $\\pi_k$, then draw the point from that Gaussian. We see the point, not $z$."
+            },
+            {
+              "t": "p",
+              "text": "The **E-step** asks, for each point, how likely each component is to have made it. This is the **responsibility** $\\lambda_k^i$ (also written $\\gamma$): $$\\lambda_k^i=\\frac{\\pi_k f(x_i\\mid z_i=k)}{\\sum_{j}\\pi_j f(x_i\\mid z_i=j)}$$"
+            },
+            {
+              "t": "p",
+              "text": "Say $\\pi=(0.4,0.6)$ and the two densities at a point are $0.3$ and $0.1$. The scores are $0.12$ and $0.06$, so the responsibilities are $2/3$ and $1/3$."
+            },
+            {
+              "t": "table",
+              "head": [
+                "Fact",
+                "Use it for"
+              ],
+              "rows": [
+                [
+                  "$\\sum_k\\lambda_k^i=1$",
+                  "the missing responsibility"
+                ],
+                [
+                  "$\\dfrac{f_k(x)}{p(x)}=\\dfrac{\\lambda_k}{\\pi_k}$",
+                  "ratios when densities are unknown"
+                ],
+                [
+                  "equal $\\sigma$, density $\\propto e^{-(x-\\mu)^2/2\\sigma^2}$",
+                  "constants cancel"
+                ]
+              ]
+            },
+            {
+              "t": "co",
+              "kind": "warn",
+              "text": "The densities alone are not the responsibilities. Multiply by $\\pi_k$ first.",
+              "title": "Weights matter"
+            }
+          ]
+        },
+        {
+          "id": "mstep",
+          "title": "EM: the M-step and the loop",
+          "plain": "Re-estimate each component from its share of the points.",
+          "concepts": [
+            "em-updates-gmm-parameters"
+          ],
+          "core": [
+            {
+              "t": "p",
+              "text": "**EM** repeats two steps. The E-step estimates the hidden labels as responsibilities. The M-step keeps those fixed and picks the parameters that maximise the (expected) log-likelihood."
+            },
+            {
+              "t": "p",
+              "text": "With $N_k=\\sum_i\\lambda_k^i$: $$\\pi_k=\\frac{N_k}{n},\\quad\\mu_k=\\frac{1}{N_k}\\sum_i\\lambda_k^i x_i,\\quad\\sigma_k^2=\\frac{1}{N_k}\\sum_i\\lambda_k^i(x_i-\\mu_k)^2$$"
+            },
+            {
+              "t": "p",
+              "text": "Points $2,4,8$ with responsibilities $1,0.5,0.5$ for component 1: $N_1=2$, so $\\pi_1=2/3$ and $\\mu_1=(2+2+4)/2=4$."
+            },
+            {
+              "t": "table",
+              "head": [
+                "Parameter of a 1-D GMM with K components",
+                "Free numbers"
+              ],
+              "rows": [
+                [
+                  "weights (they sum to 1)",
+                  "$K-1$"
+                ],
+                [
+                  "means",
+                  "$K$"
+                ],
+                [
+                  "separate variances",
+                  "$K$"
+                ],
+                [
+                  "one shared variance",
+                  "$1$"
+                ]
+              ]
+            },
+            {
+              "t": "co",
+              "kind": "warn",
+              "text": "$\\pi_k$ divides by the number of points $n$. The mean and variance divide by $N_k$.",
+              "title": "Two different divisors"
+            }
+          ]
+        },
+        {
+          "id": "convex",
+          "title": "Convexity and gradient descent",
+          "plain": "On a convex function every local minimum is global.",
+          "concepts": [
+            "convexity-gradient-descent"
+          ],
+          "core": [
+            {
+              "t": "p",
+              "text": "A function is **convex** if the chord between two points of its graph never goes below the graph: $$f(\\lambda a+(1-\\lambda)b)\\le\\lambda f(a)+(1-\\lambda)f(b),\\quad\\lambda\\in[0,1]$$"
+            },
+            {
+              "t": "p",
+              "text": "**Jensen's inequality** is the same statement for many points: it holds when the weights are all non-negative **and** add to $1$."
+            },
+            {
+              "t": "p",
+              "text": "Squared-error linear regression is convex, so it has no local minimum that is not global. Gradient descent with a suitable step size heads to that minimum."
+            },
+            {
+              "t": "table",
+              "head": [
+                "Method",
+                "What to expect"
+              ],
+              "rows": [
+                [
+                  "gradient descent",
+                  "smooth steps; converges with a small enough step size"
+                ],
+                [
+                  "stochastic gradient descent",
+                  "cheap but noisy steps; no guarantee with a fixed step size"
+                ]
+              ]
+            },
+            {
+              "t": "co",
+              "kind": "warn",
+              "text": "Weights such as $3,-1,-1$ add to $1$ but are not allowed, because two are negative.",
+              "title": "Check both conditions"
+            }
+          ]
+        }
+      ],
+      "remember": {
+        "formulas": [
+          {
+            "tex": "$\\ell(\\theta)=\\sum_i\\ln f(x_i;\\theta)$",
+            "means": "Log-likelihood of independent points"
+          },
+          {
+            "tex": "$\\ell(\\theta)=\\sum_i\\ln\\sum_k\\pi_k f_k(x_i)$",
+            "means": "Mixture: the sum stays inside the log"
+          },
+          {
+            "tex": "$\\hat p=n_1/n$",
+            "means": "Bernoulli MLE"
+          },
+          {
+            "tex": "$\\hat\\lambda_{Exp}=1/\\bar x,\\ \\ \\hat\\lambda_{Poi}=\\bar x$",
+            "means": "Exponential and Poisson MLE"
+          },
+          {
+            "tex": "$\\text{Beta}(\\alpha+n_1,\\ \\beta+n_0)$",
+            "means": "Posterior after ones and zeros"
+          },
+          {
+            "tex": "$\\frac{a}{a+b},\\ \\ \\frac{a-1}{a+b-2}$",
+            "means": "Beta mean, and mode when a, b > 1"
+          },
+          {
+            "tex": "$\\lambda_k^i=\\frac{\\pi_k f_k(x_i)}{\\sum_j\\pi_j f_j(x_i)}$",
+            "means": "E-step: responsibility"
+          },
+          {
+            "tex": "$\\pi_k=N_k/n,\\ \\ N_k=\\sum_i\\lambda_k^i$",
+            "means": "M-step: mixing weight"
+          },
+          {
+            "tex": "$\\mu_k=\\frac{1}{N_k}\\sum_i\\lambda_k^i x_i$",
+            "means": "M-step: weighted mean"
+          },
+          {
+            "tex": "$\\sigma_k^2=\\frac{1}{N_k}\\sum_i\\lambda_k^i(x_i-\\mu_k)^2$",
+            "means": "M-step: weighted variance"
+          },
+          {
+            "tex": "$f\\big(\\sum_i w_ia_i\\big)\\le\\sum_i w_if(a_i)$",
+            "means": "Jensen: convex f, weights ≥ 0 adding to 1"
+          }
+        ]
+      }
+    }
+  ]
+}

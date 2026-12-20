@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Fundamentals notes · MAD 1 (IITM BS)</title>
+<meta name="description" content="IIT Madras BS Modern Application Development I Quiz 2 notes on Python Fundamentals: 5 lessons with worked examples and traps. Decorators and logging, the…">
+<link rel="canonical" href="https://nerdhub.tech/mad1/study/python-fund-notes/">
+<meta property="og:type" content="article"><meta property="og:title" content="Python Fundamentals notes · MAD 1 (IITM BS)"><meta property="og:description" content="IIT Madras BS Modern Application Development I Quiz 2 notes on Python Fundamentals: 5 lessons with worked examples and traps. Decorators and logging, the…"><meta property="og:url" content="https://nerdhub.tech/mad1/study/python-fund-notes/">
+<meta property="og:image" content="https://nerdhub.tech/assets/og/nerdhub.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../study.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"Python Fundamentals","description":"IIT Madras BS Modern Application Development I Quiz 2 notes on Python Fundamentals: 5 lessons with worked examples and traps. Decorators and logging, the…","url":"https://nerdhub.tech/mad1/study/python-fund-notes/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson notes","about":"Modern Application Development I","educationalLevel":"Undergraduate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"nerdhub","item":"https://nerdhub.tech/"},{"@type":"ListItem","position":2,"name":"MAD 1 guide","item":"https://nerdhub.tech/mad1/study/"},{"@type":"ListItem","position":3,"name":"Python Fundamentals notes","item":"https://nerdhub.tech/mad1/study/python-fund-notes/"}]}]}</script>
+</head>
+<body>
+<header><nav aria-label="Breadcrumb"><a href="/">nerdhub</a> / <a href="/mad1/study/">MAD 1 guide</a> / Python Fundamentals notes</nav><h1>Python Fundamentals</h1></header>
+<main>
+<p>Decorators and logging, the language features behind @app.route.</p>
+<p class="meta">5 lessons · 11 past questions · 37.5 marks in the papers collected here</p>
+<p><a class="btn" href="../../#topic/python-fund">Open the interactive lessons →</a></p>
+<p class="meta">Diagrams, animations, quizzes and checked solutions are on the interactive pages.</p>
+<h2>Contents</h2><ol><li><a href="#l1">Functions are values</a></li><li><a href="#l2">What @decorator does</a></li><li><a href="#l3">Wrapper patterns: before, after, change, repeat</a></li><li><a href="#l4">Stacked decorators</a></li><li><a href="#l5">Logging levels, format and sys.argv</a></li></ol>
+<section id="l1"><h2>1. Functions are values</h2><p><em>A function name is a label on an object; you can hand that object to other functions.</em></p><p>passing functions around, returning them, and closures</p><p><strong>The question this lesson answers.</strong> What is the difference between <code>greet</code> and <code>greet()</code>? Everything about decorators, and much of Flask, rests on this one difference.</p>
+<p>In Python, <code>def greet(): ...</code> creates a <strong>function object</strong> and puts the label <code>greet</code> on it. Writing <code>greet</code> without brackets refers to the object; writing <code>greet()</code> <em>calls</em> it. Because a function is an object, you can store it in another name, pass it to another function, or return it from a function.</p>
+<div class="co analogy"><b>Picture it</b><p>A function is like a recipe card. <code>greet</code> is the card; <code>greet()</code> is cooking from it. You can hand the card to someone else (pass it), or someone can give you a new card (return it). The analogy breaks in one place: a card returned from inside another function can remember values from where it was written (a closure).</p></div>
+<h4>Three things that look alike</h4><div class="tw"><table><tr><th>You write</th><th>What happens</th><th>What you get</th></tr><tr><td><code>greet</code></td><td>nothing runs</td><td>the function itself</td></tr><tr><td><code>greet()</code></td><td>the body runs now</td><td>whatever it returns</td></tr><tr><td><code>return greet</code></td><td>nothing runs</td><td>the function is handed to the caller</td></tr></table></div>
+<p><strong>Step 1: pass a function to another function.</strong> The receiver decides when to call it, and how many times.</p>
+<h4>values.py</h4><pre><code>def twice(f, x):
+    return f(f(x))
+
+def add3(n):
+    return n + 3
+
+print(twice(add3, 10))</code></pre>
+<div class="ex"><h4>Worked example: Passing a function</h4><p><b>Problem.</b></p><p>Using <code>twice</code> and <code>add3</code> above, what does <code>print(twice(add3, 0))</code> show?</p><p><b>Idea.</b></p><p><code>twice</code> applies <code>f</code> two times.</p><ol><li><code>twice(add3, 0)</code> returns <code>add3(add3(0))</code>.</li><li>Inner: <code>add3(0) = 3</code>.</li><li>Outer: <code>add3(3) = 6</code>, which is printed.</li></ol><p><b>Answer.</b></p><p><code>6</code></p><p><b>Common mistake.</b></p><p>Answering 3 (applying it once).</p></div>
+<p><strong>Step 2: build a function inside a function.</strong> Press Next and watch what each new function remembers.</p>
+
+<div class="co def"><b>Closure</b><p>A <strong>closure</strong> is an inner function that remembers variables of the function it was made in, even after that outer function has returned. Every decorator's wrapper is a closure: it remembers <code>func</code>, the function it wraps.</p></div>
+<h4>A function that returns a function</h4><pre><code>def make_adder(k):
+    def add(n):
+        return n + k
+    return add
+
+add5 = make_adder(5)
+print(add5(10))</code></pre>
+<div class="co notice"><b>Why this matters next</b><p>A decorator's wrapper is exactly such an inner function. The thing it remembers is the original function.</p></div>
+<div class="ex"><h4>Worked example: Brackets or no brackets</h4><p><b>Problem.</b></p><p>What do <code>print(make_adder(2)(3))</code> and <code>print(make_adder(2))</code> show?</p><p><b>Idea.</b></p><p><code>make_adder(2)</code> returns a function; adding <code>(3)</code> calls it.</p><ol><li><code>make_adder(2)</code> returns the inner <code>add</code> with <code>k = 2</code>.</li><li><code>make_adder(2)(3)</code> calls it: <code>3 + 2 = 5</code>.</li><li><code>print(make_adder(2))</code> prints the function object itself, shown as <code>&lt;function make_adder.&lt;locals&gt;.add at 0x...&gt;</code> (the address varies).</li></ol><p><b>Answer.</b></p><p><code>5</code>, then a <code>&lt;function ...add ...&gt;</code> description</p><p><b>Common mistake.</b></p><p>Expecting a number from <code>make_adder(2)</code> alone.</p></div>
+<div class="co notice"><b>Notice</b><p><code>return add</code> hands back the function; <code>return add()</code> would call it and hand back its result. Decorators always use the first form: <code>return wrapper</code>.</p></div>
+<p><strong>When does decorator code run?</strong> Two moments matter. The decorator's own body runs <strong>once, when the <code>def</code> runs</strong> (at import). The wrapper's body runs <strong>every time the function is called</strong>. Exam questions that print inside both places test exactly this difference.</p>
+<pre><code>def announce(f):
+    print(&quot;decorating&quot;, f.__name__)
+    return f
+
+@announce
+def a():
+    print(&quot;a runs&quot;)
+
+print(&quot;defined&quot;)
+a()</code></pre>
+<p><strong>Closures: functions that remember.</strong> A function defined inside another function can use the outer function's variables, even after the outer one has returned. This is what lets a decorator's wrapper still call <code>f</code> later: the wrapper remembers it. Each call of the outer function makes a fresh inner function with its own memory.</p>
+<pre><code>def make_adder(n):
+    def add(x):
+        return x + n
+    return add
+
+add5 = make_adder(5)
+add9 = make_adder(9)
+print(add5(1), add9(1))   # 6 10</code></pre>
+<div class="co warn"><b>Trap</b><p>A closure remembers the <strong>variable</strong>, not its value at that moment. <code>[lambda: i for i in range(3)]</code> makes three functions that all read the same i, which ends at 2, so calling them gives [2, 2, 2]. </p></div>
+<div class="ex"><h4>Worked example: Functions kept in a list</h4><p><b>Problem.</b></p><p>What is printed?</p><p><b>Idea.</b></p><p>Work from the innermost call outwards.</p><ol><li><code>ops[0]</code> is <code>abs</code>, so <code>ops[0](-3)</code> is 3.</li><li><code>ops[1]</code> is <code>str</code>, so the result becomes the text &quot;3&quot;.</li><li>Adding &quot;!&quot; joins two strings.</li></ol><p><b>Answer.</b></p><p><code>3!</code></p><p><b>Common mistake.</b></p><p>Thinking the list holds results. It holds the functions themselves.</p></div>
+<p><strong>Classes in one example.</strong> A <strong>class</strong> is a mould for objects. <code>__init__</code> runs automatically when an object is created, and <code>self</code> is that new object. <code>__str__</code> runs when the object is printed or passed to <code>str()</code>, and it must <strong>return a string</strong>.</p>
+<h4>A class with __init__ and __str__</h4><pre><code>class Book:
+    def __init__(self, title, pages):
+        self.title = title
+        self.pages = pages
+
+    def __str__(self):
+        return f&quot;{self.title} ({self.pages} pages)&quot;
+
+b = Book(&quot;Flask&quot;, 90)
+print(b)         # Flask (90 pages)
+print(b.pages)   # 90</code></pre>
+<div class="tw"><table><tr><th>You write</th><th>Python calls</th><th>Without <code>__str__</code></th></tr><tr><td><code>Book(&quot;Flask&quot;, 90)</code></td><td><code>__init__</code></td><td>no difference</td></tr><tr><td><code>print(b)</code> or <code>str(b)</code></td><td><code>__str__</code></td><td>a default text showing the class name and a memory address</td></tr></table></div>
+<div class="co tip"><b>Tips and tricks</b><ul>
+<li>Look for brackets: <code>f</code> hands over the function, <code>f()</code> runs it.</li>
+<li>A function without <code>return</code> gives <code>None</code>.</li>
+<li>Keep a list of what each name points to as you read the code.</li>
+</ul></div>
+<div class="co remember"><b>Memory line</b><p><strong>No brackets: the thing. Brackets: run it.</strong></p></div>
+<h4>Method for any exam question</h4><div class="tw"><table><tr><th>Step</th><th>Do this</th></tr><tr><td>1</td><td>Mark every name that has brackets: only those run.</td></tr><tr><td>2</td><td>For a returned inner function, note which outer values it remembers.</td></tr><tr><td>3</td><td>Evaluate calls from the inside out.</td></tr><tr><td>4</td><td>Write a line of output only for a <code>print</code> that runs.</td></tr></table></div>
+</section>
+<section id="l2"><h2>2. What @decorator does</h2><p><em><code>@d</code> swaps your function for whatever <code>d</code> hands back.</em></p><p>the meaning of the <code>@</code> line and which code runs on a call</p><p><strong>The question this lesson answers.</strong> You call <code>greet</code>, yet different code runs. Why? Because the <code>@</code> line replaced what the name points to.</p>
+<div class="co analogy"><b>A receptionist takes over the phone</b><p>Callers still dial the same number, but a receptionist now answers and decides whether to put them through. The number is the name, the receptionist is the wrapper, and the person behind is the original. Where the picture stops: the swap happens once, when the code is first read.</p></div>
+<div class="co def"><b>The @ line</b><p><code>@d</code> written above <code>def f</code> means: define <code>f</code>, then immediately run <code>f = d(f)</code>. This happens <strong>once</strong>, when Python reads the definition. After that, the name <code>f</code> refers to whatever <code>d</code> returned.</p></div>
+<h4>One line, written two ways</h4><div class="tw"><table><tr><th>With <code>@</code></th><th>Without <code>@</code></th></tr><tr><td><code>@shout</code> above <code>def greet</code></td><td><code>def greet ...</code> followed by <code>greet = shout(greet)</code></td></tr></table></div>
+<h4>the usual shape</h4><pre><code>def shout(func):
+    def wrapper(name):
+        return func(name).upper()
+    return wrapper
+
+@shout
+def greet(name):
+    return &quot;hi &quot; + name
+
+print(greet(&quot;ram&quot;))</code></pre>
+
+<p><strong>Step by step: which line prints first?</strong> The numbers inside the strings show the order. Predict each one before pressing Next.</p>
+
+<div class="co warn"><b>Dead original</b><p>If the wrapper never calls <code>func</code>, the original body <strong>never runs</strong>: none of its prints happen and its return value is never used. Many PYQs hide the real computation in the wrapper and put a distracting body in the original.</p></div>
+
+<div class="ex"><h4>Worked example: A wrapper that ignores the original</h4><p><b>Problem.</b></p><p>With <code>modify</code> and <code>triple</code> above, what is printed?</p><p><b>Idea.</b></p><p>Rebind <code>triple = modify(triple)</code>, then trace only the wrapper.</p><ol><li><code>@modify</code> makes <code>triple</code> mean <code>wrapper</code>.</li><li><code>triple(2)</code> runs <code>wrapper(2)</code>.</li><li>The wrapper returns <code>2 * 10 = 20</code>; <code>func</code> is never called.</li></ol><p><b>Answer.</b></p><p><code>20</code></p><p><b>Common mistake.</b></p><p>Answering 6, or 60.</p></div>
+<div class="ex"><h4>Worked example: A list built only by the wrapper</h4><p><b>Problem.</b></p><p>Trace the code below.</p><p><b>Idea.</b></p><p>Only the wrapper runs; it builds squares for <code>i</code> from 0 to <code>N - 1</code>.</p><ol><li><code>func</code> now names <code>wrapper</code>; the original (<code>N + 100</code>) never runs.</li><li><code>wrapper(4)</code>: <code>i</code> takes 0, 1, 2, 3.</li><li>Squares: 0, 1, 4, 9.</li></ol><p><b>Answer.</b></p><p><code>[0, 1, 4, 9]</code></p><p><b>Common mistake.</b></p><p>Answering <code>104</code> from the original body.</p></div>
+<div class="ex"><h4>Worked example: The wrapper that forgets to return</h4><p><b>Problem.</b></p><p>What are the two printed lines?</p><p><b>Idea.</b></p><p>A function with no <code>return</code> gives back <code>None</code>.</p><ol><li><code>hello()</code> runs <code>wrapper</code>.</li><li><code>wrapper</code> calls the original, which prints <code>hi</code>.</li><li>The wrapper drops the result and returns nothing.</li><li>So the outer <code>print</code> shows <code>None</code>.</li></ol><p><b>Answer.</b></p><p><code>hi</code> then <code>None</code></p><p><b>Common mistake.</b></p><p>Assuming the original's value passes through by itself.</p></div>
+<p><strong>Decorators that take arguments.</strong> <code>@repeat(3)</code> has brackets, so Python first calls <code>repeat(3)</code>. That call must return the real decorator, which then receives the function. So a decorator with arguments has three layers: the outer function takes the arguments, the middle one takes the function, the inner one is the wrapper.</p>
+<pre><code>def repeat(n):
+    def deco(f):
+        def wrapper():
+            for _ in range(n):
+                f()
+        return wrapper
+    return deco
+
+@repeat(3)
+def hi():
+    print(&quot;hi&quot;)
+
+hi()   # hi hi hi</code></pre>
+<div class="ex"><h4>Worked example: Brackets or not?</h4><p><b>Problem.</b></p><p><code>@repeat</code> (no brackets) is placed above <code>def hi()</code>, with repeat as above.</p><p><b>Idea.</b></p><p>Without brackets, repeat receives the function as n.</p><ol><li>Python runs hi = repeat(hi).</li><li>repeat returns deco, so hi is now deco.</li><li>Calling hi() fails: deco needs an argument.</li></ol><p><b>Answer.</b></p><p>hi becomes the inner deco function; hi() raises TypeError </p><p><b>Common mistake.</b></p><p>Forgetting that @name and @name(...) call different things.</p></div>
+<div class="co tip"><b>Tips and tricks</b><ul>
+<li>Rewrite <code>@d</code> as <code>f = d(f)</code> before tracing.</li>
+<li>Separate prints that run at decoration time from prints that run at call time.</li>
+<li>Check that the wrapper returns the result, otherwise the caller gets <code>None</code>.</li>
+</ul></div>
+<div class="co remember"><b>Memory line</b><p><strong>Decorate once, wrap every time.</strong></p></div>
+<h4>Method for any exam question</h4><div class="tw"><table><tr><th>Step</th><th>Do this</th></tr><tr><td>1</td><td>Rewrite <code>@d</code> as <code>f = d(f)</code>.</td></tr><tr><td>2</td><td>Run the decorator's own body: it happens at definition.</td></tr><tr><td>3</td><td>On each call, run the wrapper.</td></tr><tr><td>4</td><td>Run the original only on a line where the wrapper calls it.</td></tr></table></div>
+</section>
+<section id="l3"><h2>3. Wrapper patterns: before, after, change, repeat</h2><p><em>Read the wrapper line by line; the original runs only where it is called.</em></p><p>the common shapes a wrapper takes and the output each one produces</p><p><strong>The question this lesson answers.</strong> Given a wrapper you have never seen, how do you write its output without guessing? Read it top to bottom and leave it only where it calls the original.</p>
+<div class="co analogy"><b>A sandwich around a call</b><p>Whatever the wrapper does before the call is the bread underneath, the call is the filling, and what it does afterwards is the bread on top. Some wrappers have two fillings, and some have none at all.</p></div>
+<h4>Four wrapper shapes</h4><div class="tw"><table><tr><th>Shape</th><th>Wrapper body</th><th>Effect</th></tr><tr><td>before / after</td><td><code>print(...)</code>; <code>r = func(x)</code>; <code>print(...)</code>; <code>return r</code></td><td>prints around the call; the result is unchanged</td></tr><tr><td>change the result</td><td><code>return func(a, b) ** 2</code></td><td>the caller gets a transformed value</td></tr><tr><td>call twice</td><td><code>r1 = func(); r2 = func(); return r1, r2</code></td><td>the body runs twice; a tuple comes back</td></tr><tr><td>never call</td><td><code>return something_else</code></td><td>the original is dead code</td></tr></table></div>
+<p><strong>Two questions settle every wrapper:</strong> how many times does it call the original, and what does it return?</p>
+<h4>Read the wrapper like this</h4><div class="tw"><table><tr><th>Question</th><th>Where to look</th><th>If you skip it</th></tr><tr><td>How many calls?</td><td>count <code>func(...)</code> lines</td><td>you miss repeated output</td></tr><tr><td>What comes back?</td><td>the wrapper's <code>return</code></td><td>you print a value instead of <code>None</code>, or the reverse</td></tr></table></div>
+<h4>before and after</h4><pre><code>def log(func):
+    def wrapper(x):
+        print(&quot;in&quot;)
+        r = func(x)
+        print(&quot;out&quot;)
+        return r
+    return wrapper
+
+@log
+def inc(x):
+    print(&quot;work&quot;)
+    return x + 1
+
+print(inc(1))</code></pre>
+
+<p><strong>Watch a double call.</strong> Notice that the original's <code>print</code> appears once for each call, and nothing is returned to the screen until the end.</p>
+
+
+<div class="ex"><h4>Worked example: Change the result</h4><p><b>Problem.</b></p><p>The wrapper returns <code>func(p, q) + 5</code>; the original <code>bar(a, b)</code> returns <code>a * b</code>. What does <code>print(bar(4, 5))</code> show?</p><p><b>Idea.</b></p><p>Original first, then the wrapper's change.</p><ol><li><code>bar(4, 5)</code> runs <code>wrapper(4, 5)</code>.</li><li><code>func(4, 5)</code> is the original: <code>4 * 5 = 20</code>.</li><li>The wrapper adds 5: <code>25</code>.</li></ol><p><b>Answer.</b></p><p><code>25</code></p><p><b>Common mistake.</b></p><p>Answering 20 or 45.</p></div>
+<div class="ex"><h4>Worked example: Calling twice</h4><p><b>Problem.</b></p><p>What does the code below print?</p><p><b>Idea.</b></p><p>The wrapper prints once, calls the original twice, and returns a tuple.</p><ol><li><code>ping()</code> runs <code>wrapper()</code>: it prints <code>start</code>.</li><li><code>func()</code> returns <code>pong</code> twice; nothing else prints (the original only returns).</li><li>The wrapper returns the tuple <code>('pong', 'pong')</code>, which the outer <code>print</code> shows.</li></ol><p><b>Answer.</b></p><p><code>start</code> then <code>('pong', 'pong')</code></p><p><b>Common mistake.</b></p><p>Printing <code>pong</code> on separate lines: the original returns, it does not print.</p></div>
+<div class="co tip"><b>Exam tip</b><p>Write the output column by column: a line appears only for each <code>print</code> that actually runs. A <code>return</code> adds no line until something prints it.</p></div>
+<div class="ex"><h4>Worked example: Prints a value, returns nothing</h4><p><b>Problem.</b></p><p>What are the two printed lines?</p><p><b>Idea.</b></p><p>Printing a value is different from returning it.</p><ol><li>The wrapper stores <code>f(4)</code>, which is 5.</li><li>It prints <code>got 5</code>.</li><li>It has no <code>return</code>.</li><li>The outer <code>print</code> therefore shows <code>None</code>.</li></ol><p><b>Answer.</b></p><p><code>got 5</code> then <code>None</code></p><p><b>Common mistake.</b></p><p>Writing 5 as the second line.</p></div>
+<p><strong>Keeping the function's name: functools.wraps.</strong> A plain wrapper replaces the function, so <code>greet.__name__</code> becomes &quot;wrapper&quot;. This matters in Flask: Flask names each view by its function name, so two views decorated by the same plain wrapper both become &quot;wrapper&quot; and the app refuses to start. Putting <code>@functools.wraps(f)</code> on the wrapper copies the original name across.</p>
+<h4>A wrapper with and without wraps</h4><div class="tw"><table><tr><th></th><th>Plain wrapper</th><th>With @functools.wraps(f)</th></tr><tr><td><code>f.__name__</code></td><td>&quot;wrapper&quot;</td><td>the original name </td></tr><tr><td>Two Flask views wrapped</td><td>AssertionError: endpoint &quot;wrapper&quot; overwritten</td><td>both views work </td></tr></table></div>
+<pre><code>def count(f):
+    def wrapper(*a):
+        wrapper.calls += 1
+        return f(*a)
+    wrapper.calls = 0
+    return wrapper
+
+@count
+def sq(x):
+    return x * x
+
+sq(2); sq(3)
+print(sq.calls, sq(4))   # 2 16</code></pre>
+<p><strong>Why wrappers take <code>*args</code> and <code>**kwargs</code>.</strong> A decorator does not know what arguments the function it wraps will need. <code>*args</code> collects every positional argument into a tuple and <code>**kwargs</code> collects every keyword argument into a dict; calling <code>f(*args, **kwargs)</code> passes them all on unchanged. That is why one wrapper fits any function.</p>
+<h4>What arrives in the wrapper</h4><div class="tw"><table><tr><th>Call</th><th>args</th><th>kwargs</th></tr><tr><td><code>show(1, 2, a=3)</code></td><td>(1, 2)</td><td>{'a': 3}</td></tr><tr><td><code>show()</code></td><td>()</td><td>{}</td></tr><tr><td><code>show(*[4, 5], **{'b': 6})</code></td><td>(4, 5)</td><td>{'b': 6} </td></tr></table></div>
+<div class="ex"><h4>Worked example: A wrapper that drops arguments</h4><p><b>Problem.</b></p><p><code>def wrapper(): return f()</code> wraps <code>def add(a, b): return a + b</code>. Then <code>add(2, 3)</code> is called.</p><p><b>Idea.</b></p><p>The wrapper accepts no arguments.</p><ol><li>add now names the wrapper.</li><li>wrapper() takes 0 arguments but 2 were given: TypeError.</li></ol><p><b>Answer.</b></p><p>TypeError </p><p><b>Common mistake.</b></p><p>Expecting 5: the wrapper must accept and pass on <em>args, </em>*kwargs.</p></div>
+<div class="co remember"><b>Memory line</b><p><strong>Count the calls, then find the return.</strong></p></div>
+<h4>Method for any exam question</h4><div class="tw"><table><tr><th>Step</th><th>Do this</th></tr><tr><td>1</td><td>Start at the first line of the wrapper.</td></tr><tr><td>2</td><td>At each <code>func(...)</code>, run the original completely, then come back.</td></tr><tr><td>3</td><td>Keep returned values in your head; they print nothing.</td></tr><tr><td>4</td><td>Apply the wrapper's <code>return</code> last.</td></tr></table></div>
+</section>
+<section id="l4"><h2>4. Stacked decorators</h2><p><em>The decorator nearest the function wraps it first; on a call, the outer one starts first.</em></p><p>two or more <code>@</code> lines above one function</p><p><strong>The question this lesson answers.</strong> A function has two <code>@</code> lines above it. Which one acts first? Most people answer &quot;the top one&quot;, and that is only half true. By the end you will be able to predict every printed line.</p>
+<div class="co remember"><b>One fact you need from the last lesson</b><p><code>@d</code> above <code>def f</code> means <code>f = d(f)</code>. The decorator receives the function and returns a <strong>replacement</strong>, usually a wrapper that calls the original.</p></div>
+<div class="co analogy"><b>Wrapping a gift in two papers</b><p>You wrap the gift in blue paper, then put red paper around that. Blue went on <strong>first</strong> because it is nearest the gift. Whoever opens it meets red <strong>first</strong>. Where the picture stops: opening happens once, but a wrapper runs again on every call, both on the way in and on the way out.</p></div>
+<p><strong>Step 1: turn the stack into one line.</strong> Read the <code>@</code> lines from the bottom upwards, each one wrapping what you already have.</p>
+<h4>Building the line, one decorator at a time</h4><div class="tw"><table><tr><th>After applying</th><th>You have</th></tr><tr><td>nothing yet</td><td><code>core</code></td></tr><tr><td>the lower line, <code>@b</code></td><td><code>b(core)</code></td></tr><tr><td>the upper line, <code>@a</code></td><td><code>a(b(core))</code></td></tr></table></div>
+<pre><code>def a(f):
+    def w():
+        return &quot;a(&quot; + f() + &quot;)&quot;
+    return w
+
+def b(f):
+    def w():
+        return &quot;b(&quot; + f() + &quot;)&quot;
+    return w
+
+@a
+@b
+def core():
+    return &quot;x&quot;
+
+print(core())</code></pre>
+
+<p><strong>How to read the picture.</strong> To call the function you must enter from outside, so <code>a</code> starts first. The original sits in the centre. A returned value travels outwards, so <code>b</code> touches it before <code>a</code> does.</p>
+<p><strong>Step 2: separate two moments.</strong> Almost every mistake here comes from mixing them up.</p>
+<h4>Two different moments</h4><div class="tw"><table><tr><th></th><th>Definition time</th><th>Call time</th></tr><tr><td>When</td><td>once, as Python reads the <code>def</code></td><td>every time the function is called</td></tr><tr><td>What runs</td><td>the decorator functions themselves</td><td>the wrapper functions</td></tr><tr><td>Order</td><td>bottom to top</td><td>top wrapper starts first</td></tr></table></div>
+<p><strong>Step 3: watch one call, line by line.</strong> Press Next. Before each step, say what will be printed.</p>
+
+<div class="co notice"><b>Why the order flips on the way out</b><p><code>wa</code> cannot finish until <code>wb</code> returns, and <code>wb</code> cannot finish until the original returns. Whoever started <strong>last</strong> finishes <strong>first</strong>. So the &quot;before&quot; lines read a, b and the &quot;after&quot; lines read b, a.</p></div>
+<div class="ex"><h4>Worked example: Two string decorators</h4><p><b>Problem.</b></p><p>With <code>a</code>, <code>b</code> and <code>core</code> above, swap the two <code>@</code> lines (<code>@b</code> above <code>@a</code>). What is printed?</p><p><b>Idea.</b></p><p>Now <code>core = b(a(core))</code>.</p><ol><li><code>a</code> is nearest the function, so it wraps first: <code>a(x)</code>.</li><li><code>b</code> wraps that result: <code>b(a(x))</code>.</li></ol><p><b>Answer.</b></p><p><code>b(a(x))</code></p><p><b>Common mistake.</b></p><p>Keeping the old order.</p></div>
+<div class="ex"><h4>Worked example: Order changes the number</h4><p><b>Problem.</b></p><p><code>double</code> multiplies the result by 2 and <code>add1</code> adds 1. <code>f</code> returns 3. What does <code>f()</code> give with <code>@double</code> above <code>@add1</code>, and with the order swapped?</p><p><b>Idea.</b></p><p>The lower decorator changes the result first.</p><ol><li>First order: <code>f = double(add1(f))</code>.</li><li>The result is $(3+1)\times2=8$.</li><li>Swapped: <code>f = add1(double(f))</code>.</li><li>The result is $3\times2+1=7$.</li></ol><p><b>Answer.</b></p><p>8, then 7.</p><p><b>Common mistake.</b></p><p>Reading the stack from the top as the first change to the result.</p></div>
+<p><strong><code>lambda</code>, <code>map</code> and <code>[::-1]</code>: three short forms wrappers use.</strong> <code>lambda x: x / 2</code> is a function with no name: it takes <code>x</code> and returns <code>x / 2</code>. <code>map(f, items)</code> calls <code>f</code> on every item, in order. <code>map</code> does not give a list by itself, so wrap it in <code>list(...)</code>. The slice <code>items[::-1]</code> is a reversed copy.</p>
+<h4>One value at a time</h4><pre><code>nums = [1, 4, 9]
+halves = list(map(lambda x: x / 2, nums))
+print(halves)        # [0.5, 2.0, 4.5]
+print(halves[::-1])  # [4.5, 2.0, 0.5]
+print(nums)          # [1, 4, 9]</code></pre>
+<div class="co warn"><b><code>/</code> always gives a float</b><p><code>8 / 2</code> is <code>4.0</code>, not <code>4</code>. So a list that went through <code>x / 2</code> prints with decimal points. </p></div>
+<div class="ex"><h4>Worked example: Reverse after halving</h4><p><b>Problem.</b></p><p>Trace the code below.</p><p><b>Idea.</b></p><p><code>squares = rev(half(squares))</code>: square, then halve, then reverse.</p><ol><li>Original: <code>[4, 16, 36]</code>.</li><li><code>half</code> (inner) divides each by 2: <code>[2.0, 8.0, 18.0]</code> (division always gives floats).</li><li><code>rev</code> (outer) reverses: <code>[18.0, 8.0, 2.0]</code>.</li></ol><p><b>Answer.</b></p><p><code>[18.0, 8.0, 2.0]</code></p><p><b>Common mistake.</b></p><p>Reversing before halving, or writing <code>2</code> instead of <code>2.0</code>.</p></div>
+<p><strong>Changing the value or changing the input?</strong> Check where the wrapper does its work. If it changes the <strong>result</strong> (<code>f(n) + 1</code>), the <strong>inner</strong> decorator acts first. If it changes the <strong>argument</strong> before calling (<code>f(name.upper())</code>), the <strong>outer</strong> decorator acts first, because the argument travels inwards.</p>
+<h4>The direction of travel</h4><div class="tw"><table><tr><th>The wrapper edits</th><th>Travels</th><th>Acts first</th></tr><tr><td>the argument, before calling <code>f</code></td><td>inwards</td><td>outer (top) decorator</td></tr><tr><td>the result, after calling <code>f</code></td><td>outwards</td><td>inner (bottom) decorator</td></tr></table></div>
+<div class="ex"><h4>Worked example: Editing the input</h4><p><b>Problem.</b></p><p><code>@hi</code> is above <code>@upper</code>. What is printed, and what changes if the two lines are swapped?</p><p><b>Idea.</b></p><p>The argument passes through the outer wrapper first.</p><ol><li>The call enters <code>hi</code> first, which adds <code> ji</code>: <code>ram ji</code>.</li><li>Then <code>upper</code> receives it: <code>RAM JI</code>.</li><li>The original returns <code>Hello RAM JI</code>.</li><li>Swapped: <code>upper</code> acts first, giving <code>RAM</code>, then <code>hi</code> adds <code> ji</code> in small letters.</li></ol><p><b>Answer.</b></p><p><code>Hello RAM JI</code>, and after swapping <code>Hello RAM ji</code>.</p><p><b>Common mistake.</b></p><p>Using the result rule, inner first, on a wrapper that edits the argument.</p></div>
+<p><strong>Stacking with Flask.</strong> <code>@app.route</code> must be the <strong>top</strong> decorator. Decorators apply from the bottom up, so the route then registers the already-wrapped function, and the wrapper (a login check, say) runs on every request. If <code>@app.route</code> were below the wrapper, Flask would register the bare function and the check would never run.</p>
+<h4>Order of application and of running</h4><div class="tw"><table><tr><th>Written</th><th>Applied (at def)</th><th>Runs (on a call)</th></tr><tr><td><code>@a</code> then <code>@b</code> above <code>def f</code></td><td>f = a(b(f))</td><td>a's wrapper first, then b's, then f</td></tr><tr><td><code>@app.route(&quot;/x&quot;)</code> then <code>@login_required</code></td><td>route registers login_required(f)</td><td>the login check runs on each request </td></tr></table></div>
+<div class="co tip"><b>Tips and tricks</b><ul>
+<li>Build from the bottom decorator upward; run from the top wrapper inward.</li>
+<li>Write the expression <code>a(b(f))</code> and evaluate it from the inside.</li>
+<li>Use brackets in the arithmetic to show which wrapper changes the value first.</li>
+</ul></div>
+<div class="co def"><b>Stacking rule</b><p>With <code>@a</code> above <code>@b</code> above <code>def f</code>, Python builds <code>f = a(b(f))</code>. The decorator <strong>nearest</strong> the <code>def</code> is applied first and ends up <strong>inside</strong>. The top one is applied last and ends up <strong>outside</strong>.</p></div>
+<div class="co remember"><b>Memory line</b><p><strong>Wrap from the bottom. Enter from the top. Leave from the bottom.</strong></p></div>
+<h4>Method for any exam question</h4><div class="tw"><table><tr><th>Step</th><th>Do this</th></tr><tr><td>1</td><td>Write the one-line form, such as <code>a(b(f))</code>.</td></tr><tr><td>2</td><td>Mark what each wrapper does <strong>before</strong> calling <code>f</code> and <strong>after</strong> it.</td></tr><tr><td>3</td><td>Walk inwards, doing the before parts from the outside.</td></tr><tr><td>4</td><td>Run the original once.</td></tr><tr><td>5</td><td>Walk outwards, doing the after parts from the inside.</td></tr></table></div>
+</section>
+<section id="l5"><h2>5. Logging levels, format and sys.argv</h2><p><em>A message prints only if its level is at least the threshold; arguments arrive as strings.</em></p><p>which <code>logging</code> calls print, in what format, and how <code>sys.argv</code> feeds them</p><p><strong>The question this lesson answers.</strong> Five logging calls run, but only some lines appear. Which, and in what shape? Two settings decide: the <strong>level</strong> and the <strong>format</strong>.</p>
+<div class="co analogy"><b>A volume knob for messages</b><p>Each message has a loudness number. The threshold is the knob: anything quieter than the setting is not heard. Where the picture stops: a message exactly at the setting is heard.</p></div>
+<h4>The five levels</h4><div class="tw"><table><tr><th>Level</th><th>Number</th><th>Function</th></tr><tr><td>DEBUG</td><td>10</td><td><code>logging.debug</code></td></tr><tr><td>INFO</td><td>20</td><td><code>logging.info</code></td></tr><tr><td>WARNING</td><td>30</td><td><code>logging.warning</code></td></tr><tr><td>ERROR</td><td>40</td><td><code>logging.error</code></td></tr><tr><td>CRITICAL</td><td>50</td><td><code>logging.critical</code></td></tr></table></div>
+<p><strong>Step 1: compare two numbers.</strong> A message prints when its number is <strong>greater than or equal to</strong> the threshold's number.</p>
+<div class="co def"><b>Threshold</b><p><code>logging.basicConfig(level=X)</code> sets the <strong>threshold</strong>: a message prints only if its level number is at least X's. Without <code>level=</code>, the threshold is WARNING. Messages go to the terminal (standard error).</p></div>
+<h4>log.py</h4><pre><code>import logging
+import sys
+
+logging.basicConfig(level=logging.INFO,
+                    format=&quot;%(levelname)s - %(message)s&quot;)
+a = int(sys.argv[1])
+logging.debug(&quot;start&quot;)
+logging.info(f&quot;got {a}&quot;)
+logging.warning(&quot;done&quot;)</code></pre>
+
+<h4>Format strings</h4><div class="tw"><table><tr><th>format</th><th>example line</th></tr><tr><td>(default, no format)</td><td><code>WARNING:root:done</code></td></tr><tr><td><code>%(levelname)s - %(message)s</code></td><td><code>WARNING - done</code></td></tr><tr><td><code>%(levelname)s:%(message)s</code></td><td><code>WARNING:done</code> (no space)</td></tr></table></div>
+<div class="co def"><b>sys.argv</b><p><code>sys.argv</code> is the list of words on the command line. For <code>python log.py 25 5</code> it is <code>['log.py', '25', '5']</code>: index 0 is the file, and every item is a <strong>string</strong>.</p></div>
+<p><strong>Step 2: command-line words are text.</strong> Nothing converts them for you.</p>
+<h4><code>python add.py 2 3</code></h4><div class="tw"><table><tr><th>Expression</th><th>Result</th><th>Why</th></tr><tr><td><code>a + b</code></td><td>23</td><td>joins two strings</td></tr><tr><td><code>a * 2</code></td><td>22</td><td>repeats a string</td></tr><tr><td><code>int(a) + int(b)</code></td><td>5</td><td>numbers after conversion</td></tr></table></div>
+<div class="ex"><h4>Worked example: Which lines print</h4><p><b>Problem.</b></p><p>With <code>basicConfig(level=logging.WARNING)</code> (default format), the code calls <code>debug(&quot;d&quot;)</code>, <code>info(&quot;i&quot;)</code>, <code>warning(&quot;w&quot;)</code>, <code>error(&quot;e&quot;)</code>. What prints?</p><p><b>Idea.</b></p><p>Keep WARNING and above; default format <code>LEVEL:root:message</code>.</p><ol><li>DEBUG and INFO are below WARNING: dropped.</li><li><code>warning</code> prints <code>WARNING:root:w</code>.</li><li><code>error</code> prints <code>ERROR:root:e</code>.</li></ol><p><b>Answer.</b></p><p><code>WARNING:root:w</code> then <code>ERROR:root:e</code></p><p><b>Common mistake.</b></p><p>Printing every call that is reached.</p></div>
+<div class="ex"><h4>Worked example: A branch that reaches DEBUG</h4><p><b>Problem.</b></p><p>Trace <code>python div.py 9 3</code>.</p><p><b>Idea.</b></p><p>The branch taken reaches <code>debug</code>, which is below the threshold.</p><ol><li><code>a = 9</code>, <code>b = 3</code>.</li><li><code>info(&quot;checking&quot;)</code> prints <code>INFO - checking</code>.</li><li><code>9 % 3 == 0</code>, so the <code>if</code> branch calls <code>debug</code>, which is below INFO: nothing printed.</li><li>The <code>else</code> branch does not run.</li></ol><p><b>Answer.</b></p><p>Only <code>INFO - checking</code></p><p><b>Common mistake.</b></p><p>Adding a DEBUG line because the branch was taken.</p></div>
+<p><strong>Logging defaults you must know.</strong> With no setup, the threshold is WARNING and each line looks like <code>WARNING:root:message</code> (level, logger name, message). <code>logging.basicConfig(...)</code> sets level and format, but <strong>only the first call counts</strong>: a second call is ignored. <code>sys.argv[0]</code> is the script's own name; the arguments follow, as strings.</p>
+<h4>What is printed</h4><div class="tw"><table><tr><th>Code</th><th>Output</th></tr><tr><td><code>logging.debug('d'); logging.info('i'); logging.warning('w')</code></td><td>WARNING:root:w</td></tr><tr><td><code>basicConfig(level=INFO)</code> then <code>basicConfig(level=DEBUG)</code>, then debug and info</td><td>INFO:root:i (the second call is ignored)</td></tr><tr><td><code>basicConfig(format='%(levelname)s - %(message)s')</code>; <code>logging.error('e')</code></td><td>ERROR - e </td></tr><tr><td><code>python main.py 2 3</code>: <code>argv[0]</code>, <code>argv[1] + argv[2]</code>, <code>int(...) + int(...)</code></td><td>main.py 23 5 </td></tr></table></div>
+<div class="ex"><h4>Worked example: Two basicConfig calls</h4><p><b>Problem.</b></p><p><code>logging.basicConfig(level=logging.INFO)</code> then <code>logging.basicConfig(level=logging.DEBUG)</code>, then <code>logging.debug('d')</code> and <code>logging.info('i')</code>.</p><p><b>Idea.</b></p><p>Only the first basicConfig takes effect.</p><ol><li>The threshold stays INFO.</li><li>debug is below INFO: hidden.</li><li>info prints with the default format.</li></ol><p><b>Answer.</b></p><p>INFO:root:i </p><p><b>Common mistake.</b></p><p>Assuming the later call wins and printing the debug line too.</p></div>
+<p><strong>Loggers, handlers and two levels.</strong> Real apps use a named logger, <code>logging.getLogger('shop')</code>, instead of the root logger. A message must pass <strong>two</strong> filters: the logger's level, then each handler's level. A handler decides where messages go (the screen, a file) and how they look (its Formatter).</p>
+<pre><code>log = logging.getLogger(&quot;shop&quot;)
+log.setLevel(logging.DEBUG)
+
+h1 = logging.StreamHandler(sys.stdout)
+h1.setLevel(logging.WARNING)
+h1.setFormatter(logging.Formatter(&quot;OUT %(name)s %(levelname)s %(message)s&quot;))
+log.addHandler(h1)
+
+log.info(&quot;stock checked&quot;)    # passes the logger, stopped by the handler
+log.warning(&quot;low stock&quot;)     # OUT shop WARNING low stock</code></pre>
+<h4>Level numbers</h4><div class="tw"><table><tr><th>Level</th><th>Number</th></tr><tr><td>DEBUG</td><td>10</td></tr><tr><td>INFO</td><td>20</td></tr><tr><td>WARNING</td><td>30</td></tr><tr><td>ERROR</td><td>40</td></tr><tr><td>CRITICAL</td><td>50</td></tr></table></div>
+<div class="ex"><h4>Worked example: print is not logging</h4><p><b>Problem.</b></p><p>With <code>level=logging.ERROR</code>, a program runs <code>logging.warning(&quot;w&quot;)</code> and then <code>print(&quot;p&quot;)</code>. What appears?</p><p><b>Idea.</b></p><p>The threshold affects logging calls only.</p><ol><li>The warning is below ERROR, so it is dropped.</li><li><code>print</code> ignores logging settings.</li></ol><p><b>Answer.</b></p><p>Only <code>p</code>.</p><p><b>Common mistake.</b></p><p>Hiding the print as well.</p></div>
+<div class="co tip"><b>Tips and tricks</b><ul>
+<li>First find the threshold, then cross out every call below it.</li>
+<li>Copy the format string literally, including spaces and colons.</li>
+<li>Arguments from <code>sys.argv</code> are strings, and <code>sys.argv[0]</code> is the script name.</li>
+</ul></div>
+<div class="co remember"><b>Memory line</b><p><strong>Print if the message is at least the threshold. Arguments arrive as text.</strong></p></div>
+<h4>Method for any exam question</h4><div class="tw"><table><tr><th>Step</th><th>Do this</th></tr><tr><td>1</td><td>Find the threshold: the <code>level</code> given, otherwise WARNING.</td></tr><tr><td>2</td><td>Compare each call's level with it.</td></tr><tr><td>3</td><td>Shape each surviving line with the format.</td></tr><tr><td>4</td><td>Check every <code>sys.argv</code> value for <code>int(...)</code> before doing arithmetic.</td></tr></table></div>
+</section>
+<p><a class="btn" href="../../#topic/python-fund">Practise this topic →</a></p>
+<h2>Weeks covering this topic</h2><ul><li><a href="../week-5/">Week 5: Controllers &amp; CRUD</a></li></ul><h2>Other MAD 1 topics</h2><ul><li><a href="../web-arch-notes/">Web Architecture, Protocols &amp; Rendering notes</a></li><li><a href="../sys-perf-notes/">System Performance, Hardware &amp; Encoding notes</a></li><li><a href="../frontend-notes/">Frontend Web Technologies (HTML, CSS, JavaScript &amp; DOM) notes</a></li><li><a href="../flask-core-notes/">Flask Web Framework notes</a></li><li><a href="../templating-notes/">Templating &amp; HTML Generation notes</a></li><li><a href="../rest-api-notes/">REST APIs &amp; Flask-RESTful notes</a></li><li><a href="../db-sql-notes/">Databases, SQL &amp; Flask-SQLAlchemy notes</a></li></ul>
+</main>
+<footer><p>IITM BS · Quiz 2 · unofficial, not affiliated with IIT Madras.</p><p><a href="mailto:krishnbhagat01@gmail.com?subject=nerdhub%20feedback%3A%20nerdhub%2Fmad1%2Fstudy%2Fpython-fund-notes%2F">Report a mistake or ask for something</a> · <a href="/privacy.html">Privacy</a></p></footer>
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/auto-render.min.js"></script>
+<script>addEventListener("DOMContentLoaded",function(){window.renderMathInElement&&renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],ignoredClasses:["dollar"],throwOnError:false})})</script>
+<script defer src="/shared/analytics.js"></script>
+<script defer src="/shared/founding-pass.js"></script>
+</body>
+</html>

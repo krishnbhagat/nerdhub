@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collections Framework notes · Java (IITM BS)</title>
+<meta name="description" content="IIT Madras BS Programming Concepts using Java Quiz 2 notes on Collections Framework: 8 lessons with worked examples and traps. The largest share of a paper.">
+<link rel="canonical" href="https://nerdhub.tech/java/study/collections-notes/">
+<meta property="og:type" content="article"><meta property="og:title" content="Collections Framework notes · Java (IITM BS)"><meta property="og:description" content="IIT Madras BS Programming Concepts using Java Quiz 2 notes on Collections Framework: 8 lessons with worked examples and traps. The largest share of a paper."><meta property="og:url" content="https://nerdhub.tech/java/study/collections-notes/">
+<meta property="og:image" content="https://nerdhub.tech/assets/og/nerdhub.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../study.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"Collections Framework","description":"IIT Madras BS Programming Concepts using Java Quiz 2 notes on Collections Framework: 8 lessons with worked examples and traps. The largest share of a paper.","url":"https://nerdhub.tech/java/study/collections-notes/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson notes","about":"Programming Concepts using Java","educationalLevel":"Undergraduate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"nerdhub","item":"https://nerdhub.tech/"},{"@type":"ListItem","position":2,"name":"Java guide","item":"https://nerdhub.tech/java/study/"},{"@type":"ListItem","position":3,"name":"Collections Framework notes","item":"https://nerdhub.tech/java/study/collections-notes/"}]}]}</script>
+</head>
+<body>
+<header><nav aria-label="Breadcrumb"><a href="/">nerdhub</a> / <a href="/java/study/">Java guide</a> / Collections Framework notes</nav><h1>Collections Framework</h1></header>
+<main>
+<p>The largest share of a paper.</p>
+<p class="meta">8 lessons · 32 past questions · 166 marks in the papers collected here</p>
+<p><a class="btn" href="../../#topic/collections">Open the interactive lessons →</a></p>
+<p class="meta">Diagrams, animations, quizzes and checked solutions are on the interactive pages.</p>
+<h2>Contents</h2><ol><li><a href="#l1">Which container?</a></li><li><a href="#l2">Three map orders</a></li><li><a href="#l3">Totals: getOrDefault and merge</a></li><li><a href="#l4">Sets, sameness and order</a></li><li><a href="#l5">Removing while walking</a></li><li><a href="#l6">List iterators: edit while walking</a></li><li><a href="#l7">Stacks, queues and deques</a></li><li><a href="#l8">Loops that look or remove</a></li></ol>
+<section id="l1"><h2>1. Which container?</h2><p><em>Different questions about data need different containers.</em></p><p>the four main shapes of collection and what a loop hands you from each</p><p>A weather station keeps three kinds of data. Readings arrive in time order and may repeat. Station codes must never repeat. Each region has its own list of readings, found by the region's name. One container cannot serve all three well.</p>
+<p>Think of office furniture. A numbered rack keeps papers in order. A guest list holds each name once. A filing cabinet finds a folder by its label. A waiting line serves from its ends. The picture stops at size: Java containers grow by themselves.</p>
+<h4>Four questions, four interfaces</h4><div class="tw"><table><tr><th>You need to</th><th>Interface</th><th>Usual classes</th></tr><tr><td>keep positions, allow repeats</td><td><code>List</code></td><td><code>ArrayList</code>, <code>LinkedList</code></td></tr><tr><td>hold each value once</td><td><code>Set</code></td><td><code>HashSet</code>, <code>LinkedHashSet</code>, <code>TreeSet</code></td></tr><tr><td>look a value up by a key</td><td><code>Map</code></td><td><code>HashMap</code>, <code>LinkedHashMap</code>, <code>TreeMap</code></td></tr><tr><td>add and remove at the ends</td><td><code>Deque</code></td><td><code>ArrayDeque</code>, <code>LinkedList</code></td></tr></table></div>
+<p><strong>Why two names on one line?</strong> In <code>List&lt;Integer&gt; rain = new ArrayList&lt;&gt;();</code> the left side says what you may call. The right side chooses how it is stored. The empty <code>&lt;&gt;</code> copies the type argument from the left. Code written against <code>List</code> keeps working if you switch the class.</p>
+<div class="co def"><b>The element rule of for-each</b><p>In <code>for (T x : things)</code>, <code>T</code> must be able to receive one element of <code>things</code>. For a <code>List&lt;Integer&gt;</code>, <code>T</code> may be <code>Integer</code> or <code>int</code>. A <code>Map</code> is not walked directly: choose <code>keySet()</code>, <code>values()</code> or <code>entrySet()</code>.</p></div>
+<div class="ex"><h4>Worked example: Adding up boxed numbers</h4><p><b>Problem.</b></p><p>The list holds <code>Integer</code> objects. The loop variable is an <code>int</code>. What prints?</p><pre><code>import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        List&lt;Integer&gt; rain = new ArrayList&lt;&gt;();
+        rain.add(12);
+        rain.add(7);
+        rain.add(30);
+        int total = 0;
+        for (int mm : rain) {
+            total += mm;
+        }
+        System.out.println(&quot;total &quot; + total);
+        System.out.println(&quot;average &quot; + total / rain.size());
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Two lines.</p><p><b>Idea.</b></p><p>Each element is unboxed into <code>mm</code>. Both operands of the division are whole numbers.</p><ol><li>The list receives 12, 7 and 30.</li><li>Each turn unboxes one element into <code>mm</code> and adds it to <code>total</code>, giving 12, 19, 49.</li><li><code>total / rain.size()</code> is <code>49 / 3</code> with two <code>int</code> values, so the fraction is dropped.</li></ol><p><b>Answer.</b></p><p><code>total 49</code>, then <code>average 16</code></p><p><b>Common mistake.</b></p><p>Writing 16.33. Division of two <code>int</code> values never keeps a fraction.</p></div>
+<div class="co"><b>What if</b><p>The <code>rain</code> program prints <code>total 49</code> and <code>average 16</code>.</p><ul><li>The loop header becomes <code>for (Long mm : rain)</code>, and <code>total</code> still receives <code>mm</code>. Does it compile?<br><b>It does not compile..</b> An <code>Integer</code> element is not a <code>Long</code>. <code>Integer</code> and <code>Long</code> never convert into each other.</li><li>The loop header becomes <code>for (Integer mm : rain)</code>. What prints?<br><b>The output is unchanged: <code>total 49</code>, <code>average 16</code>..</b> <code>total += mm</code> unboxes the <code>Integer</code> for the addition.</li><li>The last line divides <code>(double) total / rain.size()</code>. Is the average still 16?<br><b>No: the second line prints a fraction that starts <code>average 16.33</code>..</b> One <code>double</code> operand makes the whole division keep its fraction.</li></ul></div>
+<p>Containers can sit inside containers. A map's value can itself be a list. The map holds only a reference to that list, so there is one list however you reach it. Step through the picture.</p>
+<h4>A map of lists</h4><pre><code>import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        Map&lt;String, List&lt;Integer&gt;&gt; temps = new TreeMap&lt;&gt;();
+        temps.put(&quot;east&quot;, new ArrayList&lt;&gt;(List.of(18, 21)));
+        temps.put(&quot;west&quot;, new ArrayList&lt;&gt;(List.of(15)));
+        List&lt;Integer&gt; view = temps.get(&quot;east&quot;);
+        view.add(24);
+        System.out.println(temps);
+        view = temps.get(&quot;west&quot;);
+        System.out.println(view.size() + &quot; &quot; + temps.get(&quot;east&quot;).size());
+    }
+}</code></pre>
+<h4>One list, two ways to reach it</h4><ol><li>The map stores two arrows, one per key. Each list is its own object on the heap.</li><li><code>get(&quot;east&quot;)</code> hands back the arrow, so <code>view</code> reaches the very same list. Nothing was copied.</li><li><code>view.add(24)</code> changes that one list. The map sees the new value when printed.</li><li>Assigning <code>view</code> again only moves the arrow. The east list keeps all three values.</li></ol>
+<div class="ex"><h4>Worked example: Walking a map of lists</h4><p><b>Problem.</b></p><p>Each club maps to a list of member names. What prints?</p><pre><code>import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        Map&lt;String, List&lt;String&gt;&gt; clubs = new TreeMap&lt;&gt;();
+        clubs.put(&quot;rowing&quot;, List.of(&quot;Ivo&quot;, &quot;Perpetua&quot;));
+        clubs.put(&quot;chess&quot;, List.of(&quot;Bartholomew&quot;, &quot;Ng&quot;, &quot;Oyelaran&quot;));
+        String longest = &quot;&quot;;
+        for (List&lt;String&gt; members : clubs.values()) {
+            for (String name : members) {
+                if (name.length() &gt; longest.length()) {
+                    longest = name;
+                }
+            }
+        }
+        System.out.println(longest + &quot; of &quot; + clubs.size() + &quot; clubs&quot;);
+    }
+}</code></pre><p><b>What is asked.</b></p><p>One line.</p><p><b>Idea.</b></p><p>Peel one layer per loop: each value is a <code>List&lt;String&gt;</code>, and each element of that is a <code>String</code>.</p><ol><li><code>values()</code> gives one list per club.</li><li>The first name longer than the empty text is kept, and only a longer one replaces it.</li><li>The lengths include <code>Bartholomew</code> with 11 letters; no other name is as long.</li><li><code>size()</code> of the map counts clubs, not people: 2.</li></ol><p><b>Answer.</b></p><p><code>Bartholomew of 2 clubs</code></p><p><b>Common mistake.</b></p><p>Writing the inner loop as <code>for (List&lt;String&gt; name : members)</code>. One element of a list of strings is one string.</p></div>
+
+<h4>Remove by position or by value</h4><p><b>An int argument</b></p><pre><code>List&lt;Integer&gt; lanes = new ArrayList&lt;&gt;(List.of(2, 0, 1));
+lanes.remove(1);</code></pre><p><b>An Integer argument</b></p><pre><code>List&lt;Integer&gt; lanes = new ArrayList&lt;&gt;(List.of(2, 0, 1));
+lanes.remove(Integer.valueOf(1));</code></pre><p><b>The difference.</b> The argument's type: <code>int</code> against <code>Integer</code>.</p><p>A list has <code>remove(int index)</code> and <code>remove(Object value)</code>. An <code>int</code> picks the position; an object picks the first equal element. Here the left leaves <code>[2, 1]</code> and the right <code>[2, 0]</code>.</p>
+<div class="co breaks"><b>When this breaks</b><p>The loop variable of a for-each holds a copy of the element's value or reference. Assigning to it changes the variable only, so the collection keeps its old contents.</p></div>
+<h4>Doubling that does nothing</h4><pre><code>import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        List&lt;Integer&gt; fares = new ArrayList&lt;&gt;(List.of(30, 45));
+        for (int fare : fares) {
+            fare = fare * 2;
+        }
+        System.out.println(fares);
+    }
+}</code></pre></section>
+<section id="l2"><h2>2. Three map orders</h2><p><em>The class you build decides the order you see.</em></p><p>the order in which <code>HashMap</code>, <code>LinkedHashMap</code> and <code>TreeMap</code> hand back their keys</p><p>A bus depot records minutes until each route arrives. The driver's board must list routes <strong>as they were reported</strong>. The public index must list them <strong>alphabetically</strong>. The data is the same. Only the container differs.</p>
+<p>Picture three secretaries. One throws each card into whichever drawer a code picks, and never promises how you will meet the cards again. One does the same but also ties a thread from each card to the next one that arrived. One files every card in sorted position at once.</p>
+<h4>The three maps</h4><div class="tw"><table><tr><th>Class</th><th>Iteration order</th><th><code>null</code> key</th></tr><tr><td><code>HashMap</code></td><td><strong>unspecified</strong>: no promise at all</td><td>one allowed</td></tr><tr><td><code>LinkedHashMap</code></td><td>order of first insertion</td><td>one allowed</td></tr><tr><td><code>TreeMap</code></td><td>keys sorted in natural order</td><td>rejected</td></tr></table></div>
+<p><strong>Why three?</strong> Keeping an order costs memory or time. A hash map keeps none. A linked map keeps the thread, which costs two extra arrows per entry. A tree map compares keys on every insertion so that walking it is already sorted.</p>
+<div class="co def"><b>One order everywhere</b><p>A map's order applies to printing, to <code>keySet()</code>, to <code>values()</code> and to <code>entrySet()</code> alike. Printing a map shows <code>{key=value, key=value}</code>.</p></div>
+<h4>The depot</h4><pre><code>import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        Map&lt;String, Integer&gt; arrival = new LinkedHashMap&lt;&gt;();
+        Map&lt;String, Integer&gt; sorted = new TreeMap&lt;&gt;();
+        String[] routes = {&quot;M7&quot;, &quot;C2&quot;, &quot;K9&quot;, &quot;C2&quot;};
+        int[] minutes = {4, 11, 6, 3};
+        for (int i = 0; i &lt; routes.length; i++) {
+            arrival.put(routes[i], minutes[i]);
+            sorted.put(routes[i], minutes[i]);
+        }
+        System.out.println(arrival);
+        System.out.println(sorted);
+    }
+}</code></pre>
+<h4>Same puts, two orders</h4><ol><li>The first put: both maps hold one pair.</li><li><code>C2</code> joins the end of the linked map, but moves to the front of the tree map because C comes before M.</li><li><code>K9</code> goes last in arrival order, and between C and M in sorted order.</li><li><code>C2</code> again: the value is replaced. The key keeps its place in both maps.</li></ol>
+<div class="ex"><h4>Worked example: Keys, values, and what put returns</h4><p><b>Problem.</b></p><p>A <code>TreeMap</code> with number keys receives key 30 twice. What prints?</p><pre><code>import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        var locker = new TreeMap&lt;Integer, String&gt;();
+        locker.put(30, &quot;Zed&quot;);
+        locker.put(4, &quot;Ama&quot;);
+        String old = locker.put(30, &quot;Lin&quot;);
+        System.out.println(old);
+        System.out.println(locker.keySet() + &quot; &quot; + locker.values());
+        for (Map.Entry&lt;Integer, String&gt; e : locker.entrySet()) {
+            System.out.println(e.getKey() + &quot;:&quot; + e.getValue());
+        }
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Four lines.</p><p><b>Idea.</b></p><p><code>put</code> returns the value that the key had before, or <code>null</code> for a new key.</p><ol><li>Key 30 gets <code>Zed</code>, then key 4 gets <code>Ama</code>.</li><li>The third <code>put</code> replaces <code>Zed</code> with <code>Lin</code> and returns <code>Zed</code>.</li><li>Numbers sort by size, so 4 comes before 30 in both <code>keySet()</code> and <code>values()</code>.</li><li>The <code>entrySet()</code> loop visits the same order.</li></ol><p><b>Answer.</b></p><p><code>Zed</code>, then <code>[4, 30] [Ama, Lin]</code>, then <code>4:Ama</code>, <code>30:Lin</code></p><p><b>Common mistake.</b></p><p>Expecting two entries for key 30, or values sorted by their own text.</p></div>
+
+<div class="ex"><h4>Worked example: A sorted copy that changes alone</h4><p><b>Problem.</b></p><p>A <code>TreeMap</code> is built from a <code>HashMap</code>, then changed. What prints?</p><pre><code>import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        Map&lt;String, Integer&gt; seen = new HashMap&lt;&gt;();
+        seen.put(&quot;heron&quot;, 2);
+        seen.put(&quot;wren&quot;, 9);
+        seen.put(&quot;owl&quot;, 1);
+        Map&lt;String, Integer&gt; index = new TreeMap&lt;&gt;(seen);
+        index.remove(&quot;owl&quot;);
+        index.put(&quot;kite&quot;, 4);
+        System.out.println(index);
+        System.out.println(index.containsKey(&quot;owl&quot;) + &quot; &quot; + seen.containsKey(&quot;owl&quot;));
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Two lines.</p><p><b>Idea.</b></p><p>The copy takes the entries and sorts them. After that the two maps are separate.</p><ol><li><code>index</code> starts with the three entries of <code>seen</code>, sorted by key: heron, owl, wren.</li><li><code>remove(&quot;owl&quot;)</code> changes <code>index</code> only.</li><li><code>put(&quot;kite&quot;, 4)</code> adds a key that sorts between heron and wren.</li><li><code>index</code> no longer has <code>owl</code>, but <code>seen</code> still does.</li></ol><p><b>Answer.</b></p><p><code>{heron=2, kite=4, wren=9}</code>, then <code>false true</code></p><p><b>Common mistake.</b></p><p>Believing that a removal from the copy also removes from the source.</p></div>
+<div class="co"><b>What if</b><p>The copy program prints <code>{heron=2, kite=4, wren=9}</code> and then <code>false true</code>.</p><ul><li>The line <code>index.remove(&quot;owl&quot;);</code> is deleted. What prints?<br><b>It prints <code>{heron=2, kite=4, owl=1, wren=9}</code>, then <code>true true</code>..</b> <code>owl</code> is still in the copy, and it sorts between kite and wren.</li><li>The put becomes <code>index.put(&quot;wren&quot;, 0);</code> What prints?<br><b>It prints <code>{heron=2, wren=0}</code>, then <code>false true</code>..</b> <code>wren</code> already exists, so its value is replaced and no key is added.</li></ul></div>
+<h4>Arrival or sorted</h4><p><b>LinkedHashMap</b></p><pre><code>var m = new LinkedHashMap&lt;String, Integer&gt;();
+m.put(&quot;yak&quot;, 1);
+m.put(&quot;ant&quot;, 2);
+System.out.println(m);</code></pre><p><b>TreeMap</b></p><pre><code>var m = new TreeMap&lt;String, Integer&gt;();
+m.put(&quot;yak&quot;, 1);
+m.put(&quot;ant&quot;, 2);
+System.out.println(m);</code></pre><p><b>The difference.</b> The class after <code>new</code>.</p><p>The linked map shows <code>yak</code> first because it arrived first. The tree map shows <code>ant</code> first because it sorts first.</p>
+<div class="co breaks"><b>When this breaks</b><p>&quot;Sorted&quot; means the type's natural order, not dictionary order. For strings, digits come before capital letters, and capitals before small letters. Text such as <code>&quot;10&quot;</code> sorts before <code>&quot;9&quot;</code> because the first characters are compared.</p></div>
+<h4>Natural order of text</h4><pre><code>import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        var words = new TreeMap&lt;String, Integer&gt;();
+        words.put(&quot;apt&quot;, 1);
+        words.put(&quot;Zulu&quot;, 2);
+        words.put(&quot;10&quot;, 3);
+        words.put(&quot;9&quot;, 4);
+        System.out.println(words.keySet());
+    }
+}</code></pre></section>
+<section id="l3"><h2>3. Totals: getOrDefault and merge</h2><p><em>The first value for a key and later values need different handling.</em></p><p>two ways to build a running total, count or best value per key</p><p>A parcel office adds up kilograms per courier as parcels come in. For a courier seen before, add to the old total. For a new courier there is no old total, and <code>get</code> answers <code>null</code>.</p>
+<p>Think of a ledger. Before you write a new balance, you look for the old one. If the page is blank, you pretend it says zero. <code>getOrDefault</code> is that pretence: it reads, but writes nothing.</p>
+<p><strong>Why not just <code>get</code>?</strong> <code>get</code> returns <code>null</code> for a missing key. Adding 1 to a <code>null</code> <code>Integer</code> forces Java to unbox <code>null</code>, which throws <code>NullPointerException</code>.</p>
+<div class="co def"><b>getOrDefault</b><p><code>m.getOrDefault(key, d)</code> returns the value stored for <code>key</code>, or <code>d</code> if the map has no entry for the key. It never changes the map. Both arguments are required.</p></div>
+<div class="ex"><h4>Worked example: Count the letters</h4><p><b>Problem.</b></p><p>What does this print?</p><pre><code>import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        Map&lt;Character, Integer&gt; tally = new LinkedHashMap&lt;&gt;();
+        for (char c : &quot;bobbin&quot;.toCharArray()) {
+            tally.put(c, tally.getOrDefault(c, 0) + 1);
+        }
+        System.out.println(tally);
+    }
+}</code></pre><p><b>What is asked.</b></p><p>The map after the loop.</p><p><b>Idea.</b></p><p>Each turn reads the old count (or 0), adds one, and writes it back.</p><ol><li><code>b</code>: missing, so 0 + 1 = 1.</li><li><code>o</code>: missing, so 1.</li><li><code>b</code> again: old 1, new 2. Then <code>b</code> once more: 3.</li><li><code>i</code> and <code>n</code> are new, each 1.</li><li>The map is linked, so keys keep the order of their first appearance.</li></ol><p><b>Answer.</b></p><p><code>{b=3, o=1, i=1, n=1}</code></p><p><b>Common mistake.</b></p><p>Listing the keys alphabetically, or listing <code>b</code> three times.</p></div>
+<p>Java offers the whole pattern as one call. <code>merge(key, value, function)</code> says: store <code>value</code> if the key has none; otherwise combine the old value with <code>value</code>.</p>
+<div class="co def"><b>The merge rule</b><ol>
+<li>No value for the key (or a stored <code>null</code>): store the given value. The function does <strong>not</strong> run. 2. A value exists: call <code>function(oldValue, givenValue)</code> and store its result. 3. If that result is <code>null</code>: remove the key. The given value itself must not be <code>null</code>.</li>
+</ol></div>
+<h4>Parcels</h4><pre><code>import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        Map&lt;String, Integer&gt; kilos = new LinkedHashMap&lt;&gt;();
+        kilos.merge(&quot;van&quot;, 40, (old, extra) -&gt; old + extra);
+        kilos.merge(&quot;bike&quot;, 6, (old, extra) -&gt; old + extra);
+        kilos.merge(&quot;van&quot;, 25, (old, extra) -&gt; old + extra);
+        System.out.println(kilos);
+    }
+}</code></pre>
+<h4>merge, call by call</h4><ol><li><code>van</code> is missing, so <code>merge</code> stores 40 as it is. The lambda is not run.</li><li><code>bike</code> is also new. Again the value is stored directly.</li><li><code>van</code> exists. The lambda receives the stored value first and the new value second.</li><li>The result, 65, replaces the old value. The key keeps its first place.</li></ol>
+<div class="ex"><h4>Worked example: Sales that can empty a shelf</h4><p><b>Problem.</b></p><p>Each <code>merge</code> records units sold. The second function may answer <code>null</code>. What prints?</p><pre><code>import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        Map&lt;String, Integer&gt; shelf = new TreeMap&lt;&gt;();
+        shelf.put(&quot;glue&quot;, 8);
+        shelf.put(&quot;tape&quot;, 3);
+        shelf.merge(&quot;glue&quot;, 5, (have, sold) -&gt; have - sold);
+        shelf.merge(&quot;tape&quot;, 3, (have, sold) -&gt; have.equals(sold) ? null : have - sold);
+        shelf.merge(&quot;pins&quot;, 7, (have, sold) -&gt; have - sold);
+        System.out.println(shelf);
+    }
+}</code></pre><p><b>What is asked.</b></p><p>The final map.</p><p><b>Idea.</b></p><p>Apply the three cases of the rule to each call.</p><ol><li><code>glue</code> has 8, so the function runs: <code>8 - 5</code> stores 3.</li><li><code>tape</code> has 3 and 3 are sold. <code>have.equals(sold)</code> is true, so the function answers <code>null</code> and <code>tape</code> is removed.</li><li><code>pins</code> has no value, so 7 is stored directly. The function does not run, although it is a subtraction.</li><li>The tree map prints in key order.</li></ol><p><b>Answer.</b></p><p><code>{glue=3, pins=7}</code></p><p><b>Common mistake.</b></p><p>Writing <code>pins=-7</code>. A new key stores the given value as it is.</p></div>
+<div class="co"><b>What if</b><p>The shelf program prints <code>{glue=3, pins=7}</code>.</p><ul><li>The first function becomes <code>(have, sold) -&gt; sold - have</code>. What happens to <code>glue</code>?<br><b>It prints <code>{glue=-3, pins=7}</code>..</b> The parameters keep their meaning by position: the first receives the old value 8, the second the new value 5.</li><li>The <code>glue</code> call becomes <code>shelf.put(&quot;glue&quot;, 5);</code> What prints?<br><b>It prints <code>{glue=5, pins=7}</code>..</b> <code>put</code> ignores the old value completely.</li><li>The <code>pins</code> call is made twice. What is the value of <code>pins</code>?<br><b>It prints <code>{glue=3, pins=0}</code>..</b> The second call finds 7, runs <code>7 - 7</code> and stores 0. A result of 0 is a value, not <code>null</code>.</li></ul></div>
+
+<div class="ex"><h4>Worked example: Joining text</h4><p><b>Problem.</b></p><p>The values are strings. What prints?</p><pre><code>import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        Map&lt;String, String&gt; log = new TreeMap&lt;&gt;();
+        String[][] events = {{&quot;gate&quot;, &quot;open&quot;}, {&quot;pump&quot;, &quot;on&quot;}, {&quot;gate&quot;, &quot;shut&quot;}};
+        for (String[] e : events) {
+            log.merge(e[0], e[1], (before, now) -&gt; before + &quot;&gt;&quot; + now);
+        }
+        System.out.println(log);
+    }
+}</code></pre><p><b>What is asked.</b></p><p>The final map.</p><p><b>Idea.</b></p><p>Order of the two parameters now shows in the output.</p><ol><li><code>gate</code> is new: stores <code>open</code>.</li><li><code>pump</code> is new: stores <code>on</code>.</li><li><code>gate</code> exists: the function builds <code>open&gt;shut</code>.</li><li>The tree map prints <code>gate</code> before <code>pump</code>.</li></ol><p><b>Answer.</b></p><p><code>{gate=open&gt;shut, pump=on}</code></p><p><b>Common mistake.</b></p><p>Writing <code>shut&gt;open</code>. The old value is the first parameter.</p></div>
+<h4>Replace or combine</h4><p><b>put</b></p><p>The old value is lost.</p><pre><code>hits.put(&quot;home&quot;, 1);</code></pre><p><b>merge</b></p><p>The old value takes part.</p><pre><code>hits.merge(&quot;home&quot;, 1, Integer::sum);</code></pre><p><b>The difference.</b> <code>merge</code> has a third argument that combines old and new.</p><p><code>Integer::sum</code> is the same function as <code>(a, b) -&gt; a + b</code>. <code>Math::max</code> and <code>Math::min</code> keep the larger or smaller value.</p>
+<div class="co breaks"><b>When this breaks</b><p><code>getOrDefault</code> uses the default only when the key is <strong>absent</strong>. If the key is present with the value <code>null</code>, it returns <code>null</code>. <code>merge</code>, in contrast, treats a stored <code>null</code> like no value.</p></div>
+<h4>A stored null</h4><pre><code>import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        Map&lt;String, Integer&gt; seats = new HashMap&lt;&gt;();
+        seats.put(&quot;A&quot;, null);
+        System.out.println(seats.getOrDefault(&quot;A&quot;, 50));
+        System.out.println(seats.getOrDefault(&quot;B&quot;, 50));
+        seats.merge(&quot;A&quot;, 2, (x, y) -&gt; x * y);
+        System.out.println(seats.get(&quot;A&quot;));
+    }
+}</code></pre></section>
+<section id="l4"><h2>4. Sets, sameness and order</h2><p><em>A set answers one question: is this value already here?</em></p><p>how the three sets refuse repeats and in which order they show what remains</p><p>A lab door logs badge numbers. People swipe more than once, but the report must name each person once. One report keeps the order of first arrival; another is sorted.</p>
+<p>A set is a guest list with a strict doorman. Before writing a name, the doorman asks whether it is already there. The difference between the three sets is how the doorman searches and how the list reads afterwards. The picture stops at identity: the doorman compares by your class's rules, not by face.</p>
+<h4>The three sets</h4><div class="tw"><table><tr><th>Class</th><th>Order when walked</th><th>How a repeat is detected</th></tr><tr><td><code>HashSet</code></td><td><strong>unspecified</strong></td><td><code>hashCode</code>, then <code>equals</code></td></tr><tr><td><code>LinkedHashSet</code></td><td>order of first insertion</td><td><code>hashCode</code>, then <code>equals</code></td></tr><tr><td><code>TreeSet</code></td><td>sorted in natural order</td><td>comparing for order: 0 means the same</td></tr></table></div>
+<div class="co def"><b>add reports</b><p><code>add(x)</code> returns <code>true</code> if the set changed and <code>false</code> if an equal element was already present. A refused repeat does not move the first copy.</p></div>
+<div class="ex"><h4>Worked example: The sign-in sheet</h4><p><b>Problem.</b></p><p>Some ids swipe more than once. What prints?</p><pre><code>import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        Set&lt;String&gt; seen = new LinkedHashSet&lt;&gt;();
+        Set&lt;String&gt; repeated = new TreeSet&lt;&gt;();
+        for (String id : new String[]{&quot;R12&quot;, &quot;B40&quot;, &quot;R12&quot;, &quot;A07&quot;, &quot;B40&quot;, &quot;R12&quot;}) {
+            if (!seen.add(id)) {
+                repeated.add(id);
+            }
+        }
+        System.out.println(repeated);
+        System.out.println(seen.remove(&quot;R12&quot;) + &quot; &quot; + seen.remove(&quot;Z99&quot;));
+        seen.add(&quot;R12&quot;);
+        System.out.println(seen);
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Three lines.</p><p><b>Idea.</b></p><p><code>add</code> answers <code>false</code> for a repeat. <code>remove</code> answers whether something was there.</p><ol><li><code>R12</code>, <code>B40</code> and <code>A07</code> are each accepted the first time.</li><li>The repeats are <code>R12</code>, <code>B40</code> and <code>R12</code>; the tree set holds each once, sorted: B40, R12.</li><li><code>seen.remove(&quot;R12&quot;)</code> is <code>true</code>; <code>seen.remove(&quot;Z99&quot;)</code> is <code>false</code>.</li><li>Adding <code>R12</code> again puts it at the end of the linked order.</li></ol><p><b>Answer.</b></p><p><code>[B40, R12]</code>, <code>true false</code>, <code>[B40, A07, R12]</code></p><p><b>Common mistake.</b></p><p>Putting <code>R12</code> back in its old first place.</p></div>
+<p><strong>Why does a hash set need a number?</strong> Searching every element for a repeat would be slow. A hash set first computes a number from the element and uses it to jump to one bucket. Only the elements there are compared with <code>equals</code>. The next picture is a <strong>model</strong> with four buckets. Real hash sets pick buckets by their own formula.</p>
+<h4>Stamps that know when they are equal</h4><pre><code>import java.util.*;
+class Stamp {
+    private final int code;
+    Stamp(int code) { this.code = code; }
+    @Override
+    public boolean equals(Object o) {
+        return o instanceof Stamp &amp;&amp; ((Stamp) o).code == code;
+    }
+    @Override
+    public int hashCode() { return code; }
+}
+public class Main {
+    public static void main(String[] args) {
+        Set&lt;Stamp&gt; album = new HashSet&lt;&gt;();
+        System.out.println(album.add(new Stamp(6)));
+        System.out.println(album.add(new Stamp(9)));
+        System.out.println(album.add(new Stamp(6)));
+        System.out.println(album.size() + &quot; &quot; + album.contains(new Stamp(9)));
+    }
+}</code></pre>
+<h4>A model of hash buckets</h4><ol><li>This model has four buckets and uses <code>hashCode % 4</code>. Code 6 leads to bucket 2, which is empty, so it is stored.</li><li>Code 9 leads to bucket 1. Also empty, so a second element is stored.</li><li>A new <code>Stamp(6)</code>: only bucket 2 is searched. <code>equals</code> says it matches, so <code>add</code> returns <code>false</code>.</li><li><code>contains(new Stamp(9))</code> goes straight to bucket 1 and finds an equal element.</li></ol>
+<div class="co def"><b>The equals and hashCode contract</b><p>If <code>a.equals(b)</code> is <code>true</code>, then <code>a.hashCode()</code> and <code>b.hashCode()</code> must be the same number. The reverse is not required: unequal objects may share a code. A class that overrides <code>equals</code> must override <code>hashCode</code> to match.</p></div>
+<h4>equals without hashCode</h4><ol><li><code>equals</code> calls the two stamps equal, but the inherited <code>hashCode</code> knows nothing about <code>code</code>.</li><li>The two codes are almost always different. Then the set does not match the first stamp and stores a second one.</li><li>Add <code>hashCode</code> returning <code>code</code>: equal stamps share a bucket, <code>equals</code> is asked, and the second is refused.</li></ol>
+<div class="co"><b>What if</b><p>The stamp program prints <code>true</code>, <code>true</code>, <code>false</code>, <code>2 true</code>.</p><ul><li><code>hashCode</code> returns <code>1</code> for every stamp. What prints?<br><b>The same four lines print: <code>true</code>, <code>true</code>, <code>false</code>, <code>2 true</code>..</b> The contract still holds. All stamps share a bucket, so <code>equals</code> does all the work.</li><li>The <code>hashCode</code> method is deleted. What is the third line?<br><b>On this run it prints <code>true</code>, and the last line starts with 3..</b> Equal stamps now report unrelated codes. The contract is broken, so the set cannot be relied on to see them as equal.</li><li><code>album</code> is built as <code>new TreeSet&lt;&gt;()</code> and nothing else changes. What happens at the first <code>add</code>?<br><b>It compiles and then throws <code>ClassCastException</code>..</b> A tree set must compare elements for order, and <code>Stamp</code> offers no such comparison.</li></ul></div>
+<div class="co warn"><b>Hash order</b><p><code>HashSet</code> documentation says it makes no guarantee about iteration order, nor that the order stays the same over time. A question that asks what a hash set walk <strong>always</strong> prints has no fixed line to give.</p></div>
+<div class="ex"><h4>Worked example: Grouping by length</h4><p><b>Problem.</b></p><p>Words are grouped by how many letters they have. What prints?</p><pre><code>import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        Map&lt;Integer, Set&lt;String&gt;&gt; byLength = new TreeMap&lt;&gt;();
+        for (String word : &quot;saw nails brush hinge saw&quot;.split(&quot; &quot;)) {
+            if (!byLength.containsKey(word.length())) {
+                byLength.put(word.length(), new TreeSet&lt;&gt;());
+            }
+            byLength.get(word.length()).add(word);
+        }
+        System.out.println(byLength);
+    }
+}</code></pre><p><b>What is asked.</b></p><p>One line.</p><p><b>Idea.</b></p><p>The map sorts the lengths, and each tree set sorts its own words.</p><ol><li><code>saw</code> has 3 letters, so key 3 gets a new set holding <code>saw</code>.</li><li><code>nails</code>, <code>brush</code> and <code>hinge</code> all have 5 letters and share one set.</li><li>The second <code>saw</code> finds its set and is refused as a repeat.</li><li>Printing shows keys in order, and the words of each set in order.</li></ol><p><b>Answer.</b></p><p><code>{3=[saw], 5=[brush, hinge, nails]}</code></p><p><b>Common mistake.</b></p><p>Listing <code>saw</code> twice, or keeping arrival order inside a set.</p></div>
+
+<div class="ex"><h4>Worked example: What add and remove report</h4><p><b>Problem.</b></p><p>A tree set is built from a list with repeats, then changed. What prints?</p><pre><code>import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        TreeSet&lt;Integer&gt; distinct = new TreeSet&lt;&gt;(List.of(7, 2, 7, 11, 2));
+        System.out.println(distinct.add(11) + &quot; &quot; + distinct.remove(7) + &quot; &quot; + distinct.add(7));
+        System.out.println(distinct + &quot; &quot; + distinct.first() + &quot; &quot; + distinct.last());
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Two lines.</p><p><b>Idea.</b></p><p>Each call answers <code>true</code> only if the set changed.</p><ol><li>The set starts as 2, 7, 11.</li><li><code>add(11)</code> finds 11 already present: <code>false</code>.</li><li><code>remove(7)</code> deletes it: <code>true</code>.</li><li><code>add(7)</code> puts it back: <code>true</code>. The set is 2, 7, 11 again.</li></ol><p><b>Answer.</b></p><p><code>false true true</code>, then <code>[2, 7, 11] 2 11</code></p><p><b>Common mistake.</b></p><p>Expecting <code>add</code> to answer <code>true</code> for a value that is already there.</p></div>
+<h4>Linked set or tree set</h4><p><b>LinkedHashSet</b></p><pre><code>Set&lt;String&gt; s = new LinkedHashSet&lt;&gt;();
+s.add(&quot;pear&quot;);
+s.add(&quot;date&quot;);</code></pre><p><b>TreeSet</b></p><pre><code>Set&lt;String&gt; s = new TreeSet&lt;&gt;();
+s.add(&quot;pear&quot;);
+s.add(&quot;date&quot;);</code></pre><p><b>The difference.</b> The class after <code>new</code>.</p><p>Printed order is arrival order for the linked set and sorted order for the tree set.</p>
+<h4>Linked set or plain hash set</h4><p><b>LinkedHashSet</b></p><pre><code>Set&lt;String&gt; s = new LinkedHashSet&lt;&gt;(words);</code></pre><p><b>HashSet</b></p><pre><code>Set&lt;String&gt; s = new HashSet&lt;&gt;(words);</code></pre><p><b>The difference.</b> The word <code>Linked</code>.</p><p>Only the linked set promises the source's order. The plain hash set promises none.</p>
+<div class="co breaks"><b>When this breaks</b><p>A tree set needs elements it can compare. <code>String</code> and <code>Integer</code> can compare themselves. A class of your own without that ability passes the compiler and fails when added.</p></div>
+<h4>No order to sort by</h4><pre><code>import java.util.*;
+class Kite {
+    int span;
+    Kite(int span) { this.span = span; }
+}
+public class Main {
+    public static void main(String[] args) {
+        Set&lt;Kite&gt; loose = new HashSet&lt;&gt;();
+        loose.add(new Kite(2));
+        System.out.println(loose.size());
+        Set&lt;Kite&gt; ranked = new TreeSet&lt;&gt;();
+        ranked.add(new Kite(2));
+        System.out.println(ranked.size());
+    }
+}</code></pre></section>
+<section id="l5"><h2>5. Removing while walking</h2><p><em>An iterator is a bookmark that can delete what it just read.</em></p><p>the iterator behind every loop and its safe way to delete</p><p>A clinic screen lists waiting times. Anyone waiting over 60 minutes moves to another desk, so the screen must drop them while it walks down the list.</p>
+<p>An <strong>iterator</strong> is your finger moving down a paper list. If someone else cuts a line out while your finger is on the page, you lose your place. If <strong>your</strong> hand strikes out the line you just read, you know where you are. The picture stops here: a real iterator moves one step back after a removal, so nothing is skipped.</p>
+<p><strong>Why only through the iterator?</strong> The iterator remembers a position number and how often the list has changed. Its own <code>remove</code> updates both. A change through the list updates only the list, and the mismatch is reported on a later <code>next()</code>.</p>
+<div class="co def"><b>The iterator loop</b><p><code>Iterator&lt;T&gt; it = c.iterator();</code> then <code>while (it.hasNext()) { T x = it.next(); if (drop) it.remove(); }</code>. Call <code>remove()</code> with <strong>no argument</strong>, after <code>next()</code>, at most once per <code>next()</code>.</p></div>
+<h4>Drop the long waits</h4><pre><code>import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        List&lt;Integer&gt; waits = new ArrayList&lt;&gt;(List.of(4, 65, 90, 12));
+        Iterator&lt;Integer&gt; walker = waits.iterator();
+        while (walker.hasNext()) {
+            int minutes = walker.next();
+            if (minutes &gt; 60) {
+                walker.remove();
+            }
+        }
+        System.out.println(waits);
+    }
+}</code></pre>
+<h4>The cursor and a safe removal</h4><ol><li>A fresh iterator points before the first element. Nothing has been returned yet.</li><li><code>next()</code> returns 4 and steps forward. 4 is not over 60, so it stays.</li><li><code>next()</code> returns 65, which must go.</li><li><code>remove()</code> deletes the last returned element and moves the cursor back by one, so 90 is not skipped.</li><li><code>next()</code> returns 90.</li><li>90 is removed in the same safe way.</li><li>12 is visited and kept. <code>hasNext()</code> is now <code>false</code>, so the loop ends.</li></ol>
+<div class="ex"><h4>Worked example: Remove from a fixed list</h4><p><b>Problem.</b></p><p>The program calls <code>remove()</code> on a list built with <code>List.of</code>. What happens?</p><pre><code>import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        List&lt;String&gt; doors = List.of(&quot;north&quot;, &quot;south&quot;);
+        Iterator&lt;String&gt; it = doors.iterator();
+        System.out.println(it.next());
+        it.remove();
+        System.out.println(doors);
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Output and any exception.</p><p><b>Idea.</b></p><p>Ask what <code>List.of</code> builds: a list whose size is fixed.</p><ol><li><code>it.next()</code> returns <code>north</code>, which prints.</li><li><code>it.remove()</code> tries to shrink the list.</li><li>A list from <code>List.of</code> cannot change, so the call throws.</li><li>The last line is never reached.</li></ol><p><b>Answer.</b></p><p><code>north</code>, then <code>UnsupportedOperationException</code></p><p><b>Common mistake.</b></p><p>Calling this a compilation error. The call compiles, because <code>Iterator</code> declares <code>remove</code>.</p></div>
+<div class="co"><b>What if</b><p>The waiting-list program prints <code>[4, 12]</code>.</p><ul><li><code>walker.remove();</code> is written twice in the <code>if</code> body. What happens?<br><b>It throws <code>IllegalStateException</code> at the first time over 60..</b> The second call has no unremoved element: the one from <code>next()</code> is already gone.</li><li>The line <code>int minutes = walker.next();</code> is replaced by <code>int minutes = 99;</code> What happens?<br><b>It throws <code>IllegalStateException</code> on the first turn..</b> <code>remove()</code> was called before any <code>next()</code>, so there is nothing to delete.</li><li>The test becomes <code>minutes &lt; 60</code>. What prints?<br><b>It prints <code>[65, 90]</code>..</b> The same machinery drops the short waits instead.</li></ul></div>
+<div class="ex"><h4>Worked example: Remove some, count others</h4><p><b>Problem.</b></p><p>Papers starting with <code>x-</code> go. The other papers longer than three letters are counted. What prints?</p><pre><code>import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        List&lt;String&gt; desk = new ArrayList&lt;&gt;(List.of(&quot;memo&quot;, &quot;x-old&quot;, &quot;invoice&quot;, &quot;x-spam&quot;, &quot;map&quot;));
+        int longer = 0;
+        Iterator&lt;String&gt; it = desk.iterator();
+        while (it.hasNext()) {
+            String paper = it.next();
+            if (paper.startsWith(&quot;x-&quot;)) {
+                it.remove();
+            } else if (paper.length() &gt; 3) {
+                longer++;
+            }
+        }
+        System.out.println(desk);
+        System.out.println(longer);
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Two lines.</p><p><b>Idea.</b></p><p>Judge each paper once. Removal changes the list; counting leaves it alone.</p><ol><li><code>memo</code>: not <code>x-</code>, and 4 letters, so it is counted.</li><li><code>x-old</code>: removed.</li><li><code>invoice</code>: counted.</li><li><code>x-spam</code>: removed.</li><li><code>map</code>: 3 letters, neither removed nor counted.</li></ol><p><b>Answer.</b></p><p><code>[memo, invoice, map]</code>, then <code>2</code></p><p><b>Common mistake.</b></p><p>Counting the removed papers too.</p></div>
+
+<h4>Who deletes?</h4><p><b>The iterator</b></p><p>Safe during the walk.</p><pre><code>String t = it.next();
+it.remove();</code></pre><p><b>The list</b></p><p>Changes the list behind the iterator.</p><pre><code>String t = it.next();
+tasks.remove(t);</code></pre><p><b>The difference.</b> The object that receives the call, and the argument.</p><p>During a walk, only the walking iterator may change the size of the collection.</p>
+<h4>The loud failure</h4><pre><code>import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        List&lt;String&gt; crew = new ArrayList&lt;&gt;(List.of(&quot;Ada&quot;, &quot;Bo&quot;, &quot;Cyr&quot;, &quot;Dee&quot;));
+        for (String name : crew) {
+            System.out.println(name);
+            if (name.equals(&quot;Ada&quot;)) {
+                crew.remove(name);
+            }
+        }
+        System.out.println(crew);
+    }
+}</code></pre>
+<h4>Changing a list behind the loop</h4><ol><li>A for-each loop builds an iterator that notes how many structural changes the list has had.</li><li>The loop body gets <code>Ada</code> and prints it.</li><li><code>crew.remove(name)</code> goes around the iterator. The list counts a change; the iterator does not know.</li><li><code>hasNext()</code> says yes (1 is not the size 3). <code>next()</code> compares the counts and throws <code>ConcurrentModificationException</code>.</li></ol>
+<div class="co breaks"><b>When this breaks</b><p>&quot;Removing through the list always throws&quot; is <strong>false</strong>. The check runs inside <code>next()</code> and the iterator's <code>remove()</code>, not inside <code>hasNext()</code>. If the loop ends before another <code>next()</code>, nothing is thrown. The documentation calls this detection best effort: never rely on it either way.</p></div>
+<h4>The silent skip</h4><pre><code>import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        List&lt;String&gt; crew = new ArrayList&lt;&gt;(List.of(&quot;Ada&quot;, &quot;Bo&quot;, &quot;Cyr&quot;, &quot;Dee&quot;));
+        for (String name : crew) {
+            System.out.println(name);
+            if (name.equals(&quot;Cyr&quot;)) {
+                crew.remove(name);
+            }
+        }
+        System.out.println(crew);
+    }
+}</code></pre></section>
+<section id="l6"><h2>6. List iterators: edit while walking</h2><p><em>A list iterator can also go back, replace and insert.</em></p><p>the two-way iterator that lists offer, and what it may change</p><p>A timetable must get a rest period after every sports lesson, while you walk down it once. A plain iterator can only read and delete. You need a tool that can <strong>insert</strong> at your current place.</p>
+<p>Picture a text cursor. It blinks <strong>between</strong> letters. Pressing the right arrow jumps over one letter. Typing inserts at the blink. Pressing delete removes the letter you just crossed. The picture stops at one point: after you type, the iterator refuses to delete or overwrite until it crosses another element.</p>
+<p><strong>Why a gap?</strong> An element position becomes unclear once you delete it. A gap stays meaningful: whatever you add or remove, &quot;between these two neighbours&quot; is still a place.</p>
+<h4>The editing calls</h4><div class="tw"><table><tr><th>Call</th><th>Effect</th></tr><tr><td><code>next()</code> / <code>previous()</code></td><td>cross one element and return it</td></tr><tr><td><code>remove()</code></td><td>delete the element last returned</td></tr><tr><td><code>set(x)</code></td><td>overwrite the element last returned</td></tr><tr><td><code>add(x)</code></td><td>insert at the cursor; the cursor ends up after it</td></tr><tr><td><code>nextIndex()</code> / <code>previousIndex()</code></td><td>positions on either side of the cursor</td></tr></table></div>
+<div class="co def"><b>The one-edit rule</b><p><code>set</code> needs a <code>next</code> or <code>previous</code> with no <code>add</code> or <code>remove</code> since. <code>remove</code> also needs that, and cannot run twice. <code>add</code> may follow anything. Breaking the rule throws <code>IllegalStateException</code>.</p></div>
+<div class="ex"><h4>Worked example: Back and forth</h4><p><b>Problem.</b></p><p>A list <code>[10, 20, 30]</code> is walked. What prints?</p><pre><code>import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        ListIterator&lt;Integer&gt; cur = new ArrayList&lt;&gt;(List.of(10, 20, 30)).listIterator();
+        System.out.println(cur.next());
+        System.out.println(cur.next());
+        System.out.println(cur.previous());
+        System.out.println(cur.next());
+        System.out.println(cur.nextIndex() + &quot; &quot; + cur.previousIndex());
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Five lines.</p><p><b>Idea.</b></p><p>Move the cursor on paper: each call crosses one element.</p><ol><li>Two <code>next()</code> calls return 10 and 20. The cursor is after 20.</li><li><code>previous()</code> crosses 20 backwards and returns it.</li><li><code>next()</code> crosses it again: 20.</li><li>The cursor sits between 20 and 30: next index 2, previous index 1.</li></ol><p><b>Answer.</b></p><p><code>10</code>, <code>20</code>, <code>20</code>, <code>20</code>, <code>2 1</code></p><p><b>Common mistake.</b></p><p>Printing 10 for <code>previous()</code>, as if it returned the element before the last one returned.</p></div>
+<h4>The cursor lives between elements</h4><ol><li>Gap 0 is before the first element.</li><li><code>next()</code> jumps over 10 and returns it.</li><li><code>next()</code> returns 20. The cursor is in gap 2.</li><li><code>previous()</code> jumps back over 20 and returns the same element again.</li><li>One more <code>next()</code> returns 20 a third time.</li><li>The last line prints the two index numbers around the gap: 2 and 1.</li></ol>
+<h4>Number every track</h4><pre><code>import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        List&lt;String&gt; tracks = new ArrayList&lt;&gt;(List.of(&quot;intro&quot;, &quot;rain&quot;, &quot;outro&quot;));
+        ListIterator&lt;String&gt; cur = tracks.listIterator();
+        while (cur.hasNext()) {
+            int at = cur.nextIndex();
+            String t = cur.next();
+            cur.set(at + &quot;-&quot; + t);
+        }
+        System.out.println(tracks);
+    }
+}</code></pre>
+<div class="co"><b>What if</b><p>The track program prints <code>[0-intro, 1-rain, 2-outro]</code>.</p><ul><li><code>cur.set(...)</code> becomes <code>cur.remove();</code> What prints?<br><b>It prints <code>[]</code>..</b> Each element is deleted right after it is returned.</li><li><code>cur</code> is declared as <code>Iterator&lt;String&gt;</code> and built with <code>tracks.iterator()</code>, keeping the loop body. Does it compile?<br><b>It does not compile..</b> <code>Iterator</code> has neither <code>nextIndex</code> nor <code>set</code>.</li><li>The line <code>int at = cur.nextIndex();</code> moves below <code>String t = cur.next();</code> What prints?<br><b>It prints <code>[1-intro, 2-rain, 3-outro]</code>..</b> After <code>next()</code> the gap has moved forward by one.</li></ul></div>
+<div class="ex"><h4>Worked example: Insert, then clean up backwards</h4><p><b>Problem.</b></p><p>A rest is added after each <code>gym</code>, then a backward walk removes every rest. What prints?</p><pre><code>import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        List&lt;String&gt; day = new LinkedList&lt;&gt;(List.of(&quot;maths&quot;, &quot;gym&quot;, &quot;art&quot;, &quot;gym&quot;));
+        ListIterator&lt;String&gt; cur = day.listIterator();
+        while (cur.hasNext()) {
+            if (cur.next().equals(&quot;gym&quot;)) {
+                cur.add(&quot;rest&quot;);
+            }
+        }
+        System.out.println(day);
+        while (cur.hasPrevious()) {
+            String s = cur.previous();
+            if (s.equals(&quot;rest&quot;)) {
+                cur.remove();
+            }
+        }
+        System.out.println(day);
+        System.out.println(cur.nextIndex() + &quot; &quot; + cur.next());
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Three lines.</p><p><b>Idea.</b></p><p><code>add</code> places the new item behind the cursor, so the forward walk never reads it.</p><ol><li>After the first <code>gym</code>, <code>rest</code> is inserted and the cursor is after it.</li><li>The walk continues with <code>art</code>, then the second <code>gym</code>, followed by another insert.</li><li>First print: <code>[maths, gym, rest, art, gym, rest]</code>.</li><li>Walking back, each <code>rest</code> is returned by <code>previous()</code> and removed.</li><li>The cursor ends at the start: <code>nextIndex()</code> is 0 and <code>next()</code> gives <code>maths</code>.</li></ol><p><b>Answer.</b></p><p><code>[maths, gym, rest, art, gym, rest]</code>, <code>[maths, gym, art, gym]</code>, <code>0 maths</code></p><p><b>Common mistake.</b></p><p>Expecting the forward loop to meet the inserted <code>rest</code> and loop on it.</p></div>
+
+<h4>Two iterators</h4><p><b>Iterator</b></p><p>Forward only; may remove.</p><pre><code>Iterator&lt;String&gt; it = row.iterator();</code></pre><p><b>ListIterator</b></p><p>Both ways; may remove, set and add. Lists only.</p><pre><code>ListIterator&lt;String&gt; it = row.listIterator();</code></pre><p><b>The difference.</b> The type and the method that builds it.</p><p>Pick <code>listIterator()</code> when you must insert, replace or go back.</p>
+<div class="co breaks"><b>When this breaks</b><p>&quot;I can always <code>set</code> the element I just read&quot; is false once you have called <code>add</code>. The program compiles and then throws.</p></div>
+<h4>set after add</h4><pre><code>import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        List&lt;String&gt; row = new ArrayList&lt;&gt;(List.of(&quot;a&quot;, &quot;b&quot;));
+        ListIterator&lt;String&gt; cur = row.listIterator();
+        cur.next();
+        cur.add(&quot;new&quot;);
+        System.out.println(row);
+        cur.set(&quot;oops&quot;);
+        System.out.println(row);
+    }
+}</code></pre></section>
+<section id="l7"><h2>7. Stacks, queues and deques</h2><p><em>The order out depends on which end you use.</em></p><p>which end each call adds to and removes from</p><p>A copy shop has two containers. Print jobs must be done in the order they came. Undo steps must be undone newest first. Same items, opposite exits.</p>
+<p>A queue is a line at a counter: join at the back, leave at the front. A stack is a pile of plates: add on top, take from the top. A <strong>deque</strong> is a corridor with a door at each end, so it can act as either. The pictures stop at peeking: Java lets you look at an end without taking the item.</p>
+<h4>Calls by end (Deque)</h4><div class="tw"><table><tr><th>Job</th><th>Head</th><th>Tail</th></tr><tr><td>add</td><td><code>addFirst</code>, <code>offerFirst</code>, <code>push</code></td><td><code>addLast</code>, <code>offerLast</code>, <code>add</code>, <code>offer</code></td></tr><tr><td>remove</td><td><code>pollFirst</code>, <code>poll</code>, <code>pop</code>, <code>remove</code>, <code>removeFirst</code></td><td><code>pollLast</code>, <code>removeLast</code></td></tr><tr><td>look</td><td><code>peekFirst</code>, <code>peek</code>, <code>element</code>, <code>getFirst</code></td><td><code>peekLast</code>, <code>getLast</code></td></tr></table></div>
+<p><strong>Why so many names?</strong> <code>Deque</code> serves two older vocabularies at once. Queue words (<code>add</code>, <code>offer</code>, <code>poll</code>, <code>peek</code>) join at the tail and leave from the head. Stack words (<code>push</code>, <code>pop</code>, <code>peek</code>) use the head for both.</p>
+<div class="co def"><b>Two behaviours from one rule</b><p>Queue: <code>add</code> at the tail, <code>poll</code> from the head. Stack on a deque: <code>push</code> and <code>pop</code>, both at the head. The class <code>Stack</code> also has <code>push</code>, <code>pop</code> and <code>peek</code>, and treats the newest item as its top.</p></div>
+<h4>The copy shop</h4><pre><code>import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        Stack&lt;String&gt; undo = new Stack&lt;&gt;();
+        Deque&lt;String&gt; print = new ArrayDeque&lt;&gt;();
+        for (String job : new String[]{&quot;cv&quot;, &quot;form&quot;, &quot;poster&quot;}) {
+            undo.push(job);
+            print.add(job);
+        }
+        System.out.println(undo + &quot; &quot; + print);
+        System.out.println(undo.pop() + &quot; &quot; + print.poll());
+        System.out.println(undo.peek() + &quot; &quot; + print.peek());
+        System.out.println(undo + &quot; &quot; + print);
+    }
+}</code></pre>
+<h4>Same input, two exits</h4><ol><li>The first job goes into both containers.</li><li>Both print in the order added, yet their exits differ: a stack leaves from the newest end.</li><li><code>pop()</code> took the newest, <code>poster</code>. <code>poll()</code> took the oldest, <code>cv</code>.</li><li><code>peek()</code> only reads the next one to leave. Both containers are unchanged.</li></ol>
+<div class="ex"><h4>Worked example: Which pile is printed how?</h4><p><b>Problem.</b></p><p>A <code>Stack</code> and an <code>ArrayDeque</code> both receive <code>push(1)</code>, <code>push(2)</code>, <code>push(3)</code>. What prints?</p><pre><code>import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        Stack&lt;Integer&gt; old = new Stack&lt;&gt;();
+        Deque&lt;Integer&gt; modern = new ArrayDeque&lt;&gt;();
+        for (int plate = 1; plate &lt;= 3; plate++) {
+            old.push(plate);
+            modern.push(plate);
+        }
+        System.out.println(old);
+        System.out.println(modern);
+        System.out.println(old.peek() + &quot; &quot; + modern.peek());
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Three lines.</p><p><b>Idea.</b></p><p>Both use stack words, but they print from different ends.</p><ol><li><code>Stack</code> prints from the bottom: the first pushed comes first.</li><li>A deque prints from its head, and <code>push</code> puts each new item at the head.</li><li>So the two lists look reversed.</li><li>Both <code>peek()</code> calls show the newest item, 3.</li></ol><p><b>Answer.</b></p><p><code>[1, 2, 3]</code>, then <code>[3, 2, 1]</code>, then <code>3 3</code></p><p><b>Common mistake.</b></p><p>Assuming both print the same list because both are used as stacks.</p></div>
+<div class="co"><b>What if</b><p>The copy shop prints <code>poster cv</code> on its second line.</p><ul><li>The deque uses <code>print.push(job)</code> in place of <code>print.add(job)</code>. What is the second line?<br><b>It prints <code>poster poster</code>..</b> <code>push</code> puts each job at the head, so <code>poll</code> returns the newest: the deque now behaves as a stack.</li><li><code>print.poll()</code> becomes <code>print.pollLast()</code>. What is the second line?<br><b>It prints <code>poster poster</code>..</b> The tail holds the job added last.</li><li>The line <code>print.add(job);</code> becomes <code>print.addFirst(job);</code> and <code>print.poll()</code> becomes <code>print.pollLast()</code>. What is the second line?<br><b>It prints <code>poster cv</code>..</b> Both ends were swapped, so the queue behaviour returns.</li></ul></div>
+<div class="ex"><h4>Worked example: Five ways in, four ways out</h4><p><b>Problem.</b></p><p>A deque receives five names through five different calls. What prints?</p><pre><code>import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        Deque&lt;String&gt; line = new ArrayDeque&lt;&gt;();
+        line.add(&quot;Mia&quot;);
+        line.addLast(&quot;Raj&quot;);
+        line.push(&quot;Eve&quot;);
+        line.addFirst(&quot;Kai&quot;);
+        line.offer(&quot;Sol&quot;);
+        System.out.println(line);
+        System.out.println(line.pollFirst() + &quot; &quot; + line.pollLast());
+        System.out.println(line.pop() + &quot; &quot; + line.peekLast());
+        System.out.println(line);
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Four lines.</p><p><b>Idea.</b></p><p>Draw the row with the head on the left and place each name at the end its call uses.</p><ol><li><code>add</code> and <code>addLast</code>: <code>Mia Raj</code>.</li><li><code>push</code> and <code>addFirst</code> use the head: <code>Kai Eve Mia Raj</code>.</li><li><code>offer</code> uses the tail: <code>Sol</code> goes last.</li><li><code>pollFirst</code> gives <code>Kai</code>, <code>pollLast</code> gives <code>Sol</code>.</li><li><code>pop</code> gives <code>Eve</code>; <code>peekLast</code> reads <code>Raj</code> without removing.</li></ol><p><b>Answer.</b></p><p><code>[Kai, Eve, Mia, Raj, Sol]</code>, <code>Kai Sol</code>, <code>Eve Raj</code>, <code>[Mia, Raj]</code></p><p><b>Common mistake.</b></p><p>Treating <code>push</code> like <code>add</code>. They use opposite ends.</p></div>
+<h4>Which end does each call use?</h4><ol><li><code>add</code> and <code>addLast</code> both join at the tail.</li><li><code>push</code> joins at the head, in front of everyone.</li><li><code>addFirst</code> also uses the head.</li><li><code>offer</code> is the queue's way to join the tail.</li><li><code>pollFirst</code> removed <code>Kai</code> from the head and <code>pollLast</code> removed <code>Sol</code> from the tail.</li><li><code>pop</code> removed <code>Eve</code> from the head. <code>peekLast</code> only read <code>Raj</code>.</li></ol>
+
+<h4>push or add</h4><p><b>push</b></p><pre><code>Deque&lt;String&gt; d = new ArrayDeque&lt;&gt;();
+d.push(&quot;a&quot;);
+d.push(&quot;b&quot;);</code></pre><p><b>add</b></p><pre><code>Deque&lt;String&gt; d = new ArrayDeque&lt;&gt;();
+d.add(&quot;a&quot;);
+d.add(&quot;b&quot;);</code></pre><p><b>The difference.</b> The method name.</p><p><code>push</code> builds the row backwards (<code>b</code> at the head); <code>add</code> builds it in arrival order.</p>
+<div class="co breaks"><b>When this breaks</b><p>&quot;An empty container just answers <code>null</code>&quot; holds for <code>poll</code> and <code>peek</code> only. <code>pop</code> on an empty deque throws <code>NoSuchElementException</code>, and <code>pop</code> or <code>peek</code> on an empty <code>Stack</code> throws <code>EmptyStackException</code>.</p></div>
+<h4>Empty tray</h4><pre><code>import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        Deque&lt;String&gt; tray = new ArrayDeque&lt;&gt;();
+        System.out.println(tray.poll());
+        System.out.println(tray.peek());
+        System.out.println(tray.pop());
+    }
+}</code></pre></section>
+<section id="l8"><h2>8. Loops that look or remove</h2><p><em>A shrinking loop must really shrink.</em></p><p>loops that run until a deque is small or a limit is reached, and comparing what comes out</p><p>A ticket counter serves people until the line is empty. A packer takes boxes from a line until a weight limit is reached. Both are loops over a deque. One mistake makes a loop run for ever.</p>
+<p>Reading the label on the front box does not move the box. If you keep reading it and never lift it, the next box never appears. <code>peek</code> reads; <code>poll</code> lifts. The picture stops at the empty shelf: <code>poll</code> then calmly hands back <code>null</code>.</p>
+<p><strong>Why does this matter for the loop?</strong> The condition asks about the size. Only a removing call changes the size, so only a removing call brings the condition closer to <code>false</code>.</p>
+<div class="co def"><b>Look and remove</b><p><code>peek</code> and <code>element</code> return the head and keep it. <code>poll</code>, <code>remove</code> and <code>pop</code> return the head and delete it. On an empty deque, <code>peek</code> and <code>poll</code> give <code>null</code>; the other three throw.</p></div>
+<div class="ex"><h4>Worked example: Drain the counter</h4><p><b>Problem.</b></p><p>What does this print?</p><pre><code>import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        Deque&lt;Integer&gt; tickets = new ArrayDeque&lt;&gt;(List.of(41, 42, 43));
+        while (!tickets.isEmpty()) {
+            int now = tickets.poll();
+            System.out.println(&quot;serving &quot; + now + &quot;, left &quot; + tickets.size());
+        }
+        System.out.println(tickets.poll());
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Four lines.</p><p><b>Idea.</b></p><p>Every turn removes one ticket, then reports what is left.</p><ol><li>Turn 1 removes 41, leaving 2.</li><li>Turn 2 removes 42, leaving 1.</li><li>Turn 3 removes 43, leaving 0, so the loop ends.</li><li>The final <code>poll</code> finds nothing and returns <code>null</code>.</li></ol><p><b>Answer.</b></p><p><code>serving 41, left 2</code>, <code>serving 42, left 1</code>, <code>serving 43, left 0</code>, <code>null</code></p><p><b>Common mistake.</b></p><p>Expecting an exception from the last <code>poll</code>.</p></div>
+<h4>A budget that stops the loop</h4><pre><code>import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        Deque&lt;Integer&gt; shelf = new ArrayDeque&lt;&gt;(List.of(4, 6, 31, 2));
+        int used = 0;
+        while (!shelf.isEmpty() &amp;&amp; used + shelf.peek() &lt;= 15) {
+            used += shelf.poll();
+        }
+        System.out.println(used + &quot; &quot; + shelf);
+    }
+}</code></pre>
+<h4>The test peeks, the body polls</h4><ol><li>The test peeks at the head: 0 + 4 is at most 15, so the body may take it.</li><li><code>poll</code> removed 4. The next test peeks at 6: 4 + 6 still fits.</li><li><code>poll</code> removed 6. Now 10 + 31 is over 15, so the loop stops and 31 stays.</li></ol>
+<div class="co"><b>What if</b><p>The budget loop prints <code>10 [31, 2]</code>.</p><ul><li>The body becomes <code>used += shelf.peek();</code> What prints?<br><b>It prints <code>12 [4, 6, 31, 2]</code>..</b> Nothing is removed, but <code>used</code> grows by 4 each turn until one more would pass 15.</li><li>The body uses <code>peek</code> and the condition is only <code>!shelf.isEmpty()</code>. Does the loop end?<br><b>No, it never ends..</b> The condition tests only the deque, and nothing in the body changes the deque.</li><li>The limit 15 becomes 100. What prints?<br><b>It prints <code>43 []</code>..</b> Every item fits, so the loop stops only when the deque is empty.</li></ul></div>
+<p>Now loops that take from <strong>both</strong> ends. With an odd count, one item is left in the middle. The condition decides whether the loop asks that single item for a partner.</p>
+<div class="ex"><h4>Worked example: Dance partners</h4><p><b>Problem.</b></p><p>Dancers pair up from the two ends of the floor. What prints?</p><pre><code>import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        Deque&lt;String&gt; floor = new ArrayDeque&lt;&gt;(List.of(&quot;Ana&quot;, &quot;Ben&quot;, &quot;Cleo&quot;, &quot;Dax&quot;, &quot;Eli&quot;));
+        while (floor.size() &gt; 1) {
+            System.out.println(floor.pollFirst() + &quot; + &quot; + floor.pollLast());
+        }
+        System.out.println(&quot;solo &quot; + floor.peek());
+    }
+}</code></pre><p><b>What is asked.</b></p><p>The pairs and the last line.</p><p><b>Idea.</b></p><p>The loop runs while at least two remain.</p><ol><li>Size 5: <code>Ana</code> with <code>Eli</code>.</li><li>Size 3: <code>Ben</code> with <code>Dax</code>.</li><li>Size 1: the condition <code>size() &gt; 1</code> is false.</li><li><code>peek</code> shows who is left.</li></ol><p><b>Answer.</b></p><p><code>Ana + Eli</code>, <code>Ben + Dax</code>, <code>solo Cleo</code></p><p><b>Common mistake.</b></p><p>Pairing <code>Cleo</code> with herself, or printing a pair with <code>null</code>.</p></div>
+<h4>Pairing from both ends, odd count</h4><ol><li>Five dancers. The test <code>size() &gt; 1</code> holds, so a pair can be formed.</li><li>Turn 1 removed the two ends.</li><li>Turn 2 removed two more. One dancer is left, so the test is now <code>false</code>.</li><li>The middle dancer is read with <code>peek</code>. A test of <code>size() &gt; 0</code> would have asked an empty end for a partner.</li></ol>
+
+<h4>Strictly more than one</h4><p><b>At least two</b></p><pre><code>while (d.size() &gt; 1) {
+    d.pollFirst();
+    d.pollLast();
+}</code></pre><p><b>At least one</b></p><pre><code>while (d.size() &gt; 0) {
+    d.pollFirst();
+    d.pollLast();
+}</code></pre><p><b>The difference.</b> The number in the condition.</p><p><code>&gt; 1</code> leaves a lone middle item; <code>&gt; 0</code> takes it and then receives <code>null</code> from the other end.</p>
+<div class="ex"><h4>Worked example: Equal numbers, different objects</h4><p><b>Problem.</b></p><p>Two readings of 5000 are polled into <code>Integer</code> variables. What prints?</p><pre><code>import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        Deque&lt;Integer&gt; readings = new ArrayDeque&lt;&gt;(List.of(5000, 5000));
+        Integer first = readings.pollFirst();
+        Integer last = readings.pollLast();
+        System.out.println(first == last);
+        System.out.println(first.equals(last));
+        System.out.println(first == 5000);
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Three lines.</p><p><b>Idea.</b></p><p><code>==</code> between two objects compares arrows. <code>equals</code> and a comparison with an <code>int</code> compare the number.</p><ol><li>Values this large are normally boxed into separate objects.</li><li><code>first == last</code> compares two references: on this JDK it is <code>false</code>.</li><li><code>first.equals(last)</code> compares the numbers: <code>true</code>.</li><li><code>first == 5000</code> unboxes <code>first</code> and compares numbers: <code>true</code>.</li></ol><p><b>Answer.</b></p><p><code>false</code>, <code>true</code>, <code>true</code></p><p><b>Common mistake.</b></p><p>Using <code>==</code> between two boxed values because it worked for small ones. Java only promises shared objects for -128 to 127.</p></div>
+<div class="co breaks"><b>When this breaks</b><p>A test such as <code>a != b</code> on two polled values compares <strong>objects</strong> when both sides are boxed. It works for <code>Character</code> values up to 127 and <code>Integer</code> values from -128 to 127, which Java shares. For anything else, use <code>equals</code>. If one side may be <code>null</code> and the other is an <code>int</code>, unboxing throws <code>NullPointerException</code>.</p></div></section>
+<p><a class="btn" href="../../#topic/collections">Practise this topic →</a></p>
+<h2>Weeks covering this topic</h2><ul><li><a href="../week-6/">Week 6: Collections and maps</a></li></ul><h2>Other Java topics</h2><ul><li><a href="../oop-dispatch-notes/">OOP: Inheritance, Polymorphism, Interfaces and Inner Classes notes</a></li><li><a href="../java-core-notes/">Core Java and the Runtime Memory Model notes</a></li><li><a href="../generics-notes/">Generics and Type Erasure notes</a></li><li><a href="../streams-lambdas-notes/">Streams and Functional Interfaces notes</a></li><li><a href="../exceptions-notes/">Exception Handling and Assertions notes</a></li><li><a href="../cloning-notes/">Cloning and Copy Constructors notes</a></li><li><a href="../packages-access-notes/">Packages and Access Modifiers notes</a></li></ul>
+</main>
+<footer><p>IITM BS · Quiz 2 · unofficial, not affiliated with IIT Madras.</p><p><a href="mailto:krishnbhagat01@gmail.com?subject=nerdhub%20feedback%3A%20nerdhub%2Fjava%2Fstudy%2Fcollections-notes%2F">Report a mistake or ask for something</a> · <a href="/privacy.html">Privacy</a></p></footer>
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/auto-render.min.js"></script>
+<script>addEventListener("DOMContentLoaded",function(){window.renderMathInElement&&renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],ignoredClasses:["dollar"],throwOnError:false})})</script>
+<script defer src="/shared/analytics.js"></script>
+<script defer src="/shared/founding-pass.js"></script>
+</body>
+</html>

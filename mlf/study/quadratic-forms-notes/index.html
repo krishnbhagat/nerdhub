@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quadratic Forms and Definiteness notes · MLF (IITM BS)</title>
+<meta name="description" content="IIT Madras BS Machine Learning Foundations Quiz 2 notes on Quadratic Forms and Definiteness: 4 lessons with worked examples and traps. The matrix of a form…">
+<link rel="canonical" href="https://nerdhub.tech/mlf/study/quadratic-forms-notes/">
+<meta property="og:type" content="article"><meta property="og:title" content="Quadratic Forms and Definiteness notes · MLF (IITM BS)"><meta property="og:description" content="IIT Madras BS Machine Learning Foundations Quiz 2 notes on Quadratic Forms and Definiteness: 4 lessons with worked examples and traps. The matrix of a form…"><meta property="og:url" content="https://nerdhub.tech/mlf/study/quadratic-forms-notes/">
+<meta property="og:image" content="https://nerdhub.tech/assets/og/nerdhub.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../study.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"Quadratic Forms and Definiteness","description":"IIT Madras BS Machine Learning Foundations Quiz 2 notes on Quadratic Forms and Definiteness: 4 lessons with worked examples and traps. The matrix of a form…","url":"https://nerdhub.tech/mlf/study/quadratic-forms-notes/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson notes","about":"Machine Learning Foundations","educationalLevel":"Undergraduate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"nerdhub","item":"https://nerdhub.tech/"},{"@type":"ListItem","position":2,"name":"MLF guide","item":"https://nerdhub.tech/mlf/study/"},{"@type":"ListItem","position":3,"name":"Quadratic Forms and Definiteness notes","item":"https://nerdhub.tech/mlf/study/quadratic-forms-notes/"}]}]}</script>
+</head>
+<body>
+<header><nav aria-label="Breadcrumb"><a href="/">nerdhub</a> / <a href="/mlf/study/">MLF guide</a> / Quadratic Forms and Definiteness notes</nav><h1>Quadratic Forms and Definiteness</h1></header>
+<main>
+<p>The matrix of a form and its definiteness. Covariance, AᵀA and the Hessian test depend on it.</p>
+<p class="meta">4 lessons · 18 past questions · 49 marks in the papers collected here</p>
+<p><a class="btn" href="../../#topic/quadratic-forms">Open the interactive lessons →</a></p>
+<p class="meta">Diagrams, animations, quizzes and checked solutions are on the interactive pages.</p>
+<h2>Contents</h2><ol><li><a href="#l1">From polynomial to matrix</a></li><li><a href="#l2">Testing definiteness</a></li><li><a href="#l3">Properties and Gram matrices</a></li><li><a href="#l4">Semidefinite forms and extrema</a></li></ol>
+<section id="l1"><h2>1. From polynomial to matrix</h2><p><em>Squares go on the diagonal; each cross term is split in two.</em></p><p>how to write a quadratic form as $x^TAx$ with a symmetric $A$</p><p><strong>The question this lesson answers.</strong> How does a formula in $x$ and $y$ turn into a matrix?</p>
+<div class="co analogy"><b>Sharing the cross term</b><p>The $xy$ term belongs to two mirror places of the matrix, so each gets half.</p></div>
+<div class="co def"><b>Quadratic form</b><p>A <strong>quadratic form</strong> in $x\in\mathbb R^n$ is a function $Q(x)=x^TAx$: a sum of terms of degree exactly two. There is always exactly one <strong>symmetric</strong> matrix $A$ that represents it.</p></div>
+<p><strong>Why it works this way.</strong> Expanding $x^TAx$ produces $a_{12}xy$ and $a_{21}yx$. With a symmetric matrix these are equal, so together they must give the coefficient.</p>
+<p>Expand the product for two variables:
+$$\begin{bmatrix}x&amp;y\end{bmatrix}\begin{bmatrix}a&amp;b\\c&amp;d\end{bmatrix}\begin{bmatrix}x\\y\end{bmatrix}=ax^2+(b+c)\,xy+dy^2.$$
+Only the <strong>sum</strong> $b+c$ appears. So infinitely many matrices give the same function. We pick the symmetric one, $b=c=$ half the coefficient of $xy$. In $n$ variables:</p>
+<ol>
+<li>$a_{ii}$ = coefficient of $x_i^2$.</li>
+<li>$a_{ij}=a_{ji}$ = half the coefficient of $x_ix_j$.</li>
+<li>A missing term means a zero entry.</li>
+</ol>
+<p>Read the order of terms carefully. Questions often list the cross terms first and the squares last, with negative signs. Match each coefficient to its variables, not to its position in the sentence.</p>
+<p>If a question gives a non-symmetric matrix $B$, the form $x^TBx$ equals $x^TAx$ with $A=\tfrac12(B+B^T)$, called the <strong>symmetric part</strong>. The other half, $\tfrac12(B-B^T)$, contributes nothing: for a skew-symmetric $K$, the number $x^TKx$ equals its own negative.</p>
+<div class="co formula"><b>Value of a form along an eigenvector</b><p>$$Aq=\lambda q,\ \lVert q\rVert=1\ \Rightarrow\ Q(q)=q^TAq=\lambda$$
+So each eigenvalue is a value the form actually takes on the unit circle.</p></div>
+<div class="ex"><h4>Worked example: Two variables</h4><p><b>Problem.</b></p><p>Find the symmetric matrix of $Q=3x^2-8xy+5y^2$.</p><p><b>Idea.</b></p><p>Diagonal from the squares, half of the cross term off it.</p><ol><li>Diagonal entries 3 and 5.</li><li>Cross coefficient $-8$ gives $-4$ in both off-diagonal places.</li></ol><p><b>Answer.</b></p><p>$\begin{bmatrix}3&amp;-4\\-4&amp;5\end{bmatrix}$.</p><p><b>Common mistake.</b></p><p>Writing $-8$ in both places, which doubles the cross term.</p></div>
+<div class="ex"><h4>Worked example: Three variables in mixed order</h4><p><b>Problem.</b></p><p>Find $A$ for $Q=4x_1x_3-2x_2^2+6x_1x_2-x_1^2$.</p><p><b>Idea.</b></p><p>Fill one entry per term.</p><ol><li>Squares: $a_{11}=-1$, $a_{22}=-2$, $a_{33}=0$.</li><li>$6x_1x_2$ gives $a_{12}=a_{21}=3$.</li><li>$4x_1x_3$ gives $a_{13}=a_{31}=2$. No $x_2x_3$ term, so $a_{23}=0$.</li></ol><p><b>Answer.</b></p><p>$\begin{bmatrix}-1&amp;3&amp;2\\3&amp;-2&amp;0\\2&amp;0&amp;0\end{bmatrix}$.</p><p><b>Common mistake.</b></p><p>Forgetting that the missing $x_3^2$ means a zero.</p></div>
+<div class="co tip"><b>Exam tip</b><p>Check an option by evaluating at $x=(1,1,\dots,1)$: the value $x^TAx$ is the sum of all entries of $A$, and must equal the sum of all coefficients.</p></div>
+<div class="ex"><h4>Worked example: A non-symmetric matrix</h4><p><b>Problem.</b></p><p>For $\begin{bmatrix}1&amp;4\\0&amp;1\end{bmatrix}$, is $x^TBx$ positive for every non-zero $x$?</p><p><b>Idea.</b></p><p>Use the symmetric part.</p><ol><li>The symmetric part is $\begin{bmatrix}1&amp;2\\2&amp;1\end{bmatrix}$.</li><li>Its determinant is $-3$, so the form takes both signs.</li></ol><p><b>Answer.</b></p><p>No.</p><p><b>Common mistake.</b></p><p>Reading the eigenvalues 1, 1 of $B$ and answering yes.</p></div>
+<div class="co remember"><b>Memory line</b><p><strong>Squares on the diagonal, half the cross terms off it.</strong></p></div>
+<h4>Method for any exam question</h4><div class="tw"><table><tr><th>Step</th><th>Do this</th></tr><tr><td>1</td><td>Put each square coefficient on the diagonal.</td></tr><tr><td>2</td><td>Halve each cross coefficient.</td></tr><tr><td>3</td><td>Place the half in both mirror positions.</td></tr></table></div>
+
+
+</section>
+<section id="l2"><h2>2. Testing definiteness</h2><p><em>Find out whether the form is a bowl, a dome, a trough or a saddle.</em></p><p>the three tests and when each is safe</p><p><strong>The question this lesson answers.</strong> Can you tell whether a quadratic form is always positive without trying every vector?</p>
+<h4>The five classes for a symmetric $A$</h4><div class="tw"><table><tr><th>Class</th><th>Values of $x^TAx$ for $x\ne0$</th><th>Eigenvalues</th></tr><tr><td>positive definite</td><td>always $&gt;0$</td><td>all $&gt;0$</td></tr><tr><td>positive semidefinite</td><td>always $\ge0$</td><td>all $\ge0$</td></tr><tr><td>negative definite</td><td>always $&lt;0$</td><td>all $&lt;0$</td></tr><tr><td>negative semidefinite</td><td>always $\le0$</td><td>all $\le0$</td></tr><tr><td>indefinite</td><td>both signs</td><td>both signs</td></tr></table></div>
+<p><strong>Why it works this way.</strong> In the eigenvector axes, the form is a sum of eigenvalues times squares. The signs of the eigenvalues therefore decide the signs the form can take.</p>
+<p>Every positive definite matrix is also positive semidefinite. When a question offers both and the matrix is definite, the stronger name is intended.</p>
+<p><strong>Test 1: eigenvalue signs.</strong> Always valid for symmetric matrices. Best for $2\times2$, where determinant and trace give the signs without solving: if $\det&lt;0$ the signs differ, so the matrix is indefinite; if $\det&gt;0$ they agree, and the trace tells which sign.</p>
+<p><strong>Test 2: leading principal minors</strong> (Sylvester). Let $D_k$ be the determinant of the top-left $k\times k$ block. Positive definite exactly when all $D_k&gt;0$. Negative definite exactly when the signs alternate starting negative: $D_1&lt;0$, $D_2&gt;0$, $D_3&lt;0$.</p>
+<p><strong>Test 3: completing the square.</strong> Rewrite $Q$ as a sum of squares with signs.</p>
+<p>Two warnings. First, <strong>leading</strong> minors $\ge0$ do <strong>not</strong> prove semidefiniteness. The matrix $\begin{bmatrix}0&amp;0\\0&amp;-1\end{bmatrix}$ has $D_1=0$, $D_2=0$, yet it takes negative values. For semidefiniteness every principal minor (any choice of the same rows and columns) must be non-negative, or just use eigenvalues. Second, for a <strong>non-symmetric</strong> matrix none of these tests apply directly. Form the symmetric part first.</p>
+<div class="co analogy"><b>Bowl, dome and saddle</b><p>Picture the height $z=Q(x,y)$. A bowl is positive definite, a dome negative definite, a saddle indefinite, and a straight trough is semidefinite. The picture stops at two variables; the algebra continues in any dimension.</p></div>
+
+<div class="co tip"><b>Need the 3×3 determinant?</b><p>The third leading minor is the full $3\times3$ determinant: $a(ei-fh)-b(di-fg)+c(dh-eg)$. It is worked through in [the first eigenvalue lesson](#topic/eigen-diagonalization/lesson/s1).</p></div>
+<div class="ex"><h4>Worked example: Two by two by determinant</h4><p><b>Problem.</b></p><p>Classify $\begin{bmatrix}2&amp;6\\6&amp;7\end{bmatrix}$.</p><p><b>Idea.</b></p><p>Sign of the determinant.</p><ol><li>$\det=14-36=-22&lt;0$.</li><li>The eigenvalues have opposite signs.</li></ol><p><b>Answer.</b></p><p>Indefinite.</p><p><b>Common mistake.</b></p><p>Seeing positive entries and answering positive definite.</p></div>
+<div class="ex"><h4>Worked example: Sylvester on three by three</h4><p><b>Problem.</b></p><p>Classify $\begin{bmatrix}3&amp;1&amp;0\\1&amp;2&amp;1\\0&amp;1&amp;2\end{bmatrix}$.</p><p><b>Idea.</b></p><p>Symmetric, so use leading minors.</p><ol><li>$D_1=3$.</li><li>$D_2=6-1=5$.</li><li>$D_3=3(4-1)-1(2-0)+0=9-2=7$.</li></ol><p><b>Answer.</b></p><p>All positive: positive definite.</p><p><b>Common mistake.</b></p><p>Computing only the determinant of the whole matrix.</p></div>
+<div class="ex"><h4>Worked example: A non-symmetric matrix</h4><p><b>Problem.</b></p><p>Is $x^TBx&gt;0$ for all $x\ne0$ when $B=\begin{bmatrix}4&amp;3\\-3&amp;-2\end{bmatrix}$?</p><p><b>Idea.</b></p><p>Use the symmetric part.</p><ol><li>$\tfrac12(B+B^T)=\begin{bmatrix}4&amp;0\\0&amp;-2\end{bmatrix}$.</li><li>At $(0,1)$ the value is $-2$; at $(1,0)$ it is $4$.</li></ol><p><b>Answer.</b></p><p>No. The form is indefinite, although both eigenvalues of $B$ itself equal $1$.</p><p><b>Common mistake.</b></p><p>Using the eigenvalues of $B$.</p></div>
+<div class="co tip"><b>Exam tip</b><p>One negative diagonal entry and one positive diagonal entry already prove &quot;indefinite&quot;, because $e_i^TAe_i=a_{ii}$.</p></div>
+<div class="co warn"><b>From the lecture notes: positive entries prove nothing</b><p>$\begin{bmatrix}1&amp;2\\2&amp;1\end{bmatrix}$ has only positive entries, yet its eigenvalues are $3$ and $-1$, so it is indefinite.</p></div>
+<div class="co remember"><b>Memory line</b><p><strong>Eigenvalue signs decide everything.</strong></p></div>
+<h4>Method for any exam question</h4><div class="tw"><table><tr><th>Step</th><th>Do this</th></tr><tr><td>1</td><td>Make the matrix symmetric.</td></tr><tr><td>2</td><td>For two variables, read the determinant first.</td></tr><tr><td>3</td><td>Use leading minors for definiteness.</td></tr><tr><td>4</td><td>Mixed signs mean indefinite.</td></tr></table></div>
+
+
+</section>
+<section id="l3"><h2>3. Properties and Gram matrices</h2><p><em>Positive eigenvalues give an inverse; squared lengths are never negative.</em></p><p>what follows from positive definiteness, and why $A^TA$ is never negative</p><p><strong>The question this lesson answers.</strong> Why is $A^TA$ never negative, whatever $A$ is?</p>
+<div class="co analogy"><b>A squared length in disguise</b><p>The form of $A^TA$ is the squared length of $Ax$, and a squared length cannot be negative.</p></div>
+<h4>Facts about a real symmetric positive definite $A$</h4><div class="tw"><table><tr><th>Statement</th><th>Reason</th></tr><tr><td>$A$ is invertible</td><td>no eigenvalue is 0</td></tr><tr><td>$A^{-1}$ is positive definite</td><td>eigenvalues $1/\lambda&gt;0$</td></tr><tr><td>$A^3+A$ is positive definite</td><td>eigenvalues $\lambda^3+\lambda&gt;0$</td></tr><tr><td>diagonal entries are positive</td><td>$a_{ii}=e_i^TAe_i$</td></tr><tr><td>$\det A&gt;0$</td><td>product of positive numbers</td></tr></table></div>
+<p>The converse of the last row is false: $\begin{bmatrix}-1&amp;0\\0&amp;-1\end{bmatrix}$ has determinant 1 and is negative definite. A diagonal matrix with positive diagonal entries is positive definite, since its form is $\sum d_ix_i^2$.</p>
+<p><strong>Gram matrices.</strong> For any real $m\times n$ matrix $A$, the matrix $A^TA$ is $n\times n$ and symmetric: $(A^TA)^T=A^TA$. And
+$$x^T(A^TA)x=(Ax)^T(Ax)=\lVert Ax\rVert^2\ge0.$$
+So $A^TA$ is <strong>always</strong> positive semidefinite, whether or not $A$ is square or symmetric. It is positive definite exactly when $Ax=0$ forces $x=0$, that is, when the columns of $A$ are independent. The same holds for $AA^T$, using $\lVert A^Tx\rVert^2$. The two have different sizes in general, so they need not be equal.</p>
+<p>Because $A^TA$ is real symmetric, it is orthogonally diagonalisable. Its eigenvalues are non-negative, and their square roots are the <strong>singular values</strong> of $A$. So singular values are never negative. For a symmetric positive definite matrix the singular values equal the eigenvalues, so all are positive. If every singular value of a matrix is zero, then $\operatorname{tr}(A^TA)=\sum a_{ij}^2=0$, so $A=0$.</p>
+<div class="ex"><h4>Worked example: A Gram matrix</h4><p><b>Problem.</b></p><p>$A=\begin{bmatrix}1&amp;0\\1&amp;1\\0&amp;1\end{bmatrix}$. Is $A^TA$ positive definite?</p><p><b>Idea.</b></p><p>Compute and test.</p><ol><li>$A^TA=\begin{bmatrix}2&amp;1\\1&amp;2\end{bmatrix}$.</li><li>$D_1=2$, $D_2=3$.</li></ol><p><b>Answer.</b></p><p>Yes. The columns of $A$ are independent.</p><p><b>Common mistake.</b></p><p>Saying a non-square $A$ cannot produce a positive definite matrix.</p></div>
+<div class="ex"><h4>Worked example: The inverse</h4><p><b>Problem.</b></p><p>$S$ is symmetric positive definite with eigenvalues 2 and 5. Classify $S^{-1}$.</p><p><b>Idea.</b></p><p>Reciprocate the eigenvalues.</p><ol><li>$S^{-1}$ is symmetric.</li><li>Its eigenvalues are $\tfrac12$ and $\tfrac15$.</li></ol><p><b>Answer.</b></p><p>Always positive definite.</p><p><b>Common mistake.</b></p><p>Reading &quot;may also be&quot; as &quot;only sometimes&quot;. It is true every time.</p></div>
+
+<div class="ex"><h4>Worked example: A Gram matrix that is only semidefinite</h4><p><b>Problem.</b></p><p>$A$ is the zero matrix. What is the definiteness of $A^TA$?</p><p><b>Idea.</b></p><p>Check whether $Ax=0$ has non-zero solutions.</p><ol><li>Every $x$ gives $Ax=0$.</li><li>So the form is always 0.</li></ol><p><b>Answer.</b></p><p>Positive semidefinite (and also negative semidefinite), not definite.</p><p><b>Common mistake.</b></p><p>Calling every $A^TA$ positive definite.</p></div>
+<div class="co tip"><b>Tips and tricks</b><ul>
+<li>Any expression that can be written as a sum of squares is at least semidefinite.</li>
+<li>To test whether $A^TA$ is positive definite, check only whether the columns of $A$ are independent.</li>
+<li>Fewer rows than columns means dependent columns, so $A^TA$ cannot be positive definite.</li>
+</ul></div>
+<div class="co remember"><b>Memory line</b><p><strong>$A^TA$ is always semidefinite; definite with independent columns.</strong></p></div>
+<h4>Method for any exam question</h4><div class="tw"><table><tr><th>Step</th><th>Do this</th></tr><tr><td>1</td><td>Write the form as a squared length.</td></tr><tr><td>2</td><td>Ask whether $Ax=0$ has a non-zero solution.</td></tr><tr><td>3</td><td>None: positive definite. Some: only semidefinite.</td></tr></table></div>
+
+
+</section>
+<section id="l4"><h2>4. Semidefinite forms and extrema</h2><p><em>A bowl has a lowest point and no highest one.</em></p><p>what definiteness says about smallest and largest values</p><p><strong>The question this lesson answers.</strong> Where is a quadratic form smallest or largest?</p>
+<div class="co analogy"><b>Bowl, dome, trough or saddle</b><p>A bowl has one lowest point, a dome one highest, a trough a whole line of lowest points, and a saddle neither.</p></div>
+<p>Every quadratic form satisfies $Q(0)=0$. What happens elsewhere decides the extrema over all of $\mathbb R^n$. It helps to remember that $Q(tx)=t^2Q(x)$: along any line through the origin, the form is a parabola that either opens up, opens down or stays flat.</p>
+<p><strong>Why it works this way.</strong> Along a line through the origin the form is $t^2$ times a fixed number. The sign of that number decides whether it rises, falls or stays flat.</p>
+<h4>Extrema of a quadratic form on $\mathbb R^n$</h4><div class="tw"><table><tr><th>Class</th><th>Global minimum</th><th>Global maximum</th></tr><tr><td>PD</td><td>0, only at the origin</td><td>none</td></tr><tr><td>PSD, not zero</td><td>0, along a whole flat set</td><td>none</td></tr><tr><td>ND</td><td>none</td><td>0, only at the origin</td></tr><tr><td>NSD, not zero</td><td>none</td><td>0, along a flat set</td></tr><tr><td>indefinite</td><td>none</td><td>none (saddle)</td></tr></table></div>
+<p>Why is there no maximum for a positive semidefinite form that is not identically zero? There is some $x$ with $Q(x)&gt;0$, and then $Q(tx)=t^2Q(x)$ grows without bound. The one exception is the zero form $Q\equiv0$, which is both PSD and NSD and has 0 as both extremes. Exam statements usually ignore this trivial case.</p>
+<p>For a function that is not a pure quadratic form, such as $x^TAx+b^Tx+c$ with $A$ positive definite, the minimum moves away from the origin but is still unique. When a question speaks of a &quot;positive semidefinite function&quot;, it means a quadratic form with a positive semidefinite matrix.</p>
+<p>The flat directions of a PSD form are exactly the null space of its matrix: if $A=B^TB$ then $x^TAx=0$ means $Bx=0$.</p>
+
+<div class="ex"><h4>Worked example: Minimum of a trough</h4><p><b>Problem.</b></p><p>Describe the minima of $Q=(x-y)^2$.</p><p><b>Idea.</b></p><p>A square is at least 0.</p><ol><li>$Q\ge0$ always.</li><li>$Q=0$ exactly when $x=y$.</li></ol><p><b>Answer.</b></p><p>Minimum value 0 on the whole line $x=y$. No maximum.</p><p><b>Common mistake.</b></p><p>Expecting a single minimising point.</p></div>
+<div class="ex"><h4>Worked example: Bounds on the unit circle</h4><p><b>Problem.</b></p><p>Find the largest and smallest values of $x^2+4xy+y^2$ with $x^2+y^2=1$.</p><p><b>Idea.</b></p><p>They are the extreme eigenvalues.</p><ol><li>Matrix $\begin{bmatrix}1&amp;2\\2&amp;1\end{bmatrix}$.</li><li>Eigenvalues $3$ and $-1$.</li></ol><p><b>Answer.</b></p><p>Maximum 3, minimum $-1$.</p><p><b>Common mistake.</b></p><p>Forgetting that the constraint changes the answer: without it the form is unbounded.</p></div>
+<div class="ex"><h4>Worked example: Leading minors can mislead</h4><p><b>Problem.</b></p><p>For $\begin{bmatrix}0&amp;0\\0&amp;-1\end{bmatrix}$ both leading minors are $0$. Is the matrix positive semidefinite?</p><p><b>Idea.</b></p><p>Leading minors are not enough for semidefiniteness.</p><ol><li>$e_2^TAe_2=-1&lt;0$.</li><li>One negative value is decisive.</li></ol><p><b>Answer.</b></p><p>No.</p><p><b>Common mistake.</b></p><p>Accepting it because no leading minor is negative.</p></div>
+<div class="co tip"><b>Tips and tricks</b><ul>
+<li>On the unit sphere the largest value is the largest eigenvalue, and it is reached at its unit eigenvector.</li>
+<li>If the constraint is $\lVert x\rVert=r$, multiply both extreme values by $r^2$.</li>
+<li>Read the matrix from the form correctly: half of each cross-term coefficient goes in each off-diagonal place.</li>
+</ul></div>
+<div class="co remember"><b>Memory line</b><p><strong>On the unit sphere the form runs from the smallest eigenvalue to the largest.</strong></p></div>
+<h4>Method for any exam question</h4><div class="tw"><table><tr><th>Step</th><th>Do this</th></tr><tr><td>1</td><td>Classify the matrix.</td></tr><tr><td>2</td><td>Definite: the only extreme is at the origin.</td></tr><tr><td>3</td><td>Semidefinite: the extreme is taken on the null space.</td></tr><tr><td>4</td><td>On the unit circle, use the extreme eigenvalues.</td></tr></table></div>
+
+
+</section>
+<p><a class="btn" href="../../#topic/quadratic-forms">Practise this topic →</a></p>
+<h2>Weeks covering this topic</h2><ul><li><a href="../week-5/">Week 5: Linear Algebra - Symmetric matrices</a></li></ul><h2>Other MLF topics</h2><ul><li><a href="../eigen-diagonalization-notes/">Eigenvalues and Diagonalisation notes</a></li><li><a href="../complex-matrices-notes/">Complex Matrices and Schur Form notes</a></li><li><a href="../svd-notes/">Singular Value Decomposition notes</a></li><li><a href="../pca-notes/">Principal Component Analysis notes</a></li><li><a href="../optimization-notes/">Taylor, Optimality and Gradient Descent notes</a></li></ul>
+</main>
+<footer><p>IITM BS · Quiz 2 · unofficial, not affiliated with IIT Madras.</p><p><a href="mailto:krishnbhagat01@gmail.com?subject=nerdhub%20feedback%3A%20nerdhub%2Fmlf%2Fstudy%2Fquadratic-forms-notes%2F">Report a mistake or ask for something</a> · <a href="/privacy.html">Privacy</a></p></footer>
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/auto-render.min.js"></script>
+<script>addEventListener("DOMContentLoaded",function(){window.renderMathInElement&&renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],ignoredClasses:["dollar"],throwOnError:false})})</script>
+<script defer src="/shared/analytics.js"></script>
+<script defer src="/shared/founding-pass.js"></script>
+</body>
+</html>

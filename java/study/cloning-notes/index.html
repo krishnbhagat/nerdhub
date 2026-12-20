@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloning and Copy Constructors notes · Java (IITM BS)</title>
+<meta name="description" content="IIT Madras BS Programming Concepts using Java Quiz 2 notes on Cloning and Copy Constructors: 5 lessons with worked examples and traps. Shallow and deep…">
+<link rel="canonical" href="https://nerdhub.tech/java/study/cloning-notes/">
+<meta property="og:type" content="article"><meta property="og:title" content="Cloning and Copy Constructors notes · Java (IITM BS)"><meta property="og:description" content="IIT Madras BS Programming Concepts using Java Quiz 2 notes on Cloning and Copy Constructors: 5 lessons with worked examples and traps. Shallow and deep…"><meta property="og:url" content="https://nerdhub.tech/java/study/cloning-notes/">
+<meta property="og:image" content="https://nerdhub.tech/assets/og/nerdhub.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../study.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"Cloning and Copy Constructors","description":"IIT Madras BS Programming Concepts using Java Quiz 2 notes on Cloning and Copy Constructors: 5 lessons with worked examples and traps. Shallow and deep…","url":"https://nerdhub.tech/java/study/cloning-notes/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson notes","about":"Programming Concepts using Java","educationalLevel":"Undergraduate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"nerdhub","item":"https://nerdhub.tech/"},{"@type":"ListItem","position":2,"name":"Java guide","item":"https://nerdhub.tech/java/study/"},{"@type":"ListItem","position":3,"name":"Cloning and Copy Constructors notes","item":"https://nerdhub.tech/java/study/cloning-notes/"}]}]}</script>
+</head>
+<body>
+<header><nav aria-label="Breadcrumb"><a href="/">nerdhub</a> / <a href="/java/study/">Java guide</a> / Cloning and Copy Constructors notes</nav><h1>Cloning and Copy Constructors</h1></header>
+<main>
+<p>Shallow and deep copies, seen as arrows between objects.</p>
+<p class="meta">5 lessons · 9 past questions · 44 marks in the papers collected here</p>
+<p><a class="btn" href="../../#topic/cloning">Open the interactive lessons →</a></p>
+<p class="meta">Diagrams, animations, quizzes and checked solutions are on the interactive pages.</p>
+<h2>Contents</h2><ol><li><a href="#l1">A second name or a second object</a></li><li><a href="#l2">What a shallow clone shares</a></li><li><a href="#l3">Cutting the shared arrows: deep cloning</a></li><li><a href="#l4">Who may be cloned: the contract and inheritance</a></li><li><a href="#l5">Copy constructors</a></li></ol>
+<section id="l1"><h2>1. A second name or a second object</h2><p><em>Some lines add a name. Some lines add an object.</em></p><p>the difference between assigning a reference and cloning an object</p><p>You have a lamp object set to 40 watts. You want to try 45 watts without touching the real lamp. Writing <code>Lamp trial = hall;</code> looks like a copy. Then <code>trial.watts = 45;</code> also changes <code>hall.watts</code>. Why?</p>
+<p>A variable of a class type holds a <strong>reference</strong>, an arrow to an object. A street address on a slip of paper works the same way: copying the slip gives two slips and still one house. The picture stops being true in one place: Java may reclaim an object once no reference reaches it, while a house stays.</p>
+<p>To get a second house you must build one. <code>hall.clone()</code> asks Java to make a new object of the same class and to fill its fields from the original. Later writes into the new object's own fields cannot be seen through the old arrow, because they land in a different box.</p>
+<p><strong>How do you write it?</strong> <code>Object</code> already has a method called <code>clone</code>. To offer it to the outside world, a class does three things: it says <code>implements Cloneable</code>, it declares a <code>public</code> method <code>clone()</code>, and that method calls <code>super.clone()</code>. The call can throw the checked exception <code>CloneNotSupportedException</code>, hence the <code>throws</code> clause. The section <strong>Who may be cloned</strong> explains each of the three.</p>
+<div class="co def"><b>What <code>super.clone()</code> does</b><p>It creates a <strong>new object</strong> of the same runtime class. It then copies the fields one by one: a primitive field gets the same value, a reference field gets the same arrow. No constructor runs.</p></div>
+<div class="ex"><h4>Worked example: One lamp, two names</h4><p><b>Problem.</b></p><p><code>same</code> is assigned from <code>hall</code>, and <code>spare</code> is cloned from <code>hall</code>. What do the two output lines show?</p><pre><code>class Lamp implements Cloneable {
+    int watts;
+    Lamp(int watts) { this.watts = watts; }
+    public Lamp clone() throws CloneNotSupportedException {
+        return (Lamp) super.clone();
+    }
+}
+public class Main {
+    public static void main(String[] args) throws CloneNotSupportedException {
+        Lamp hall = new Lamp(40);
+        Lamp same = hall;
+        Lamp spare = hall.clone();
+        same.watts = 60;
+        spare.watts += 5;
+        System.out.println(hall.watts + &quot; &quot; + same.watts + &quot; &quot; + spare.watts);
+        System.out.println((hall == same) + &quot; &quot; + (hall == spare));
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Both lines.</p><p><b>Idea.</b></p><p>Count the objects first, then apply each write to its box.</p><ol><li><code>new Lamp(40)</code> makes object 1.</li><li><code>same = hall</code> adds a name for object 1.</li><li><code>hall.clone()</code> makes object 2 with <code>watts</code> equal to 40.</li><li><code>same.watts = 60</code> writes object 1.</li><li><code>spare.watts += 5</code> writes object 2: 40 becomes 45.</li><li>The first line reads objects 1, 1 and 2: <code>60 60 45</code>. The second line asks about identity: <code>true false</code>.</li></ol><p><b>Answer.</b></p><p><code>60 60 45</code> then <code>true false</code></p><p><b>Common mistake.</b></p><p>Reading <code>same = hall</code> as a copy.</p></div>
+<div class="co"><b>What if</b><p>The program prints <code>60 60 45</code> and <code>true false</code>.</p><ul><li>The third object line becomes <code>Lamp spare = same;</code>. What are the two lines now?<br><b>It prints <code>65 65 65</code> and <code>true true</code>..</b> Only one object exists. Both writes land in it.</li><li><code>Lamp spare = hall.clone();</code> moves below <code>same.watts = 60;</code>. What is the first line?<br><b>It prints <code>60 60 65</code> and <code>true false</code>..</b> The clone copies the values that exist <strong>when it is called</strong>, so <code>spare</code> starts at 60.</li><li><code>spare.watts += 5;</code> becomes <code>hall.watts += 5;</code>. What is the first line?<br><b>It prints <code>65 65 40</code> and <code>true false</code>..</b> The clone stays at 40 because neither write reaches it.</li></ul></div>
+<h4>Second name against second object</h4><p><b>Alias</b></p><p>One object after this line.</p><pre><code>Lamp spare = hall;</code></pre><p><b>Clone</b></p><p>Two objects after this line.</p><pre><code>Lamp spare = hall.clone();</code></pre><p><b>The difference.</b> Only the right side calls <code>clone()</code>.</p><p>Without <code>new</code> or <code>clone()</code> (or a method that uses one of them), an assignment adds a name only.</p>
+<div class="ex"><h4>Worked example: Text, numbers and a third name</h4><p><b>Problem.</b></p><p><code>second</code> is a clone of <code>first</code>, and <code>third</code> is assigned from <code>second</code>. A constructor prints a line. What is the full output?</p><pre><code>class Badge implements Cloneable {
+    String owner;
+    int floor;
+    Badge(String owner, int floor) {
+        this.owner = owner;
+        this.floor = floor;
+        System.out.println(&quot;built &quot; + owner);
+    }
+    Badge duplicate() throws CloneNotSupportedException {
+        return (Badge) super.clone();
+    }
+    String line() { return owner + &quot; on &quot; + floor; }
+}
+public class Main {
+    public static void main(String[] args) throws CloneNotSupportedException {
+        Badge first = new Badge(&quot;Anu&quot;, 2);
+        Badge second = first.duplicate();
+        Badge third = second;
+        second.owner = &quot;Bela&quot;;
+        third.floor = 7;
+        first.floor++;
+        System.out.println(first.line());
+        System.out.println(second.line());
+        System.out.println(third.line());
+    }
+}</code></pre><p><b>What is asked.</b></p><p>All printed lines.</p><p><b>Idea.</b></p><p>Draw two boxes. <code>third</code> is a second arrow to the second box.</p><ol><li><code>new Badge(&quot;Anu&quot;, 2)</code> runs the constructor and prints <code>built Anu</code>.</li><li><code>duplicate()</code> is a method of the class that returns <code>super.clone()</code>; its name is free. The call <code>first.duplicate()</code> copies both fields. The constructor does <strong>not</strong> run, so no second <code>built</code> line appears.</li><li><code>third = second</code> adds a name for box 2.</li><li><code>second.owner = &quot;Bela&quot;</code> assigns a field of box 2. Box 1 still refers to the text <code>Anu</code>.</li><li><code>third.floor = 7</code> writes box 2. <code>first.floor++</code> makes box 1 hold 3.</li><li>Output: <code>built Anu</code>, <code>Anu on 3</code>, <code>Bela on 7</code>, <code>Bela on 7</code>.</li></ol><p><b>Answer.</b></p><p><code>built Anu</code>, <code>Anu on 3</code>, <code>Bela on 7</code>, <code>Bela on 7</code></p><p><b>Common mistake.</b></p><p>Printing <code>built</code> twice, or letting <code>Bela</code> appear in the first object.</p></div>
+<div class="co notice"><b>Notice that</b><p><code>second.owner = &quot;Bela&quot;</code> did not change a text. It moved one arrow to another text. A <code>String</code> object can never change its letters; such an object is called <strong>immutable</strong>. That is why a shared <code>String</code> field causes no trouble.</p></div>
+<h4>super.clone() copies every field (steps shown in logical order)</h4><ol><li>One <code>Lamp</code> exists. It has a number and a reference to a text.</li><li><code>super.clone()</code> makes a new object of the same class; no constructor runs. The next steps show the copy in logical order (the JVM copies it in one step).</li><li>A primitive field is copied as a value. The two objects now hold their own 40.</li><li>A reference field is copied as a reference. No second <code>String</code> is made.</li><li>The cast result is stored in <code>spare</code>. <code>hall == spare</code> is <code>false</code>.</li><li>Changing a number in the copy leaves the original alone.</li></ol>
+<div class="co breaks"><b>When This Breaks</b><p>&quot;The copy is independent&quot; holds for fields that are <strong>assigned</strong> afterwards. It breaks when a field refers to an object that can change, such as an array: <code>copy.data[0] = 1;</code> assigns no field of the copy, it writes inside an object that both share.</p></div></section>
+<section id="l2"><h2>2. What a shallow clone shares</h2><p><em>The outer box is new. What it points to is old.</em></p><p>what happens to arrays and other objects reached through a cloned object</p><p>A suitcase object has a weight, a name label and a list of pocket contents. You clone it to plan a second trip. You change the destination on the copy's label, and the original label changes too. The clone did make a second suitcase. So what happened?</p>
+<p>The suitcase does not hold the label <strong>inside</strong> it. It holds an arrow to the label. Think of two index cards that both say &quot;see shelf 4&quot;: rewriting what is on shelf 4 affects both cards. The picture stops being true if you erase one card's note and write &quot;see shelf 9&quot;: only that card changes.</p>
+<p><strong>Why does Java copy this way?</strong> <code>super.clone()</code> knows only the fields of the object. It cannot know whether you want the label shared or separate, so it copies what is stored: the arrow. This result is called a <strong>shallow copy</strong>.</p>
+<div class="ex"><h4>Worked example: Pack a second suitcase</h4><p><b>Problem.</b></p><p>The copy changes its weight, the label's city and one pocket. What do <code>mine</code> and <code>yours</code> show?</p><pre><code>class Label {
+    String city;
+    Label(String city) { this.city = city; }
+}
+class Suitcase implements Cloneable {
+    int kilos;
+    Label label;
+    int[] pockets;
+    Suitcase(int kilos, Label label, int[] pockets) {
+        this.kilos = kilos;
+        this.label = label;
+        this.pockets = pockets;
+    }
+    public Suitcase clone() throws CloneNotSupportedException {
+        return (Suitcase) super.clone();
+    }
+    String show() { return kilos + &quot; &quot; + label.city + &quot; &quot; + pockets[1]; }
+}
+public class Main {
+    public static void main(String[] args) throws CloneNotSupportedException {
+        Suitcase mine = new Suitcase(12, new Label(&quot;Goa&quot;), new int[] {1, 2});
+        Suitcase yours = mine.clone();
+        yours.kilos = 15;
+        yours.label.city = &quot;Pune&quot;;
+        yours.pockets[1] = 8;
+        System.out.println(mine.show());
+        System.out.println(yours.show());
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Both lines.</p><p><b>Idea.</b></p><p>Ask of every write: is it a field of the copy, or something reached through a field?</p><ol><li>The clone has its own <code>kilos</code>, <code>label</code> and <code>pockets</code> fields. The last two hold the same arrows as in <code>mine</code>.</li><li><code>yours.kilos = 15</code> assigns a field of the copy only.</li><li><code>yours.label.city = &quot;Pune&quot;</code> follows the arrow and writes in the one shared label.</li><li><code>yours.pockets[1] = 8</code> writes in the one shared array.</li><li><code>mine</code> shows 12, Pune, 8. <code>yours</code> shows 15, Pune, 8.</li></ol><p><b>Answer.</b></p><p><code>12 Pune 8</code> then <code>15 Pune 8</code></p><p><b>Common mistake.</b></p><p>Printing <code>Goa</code> for the original because a clone was made.</p></div>
+<div class="co"><b>What if</b><p>The program prints <code>12 Pune 8</code> and <code>15 Pune 8</code>.</p><ul><li><code>yours.label.city = &quot;Pune&quot;;</code> becomes <code>yours.label = new Label(&quot;Pune&quot;);</code>. What does the first line print?<br><b>It prints <code>12 Goa 8</code>, then <code>15 Pune 8</code>..</b> Now a field of the copy is assigned. The original arrow still ends at the old label.</li><li>The line <code>mine.pockets[1] = 30;</code> is added just before the two prints. What do both lines end with?<br><b>It prints <code>12 Pune 30</code> and <code>15 Pune 30</code>..</b> Sharing works in both directions: a write through the original is seen by the copy.</li><li><code>Suitcase yours = mine.clone();</code> becomes <code>Suitcase yours = mine;</code>. What does the first line print?<br><b>Both lines print <code>15 Pune 8</code>..</b> With an alias even the weight is shared.</li></ul></div>
+<h4>Write into it, or point somewhere else</h4><p><b>Write into the shared array</b></p><p>The original sees it.</p><pre><code>copy.data[0] = 7;</code></pre><p><b>Assign a new array to the field</b></p><p>The original does not see it.</p><pre><code>copy.data = new int[] {7};</code></pre><p><b>The difference.</b> The left line has an index after the field; the right line assigns the field itself.</p><p>A dot or an index <strong>after</strong> the field name writes into a shared object. An <code>=</code> directly on the field moves one arrow.</p>
+<div class="ex"><h4>Worked example: Share, then separate</h4><p><b>Problem.</b></p><p>The copy first writes into both fields' objects, then assigns both fields, then writes again. What are the two lines?</p><pre><code>class Kit implements Cloneable {
+    int[] marks = {4, 4};
+    StringBuilder colour = new StringBuilder(&quot;red&quot;);
+    public Kit clone() throws CloneNotSupportedException {
+        return (Kit) super.clone();
+    }
+}
+public class Main {
+    public static void main(String[] args) throws CloneNotSupportedException {
+        Kit a = new Kit();
+        Kit b = a.clone();
+        b.marks[0] = 9;
+        b.colour.append(&quot;-blue&quot;);
+        b.marks = new int[] {0, 0};
+        b.marks[1] = 6;
+        b.colour = new StringBuilder(&quot;green&quot;);
+        System.out.println(a.marks[0] + &quot; &quot; + a.marks[1] + &quot; &quot; + a.colour);
+        System.out.println(b.marks[0] + &quot; &quot; + b.marks[1] + &quot; &quot; + b.colour);
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Both lines.</p><p><b>Idea.</b></p><p>Go line by line and mark the moment each arrow stops being shared.</p><ol><li>After the clone, <code>a</code> and <code>b</code> share the array <code>{4, 4}</code> and the builder <code>red</code>.</li><li><code>b.marks[0] = 9</code> changes the shared array to <code>{9, 4}</code>.</li><li><code>b.colour.append(&quot;-blue&quot;)</code> changes the shared builder to <code>red-blue</code>.</li><li><code>b.marks = new int[] {0, 0}</code> moves only <code>b</code>'s arrow. The next write gives <code>b</code> the array <code>{0, 6}</code>.</li><li><code>b.colour = new StringBuilder(&quot;green&quot;)</code> moves the other arrow of <code>b</code>.</li><li><code>a</code> reads <code>9 4 red-blue</code>; <code>b</code> reads <code>0 6 green</code>.</li></ol><p><b>Answer.</b></p><p><code>9 4 red-blue</code> then <code>0 6 green</code></p><p><b>Common mistake.</b></p><p>Undoing the two early writes once <code>b</code> gets new objects. They already happened to the shared objects.</p></div>
+<h4>A shallow clone shares what the fields point to</h4><ol><li>One suitcase points at one label and one array.</li><li>The clone copies three fields. Both suitcases point at the same label and array.</li><li>A number belongs to one object only. <code>mine.kilos</code> stays 12.</li><li><code>yours.label.city</code> follows the arrow and writes in the shared label. <code>mine</code> sees Pune.</li><li>The array is shared too. <code>mine</code> prints <code>12 Pune 8</code> and <code>yours</code> prints <code>15 Pune 8</code>.</li></ol>
+<div class="co breaks"><b>When This Breaks</b><p>&quot;The copy changed it, so the original sees it&quot; breaks when the shared object cannot change. <code>copy.name = copy.name.toUpperCase();</code> creates a new <code>String</code> and assigns the copy's field, so the original keeps its letters. </p></div></section>
+<section id="l3"><h2>3. Cutting the shared arrows: deep cloning</h2><p><em>Make new inner boxes, then point the copy at them.</em></p><p>how a clone method gives the copy its own inner objects</p><p>A drone has a motor object and a route array. You clone the drone to test a new motor speed. With a plain <code>super.clone()</code> the test would also speed up the real drone. You need a second motor and a second route.</p>
+<p>Think of photocopying a folder that contains a list of other folders. Copying the cover and the list is not enough: you must also copy each listed folder. The picture stops being true for sheets nobody can write on. Those may stay shared, like <code>String</code> objects.</p>
+<p><strong>Why two steps?</strong> First call <code>super.clone()</code> to get an object of the right class with all fields filled. Then <strong>overwrite</strong> each reference field that needs its own object. Until the second step runs, the copy is still shallow.</p>
+<div class="co def"><b>The pattern</b><p><code>Type copy = (Type) super.clone();</code> then, for each mutable field, <code>copy.field = field.clone();</code> and finally <code>return copy;</code>. An inner object of your own class can be cloned this way only if that class offers a <code>clone()</code> that this code may call.</p></div>
+<div class="ex"><h4>Worked example: A drone with its own parts</h4><p><b>Problem.</b></p><p>The copy renames itself, speeds up its motor and edits its route. What do the two drones show?</p><pre><code>class Motor implements Cloneable {
+    int rpm;
+    Motor(int rpm) { this.rpm = rpm; }
+    public Motor clone() throws CloneNotSupportedException {
+        return (Motor) super.clone();
+    }
+}
+class Drone implements Cloneable {
+    String code;
+    Motor motor;
+    int[] route;
+    Drone(String code, Motor motor, int[] route) {
+        this.code = code;
+        this.motor = motor;
+        this.route = route;
+    }
+    public Drone clone() throws CloneNotSupportedException {
+        Drone copy = (Drone) super.clone();
+        copy.motor = motor.clone();
+        copy.route = route.clone();
+        return copy;
+    }
+    String show() { return code + &quot; &quot; + motor.rpm + &quot; &quot; + route[0]; }
+}
+public class Main {
+    public static void main(String[] args) throws CloneNotSupportedException {
+        Drone a = new Drone(&quot;A1&quot;, new Motor(900), new int[] {2, 6});
+        Drone b = a.clone();
+        b.code = &quot;B2&quot;;
+        b.motor.rpm = 1200;
+        b.route[0] = 3;
+        System.out.println(a.show());
+        System.out.println(b.show());
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Both lines.</p><p><b>Idea.</b></p><p>Check which fields were replaced inside <code>clone()</code>.</p><ol><li><code>clone()</code> starts with a shallow copy.</li><li><code>motor.clone()</code> gives the copy a second <code>Motor</code>.</li><li><code>route.clone()</code> gives the copy a second array.</li><li>The three later writes use <code>b</code> and touch only <code>b</code>'s own objects.</li><li><code>a</code> keeps A1, 900, 2. <code>b</code> shows B2, 1200, 3.</li></ol><p><b>Answer.</b></p><p><code>A1 900 2</code> then <code>B2 1200 3</code></p><p><b>Common mistake.</b></p><p>Letting 1200 appear in <code>a</code> out of habit from shallow questions.</p></div>
+<div class="co"><b>What if</b><p>The program prints <code>A1 900 2</code> and <code>B2 1200 3</code>.</p><ul><li>The line <code>copy.route = route.clone();</code> is deleted. What is the first line?<br><b>It prints <code>A1 900 3</code>, then <code>B2 1200 3</code>..</b> The array is shared again, so the route write is seen by <code>a</code>.</li><li>Only the line <code>copy.motor = motor.clone();</code> is deleted. What is the first line?<br><b>It prints <code>A1 1200 2</code>, then <code>B2 1200 3</code>..</b> One motor serves both drones.</li><li>The first drone is built with <code>null</code> as its motor. What happens when it is cloned?<br><b>It throws <code>NullPointerException</code> inside <code>clone()</code>..</b> <code>motor.clone()</code> calls a method on <code>null</code>. A guard such as <code>motor == null ? null : motor.clone()</code> avoids it.</li></ul></div>
+<h4>Shallow body against deep body</h4><p><b>Shallow</b></p><p>The array stays shared.</p><pre><code>Drone copy = (Drone) super.clone();
+return copy;</code></pre><p><b>Deep for the route</b></p><p>The copy owns its array.</p><pre><code>Drone copy = (Drone) super.clone();
+copy.route = route.clone();
+return copy;</code></pre><p><b>The difference.</b> One extra assignment replaces a copied arrow.</p><p>Read the body of <code>clone()</code> before the <code>main</code> method. Each inner assignment removes one piece of sharing.</p>
+<div class="ex"><h4>Worked example: A garden bed with plants</h4><p><b>Problem.</b></p><p><code>clone()</code> builds a new list and puts a clone of every plant in it. The copy then removes its first plant, edits the plant now at index 0 and adds one. What prints?</p><pre><code>import java.util.ArrayList;
+
+class Plant implements Cloneable {
+    String kind;
+    int height;
+    Plant(String kind, int height) {
+        this.kind = kind;
+        this.height = height;
+    }
+    public Plant clone() throws CloneNotSupportedException {
+        return (Plant) super.clone();
+    }
+    public String toString() { return kind + &quot;=&quot; + height; }
+}
+class Bed implements Cloneable {
+    ArrayList&lt;Plant&gt; plants = new ArrayList&lt;&gt;();
+    public Bed clone() throws CloneNotSupportedException {
+        Bed copy = (Bed) super.clone();
+        copy.plants = new ArrayList&lt;&gt;();
+        for (Plant p : plants) {
+            copy.plants.add(p.clone());
+        }
+        return copy;
+    }
+}
+public class Main {
+    public static void main(String[] args) throws CloneNotSupportedException {
+        Bed north = new Bed();
+        north.plants.add(new Plant(&quot;fern&quot;, 10));
+        north.plants.add(new Plant(&quot;mint&quot;, 4));
+        Bed south = north.clone();
+        south.plants.remove(0);
+        south.plants.get(0).height = 25;
+        south.plants.add(new Plant(&quot;sage&quot;, 2));
+        System.out.println(north.plants);
+        System.out.println(south.plants);
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Both lists.</p><p><b>Idea.</b></p><p>Two levels must be separate: the list and each plant.</p><ol><li><code>super.clone()</code> copies the arrow to the list.</li><li>A fresh list is assigned to the copy.</li><li>The loop adds a <strong>clone</strong> of each plant, so four <code>Plant</code> objects exist.</li><li><code>south.plants.remove(0)</code> takes the fern out of the copy's list only.</li><li><code>get(0)</code> is now the copy's own mint, so its height becomes 25.</li><li><code>add</code> changes only the copy's list.</li><li>The first list is still <code>[fern=10, mint=4]</code>; the second is <code>[mint=25, sage=2]</code>.</li></ol><p><b>Answer.</b></p><p><code>[fern=10, mint=4]</code> then <code>[mint=25, sage=2]</code></p><p><b>Common mistake.</b></p><p>Stopping at the new list and forgetting what the loop adds to it.</p></div>
+<h4>A deep clone replaces each shared arrow</h4><ol><li>The original drone owns one motor and one route array.</li><li>Step one is <code>super.clone()</code>. For a moment the copy is shallow: both arrows are shared.</li><li><code>copy.motor = motor.clone()</code> makes a second motor and moves only the copy's arrow.</li><li>The same is done for the array. Now no mutable object is shared.</li><li>Writes through <code>b</code> stay in the copy. <code>a</code> still shows 900 and 2.</li></ol>
+<div class="ex"><h4>Worked example: A grid that is only half copied</h4><p><b>Problem.</b></p><p><code>seats.clone()</code> copies a two-dimensional array. One element is changed and one row is replaced. What prints?</p><pre><code>public class Main {
+    public static void main(String[] args) {
+        int[][] seats = { {1, 1}, {2, 2} };
+        int[][] plan = seats.clone();
+        plan[0][0] = 7;
+        plan[1] = new int[] {8, 8};
+        System.out.println(seats[0][0] + &quot; &quot; + seats[1][0]);
+        System.out.println(plan[0][0] + &quot; &quot; + plan[1][0]);
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Both lines.</p><p><b>Idea.</b></p><p>A 2-D array is an array of references to row arrays.</p><ol><li><code>seats.clone()</code> makes a new outer array holding the same two row arrows.</li><li><code>plan[0][0] = 7</code> writes in the shared first row.</li><li><code>plan[1] = new int[] {8, 8}</code> assigns a slot of the new outer array only.</li><li><code>seats</code> reads 7 and 2; <code>plan</code> reads 7 and 8.</li></ol><p><b>Answer.</b></p><p><code>7 2</code> then <code>7 8</code></p><p><b>Common mistake.</b></p><p>Calling <code>clone()</code> on the outer array deep.</p></div>
+<div class="co breaks"><b>When This Breaks</b><p>The pattern &quot;clone, then assign the field&quot; fails for a <code>final</code> field. <code>copy.route = route.clone();</code> does not compile if <code>route</code> is declared <code>final int[] route</code>, because a final field cannot be assigned again. </p></div></section>
+<section id="l4"><h2>4. Who may be cloned: the contract and inheritance</h2><p><em>The compiler checks two things. The running program checks one.</em></p><p>the three conditions for a successful clone and what subclasses inherit</p><p>A shop lets staff duplicate a stamp but not a one-time token. Both classes may contain a <code>clone</code> method written in the same way. One call succeeds, the other fails while the program is running. What tells them apart?</p>
+<p>Picture a door with two guards. The <strong>compiler</strong> stands at the first: may this code call <code>clone</code> here, and is the checked exception handled? The <strong>running program</strong> stands at the second: is this object's class labelled <code>Cloneable</code>? Passing the first guard says nothing about the second.</p>
+<p><strong>Why a label?</strong> Copying every field is not right for every object: a copied ticket or key could be wrong. So the method in <code>Object</code> refuses unless a class opts in. <code>Cloneable</code> adds no method; it is the opt-in label, called a <strong>marker interface</strong>.</p>
+<h4>The three conditions</h4><div class="tw"><table><tr><th>Condition</th><th>Checked by</th><th>If missing</th></tr><tr><td>A <code>clone</code> method you are allowed to call (<code>Object.clone</code> is <code>protected</code>, so classes usually declare a <code>public</code> one)</td><td>compiler</td><td>compilation error</td></tr><tr><td><code>CloneNotSupportedException</code> caught or declared</td><td>compiler</td><td>compilation error</td></tr><tr><td>The runtime class implements <code>Cloneable</code></td><td>running program, inside <code>Object.clone</code></td><td><code>CloneNotSupportedException</code> is thrown</td></tr></table></div>
+<div class="ex"><h4>Worked example: Stamp yes, token no</h4><p><b>Problem.</b></p><p>Only <code>Stamp</code> implements <code>Cloneable</code>. Both are cloned inside one <code>try</code>. What prints?</p><pre><code>class Stamp implements Cloneable {
+    int value = 5;
+    public Stamp clone() throws CloneNotSupportedException {
+        return (Stamp) super.clone();
+    }
+}
+class Token {
+    int value = 2;
+    public Token clone() throws CloneNotSupportedException {
+        return (Token) super.clone();
+    }
+}
+public class Main {
+    public static void main(String[] args) {
+        try {
+            Stamp s = new Stamp().clone();
+            System.out.println(&quot;stamp &quot; + s.value);
+            Token t = new Token().clone();
+            System.out.println(&quot;token &quot; + t.value);
+        } catch (CloneNotSupportedException e) {
+            System.out.println(&quot;refused&quot;);
+        }
+        System.out.println(&quot;end&quot;);
+    }
+}</code></pre><p><b>What is asked.</b></p><p>All lines.</p><p><b>Idea.</b></p><p>Run the calls in order and stop the <code>try</code> at the first refusal.</p><ol><li>The file compiles: both <code>clone</code> methods are public and the exception is caught.</li><li><code>new Stamp().clone()</code> succeeds, so <code>stamp 5</code> is printed.</li><li><code>new Token().clone()</code> reaches <code>Object.clone</code>, which finds no <code>Cloneable</code> label and throws.</li><li>The line printing the token is skipped; the <code>catch</code> prints <code>refused</code>.</li><li>The program goes on and prints <code>end</code>.</li></ol><p><b>Answer.</b></p><p><code>stamp 5</code>, <code>refused</code>, <code>end</code></p><p><b>Common mistake.</b></p><p>Calling the missing <code>implements Cloneable</code> a compilation error.</p></div>
+<div class="co"><b>What if</b><p>The program prints <code>stamp 5</code>, <code>refused</code>, <code>end</code>.</p><ul><li><code>Token</code> is declared <code>implements Cloneable</code>. What prints now?<br><b>It prints <code>stamp 5</code>, <code>token 2</code>, <code>end</code>..</b> Both runtime classes pass the test, so the <code>catch</code> never runs.</li><li><code>Stamp</code> loses <code>implements Cloneable</code> and <code>Token</code> still lacks it. How many lines print?<br><b>It prints <code>refused</code> and <code>end</code>..</b> The first clone already throws, so the rest of the <code>try</code> is skipped.</li><li>The <code>try</code> and <code>catch</code> are removed and <code>main</code> declares nothing. Does it compile?<br><b>No, it is a compilation error..</b> <code>clone()</code> declares a checked exception, which must be caught or declared.</li></ul></div>
+<h4>The Cloneable test happens while the program runs</h4><ol><li><code>new Stamp().clone()</code> is about to run. The compiler already accepted every line.</li><li>Inside <code>Object.clone</code> the runtime class is tested: does <code>Stamp</code> implement <code>Cloneable</code>? Yes.</li><li>A copy is made and <code>stamp 5</code> is printed.</li><li><code>Token</code> has a <code>clone</code> method but lacks <code>implements Cloneable</code>.</li><li><code>CloneNotSupportedException</code> leaves the call. The rest of the <code>try</code> is skipped and <code>refused</code> is printed.</li><li>Execution continues after the <code>catch</code> and prints <code>end</code>.</li></ol>
+<p><strong>Now families.</strong> A parent class declares <code>Cloneable</code> and a <code>clone</code> method. A child inherits both. When the child object is cloned, <code>super.clone()</code> travels up to <code>Object</code>, which looks at the <strong>runtime class</strong>. So the result is again a child object, with the inherited fields and the child's own fields copied.</p>
+<div class="ex"><h4>Worked example: Cloning through the parent type</h4><p><b>Problem.</b></p><p>An <code>Organ</code> is held in an <code>Instrument</code> variable and cloned. <code>Organ</code> declares no <code>clone</code> and no <code>implements</code>. What prints?</p><pre><code>class Instrument implements Cloneable {
+    int volume = 3;
+    public Instrument clone() throws CloneNotSupportedException {
+        return (Instrument) super.clone();
+    }
+    String sound() { return &quot;hum&quot;; }
+}
+class Organ extends Instrument {
+    int pipes = 8;
+    @Override
+    String sound() { return &quot;chord&quot;; }
+}
+public class Main {
+    public static void main(String[] args) throws CloneNotSupportedException {
+        Instrument one = new Organ();
+        Instrument two = one.clone();
+        two.volume = 9;
+        System.out.println(two.sound() + &quot; &quot; + two.getClass().getSimpleName());
+        System.out.println(((Organ) two).pipes + &quot; &quot; + one.volume + &quot; &quot; + two.volume);
+        System.out.println(two instanceof Cloneable);
+    }
+}</code></pre><p><b>What is asked.</b></p><p>All three lines.</p><p><b>Idea.</b></p><p>The static type decides what you may write; the runtime class decides what is built.</p><ol><li><code>one.clone()</code> runs the inherited method.</li><li><code>Object.clone</code> sees the runtime class <code>Organ</code>, which is <code>Cloneable</code> through its parent.</li><li>The result is a new <code>Organ</code>: <code>sound()</code> returns <code>chord</code> and its class name is <code>Organ</code>.</li><li><code>pipes</code> was copied (8). The write <code>two.volume = 9</code> leaves <code>one.volume</code> at 3.</li><li><code>two instanceof Cloneable</code> is <code>true</code>.</li></ol><p><b>Answer.</b></p><p><code>chord Organ</code>, <code>8 3 9</code>, <code>true</code></p><p><b>Common mistake.</b></p><p>Expecting an <code>Instrument</code> because the variable and the method are declared there.</p></div>
+<div class="ex"><h4>Worked example: A child adds a field</h4><p><b>Problem.</b></p><p><code>Shelter.clone()</code> copies its own array. <code>Tent</code> adds a second array and overrides nothing. What prints?</p><pre><code>class Shelter implements Cloneable {
+    int[] poles = {2};
+    public Shelter clone() throws CloneNotSupportedException {
+        Shelter copy = (Shelter) super.clone();
+        copy.poles = poles.clone();
+        return copy;
+    }
+}
+class Tent extends Shelter {
+    int[] pegs = {6};
+}
+public class Main {
+    public static void main(String[] args) throws CloneNotSupportedException {
+        Tent a = new Tent();
+        Tent b = (Tent) a.clone();
+        b.poles[0] = 3;
+        b.pegs[0] = 10;
+        System.out.println(a.poles[0] + &quot; &quot; + a.pegs[0]);
+        System.out.println(b.poles[0] + &quot; &quot; + b.pegs[0]);
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Both lines.</p><p><b>Idea.</b></p><p>The parent method can only copy deeply what it knows about.</p><ol><li>The clone is a <code>Tent</code>, and every field is first copied shallowly.</li><li>The parent then replaces <code>poles</code> with a new array.</li><li>No code replaces <code>pegs</code>, so it stays shared.</li><li><code>a</code> shows 2 and 10; <code>b</code> shows 3 and 10.</li></ol><p><b>Answer.</b></p><p><code>2 10</code> then <code>3 10</code></p><p><b>Common mistake.</b></p><p>Assuming that one deep <code>clone</code> in the parent protects every later field.</p></div>
+<h4>Who handles the checked exception?</h4><p><b>Passed to the caller</b></p><p>The caller must catch or declare it.</p><pre><code>public Pen clone() throws CloneNotSupportedException {
+    return (Pen) super.clone();
+}</code></pre><p><b>Handled inside</b></p><p>The caller writes no <code>try</code>.</p><pre><code>public Pen clone() {
+    try { return (Pen) super.clone(); }
+    catch (CloneNotSupportedException e) { throw new AssertionError(); }
+}</code></pre><p><b>The difference.</b> The <code>throws</code> clause is replaced by a <code>try</code>-<code>catch</code> inside the method. </p><p>The caller's duty comes from the <code>throws</code> clause of the method named by the static type.</p>
+<div class="co breaks"><b>When This Breaks</b><p>&quot;The subclass gets a subclass copy&quot; holds only if every class in the chain uses <code>super.clone()</code>. If a parent writes <code>return new Parent();</code> instead, cloning a child gives a parent object, and casting it to the child throws <code>ClassCastException</code>. </p></div></section>
+<section id="l5"><h2>5. Copy constructors</h2><p><em>A constructor you write yourself that reads another object of the same class.</em></p><p>a constructor that builds a new object from an existing one</p><p>A music app lets you start a new playlist from an old one. You do not want to use <code>Cloneable</code>, a cast or a checked exception. You can write a constructor: <code>Playlist(Playlist source)</code>.</p>
+<p>Think of filling in a blank form by looking at a finished one. You decide for each box whether to rewrite the value or to staple a note saying &quot;same attachment as the other form&quot;. The picture stops being true for numbers: they are always rewritten.</p>
+<p><strong>Why use it?</strong> It is ordinary code: no interface, no cast, no checked exception, and <code>final</code> fields can be filled. The price is that <strong>you</strong> must mention every field. A field that you forget keeps what a new object starts with: the value in its declaration, or else <code>0</code>, <code>false</code> or <code>null</code>.</p>
+<div class="ex"><h4>Worked example: A playlist from a playlist</h4><p><b>Problem.</b></p><p>The copy appends to the mood, changes its play count and shortens a track. <code>show()</code> joins the mood, the second track length and the count. What do the two playlists show?</p><pre><code>class Playlist {
+    int plays;
+    StringBuilder mood;
+    int[] seconds;
+    Playlist(String word, int first, int second) {
+        mood = new StringBuilder(word);
+        seconds = new int[] {first, second};
+    }
+    Playlist(Playlist source) {
+        this.plays = source.plays;
+        this.mood = source.mood;
+        this.seconds = source.seconds;
+    }
+    String show() { return mood + &quot; &quot; + seconds[1] + &quot; &quot; + plays; }
+}
+public class Main {
+    public static void main(String[] args) {
+        Playlist base = new Playlist(&quot;calm&quot;, 200, 180);
+        Playlist copy = new Playlist(base);
+        copy.mood.append(&quot;-night&quot;);
+        copy.plays = 4;
+        copy.seconds[1] = 95;
+        System.out.println(base.show());
+        System.out.println(copy.show());
+    }
+}</code></pre><p><b>What is asked.</b></p><p>Both lines.</p><p><b>Idea.</b></p><p>Read the copy constructor first: which assignment creates a new object?</p><ol><li>None of the three assignments creates an object, so the builder and the array are shared.</li><li><code>copy.mood.append(&quot;-night&quot;)</code> changes the shared builder.</li><li><code>copy.plays = 4</code> assigns a number field of the new object only.</li><li><code>copy.seconds[1] = 95</code> writes in the shared array.</li><li><code>base</code> shows calm-night, 95, 0. <code>copy</code> shows calm-night, 95, 4.</li></ol><p><b>Answer.</b></p><p><code>calm-night 95 0</code> then <code>calm-night 95 4</code></p><p><b>Common mistake.</b></p><p>Assuming that the word &quot;copy&quot; means the inner objects are copied.</p></div>
+<div class="co"><b>What if</b><p>The program prints <code>calm-night 95 0</code> and <code>calm-night 95 4</code>.</p><ul><li>The last assignment in the copy constructor becomes <code>this.seconds = source.seconds.clone();</code>. What is the first line?<br><b>It prints <code>calm-night 180 0</code>, then <code>calm-night 95 4</code>..</b> The new object has its own array. The builder is still shared.</li><li><code>Playlist copy = new Playlist(base);</code> becomes <code>Playlist copy = base;</code>. What are both lines?<br><b>Both print <code>calm-night 95 4</code>..</b> No constructor runs and only one object exists.</li><li>The line <code>this.plays = source.plays;</code> is deleted and <code>base.plays = 6;</code> is added before the copy is made, with <code>copy.plays = 4;</code> removed. What are the two lines?<br><b>It prints <code>calm-night 95 6</code>, then <code>calm-night 95 0</code>..</b> A field that the copy constructor never assigns keeps its default.</li></ul></div>
+<h4>A copy constructor does only what you wrote</h4><ol><li>One playlist and one array of track lengths. The <code>mood</code> field is left out of this picture.</li><li><code>new Playlist(base)</code> creates an object with default fields, then runs your constructor with <code>source</code> set to <code>base</code>.</li><li>A number is copied as a value. Each playlist now holds its own 0.</li><li>This line copies the reference, not the array. This copy constructor is shallow.</li><li>The new count stays in <code>copy</code>. A write into the array is seen by <code>base</code> too.</li></ol>
+<div class="ex"><h4>Worked example: Which class comes out?</h4><p><b>Problem.</b></p><p>A <code>WaterMeter</code> is copied twice: once by the <code>Meter</code> copy constructor and once by <code>clone()</code>. Then the original's log changes. What prints?</p><pre><code>import java.util.Arrays;
+
+class Meter implements Cloneable {
+    static int built = 0;
+    int[] log;
+    Meter(int first) {
+        log = new int[] {first};
+        built++;
+    }
+    Meter(Meter source) {
+        log = Arrays.copyOf(source.log, source.log.length);
+        built++;
+    }
+    public Meter clone() throws CloneNotSupportedException {
+        return (Meter) super.clone();
+    }
+    String unit() { return &quot;plain&quot;; }
+}
+class WaterMeter extends Meter {
+    WaterMeter() { super(30); }
+    @Override
+    String unit() { return &quot;litres&quot;; }
+}
+public class Main {
+    public static void main(String[] args) throws CloneNotSupportedException {
+        Meter real = new WaterMeter();
+        Meter viaConstructor = new Meter(real);
+        Meter viaClone = real.clone();
+        real.log[0] = 31;
+        System.out.println(viaConstructor.unit() + &quot; &quot; + viaConstructor.log[0]);
+        System.out.println(viaClone.unit() + &quot; &quot; + viaClone.log[0]);
+        System.out.println(&quot;constructors run: &quot; + Meter.built);
+    }
+}</code></pre><p><b>What is asked.</b></p><p>All three lines.</p><p><b>Idea.</b></p><p><code>new Meter(...)</code> builds what its name says. <code>clone()</code> builds the runtime class.</p><ol><li><code>new WaterMeter()</code> runs <code>Meter(30)</code>, so the counter is 1.</li><li><code>new Meter(real)</code> builds a plain <code>Meter</code> with its own array, and the counter becomes 2.</li><li><code>real.clone()</code> builds a <code>WaterMeter</code> without a constructor. It shares the array.</li><li><code>real.log[0] = 31</code> is seen by the clone, not by the constructed copy.</li><li>Output: <code>plain 30</code>, <code>litres 31</code>, <code>constructors run: 2</code>.</li></ol><p><b>Answer.</b></p><p><code>plain 30</code>, <code>litres 31</code>, <code>constructors run: 2</code></p><p><b>Common mistake.</b></p><p>Expecting the constructed copy to be a <code>WaterMeter</code>.</p></div>
+<h4>Copy constructor against clone</h4><p><b>Constructor</b></p><p>Builds a <code>Meter</code>, whatever <code>m</code> really is. Runs your constructor code.</p><pre><code>Meter two = new Meter(m);</code></pre><p><b>Clone</b></p><p>Builds the runtime class of <code>m</code>. Runs no constructor.</p><pre><code>Meter two = m.clone();</code></pre><p><b>The difference.</b> The class is named after <code>new</code> on the left; on the right the object itself decides.</p><p><code>new Type(x)</code> fixes the class in the source. <code>x.clone()</code> with <code>super.clone()</code> keeps the class of <code>x</code>.</p>
+<div class="co breaks"><b>When This Breaks</b><p>&quot;A copy constructor gives a faithful copy&quot; breaks for subclass objects: the extra fields and overridden methods of the subclass are left behind. It also breaks for <code>null</code>: <code>new Playlist((Playlist) null)</code> throws <code>NullPointerException</code> at the first field read. </p></div></section>
+<p><a class="btn" href="../../#topic/cloning">Practise this topic →</a></p>
+<h2>Weeks covering this topic</h2><ul><li><a href="../week-2/">Week 2: Data types, control flow, classes and objects</a></li><li><a href="../week-8/">Week 8: Cloning, type inference, higher-order functions, streams</a></li></ul><h2>Other Java topics</h2><ul><li><a href="../oop-dispatch-notes/">OOP: Inheritance, Polymorphism, Interfaces and Inner Classes notes</a></li><li><a href="../java-core-notes/">Core Java and the Runtime Memory Model notes</a></li><li><a href="../generics-notes/">Generics and Type Erasure notes</a></li><li><a href="../collections-notes/">Collections Framework notes</a></li><li><a href="../streams-lambdas-notes/">Streams and Functional Interfaces notes</a></li><li><a href="../exceptions-notes/">Exception Handling and Assertions notes</a></li><li><a href="../packages-access-notes/">Packages and Access Modifiers notes</a></li></ul>
+</main>
+<footer><p>IITM BS · Quiz 2 · unofficial, not affiliated with IIT Madras.</p><p><a href="mailto:krishnbhagat01@gmail.com?subject=nerdhub%20feedback%3A%20nerdhub%2Fjava%2Fstudy%2Fcloning-notes%2F">Report a mistake or ask for something</a> · <a href="/privacy.html">Privacy</a></p></footer>
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/auto-render.min.js"></script>
+<script>addEventListener("DOMContentLoaded",function(){window.renderMathInElement&&renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],ignoredClasses:["dollar"],throwOnError:false})})</script>
+<script defer src="/shared/analytics.js"></script>
+<script defer src="/shared/founding-pass.js"></script>
+</body>
+</html>

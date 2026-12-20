@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Principal Component Analysis notes · MLF (IITM BS)</title>
+<meta name="description" content="IIT Madras BS Machine Learning Foundations Quiz 2 notes on Principal Component Analysis: 5 lessons with worked examples and traps. The chain from covariance…">
+<link rel="canonical" href="https://nerdhub.tech/mlf/study/pca-notes/">
+<meta property="og:type" content="article"><meta property="og:title" content="Principal Component Analysis notes · MLF (IITM BS)"><meta property="og:description" content="IIT Madras BS Machine Learning Foundations Quiz 2 notes on Principal Component Analysis: 5 lessons with worked examples and traps. The chain from covariance…"><meta property="og:url" content="https://nerdhub.tech/mlf/study/pca-notes/">
+<meta property="og:image" content="https://nerdhub.tech/assets/og/nerdhub.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../study.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"Principal Component Analysis","description":"IIT Madras BS Machine Learning Foundations Quiz 2 notes on Principal Component Analysis: 5 lessons with worked examples and traps. The chain from covariance…","url":"https://nerdhub.tech/mlf/study/pca-notes/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson notes","about":"Machine Learning Foundations","educationalLevel":"Undergraduate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"nerdhub","item":"https://nerdhub.tech/"},{"@type":"ListItem","position":2,"name":"MLF guide","item":"https://nerdhub.tech/mlf/study/"},{"@type":"ListItem","position":3,"name":"Principal Component Analysis notes","item":"https://nerdhub.tech/mlf/study/pca-notes/"}]}]}</script>
+</head>
+<body>
+<header><nav aria-label="Breadcrumb"><a href="/">nerdhub</a> / <a href="/mlf/study/">MLF guide</a> / Principal Component Analysis notes</nav><h1>Principal Component Analysis</h1></header>
+<main>
+<p>The chain from covariance to direction to projection.</p>
+<p class="meta">5 lessons · 34 past questions · 99 marks in the papers collected here</p>
+<p><a class="btn" href="../../#topic/pca">Open the interactive lessons →</a></p>
+<p class="meta">Diagrams, animations, quizzes and checked solutions are on the interactive pages.</p>
+<h2>Contents</h2><ol><li><a href="#l1">Centring and the covariance matrix</a></li><li><a href="#l2">Eigenvalues as variance</a></li><li><a href="#l3">The principal direction</a></li><li><a href="#l4">Projection and reconstruction error</a></li><li><a href="#l5">Properties of PCA and many features</a></li></ol>
+<section id="l1"><h2>1. Centring and the covariance matrix</h2><p><em>Move the centre to zero, then measure how coordinates vary together.</em></p><p>how to describe the spread of a data set with one matrix</p><p><strong>The question this lesson answers.</strong> How can one matrix describe the shape of a cloud of points?</p>
+<div class="co analogy"><b>Move the cloud to the origin</b><p>Where the cloud sits says nothing about its shape. Centre it first, then measure spread.</p></div>
+<div class="co def"><b>Mean and covariance</b><p>For points $x_1,\dots,x_n\in\mathbb R^d$, the <strong>mean</strong> is $\mu=\frac1n\sum x_i$. The <strong>covariance matrix</strong> is
+$$C=\frac1n\sum_{i=1}^n(x_i-\mu)(x_i-\mu)^T.$$
+It is $d\times d$.</p></div>
+<p><strong>Why it works this way.</strong> Each term $(x-\mu)(x-\mu)^T$ records how pairs of coordinates move together. Averaging them gives variances on the diagonal and covariances elsewhere.</p>
+<p>Read the entries: $C_{jj}$ is the variance of coordinate $j$. $C_{jk}$ is positive when coordinates $j$ and $k$ tend to be above their means together, negative when one is high while the other is low.</p>
+<p>If the centred points are the <strong>rows</strong> of an $n\times d$ matrix $X$, then $C=\frac1nX^TX$. This shows at once that $C$ is symmetric and positive semidefinite: $w^TCw=\frac1n\lVert Xw\rVert^2\ge0$. So a matrix with a negative diagonal entry can never be a covariance matrix.</p>
+<p><strong>Divide by what?</strong> This course's questions use $\frac1n$. Statistics books often use $\frac1{n-1}$, the unbiased sample version. The two differ only by a constant factor, so the principal directions are identical; the eigenvalues are scaled. Use $\frac1n$ unless the question defines it otherwise.</p>
+<p><strong>Order of work:</strong> mean, centred points, then a small table with columns $a^2$, $b^2$, $ab$.</p>
+
+<div class="ex"><h4>Worked example: Mean and covariance</h4><p><b>Problem.</b></p><p>Points $(0,2),(2,0),(4,4)$. Find $\mu$ and $C$.</p><p><b>Idea.</b></p><p>Centre, then average products.</p><ol><li>$\mu=(2,2)$.</li><li>Centred: $(-2,0),(0,-2),(2,2)$.</li><li>$\sum a^2=8$, $\sum b^2=8$, $\sum ab=4$.</li><li>Divide by 3.</li></ol><p><b>Answer.</b></p><p>$C=\frac13\begin{bmatrix}8&amp;4\\4&amp;8\end{bmatrix}$.</p><p><b>Common mistake.</b></p><p>Using the raw points without subtracting the mean.</p></div>
+<div class="ex"><h4>Worked example: Three features</h4><p><b>Problem.</b></p><p>Points $(1,0,2),(3,2,0),(2,1,1)$. Find $C$ (divide by $3$).</p><p><b>Idea.</b></p><p>Centre, then average the products feature by feature.</p><ol><li>Mean $(2,1,1)$.</li><li>Centred: $(-1,-1,1),\;(1,1,-1),\;(0,0,0)$.</li><li>$C_{11}=\tfrac13(1+1+0)=\tfrac23$, and the other diagonals are $\tfrac23$ too.</li><li>$C_{12}=\tfrac13(1+1)=\tfrac23$; $C_{13}=C_{23}=\tfrac13(-1-1)=-\tfrac23$.</li></ol><p><b>Answer.</b></p><p>$C=\tfrac23\begin{bmatrix}1&amp;1&amp;-1\\1&amp;1&amp;-1\\-1&amp;-1&amp;1\end{bmatrix}$: rank $1$, because all centred points lie on one line.</p><p><b>Common mistake.</b></p><p>Making $C$ $3\times3$ from the three points instead of the three features.</p></div>
+<div class="co tip"><b>Exam tip</b><p>The centred points must add to the zero vector. Check this before forming any products.</p></div>
+<div class="co warn"><b>From the lecture notes: centring is compulsory</b><p>Skip the centring and the leading direction can point toward the mean of the data instead of along the direction of largest spread.</p></div>
+<div class="ex"><h4>Worked example: Shifting the data</h4><p><b>Problem.</b></p><p>Every point of a data set is moved by $(10,-7)$. What happens to the covariance matrix?</p><p><b>Idea.</b></p><p>The mean moves by the same amount.</p><ol><li>Each centred point is unchanged.</li><li>So every product in $C$ is unchanged.</li></ol><p><b>Answer.</b></p><p>It does not change.</p><p><b>Common mistake.</b></p><p>Adding the shift to the entries of $C$.</p></div>
+<div class="co remember"><b>Memory line</b><p><strong>Centre first, then average the outer products.</strong></p></div>
+<h4>Method for any exam question</h4><div class="tw"><table><tr><th>Step</th><th>Do this</th></tr><tr><td>1</td><td>Compute the mean.</td></tr><tr><td>2</td><td>Subtract it from every point.</td></tr><tr><td>3</td><td>Average the outer products.</td></tr><tr><td>4</td><td>Check symmetry and non-negative diagonal.</td></tr></table></div>
+
+
+</section>
+<section id="l2"><h2>2. Eigenvalues as variance</h2><p><em>Each eigenvalue is the spread along its own axis.</em></p><p>what the eigenvalues of $C$ mean</p><p><strong>The question this lesson answers.</strong> What do the eigenvalues of the covariance matrix measure?</p>
+<div class="co analogy"><b>Shadows of a cloud</b><p>Shine light on a cloud of points so that each point casts a shadow on a line. Turn the line. The shadows spread out most along the first principal direction, and that spread is $\lambda_1$.</p></div>
+<div class="co formula"><b>Variance along a direction</b><p>$$\operatorname{Var}(w)=\frac1n\sum_i\big(w^T(x_i-\mu)\big)^2=w^TCw,\qquad\lVert w\rVert=1$$
+Condition: $w$ must be a <strong>unit</strong> vector. If $w=v_j$ is a unit eigenvector, the variance is $\lambda_j$.</p></div>
+<p><strong>Why variance along $w$ equals $w^TCw$, on three points.</strong> Take the centred points $(2,0),(-1,1),(-1,-1)$, so $C=\begin{bmatrix}2&amp;0\\0&amp;2/3\end{bmatrix}$, and $w=(0.6,0.8)$. The projections $w^Tx_i$ are $1.2,\;0.2,\;-1.4$; their mean square is $(1.44+0.04+1.96)/3\approx1.147$. The matrix gives $0.36\cdot2+0.64\cdot\tfrac23\approx1.147$. The reason: $(w^Tx_i)^2=w^T(x_ix_i^T)w$, and averaging the middle matrices gives $C$. For a unit eigenvector, $w^TCw$ is its eigenvalue.</p>
+<p>Because $C$ is symmetric, it has orthonormal eigenvectors $v_1,\dots,v_d$ with $\lambda_1\ge\lambda_2\ge\dots\ge\lambda_d\ge0$. For any unit $w$,
+$$\lambda_d\le w^TCw\le\lambda_1.$$
+So the largest possible projected variance is $\lambda_1$.</p>
+<p>The <strong>total variance</strong> is the trace: $\sum C_{jj}=\sum\lambda_j$. The share explained by the first $k$ components is $\dfrac{\lambda_1+\dots+\lambda_k}{\operatorname{tr}C}$.</p>
+<p>For a $2\times2$ matrix $\begin{bmatrix}a&amp;b\\b&amp;a\end{bmatrix}$ the eigenvalues are $a+b$ and $a-b$, with eigenvectors $(1,1)$ and $(1,-1)$. This one pattern solves many questions. If $C$ has all entries equal to $c$ and size $d$, the eigenvalues are $dc$ once and 0 otherwise.</p>
+
+<div class="ex"><h4>Worked example: Eigenvalues by pattern</h4><p><b>Problem.</b></p><p>$C=\begin{bmatrix}6&amp;2\\2&amp;6\end{bmatrix}$. Find the share of the first component.</p><p><b>Idea.</b></p><p>Equal diagonal pattern.</p><ol><li>Eigenvalues $8$ and $4$.</li><li>Share $8/12$.</li></ol><p><b>Answer.</b></p><p>About 66.7%.</p><p><b>Common mistake.</b></p><p>Dividing 8 by 4.</p></div>
+<div class="ex"><h4>Worked example: Variance along a given line</h4><p><b>Problem.</b></p><p>With the same $C$, find the variance along the direction $(1,0)$ and along $(3,4)$.</p><p><b>Idea.</b></p><p>Normalise, then $w^TCw$.</p><ol><li>Along $(1,0)$: $C_{11}=6$.</li><li>Unit vector $(0.6,0.8)$: $w^TCw=6(0.36)+4(0.48)+6(0.64)=7.92$.</li></ol><p><b>Answer.</b></p><p>6 and 7.92, both between 4 and 8.</p><p><b>Common mistake.</b></p><p>Using $(3,4)$ without normalising, which gives 198.</p></div>
+<div class="co tip"><b>Exam tip</b><p>Any variance you compute along a unit vector must lie between the smallest and largest eigenvalue. This catches most arithmetic slips.</p></div>
+<div class="co tip"><b>From the lecture notes: choosing how many components</b><p>A common rule of thumb: take the smallest $k$ with $\dfrac{\lambda_1+\dots+\lambda_k}{\lambda_1+\dots+\lambda_d}\ge0.90$. Use the threshold the question gives if it gives one.</p></div>
+<h4>The recipe</h4><div class="tw"><table><tr><th>Step</th><th>Do this</th><th>Check before moving on</th></tr><tr><td>1</td><td>Make sure the direction has length 1.</td><td>Divide by its length if needed.</td></tr><tr><td>2</td><td>Compute $w^TCw$, or read $\lambda_j$ if $w$ is an eigenvector.</td><td>The result is never negative.</td></tr><tr><td>3</td><td>For a share, divide by the trace of $C$.</td><td>All shares add to 1.</td></tr><tr><td>4</td><td>For a number of components, add eigenvalues from the largest until the threshold is reached.</td><td>Equal to the threshold counts as reaching it.</td></tr></table></div>
+<p><strong>Why is the trace the total?</strong> The diagonal of $C$ holds the variance of each coordinate. The trace of a matrix equals the sum of its eigenvalues, so rotating to the principal directions moves variance between axes but never creates or destroys it.</p>
+<div class="ex"><h4>Worked example: Two traps in one</h4><p><b>Problem.</b></p><p>$C=\mathrm{diag}(4,1)$. Find the variance along $(3,4)$. Then, for eigenvalues $5,3,1,1$, find the fewest components that keep at least $90\%$.</p><p><b>Idea.</b></p><p>Normalise first; add eigenvalues in order.</p><ol><li>The unit vector is $w=(0.6,0.8)$.</li><li>$w^TCw=4(0.36)+1(0.64)=2.08$.</li><li>The total of $5,3,1,1$ is $10$.</li><li>The running shares are $50\%$, $80\%$, $90\%$.</li></ol><p><b>Answer.</b></p><p>Variance $2.08$; three components.</p><p><b>Common mistake.</b></p><p>Using $(3,4)$ unnormalised, which gives $52$, far above the largest eigenvalue 4.</p></div>
+<div class="co remember"><b>Memory line</b><p><strong>An eigenvalue is the variance along its eigenvector.</strong></p></div>
+
+
+</section>
+<section id="l3"><h2>3. The principal direction</h2><p><em>The top eigenvector, made into a unit vector.</em></p><p>choosing the axis of greatest spread</p><p><strong>The question this lesson answers.</strong> Which single direction keeps the most information about the data?</p>
+<div class="co analogy"><b>The long axis</b><p>For a cloud shaped like a cigar, the line along its length shows the most spread.</p></div>
+<div class="co def"><b>Principal components</b><p>The <strong>first principal component</strong> is a unit eigenvector of $C$ for the largest eigenvalue. The second is a unit eigenvector for the next one, perpendicular to the first, and so on.</p></div>
+<p><strong>Why it works this way.</strong> $w^TCw$ is a weighted average of eigenvalues when $w$ has length 1, so it is largest when all the weight is on the largest one.</p>
+<p><strong>The sign is free.</strong> If $v$ is a principal direction, so is $-v$. The axis is the same line. An exam may offer either one. If it offers both $v$ and $-v$, both are mathematically correct.</p>
+<p><strong>Length matters</strong> in the strict definition: the vector should have length 1. When options include both $(1,1)$ and $(1,1)/\sqrt2$, choose the unit one.</p>
+<p><strong>Repeated top eigenvalue:</strong> if $\lambda_1=\lambda_2$, every unit vector in their plane is equally good. There is no single first direction.</p>
+<p><strong>Fast route for collinear data.</strong> If all centred points are multiples of one vector $d$, then $C$ is a multiple of $dd^T$, and the principal direction is $d/\lVert d\rVert$. You can read it from the data without forming $C$.</p>
+<p>The first principal component line is <strong>not</strong> the regression line. PCA measures distance at right angles to the line; regression of $y$ on $x$ measures it vertically.</p>
+<div class="ex"><h4>Worked example: From C to direction</h4><p><b>Problem.</b></p><p>$C=\frac14\begin{bmatrix}10&amp;-6\\-6&amp;10\end{bmatrix}$. Find the first principal component.</p><p><b>Idea.</b></p><p>Equal diagonal pattern with negative $b$.</p><ol><li>Eigenvalues $4$ (for $(1,-1)$) and $1$ (for $(1,1)$).</li></ol><p><b>Answer.</b></p><p>$(1,-1)/\sqrt2$, or its negative.</p><p><b>Common mistake.</b></p><p>Taking $(1,1)$ out of habit when $b$ is negative.</p></div>
+<div class="ex"><h4>Worked example: Unequal diagonal</h4><p><b>Problem.</b></p><p>$C=\begin{bmatrix}5&amp;2\\2&amp;2\end{bmatrix}$. Find the first principal component.</p><p><b>Idea.</b></p><p>Eigen-pairs.</p><ol><li>Trace 7, determinant 6: eigenvalues 6 and 1.</li><li>$(C-6I)v=0$: $-v_1+2v_2=0$, so $v=(2,1)$.</li></ol><p><b>Answer.</b></p><p>$(2,1)/\sqrt5$.</p><p><b>Common mistake.</b></p><p>Writing $(1,2)$, which swaps the components.</p></div>
+
+<div class="co formula"><b>From the lecture notes: two problems, one answer</b><p>$$\min_{\lVert w\rVert=1}\frac1n\sum_i\lVert\tilde x_i-(\tilde x_i^Tw)\,w\rVert^2\quad\Longleftrightarrow\quad\max_{\lVert w\rVert=1}w^TCw$$
+Here $\tilde x_i$ is the <strong>centred</strong> point $x_i-\mu$. By Pythagoras each squared error is $\lVert\tilde x_i\rVert^2-(\tilde x_i^Tw)^2$, and the first part does not depend on $w$. Both problems are solved by the top eigenvector of $C$.</p></div>
+<div class="ex"><h4>Worked example: The widest direction, not the first</h4><p><b>Problem.</b></p><p>Points $(\pm1,0)$ and $(0,\pm3)$. Which axis is the first principal direction?</p><p><b>Idea.</b></p><p>Compare the variances.</p><ol><li>The variance along $x$ is $0.5$.</li><li>Along $y$ it is $4.5$.</li></ol><p><b>Answer.</b></p><p>The $y$ axis.</p><p><b>Common mistake.</b></p><p>Choosing the first coordinate by habit.</p></div>
+<div class="co tip"><b>Tips and tricks</b><ul>
+<li>Subtract the mean before forming the covariance matrix. Skipping this changes the direction.</li>
+<li>For $\begin{bmatrix}a&amp;b\\b&amp;a\end{bmatrix}$ the eigenvectors are $(1,1)$ and $(1,-1)$ with eigenvalues $a+b$ and $a-b$.</li>
+<li>Normalise to length 1 at the end. Either sign is correct, so compare options up to sign.</li>
+</ul></div>
+<div class="co remember"><b>Memory line</b><p><strong>Top eigenvalue, unit eigenvector.</strong></p></div>
+<h4>Method for any exam question</h4><div class="tw"><table><tr><th>Step</th><th>Do this</th></tr><tr><td>1</td><td>Find the largest eigenvalue.</td></tr><tr><td>2</td><td>Take its eigenvector.</td></tr><tr><td>3</td><td>Scale it to length 1.</td></tr><tr><td>4</td><td>Remember that its negative is equally valid.</td></tr></table></div>
+
+
+</section>
+<section id="l4"><h2>4. Projection and reconstruction error</h2><p><em>Drop each point at right angles onto the line through the mean.</em></p><p>replacing each point by its nearest point on the principal line</p><p><strong>The question this lesson answers.</strong> What is lost when a point is replaced by its shadow on a line?</p>
+<div class="co analogy"><b>Dropping a perpendicular</b><p>Stand at a data point and walk straight to the principal line, meeting it at a right angle. Where you land is the rebuilt point. The length of your walk is the error.</p></div>
+<div class="co formula"><b>Projection onto one component</b><p>$$\tilde x_i=\mu+\big(w^T(x_i-\mu)\big)\,w,\qquad\lVert w\rVert=1$$
+The number $z_i=w^T(x_i-\mu)$ is the <strong>score</strong>. The vector $\tilde x_i$ is the <strong>reconstructed point</strong>, in the original space.</p></div>
+<p><strong>Why it works this way.</strong> The kept part and the lost part are perpendicular, so their squared lengths add. Keeping more variance is the same as losing less.</p>
+<p>Keep three objects apart, because questions use the word &quot;projection&quot; for any of them:</p>
+<div class="tw"><table><tr><th> Object </th><th> What it is </th></tr><tr><td> score $z_i$ </td><td> one number, the coordinate along $w$ </td></tr><tr><td> $z_iw$ </td><td> the projection of the <strong>centred</strong> point </td></tr><tr><td> $\mu+z_iw$ </td><td> the rebuilt point on the line through the mean </td></tr></table></div>
+<p>For options that list vectors near the data, the third is meant. Changing $w$ to $-w$ flips the sign of every score but leaves $z_iw$ and $\tilde x_i$ unchanged.</p>
+<p><strong>Reconstruction error</strong> with $k$ components, averaged over the points:
+$$J=\frac1n\sum_i\lVert x_i-\tilde x_i\rVert^2=\lambda_{k+1}+\dots+\lambda_d.$$
+So it equals the dropped variance. If a question adds instead of averaging, the result is $n$ times larger.</p>
+<p><strong>A point already on the line does not move.</strong> If all data lie on one line, projection onto the first component returns the data themselves and the error is 0.</p>
+
+<div class="ex"><h4>Worked example: Project and rebuild</h4><p><b>Problem.</b></p><p>$\mu=(2,2)$, $w=(1,1)/\sqrt2$, $x=(4,2)$. Find $z$ and $\tilde x$.</p><p><b>Idea.</b></p><p>Centre, dot, rebuild.</p><ol><li>Centred $(2,0)$.</li><li>$z=2/\sqrt2=\sqrt2$.</li><li>$zw=(1,1)$, so $\tilde x=(3,3)$.</li></ol><p><b>Answer.</b></p><p>$z=\sqrt2$, $\tilde x=(3,3)$.</p><p><b>Common mistake.</b></p><p>Forgetting to add the mean back.</p></div>
+<div class="ex"><h4>Worked example: Error two ways</h4><p><b>Problem.</b></p><p>Points $(0,2),(2,0),(4,4)$ with $C=\frac13\begin{bmatrix}8&amp;4\\4&amp;8\end{bmatrix}$. Find the average error with one component.</p><p><b>Idea.</b></p><p>It equals $\lambda_2$.</p><ol><li>Eigenvalues $4$ and $4/3$.</li><li>Check: centred points $(-2,0),(0,-2),(2,2)$; distances squared from the line $y=x$ are $2,2,0$.</li><li>Average $4/3$.</li></ol><p><b>Answer.</b></p><p>$4/3$.</p><p><b>Common mistake.</b></p><p>Reporting the total 4 when the average is asked.</p></div>
+<div class="co tip"><b>Exam tip</b><p>Subtract a projection from its point. The difference must be perpendicular to $w$.</p></div>
+<h4>The recipe</h4><div class="tw"><table><tr><th>Step</th><th>Do this</th><th>Check before moving on</th></tr><tr><td>1</td><td>Subtract the mean.</td><td>You now work with $x-\mu$.</td></tr><tr><td>2</td><td>Take the score $z=w^T(x-\mu)$ with a unit $w$.</td><td>The score is one number.</td></tr><tr><td>3</td><td>Rebuild: $\mu+zw$.</td><td>Do not forget to add the mean back.</td></tr><tr><td>4</td><td>Error: subtract the rebuilt point from $x$.</td><td>The difference is perpendicular to $w$.</td></tr></table></div>
+<p><strong>Why the shortcut works.</strong> The kept part $zw$ and the error are perpendicular, so by Pythagoras $\lVert x-\mu\rVert^2=z^2+\text{error}^2$. You can get a squared error without building the rebuilt point at all.</p>
+<div class="ex"><h4>Worked example: Away from the origin</h4><p><b>Problem.</b></p><p>$\mu=(1,1)$, $w=(0.6,0.8)$, $x=(6,1)$. Find the score, the rebuilt point and the squared error.</p><p><b>Idea.</b></p><p>Centre, project, add back.</p><ol><li>$x-\mu=(5,0)$.</li><li>$z=0.6\cdot5+0.8\cdot0=3$.</li><li>Rebuilt point $(1,1)+3(0.6,0.8)=(2.8,3.4)$.</li><li>Squared error $25-9=16$.</li></ol><p><b>Answer.</b></p><p>$z=3$, point $(2.8,3.4)$, squared error $16$.</p><p><b>Common mistake.</b></p><p>Projecting $x$ itself, which ignores the mean.</p></div>
+<div class="co tip"><b>Check your answer in ten seconds</b><p>Dot your error vector with $w$. Here $(3.2,-2.4)\cdot(0.6,0.8)=0$.</p></div>
+<div class="co remember"><b>Memory line</b><p><strong>Total spread equals kept plus lost.</strong></p></div>
+
+
+</section>
+<section id="l5"><h2>5. Properties of PCA and many features</h2><p><em>New axes are perpendicular and uncorrelated; the small matrix can replace the big one.</em></p><p>what PCA guarantees, and the shortcut when features outnumber points</p><p><strong>The question this lesson answers.</strong> What stays true after changing to the principal axes, and what if there are more features than points?</p>
+<div class="co analogy"><b>A rotation of the viewpoint</b><p>PCA turns the axes to follow the cloud. The points do not change, only the coordinates used to describe them.</p></div>
+<h4>What PCA does and does not do</h4><div class="tw"><table><tr><th>Statement</th><th>Verdict</th></tr><tr><td>uses labels</td><td>no: it is <strong>unsupervised</strong></td></tr><tr><td>principal directions are eigenvectors of $C$</td><td>yes</td></tr><tr><td>they are mutually perpendicular</td><td>yes</td></tr><tr><td>the new coordinates are uncorrelated</td><td>yes: their covariance matrix is diagonal</td></tr><tr><td>total variance is unchanged</td><td>yes, <strong>if all components are kept</strong></td></tr><tr><td>it reduces the number of points</td><td>no: it reduces the number of coordinates</td></tr></table></div>
+<p>In the new coordinates $z=V^T(x-\mu)$ the covariance matrix is $V^TCV=\Lambda$. That single line proves that it is diagonal, that the variance of coordinate $j$ is $\lambda_j$, and that the total is $\operatorname{tr}\Lambda=\operatorname{tr}C$.</p>
+<p><strong>Many features.</strong> Let $A$ be a centred $n\times d$ data matrix with $d&gt;n$. The directions we need are eigenvectors of the large $d\times d$ matrix $A^TA$. But the small $n\times n$ matrix $AA^T$ has the <strong>same non-zero eigenvalues</strong>. If $AA^Tu=\lambda u$ with $\lambda&gt;0$ and $\lVert u\rVert=1$, then
+$$v=\frac{A^Tu}{\sqrt\lambda}$$
+is a unit eigenvector of $A^TA$ with the same $\lambda$. Divide by $\sqrt\lambda$, not by $\lambda$, because $\lVert A^Tu\rVert^2=u^TAA^Tu=\lambda$. (If a factor $\frac1n$ is placed in the covariance, divide by the square root of the eigenvalue of $AA^T$ itself, without the $\frac1n$.)</p>
+<div class="ex"><h4>Worked example: Uncorrelated scores</h4><p><b>Problem.</b></p><p>$C=\begin{bmatrix}3&amp;1\\1&amp;3\end{bmatrix}$. Write the covariance of the PCA coordinates.</p><p><b>Idea.</b></p><p>It is $\Lambda$.</p><ol><li>Eigenvalues 4 and 2.</li></ol><p><b>Answer.</b></p><p>$\operatorname{diag}(4,2)$, with total 6 as before.</p><p><b>Common mistake.</b></p><p>Expecting the off-diagonal 1 to survive.</p></div>
+<div class="ex"><h4>Worked example: The small matrix</h4><p><b>Problem.</b></p><p>$A=\begin{bmatrix}1&amp;2&amp;2\end{bmatrix}$ (one centred row, three features, taken as given). Find the non-zero eigenvalue of $A^TA$ and its unit eigenvector from $AA^T$.</p><p><b>Idea.</b></p><p>$AA^T$ is $1\times1$.</p><ol><li>$AA^T=9$ with $u=1$.</li><li>$v=A^T u/\sqrt9=(1,2,2)/3$.</li></ol><p><b>Answer.</b></p><p>$\lambda=9$, $v=\tfrac13(1,2,2)$.</p><p><b>Common mistake.</b></p><p>Dividing by 9, which gives a vector of length $1/3$.</p></div>
+
+<div class="co formula"><b>From the lecture notes: PCA through the SVD</b><p>Let $X$ be the centred $n\times d$ data matrix and $X=U\Sigma V^T$. Then $C=\frac1nX^TX=V\,\frac{\Sigma^T\Sigma}{n}\,V^T$. So the right singular vectors $v_i$ are the principal directions, and $\lambda_i(C)=\sigma_i^2/n$.</p></div>
+<p><strong>Why it works this way.</strong> $AA^T$ and $A^TA$ share their non-zero eigenvalues, so you may solve the smaller problem and convert the eigenvectors.</p>
+<div class="co warn"><b>From the lecture notes: three common misconceptions</b><p>PCA reduces the number of features $d$, not the number of points $n$. It does not delete chosen features; each new coordinate is a combination of the old ones. PCA is one method of dimensionality reduction, not another name for it.</p></div>
+<div class="ex"><h4>Worked example: Equal eigenvalues</h4><p><b>Problem.</b></p><p>$C=4I$ in two dimensions. Which direction is the first principal component?</p><p><b>Idea.</b></p><p>Compare the variance in different directions.</p><ol><li>Every unit vector gives variance 4.</li></ol><p><b>Answer.</b></p><p>Any unit vector; there is no single one.</p><p><b>Common mistake.</b></p><p>Insisting on $(1,0)$.</p></div>
+<div class="co tip"><b>Tips and tricks</b><ul>
+<li>Total variance equals the trace of the covariance matrix, so the largest eigenvalue divided by the trace is the share kept by one component.</li>
+<li>With $n$ points, expect at most $n-1$ non-zero eigenvalues after centring.</li>
+<li>A true or false option that mentions labels is a hint: PCA never uses them.</li>
+</ul></div>
+<div class="co remember"><b>Memory line</b><p><strong>Same non-zero eigenvalues, so work on the small side.</strong></p></div>
+<h4>Method for any exam question</h4><div class="tw"><table><tr><th>Step</th><th>Do this</th></tr><tr><td>1</td><td>Check which is smaller: points or features.</td></tr><tr><td>2</td><td>Solve the smaller eigen-problem.</td></tr><tr><td>3</td><td>Convert with $v=A^Tu/\sqrt\lambda$.</td></tr><tr><td>4</td><td>Normalise the direction.</td></tr></table></div>
+
+
+</section>
+<p><a class="btn" href="../../#topic/pca">Practise this topic →</a></p>
+<h2>Weeks covering this topic</h2><ul><li><a href="../week-6/">Week 6: Linear Algebra - Singular value decomposition, Principal Component Analysis in Image Processing</a></li></ul><h2>Other MLF topics</h2><ul><li><a href="../eigen-diagonalization-notes/">Eigenvalues and Diagonalisation notes</a></li><li><a href="../complex-matrices-notes/">Complex Matrices and Schur Form notes</a></li><li><a href="../quadratic-forms-notes/">Quadratic Forms and Definiteness notes</a></li><li><a href="../svd-notes/">Singular Value Decomposition notes</a></li><li><a href="../optimization-notes/">Taylor, Optimality and Gradient Descent notes</a></li></ul>
+</main>
+<footer><p>IITM BS · Quiz 2 · unofficial, not affiliated with IIT Madras.</p><p><a href="mailto:krishnbhagat01@gmail.com?subject=nerdhub%20feedback%3A%20nerdhub%2Fmlf%2Fstudy%2Fpca-notes%2F">Report a mistake or ask for something</a> · <a href="/privacy.html">Privacy</a></p></footer>
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/auto-render.min.js"></script>
+<script>addEventListener("DOMContentLoaded",function(){window.renderMathInElement&&renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],ignoredClasses:["dollar"],throwOnError:false})})</script>
+<script defer src="/shared/analytics.js"></script>
+<script defer src="/shared/founding-pass.js"></script>
+</body>
+</html>
