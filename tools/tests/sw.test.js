@@ -101,20 +101,20 @@ test("a redirect or an error page is never kept in place of the real page", asyn
 });
 
 test("save: each file is fetched and kept, progress is reported on the port, and the last message says how it went", async () => {
-  const A = ORIGIN + "/a.js", B = ORIGIN + "/b.js", C = ORIGIN + "/c.js", D = ORIGIN + "/d.js";
+  const A = ORIGIN + "/mlf/a.js", B = ORIGIN + "/mlf/b.js", C = ORIGIN + "/mlf/c.js", D = ORIGIN + "/mlf/d.js";
   const w = worker({ [A]: reply("a"), [B]: reply("b"), [C]: reply("nope", { status: 404 }) });   /* d: offline */
   w.store.set(B, reply("already"));
-  const heard = await w.save([A, B, C, D, A + "#again", ORIGIN + "/elsewhere/x.js", "https://other.test/x.js", B]);
+  const heard = await w.save([A, B, C, D, A + "#again", ORIGIN + "/elsewhere/x.js", ORIGIN + "/cdn-cgi/rum", ORIGIN + "/e/static/array.js", ORIGIN + "/__/auth/iframe", "https://other.test/x.js", B]);
   assert.deepEqual(heard.map(m => m.type), ["progress", "progress", "progress", "progress", "done"]);
   assert.deepEqual(heard.map(m => m.done), [1, 2, 2, 2, 2]);
-  assert.deepEqual(JSON.parse(JSON.stringify(heard[4])), { type: "done", done: 2, total: 4, failed: 2 }, "the same file twice and other sites' files are not counted");
+  assert.deepEqual(JSON.parse(JSON.stringify(heard[4])), { type: "done", done: 2, total: 4, failed: 2 }, "the same file twice and excluded/other paths are not counted");
   assert.equal(w.store.get(A).body, "a");
   assert.equal(w.store.get(B).body, "already", "a file already saved is not fetched again");
   assert.ok(!w.fetched.includes(B));
   assert.ok(!w.store.has(C), "a 404 is not kept");
 });
 test("save without a port (the first-visit message from pwa.js) still saves, and says nothing to anyone", async () => {
-  const A = ORIGIN + "/a.js", w = worker({ [A]: reply("a") });
+  const A = ORIGIN + "/mlf/a.js", w = worker({ [A]: reply("a") });
   await w.saveQuietly([A, "not a list entry"]);
   assert.equal(w.store.get(A).body, "a");
   await w.saveQuietly("nonsense");   /* a message that is not a list of files is ignored */
@@ -123,7 +123,7 @@ test("save without a port (the first-visit message from pwa.js) still saves, and
 test("the worker still names its version and keeps the 300 file limit per message", async () => {
   const w = worker({});
   assert.match(w.VERSION, /^nerdhub-v\d+$/);
-  const urls = Array.from({ length: 350 }, (_, i) => ORIGIN + "/f" + i + ".js");
+  const urls = Array.from({ length: 350 }, (_, i) => ORIGIN + "/mlf/f" + i + ".js");
   const heard = await w.save(urls);
   assert.equal(heard[heard.length - 1].total, 300);
 });

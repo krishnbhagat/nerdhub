@@ -126,9 +126,9 @@ function home(mode, arg) {
   const progress = solved(bank);
   const mock = db.mock;
   app.innerHTML = `<section class="hero row"><div><div class="label">BSCS2002 &nbsp; / &nbsp; PYTHON</div>
-  <h1>PDSA OPPE</h1><p>15 expected sets · 90 practice questions</p>
+  <h1>PDSA OPPE</h1><p>${new Set(bank.map((q) => q.set)).size} starter set(s) · ${bank.length} original practice problems</p>
   <a class="primary" href="${link(next)}">${last ? "Continue" : "Start practising"} <span>→</span></a></div>${diagram()}
-  <div class="progress"><div class="label">Checks passed</div><div class="score">${progress}<small> / 90</small></div><progress max="90" value="${progress}"></progress><p>${all.filter((q) => status(q) === "Retry").length} to retry · ${solved(plus)} twists passed</p></div></section>
+  <div class="progress"><div class="label">Checks passed</div><div class="score">${progress}<small> / ${bank.length}</small></div><progress max="${bank.length}" value="${progress}"></progress><p>${all.filter((q) => status(q) === "Retry").length} to retry · ${solved(plus)} twists passed</p></div></section>
   ${mock && !mock.end ? `<a class="notice" href="#mock/${mock.current}">Resume timed mock · Set ${pad(mock.set)} →</a>` : ""}
   <nav>${Object.entries(tabs)
     .map(([id, name]) => `<a href="#${id}" ${id === mode ? 'aria-current="page"' : ""}>${name}</a>`)

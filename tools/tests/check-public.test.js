@@ -160,7 +160,17 @@ test("the real site passes the gate, and the gate notices a broken link, a missi
 });
 /* the build script itself, in a throwaway repo (it finds its folders from its own location), so the exit code is the one Cloudflare sees */
 function throwawayRepo(over) {
-  const dir = site(base(over));
+  const dir = site(Object.assign({
+    "index.html": '<a href="/">hub</a><a href="mlt/">mlt</a><img src="/assets/logo.svg">',
+    "dashboard.css": "body{}",
+    "assets/logo.svg": "<svg/>",
+    "mlt/index.html": '<a href="/mlt/ok.html">ok</a>',
+    "mlt/ok.html": "<p>ok</p>",
+    "sw.js": 'var VERSION="nerdhub-v1"; var PRECACHE=["/","/dashboard.css","/assets/logo.svg"];',
+    "shared/ai/llmClient.js": AI_HOSTS.map(h => 'host: "' + h + '"').join(",\n"),
+    "sitemap.xml": "<urlset><url><loc>https://nerdhub.tech/</loc></url><url><loc>https://nerdhub.tech/mlt/</loc></url></urlset>",
+    "_headers": "/*\n  X-Frame-Options: DENY\n"
+  }, over));
   for (const f of ["tools/build-public.js", "tools/lib/check-public.js"]) {
     fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true });
     fs.copyFileSync(path.join(REPO, f), path.join(dir, f));
@@ -170,19 +180,19 @@ function throwawayRepo(over) {
 const build = (dir, env) => spawnSync(process.execPath, [path.join(dir, "tools/build-public.js")], { encoding: "utf8", env: Object.assign({}, process.env, { BUILD_PUBLIC_OUT: "", NERDHUB_SKIP_DEPLOY_GATE: "" }, env) });
 
 test("the build exits 1 and names the problem when the gate finds one, and exits 0 once it is fixed", () => {
-  const dir = throwawayRepo({ "mlt/index.html": '<a href="/ghost.html">x</a>' });
+  const dir = throwawayRepo({ "mlt/index.html": '<a href="/mlt/ghost.html">x</a>' });
   const bad = build(dir);
   assert.equal(bad.status, 1, bad.stdout);
   assert.match(bad.stderr, /deploy gate found 1 problem/);
-  assert.match(bad.stderr, /mlt\/index\.html has <a href="\/ghost\.html">/);
-  fs.writeFileSync(path.join(dir, "ghost.html"), "<p>now it is there</p>");
+  assert.match(bad.stderr, /mlt\/index\.html has <a href="\/mlt\/ghost\.html">/);
+  fs.writeFileSync(path.join(dir, "mlt/ghost.html"), "<p>now it is there</p>");
   const good = build(dir);
   assert.equal(good.status, 0, good.stderr);
   assert.match(good.stdout, /deploy gate ok/);
   fs.rmSync(dir, { recursive: true, force: true });
 });
 test("NERDHUB_SKIP_DEPLOY_GATE=1 builds anyway and says the gate did not run", () => {
-  const dir = throwawayRepo({ "mlt/index.html": '<a href="/ghost.html">x</a>' });
+  const dir = throwawayRepo({ "mlt/index.html": '<a href="/mlt/ghost.html">x</a>' });
   const r = build(dir, { NERDHUB_SKIP_DEPLOY_GATE: "1" });
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stderr, /deploy gate was NOT run/);

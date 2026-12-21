@@ -27,12 +27,12 @@ if (args.includes("--scratch")) {
   process.on("exit", () => fs.rmSync(tmp, { recursive: true, force: true }));
   OUT = path.join(tmp, "public");
 }
-const ROOT_FILES = ["index.html", "404.html", "favicon.ico", "robots.txt", "sitemap.xml", "_headers"];
-const ROOT_DIRS = ["assets/", "", "shared/ai/"];
+const ROOT_FILES = ["index.html", "dashboard.css", "dashboard.js", "search.js", "search-index.json", "study.css", "pwa.js", "sw.js", "manifest.webmanifest", "privacy.html", "favicon.ico", "robots.txt", "sitemap.xml", "_headers"];
+const ROOT_DIRS = ["assets/", "engine/", "shared/", "guide/", "icons/", "oppe/", "mlt/", "mlf/", "pdsa/", "java/", "mad1/"];
 /* never published, even inside an allowed folder */
 const DENY = [
   [/(^|\/)tests\//, "tests"],
-  [/^nerdhub\/pdsa\/tools\//, "dev tools"],
+  [/^pdsa\/tools\//, "dev tools"],
   [/\.py$/, "python"],
   [/(^|\/)\.[^/]+$/, "dotfiles"],
   [/\.md$/, "markdown"]
@@ -83,14 +83,14 @@ for (const p of tracked()) {
   fs.mkdirSync(path.dirname(path.join(OUT, p)), { recursive: true });
   // The static study guides have no common script entry point. Add the
   // same tools at packaging time without rewriting generated course content.
-  if (p.startsWith("") && p.includes("/study/") && p.endsWith(".html")) {
+  if (p.includes("/study/") && p.endsWith(".html")) {
     const html = fs.readFileSync(src, "utf8");
     const tools = '<script defer src="/shared/writing.js"></script>';
-    fs.writeFileSync(path.join(OUT, p), html.replace("</head>", tools + "\n</head>"));
+    fs.writeFileSync(path.join(OUT, p), html.includes("/shared/writing.js") ? html : html.replace("</head>", tools + "\n</head>"));
   } else fs.copyFileSync(src, path.join(OUT, p));
   copied++;
 }
-for (const must of ["index.html", "index.html", "sw.js", "shared/ai/llmClient.js"]) {
+for (const must of ["index.html", "sw.js", "shared/ai/llmClient.js"]) {
   if (!fs.existsSync(path.join(OUT, must))) { console.error("build-public: missing " + must); process.exit(1); }
 }
 console.log("build-public: " + copied + " files into " + (args.length ? "a scratch folder" : "public/") + "; left out: " + Object.entries(skipped).map(([k, v]) => v + " " + k).join(", "));

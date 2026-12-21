@@ -7,9 +7,11 @@
  *
  * Hybrid Production mode (merges private nerdhub-packs at deploy time):
  *   NERDHUB_PACKS_DIR=../nerdhub-packs node tools/assemble-build.mjs --mode hybrid
- *   NERDHUB_PACKS_REPO=owner/nerdhub-packs NERDHUB_PACKS_TOKEN=ghp_... node tools/assemble-build.mjs --mode hybrid
+ *   NERDHUB_PACKS_REPO=owner/nerdhub-packs NERDHUB_PACKS_TOKEN=<pat> node tools/assemble-build.mjs --mode hybrid
  *
- * Output directory: dist/ (configurable via NERDHUB_BUILD_OUT).
+ * Optional env vars:
+ *   NERDHUB_PACKS_BRANCH   Branch to clone (default: main)
+ *   NERDHUB_BUILD_OUT      Output directory (default: dist/)
  */
 import fs from "node:fs";
 import os from "node:os";
@@ -26,13 +28,74 @@ const OUT = process.env.NERDHUB_BUILD_OUT ? path.resolve(process.env.NERDHUB_BUI
 const args = process.argv.slice(2);
 const modeIdx = args.indexOf("--mode");
 const requestedMode = modeIdx >= 0 ? args[modeIdx + 1] : null;
-const hasLocalPacks = Boolean(process.env.NERDHUB_PACKS_DIR);
-const hasRemotePacks = Boolean(process.env.NERDHUB_PACKS_REPO && process.env.NERDHUB_PACKS_TOKEN);
-const mode = requestedMode || (hasLocalPacks || hasRemotePacks ? "hybrid" : "oss");
+const rawLocal = (process.env.NERDHUB_PACKS_DIR || "").trim();
+const rawRepo = (process.env.NERDHUB_PACKS_REPO || "").trim();
+const rawToken = (process.env.NERDHUB_PACKS_TOKEN || "").trim();
+const hasLocalPacks = Boolean(rawLocal);
+const hasAnyRemoteVar = Boolean(rawRepo || rawToken);
+const hasRemotePacks = Boolean(rawRepo && rawToken);
 
-if (mode !== "oss" && mode !== "hybrid") {
+if (requestedMode !== null && requestedMode !== "oss" && requestedMode !== "hybrid") {
   console.error("assemble-build: --mode must be 'oss' or 'hybrid'");
   process.exit(2);
+}
+
+// Fail fast on partial remote config in auto-mode so production never silently ships a 0-PYQ build.
+if (!requestedMode && !hasLocalPacks && hasAnyRemoteVar && !hasRemotePacks) {
+  const missing = rawRepo ? "NERDHUB_PACKS_TOKEN" : "NERDHUB_PACKS_REPO";
+  console.error(`assemble-build: partial remote packs config — ${missing} is missing.`);
+  process.exit(1);
+}
+
+const mode = requestedMode || (hasLocalPacks || hasRemotePacks ? "hybrid" : "oss");
+
+if (mode === "hybrid" && !hasLocalPacks && !hasRemotePacks) {
+  if (rawRepo && !rawToken) {
+    console.error("assemble-build: hybrid mode requires NERDHUB_PACKS_TOKEN when NERDHUB_PACKS_REPO is set.");
+  } else if (rawToken && !rawRepo) {
+    console.error("assemble-build: hybrid mode requires NERDHUB_PACKS_REPO when NERDHUB_PACKS_TOKEN is set.");
+  } else {
+    console.error("assemble-build: hybrid mode requires NERDHUB_PACKS_DIR or NERDHUB_PACKS_REPO + NERDHUB_PACKS_TOKEN.");
+  }
+  process.exit(1);
+}
+
+const REPO_RE = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+const BRANCH_RE = /^[A-Za-z0-9][A-Za-z0-9._/-]*$/;
+
+function childEnvWithoutToken(extra = {}) {
+  const env = { ...process.env, ...extra };
+  delete env.NERDHUB_PACKS_TOKEN;
+  return env;
+}
+
+function redact(text, secrets) {
+  let out = String(text || "");
+  for (const s of secrets) {
+    if (s) out = out.split(s).join("[REDACTED]");
+  }
+  return out;
+}
+
+function safeJoin(base, rel) {
+  if (typeof rel !== "string" || !rel || path.isAbsolute(rel)) {
+    throw new Error("Invalid pack path: " + String(rel));
+  }
+  const resolvedBase = path.resolve(base);
+  const full = path.resolve(resolvedBase, rel);
+  const r = path.relative(resolvedBase, full);
+  if (r.startsWith("..") || path.isAbsolute(r)) {
+    throw new Error("Path escapes target directory: " + rel);
+  }
+  return full;
+}
+
+function assertSafeOutDir(outDir) {
+  const resolved = path.resolve(outDir);
+  const forbidden = new Set([path.parse(resolved).root, REPO, path.resolve(os.homedir())]);
+  if (forbidden.has(resolved)) {
+    throw new Error("Refusing to write build output to protected directory: " + resolved);
+  }
 }
 
 const ROOT_FILES = ["index.html", "dashboard.css", "dashboard.js", "search.js", "study.css", "pwa.js", "sw.js", "manifest.webmanifest", "privacy.html", "favicon.ico", "robots.txt", "sitemap.xml", "_headers"];
@@ -68,6 +131,7 @@ function shouldCopy(rel) {
 }
 
 function copyTreeBase() {
+  assertSafeOutDir(OUT);
   fs.rmSync(OUT, { recursive: true, force: true });
   fs.mkdirSync(OUT, { recursive: true });
   let copied = 0;
@@ -90,22 +154,52 @@ function copyTreeBase() {
 
 function resolvePacksDir() {
   if (hasLocalPacks) {
-    const dir = path.resolve(process.env.NERDHUB_PACKS_DIR);
+    const dir = path.resolve(rawLocal);
     if (!fs.existsSync(path.join(dir, "manifest.json"))) {
       throw new Error("NERDHUB_PACKS_DIR is missing manifest.json: " + dir);
     }
     return { dir, cleanup: () => {} };
   }
   if (hasRemotePacks) {
-    const repo = process.env.NERDHUB_PACKS_REPO.trim();
-    const token = process.env.NERDHUB_PACKS_TOKEN.trim();
+    const repo = rawRepo;
+    const token = rawToken;
+    const branch = (process.env.NERDHUB_PACKS_BRANCH || "main").trim();
+    if (!REPO_RE.test(repo)) {
+      throw new Error("NERDHUB_PACKS_REPO must be in 'owner/repo' format.");
+    }
+    if (!BRANCH_RE.test(branch) || branch.includes("..") || branch.endsWith("/")) {
+      throw new Error("NERDHUB_PACKS_BRANCH is invalid: " + branch);
+    }
+    if (/[\r\n]/.test(token)) {
+      throw new Error("NERDHUB_PACKS_TOKEN contains invalid newline characters.");
+    }
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "nerdhub-packs-"));
-    const url = `https://x-access-token:${encodeURIComponent(token)}@github.com/${repo}.git`;
+    const basic = Buffer.from(`x-access-token:${token}`, "utf8").toString("base64");
+    const url = `https://github.com/${repo}.git`;
+    const gitEnv = childEnvWithoutToken({
+      GIT_TERMINAL_PROMPT: "0",
+      GIT_CONFIG_COUNT: "1",
+      GIT_CONFIG_KEY_0: "http.https://github.com/.extraheader",
+      GIT_CONFIG_VALUE_0: `Authorization: Basic ${basic}`,
+    });
     try {
-      execFileSync("git", ["clone", "--depth", "1", url, tmp], { stdio: "pipe" });
-    } catch {
+      execFileSync(
+        "git",
+        ["clone", "--depth", "1", "--branch", branch, "--single-branch", "--", url, tmp],
+        { stdio: "pipe", env: gitEnv, encoding: "utf8" }
+      );
+      if (!fs.existsSync(path.join(tmp, "manifest.json"))) {
+        throw new Error(`Cloned ${repo} (${branch}) is missing manifest.json.`);
+      }
+    } catch (err) {
       fs.rmSync(tmp, { recursive: true, force: true });
-      throw new Error("Failed to clone NERDHUB_PACKS_REPO (check repo name and read-only PAT).");
+      const rawErr = err && err.stderr ? String(err.stderr) : (err && err.message ? err.message : "");
+      if (rawErr.includes("is missing manifest.json")) throw err;
+      const summary = redact(rawErr, [token, basic]).replace(/\s+/g, " ").trim().slice(0, 240);
+      throw new Error(
+        `Failed to clone ${repo} (branch ${branch}). Check repo name, branch, and read-only PAT.` +
+          (summary ? ` Git said: ${summary}` : "")
+      );
     }
     return { dir: tmp, cleanup: () => fs.rmSync(tmp, { recursive: true, force: true }) };
   }
@@ -149,8 +243,8 @@ function overlayPacks(packsDir) {
   let pyqCopied = 0, imgCopied = 0, studyCopied = 0;
 
   const copyPackEntry = (packRel, destRel) => {
-    const src = path.join(packsDir, packRel);
-    const dst = path.join(OUT, destRel);
+    const src = safeJoin(packsDir, packRel);
+    const dst = safeJoin(OUT, destRel);
     fs.mkdirSync(path.dirname(dst), { recursive: true });
     if (destRel.includes("/study/") && destRel.endsWith(".html")) {
       const html = fs.readFileSync(src, "utf8");
@@ -166,18 +260,18 @@ function overlayPacks(packsDir) {
   for (const entry of manifest.backtestFiles || []) { copyPackEntry(entry.pack, entry.dest); }
   for (const entry of manifest.countsFiles || []) { copyPackEntry(entry.pack, entry.dest); }
   for (const entry of manifest.manifestPacksFiles || []) {
-    const packsMap = JSON.parse(fs.readFileSync(path.join(packsDir, entry.pack), "utf8"));
-    restoreManifestPacks(path.join(OUT, entry.dest), packsMap);
+    const packsMap = JSON.parse(fs.readFileSync(safeJoin(packsDir, entry.pack), "utf8"));
+    restoreManifestPacks(safeJoin(OUT, entry.dest), packsMap);
   }
   for (const entry of manifest.pdsaOverlays || []) {
-    const pyqs = JSON.parse(fs.readFileSync(path.join(packsDir, entry.pack), "utf8"));
-    injectTopicPyqsPdsa(path.join(OUT, entry.dest), pyqs);
+    const pyqs = JSON.parse(fs.readFileSync(safeJoin(packsDir, entry.pack), "utf8"));
+    injectTopicPyqsPdsa(safeJoin(OUT, entry.dest), pyqs);
   }
   for (const entry of manifest.mltOverlays || []) {
-    const pyqs = JSON.parse(fs.readFileSync(path.join(packsDir, entry.pack), "utf8"));
-    injectTopicPyqsMlt(path.join(OUT, entry.dest), pyqs);
+    const pyqs = JSON.parse(fs.readFileSync(safeJoin(packsDir, entry.pack), "utf8"));
+    injectTopicPyqsMlt(safeJoin(OUT, entry.dest), pyqs);
   }
-  const imgDir = path.join(packsDir, manifest.mlfEtImages?.dir || "packs/mlf/et/img");
+  const imgDir = safeJoin(packsDir, manifest.mlfEtImages?.dir || "packs/mlf/et/img");
   if (fs.existsSync(imgDir)) {
     const dstImgDir = path.join(OUT, "mlf/et/img");
     fs.mkdirSync(dstImgDir, { recursive: true });
@@ -216,12 +310,12 @@ function main() {
     try {
       const stats = overlayPacks(dir);
       console.log(`assemble-build [hybrid]: overlaid ${stats.pyqCopied} PYQ/extra files, ${stats.imgCopied} exam PNGs, ${stats.studyCopied} study pages (+${stats.sitemapAdded} sitemap URLs)`);
-      execFileSync(process.execPath, [path.join(REPO, "tools/build-search.js"), "--root", OUT], { stdio: "inherit" });
+      execFileSync(process.execPath, [path.join(REPO, "tools/build-search.js"), "--root", OUT], { stdio: "inherit", env: childEnvWithoutToken() });
     } finally {
       cleanup();
     }
   } else {
-    execFileSync(process.execPath, [path.join(REPO, "tools/build-search.js"), "--root", OUT, "--public-only"], { stdio: "inherit" });
+    execFileSync(process.execPath, [path.join(REPO, "tools/build-search.js"), "--root", OUT, "--public-only"], { stdio: "inherit", env: childEnvWithoutToken() });
   }
 
   if (process.env.NERDHUB_SKIP_DEPLOY_GATE === "1") {

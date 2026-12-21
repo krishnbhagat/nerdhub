@@ -4,11 +4,11 @@
 (function () {
   "use strict";
 
-  var subject = (location.pathname.match(/^\/nerdhub\/(pdsa|mlt|mlf|mad1|java)\//) || [])[1];
+  var subject = (location.pathname.match(/^\/(pdsa|mlt|mlf|mad1|java)\//) || [])[1];
   /* End term shares the sync document, but its hashes belong to a different entry page. */
   if (location.pathname.startsWith("/mlt/endterm/")) subject = "mlt/endterm";
   // A standalone exam must never overwrite the legacy Resume destination.
-  if (document.querySelector("script[data-exam-entry]")) subject = location.pathname.split("/").slice(2, 4).join("/");
+  if (document.querySelector("script[data-exam-entry]")) subject = location.pathname.split("/").slice(1, 3).join("/");
   function note() {
     var key = "nerdhub:visit:" + subject, h = location.hash;
     try {

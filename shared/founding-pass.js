@@ -67,9 +67,9 @@
   function identify(u, extra) { if (window.nhIdentify) window.nhIdentify(u && u.uid, u && Object.assign({ email: u.email }, extra)); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function pathSub() {
-    var m = location.pathname.match(/^\/nerdhub\/([a-z0-9-]+)\//);   /* the folder name is the subject key, so SUBJECTS is the only list to edit */
+    var m = location.pathname.match(/^\/([a-z0-9-]+)\//);   /* the folder name is the subject key, so SUBJECTS is the only list to edit */
     if (m && validSub(m[1])) return m[1];
-    return /^\/nerdhub\/pdsa-quiz-2\//.test(location.pathname) ? "pdsa" : "";
+    return /^\/pdsa-quiz-2\//.test(location.pathname) ? "pdsa" : "";
   }
   function curSub() {
     try { var s = (new URLSearchParams(location.search).get("sub") || "").toLowerCase(); if (validSub(s)) return s; } catch (e) {}
@@ -103,13 +103,13 @@
   /* The /study/ pages are plain files: their links into nerdhub keep an incoming invite in the address, so it survives
    * even where storage is blocked. Only the code in this address is passed on, never one remembered from earlier. */
   function carry() {
-    if (!/^\/nerdhub\/[^/]+\/study\//.test(location.pathname)) return;
+    if (!/^\/[^/]+\/study\//.test(location.pathname)) return;
     var q = new URLSearchParams(location.search), c = (q.get("inv") || "").toUpperCase(), s = (q.get("sub") || "").toLowerCase();
     if (!CODE_RE.test(c)) return;
     Array.prototype.forEach.call(document.querySelectorAll("a[href]"), function (a) {
       if (a.getAttribute("href").charAt(0) === "#") return;   /* a jump within this page must not reload it */
       var u = new URL(a.href);
-      if (u.origin !== location.origin || !/^\/nerdhub\/(.*\/)?$/.test(u.pathname) || u.searchParams.get("inv")) return;
+      if (u.origin !== location.origin || !/^\/(?:(?:pdsa|mlt|mlf|mad1|java|oppe|guide)\/.*)?$/.test(u.pathname) || u.searchParams.get("inv")) return;
       u.searchParams.set("inv", c);
       if (validSub(s)) u.searchParams.set("sub", s);
       a.setAttribute("href", u.pathname + u.search + u.hash);

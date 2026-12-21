@@ -30,12 +30,12 @@
     if (q) store(OFF, q === "off" ? "1" : null);
   } catch (e) {}
 
-  if (location.hostname !== "nerdhub.tech" || /^\/nerdhub\/admin(\/|$)/.test(location.pathname)
+  if (location.hostname !== "nerdhub.tech" || /^\/admin(\/|$)/.test(location.pathname)
       || !/^phc_[A-Za-z0-9]+$/.test(KEY) || store(OFF)) { window.nhTrack = window.nhIdentify = noop; return; }
 
   var path = location.pathname;
-  var subject = (path.match(/^\/nerdhub\/(pdsa|mlt|mlf|mad1|java)\//) || [])[1] || null;
-  var surface = /^\/nerdhub\/[^/]+\/study\//.test(path) ? "notes" : subject ? "app" : /^\/nerdhub\//.test(path) ? "hub" : "home";
+  var subject = (path.match(/^\/(pdsa|mlt|mlf|mad1|java)\//) || [])[1] || null;
+  var surface = /^\/[^/]+\/study\//.test(path) ? "notes" : subject ? "app" : (path === "/" || path === "/index.html" || /^\/(guide|oppe)(\/|$)/.test(path)) ? "hub" : "home";
   var ph = null, waiting = [];
 
   /* addresses lose invite codes; anything that looks like an email address is replaced */

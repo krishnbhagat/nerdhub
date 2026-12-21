@@ -61,12 +61,14 @@ PRECACHE.push("/mlf/et/",
 /* end catalog */
 
 /* the URL a request is handled under, or null when this worker must not touch it */
+var NH_ROOT_FILES = /^\/(?:$|index\.html$|dashboard\.(?:css|js)$|search\.js$|search-index\.json$|study\.css$|pwa\.js$|manifest\.webmanifest$|privacy(?:\.html)?$|favicon\.ico$)/;
+var NH_ROOT_DIRS = /^\/(?:assets|engine|shared|guide|icons|oppe|mlt|mlf|pdsa|java|mad1)\//;
 function ours(href) {
   var url = new URL(href, self.location.origin);
   if (url.origin !== self.location.origin) return null;
   var p = url.pathname;
-  if (p.indexOf("/admin") === 0 || p === "/sw.js") return null;
-  return p.indexOf("/") === 0 || p.indexOf("/assets/") === 0 || p === "/favicon.ico" ? url : null;
+  if (/^\/(?:admin|e|cdn-cgi|__)(?:\/|$)/.test(p) || p === "/sw.js") return null;
+  return NH_ROOT_FILES.test(p) || NH_ROOT_DIRS.test(p) ? url : null;
 }
 /* one saved copy per file: query strings and "index.html" do not make a new one */
 function keyOf(url) { return url.origin + url.pathname.replace(/\/index\.html$/, "/"); }
