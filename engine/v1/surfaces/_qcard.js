@@ -269,8 +269,8 @@
   }
   const doubtHtml = (o, written) => (o.doubt ? '<div class="nh-doubt-open"><button type="button" class="nh-btn nh-btn-quiet nh-btn-sm" data-act="doubt" aria-haspopup="dialog">' + (written ? "Still have a doubt? Ask AI" : "Ask AI about this question") + "</button></div>" : "");
   const VIEWS = [["split", "Split"], ["steps", "Steps"], ["visual", "Visual"]];
-  function splitHtml(st, steps, visual) {
-    const view = st.view || "split";
+  function splitHtml(st, steps, visual, o) {
+    const kept = o.view && o.view.get(), view = st.view || (VIEWS.some(v => v[0] === kept) ? kept : "split");
     return '<div class="nh-solx" data-view="' + view + '"><div class="nh-solx-bar nh-no-print" role="group" aria-label="Solution view">'
       + VIEWS.map(v => '<button type="button" data-act="view" data-view="' + v[0] + '" aria-pressed="' + (view === v[0]) + '">' + v[1] + "</button>").join("")
       + '</div><div class="nh-solx-grid"><div class="nh-solx-steps">' + steps + '</div><div class="nh-solx-vis">' + visual + "</div></div></div>";
@@ -280,6 +280,8 @@
     if (!show) return "";
     /* a stepped picture (a player or a trace) is pinned beside the method; anything else keeps the plain layout */
     const stage = visualsOf(q, "steps").some(b => b.t === "player" || b.t === "trace"), side = visualsOf(q, "sol").length;
+    /* no picture of its own: the stepper of its lesson, with a line that says it is another example */
+    const lent = s && !side && !visualsOf(q, "steps").length && o.lent ? o.lent : null;
     let h = "";
     if (st.shown) h += '<p class="nh-small nh-muted">' + esc(Q.shownLabel(st.tried ? 1 : 0)) + ".</p>";
     if (q.explain) h += '<div class="nh-prose">' + rich(q.explain) + "</div>";
@@ -305,9 +307,10 @@
       if (s.verify) h += box("nh-co-ok", "Check it", s.verify);
       const notes = (s.trap ? box("nh-co-warn", "The trap", s.trap) : "") + (s.rule ? box("nh-co-formula", "The rule", s.rule) : "");
       /* beside the method as margin notes, unless a picture already has that side */
-      if (notes) h = side || stage ? h + notes : '<div class="nh-sol-cols"><div class="nh-sol-body">' + h + '</div><div class="nh-margin">' + notes + "</div></div>";
+      if (notes) h = side || stage || lent ? h + notes : '<div class="nh-sol-cols"><div class="nh-sol-body">' + h + '</div><div class="nh-margin">' + notes + "</div></div>";
     }
-    if (stage) h = splitHtml(st, h, '<div class="nh-sol-visual" data-visual="steps"></div>' + (side ? '<div class="nh-sol-side" data-visual="sol"></div>' : ""));
+    if (stage) h = splitHtml(st, h, '<div class="nh-sol-visual" data-visual="steps"></div>' + (side ? '<div class="nh-sol-side" data-visual="sol"></div>' : ""), o);
+    else if (lent) h = splitHtml(st, h, '<p class="nh-lent">From the lesson <a href="' + esc(lent.href) + '">' + inline(lent.title) + '</a>: the same idea on a different example, not this question\u2019s numbers.</p><div class="nh-sol-visual" data-visual="lent"></div>', o).replace('class="nh-solx"', 'class="nh-solx nh-solx-lent"');
     else if (side) h = '<div class="nh-sol-grid"><div class="nh-sol-main">' + h + '</div><div class="nh-sol-side" data-visual="sol"></div></div>';
     h += doubtHtml(o, !!(s || q.explain));
     if (s && s.transfer && typeof s.transfer === "object") h += "<h5>Now a twist" + (s.transfer.twist ? " · " + esc(s.transfer.twist) : "") + '</h5><div class="nh-transfer" data-transfer="1"></div>';
@@ -401,6 +404,7 @@
    *   onDraw?: function(Element): void, conceptName?: string, badges?: object[], pyq?: boolean, exam?: string, readonly?: boolean, bare?: boolean, state?: object,
    *   pinned?: function(): boolean, togglePin?: function(): boolean, visuals?: function(Element, object[], object=): void,
    *   cover?: {get: function(): boolean, set: function(boolean): void},
+   *   view?: {get: function(): string, set: function(string): void}, lent?: {blocks: object[], title: string, href: string},
    *   doubt?: function({seed: *, picked: number[], text: string}): void,
    *   link?: {url: string, copy: function(string): Promise<boolean>},
    *   report?: {reasons: string[], live: function(): boolean, signedIn: function(): boolean, draft: function(string, string): object, submit: function(object): Promise<{sent: boolean, saved: boolean}>, text: function(object): string},
@@ -463,7 +467,7 @@
       /* pictures first: the cards mounted below have their own */
       if (o.visuals) host.querySelectorAll("[data-visual]").forEach(el => {
         const where = el.getAttribute("data-visual"), figs = st.figs || (st.figs = {});
-        o.visuals(el, visualsOf(q, where), figs[where] || (figs[where] = {}), where === "steps");   /* a figure a student has moved stays moved when the card redraws */
+        o.visuals(el, where === "lent" ? o.lent.blocks : visualsOf(q, where), figs[where] || (figs[where] = {}), where !== "stem" && where !== "sol");   /* a figure a student has moved stays moved when the card redraws */
       });
       const t = host.querySelector('[data-transfer="1"]');
       if (t && q.sol && q.sol.transfer) transferCtl = mount(t, q.sol.transfer, { mode: "practice", secondTry: true, seed: (o.seed || 0) + "|t", readonly: false, onDraw: o.onDraw, state: st.twist || (st.twist = newState()) });
@@ -587,6 +591,7 @@
       }
       else if (act === "view") {
         const box = b.closest(".nh-solx");
+        if (o.view) o.view.set(b.dataset.view);   /* the next solution opens the same way */
         st.view = box.dataset.view = b.dataset.view;   /* no redraw: the picture stays where the student left it */
         box.querySelectorAll('[data-act="view"]').forEach(x => x.setAttribute("aria-pressed", String(x === b)));
       }

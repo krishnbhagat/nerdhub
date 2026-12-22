@@ -149,7 +149,8 @@
       const g = Q.grade(q, response, { attempt: 1 });
       return g.ok == null ? null : g;
     };
-    ask(app, end, q, { mode: "pyq", seed, onDone: res => { line.textContent = said(earlier(), res); } });
+    ask(app, end, q, { mode: "pyq", seed, lend: false,   /* the lesson's stepper is already on this page */
+      onDone: res => { line.textContent = said(earlier(), res); } });
   }
 
   return { rail, closedIn, plain, words, order, orderOf, file, coreOf, goalOf, goalStart, goalEnd, said, mountRail, mountGoal };

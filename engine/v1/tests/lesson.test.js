@@ -138,3 +138,17 @@ test("a player that asks to be printed carries every step for paper; others carr
   assert.equal((html.match(/<p>two<\/p>/g) || []).length, 1);
   assert.ok(!B.html({ t: "player", ax: { x: [0, 1], y: [0, 1] }, frames }, {}).includes("nh-player-print"));
 });
+
+test("Guess first is offered only where the student can step, and off until they turn it on", () => {
+  const frames = [{ say: "a" }, { say: "b", ask: "Which one?" }], ctx = (on, stage) => ({ registry: [], stage, guess: { get: () => on, set() {} } });
+  const rows = { t: "trace", cols: ["a", "b"], rows: [["1", "2"], ["3", "4"]] };
+  for (const b of [{ t: "player", frames }, rows]) for (const stage of [false, true]) {
+    const off = B.html(b, ctx(false, stage)), on = B.html(b, ctx(true, stage));
+    assert.match(off, /data-a="guess" aria-checked="false"/);
+    assert.match(on, /data-a="guess" aria-checked="true"/);
+    assert.match(off, /data-r="ask" role="status" hidden/);
+    assert.ok(!/Which one\?/.test(off), "the next step's question is not on the page before it is asked");
+    assert.ok(!/data-a="guess"/.test(B.html(b, { registry: [], stage })), "no preference handed in, no switch");
+  }
+  assert.ok(!/data-a="guess"/.test(B.html({ t: "trace", cols: ["a"], rows: [["1"]] }, ctx(true, true))), "one row has no next");
+});

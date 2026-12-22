@@ -550,6 +550,12 @@ const VISIBLE_MQ = `[].filter.call(document.querySelectorAll('.nh-mq'),function(
     ok(await ev(`document.querySelector('.nh-slide').getBoundingClientRect().top<320`), "the first idea starts in the top 320px of the screen");
     await shot("teacher-" + width + "-light");
     await fullShot("teacher-" + width + "-light-full", width);
+    ok(await ev(seen('.nh-slide-q')) && !await ev(seen('.nh-slide-main')) && !await ev(seen('.nh-slide-strip')), "only the question shows at first");
+    await key("ArrowRight");
+    ok(await ev(COUNT) === "2 / " + n, "an unanswered idea never holds the student");
+    await key("ArrowLeft");
+    await tap('.nh-slide [data-a="answer"]');
+    ok(await ev(seen('.nh-slide-main')) && await ev(seen('.nh-slide-strip')) && !await ev(seen('.nh-slide [data-a="answer"]')), "Show the answer opens the rest");
     ok(!await ev(seen('.nh-trapcard [data-r="trap"]')), "the trap is covered until the student asks");
     await tap('.nh-trapcard [data-a="trap"]');
     ok(await ev(seen('.nh-trapcard [data-r="trap"]')), "Show the trap uncovers it");
@@ -599,7 +605,7 @@ const VISIBLE_MQ = `[].filter.call(document.querySelectorAll('.nh-mq'),function(
       for (let i = 0; i < total; i++) {
         where = "teacher " + width + "px " + id + " idea " + (i + 1);
         await tap('.nh-deck [data-go="' + i + '"]');
-        await ev(`(function(){var b=document.querySelector('.nh-trapcard [data-a="trap"]');if(b&&b.getClientRects().length)b.click();return true})()`);
+        await ev(`(function(){var a=document.querySelector('.nh-slide [data-a="answer"]');if(a&&a.getClientRects().length)a.click();var b=document.querySelector('.nh-trapcard [data-a="trap"]');if(b&&b.getClientRects().length)b.click();return true})()`);
         slides++;
         ok(await ev(OVERFLOW) <= 0, "scrolls sideways: " + (await ev(WIDE)).join(", "));
         const bad = await ev(PROBLEMS_IN_TEXT);

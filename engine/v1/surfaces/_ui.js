@@ -107,6 +107,11 @@
   const prep = S.prep;
   const lessonFor = (sections, q) => (q.sec && sections.find(s => s.id === q.sec)) ||
     sections.find(s => (s.concepts || []).includes(q.concept));
+  /** the first thing a lesson lets the student step through or drag: a player, else a trace, else a live figure */
+  function stepperOf(s) {
+    const all = [].concat((s && s.core) || [], (s && s.deep) || []);
+    return all.find(b => b && b.t === "player" && b.frames && b.frames.length > 1) || all.find(b => b && b.t === "trace" && b.rows && b.rows.length > 1) || all.find(b => b && b.t === "fig" && b.interactive) || null;
+  }
   /**
    * Put one question card into `host` with the store behind it: the first miss, a first right answer or a final answer is saved through
    * app.store.answer, and every draw runs KaTeX over it.
@@ -142,9 +147,13 @@
     const at = app.win && app.win.location;
     const link = at && app.copy && q.exam && q.uid && !S.parseUid(q.uid) ? { url: at.origin + at.pathname + app.href("pyq", { id: q.uid }), copy: app.copy } : null;
     const topic = past && app.data.topics && app.data.topics[q.topic];
-    const lesson = topic && lessonFor(topic.sections || [], q);
+    const lesson = topic && lessonFor(topic.sections || [], q), lent = lesson && o.lend !== false && stepperOf(lesson);
+    /* its strip wears the topic's colour, but never in a test or mixed practice, where the topic is part of what is asked */
+    if (topic && (o.mode || "pyq") === "pyq" && host.classList) host.classList.add(hueClass(app.manifest, q.topic));
     return surf("qcard").mount(host, q, {
       lesson: lesson ? app.href("topic.lesson", { id: q.topic, section: lesson.id }) : "",
+      lent: lent ? { blocks: [lent], title: lesson.title, href: app.href("topic.lesson", { id: q.topic, section: lesson.id }) } : null,
+      view: app.pref ? { get: () => app.pref("solutionView", "split"), set: v => app.setPref("solutionView", v) } : null,
       link, mode: o.mode || "pyq", secondTry: !!o.secondTry, seed: o.seed != null ? o.seed : app.seed(q), pyq: o.pyq != null ? o.pyq : !!q.exam, conceptName: concept, badges: app.plugins.badgesFor(q),
       state: o.state, keyStatus: !!(app.manifest.officialKeys && q.exam && q.paper), readonly: o.readonly, bare: o.bare, onDraw: el => app.math(el), similar, park, tags, confidence: o.confidence,
       pinned: past && app.pins ? () => !!app.pins()[pinKey] : null,

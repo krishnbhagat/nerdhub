@@ -122,9 +122,11 @@
      the picture, what it reads now, and the playback bar underneath */
   const stageHead = (title, n, what) => '<div class="nh-stage-head"><span class="nh-badge" data-r="at">' + what + " 1 of " + n + "</span><b>" + esc(title) + "</b>"
     + (n > 1 ? '<button type="button" class="nh-btn nh-btn-sm" data-a="play" aria-pressed="false">Play</button>' : "") + "</div>";
-  const stageBar = (n, what) => '<div class="nh-row nh-player-ctl nh-stage-bar"><input type="range" min="1" max="' + n + '" step="1" value="1" data-r="range" aria-label="Timeline: choose a ' + what + '"><span class="nh-small nh-muted" data-r="count">1 / ' + n + "</span>"
+  const askBox = '<div class="nh-guess" data-r="ask" role="status" hidden></div>';
+  const guessSwitch = (n, ctx) => (n > 1 && ctx.guess ? '<button type="button" class="nh-switch" role="switch" data-a="guess" aria-checked="' + !!ctx.guess.get() + '">Guess first</button>' : "");
+  const stageBar = (n, what, ctx) => askBox + '<div class="nh-row nh-player-ctl nh-stage-bar"><input type="range" min="1" max="' + n + '" step="1" value="1" data-r="range" aria-label="Timeline: choose a ' + what + '"><span class="nh-small nh-muted" data-r="count">1 / ' + n + "</span>"
     + '<button type="button" class="nh-btn nh-btn-sm" data-a="prev" aria-label="Previous ' + what + '" disabled>&lt;</button><button type="button" class="nh-btn nh-btn-sm nh-btn-primary" data-a="next"' + (n > 1 ? "" : " disabled") + '>Next</button>'
-    + '<button type="button" class="nh-btn nh-btn-sm" data-a="reset">Reset</button></div>';
+    + '<button type="button" class="nh-btn nh-btn-sm" data-a="reset">Reset</button>' + guessSwitch(n, ctx) + "</div>";
   /* the row being read, as a strip of readings and its note in words */
   function traceReading(b, i, ctx) {
     const row = (b.rows || [])[i] || [], note = Array.isArray(b.notes) ? b.notes[i] : "";
@@ -137,17 +139,17 @@
     const note = (tag, x) => (noted ? "<" + tag + ' class="nh-col-note">' + x + "</" + tag + ">" : "");
     const h = stageHead(title, n, "Row") + '<div class="nh-tw"><table class="nh-table"><thead><tr>' + (b.cols || []).map(c => '<th scope="col">' + inline(c) + "</th>").join("") + note("th", "What happens") + "</tr></thead><tbody>"
       + rows.map((r, i) => '<tr data-i="' + i + '"' + (i > 0 ? " hidden" : "") + ">" + r.map(c => "<td><code>" + esc(c) + "</code></td>").join("") + note("td", inline((noted && b.notes[i]) || "")) + "</tr>").join("")
-      + '</tbody></table></div><div data-r="reading" aria-live="polite">' + traceReading(b, 0, ctx) + "</div>" + (typeof b.notes === "string" ? prose(b.notes, ctx) : "") + stageBar(n, "row");
+      + '</tbody></table></div><div data-r="reading" aria-live="polite">' + traceReading(b, 0, ctx) + "</div>" + (typeof b.notes === "string" ? prose(b.notes, ctx) : "") + stageBar(n, "row", ctx);
     return live("nh-stage", ctx, b, h, ' data-kind="tracestage" data-i="0" tabindex="0" role="group" aria-label="' + esc(title) + '. Left and right arrow keys move between rows."');
   }
   function trace(b, ctx) {
     if (ctx.stage && b.rows && b.rows.length) return traceStage(b, ctx);
     const notes = b.notes, cols = (b.cols || []).concat(Array.isArray(notes) ? ["What happens"] : []);
     let h = '<div class="nh-row"><b>' + esc(b.title || "Trace table") + '</b><span class="nh-small nh-muted" data-r="count" aria-live="polite"></span>'
-      + '<button type="button" class="nh-btn nh-btn-sm" data-a="prev">Back</button><button type="button" class="nh-btn nh-btn-sm nh-btn-primary" data-a="next">Next row</button><button type="button" class="nh-btn nh-btn-sm" data-a="all">Show all</button></div>';
+      + '<button type="button" class="nh-btn nh-btn-sm" data-a="prev">Back</button><button type="button" class="nh-btn nh-btn-sm nh-btn-primary" data-a="next">Next row</button><button type="button" class="nh-btn nh-btn-sm" data-a="all">Show all</button>' + guessSwitch((b.rows || []).length, ctx) + "</div>";
     h += '<div class="nh-tw"><table class="nh-table"><thead><tr>' + cols.map(c => "<th scope=\"col\">" + inline(c) + "</th>").join("") + "</tr></thead><tbody>";
     (b.rows || []).forEach((r, i) => { h += '<tr data-i="' + i + '"' + (i > 0 ? " hidden" : "") + ">" + r.map(c => "<td><code>" + esc(c) + "</code></td>").join("") + (Array.isArray(notes) ? "<td>" + inline(notes[i] || "") + "</td>" : "") + "</tr>"; });
-    return live("", ctx, b, h + "</tbody></table></div>" + (typeof notes === "string" ? prose(notes, ctx) : ""), ' data-kind="trace" data-shown="1"');
+    return live("", ctx, b, h + "</tbody></table></div>" + askBox + (typeof notes === "string" ? prose(notes, ctx) : ""), ' data-kind="trace" data-shown="1"');
   }
   function example(b, ctx) {
     const lv = b.level || "foundation", row = (k, v) => (v ? '<div class="nh-block"><h5>' + k + "</h5>" + prose(v, ctx) + "</div>" : "");
@@ -352,13 +354,13 @@
     const controls = '<div class="nh-row nh-player-ctl"><input type="range" min="1" max="' + n + '" step="1" value="1" data-r="range" aria-label="Timeline: choose a step"><span class="nh-small nh-muted" data-r="count">1 / ' + n + "</span>"
       + '<button type="button" class="nh-btn nh-btn-sm" data-a="prev" aria-label="Previous step" disabled>&lt;</button><button type="button" class="nh-btn nh-btn-sm nh-btn-primary" data-a="next">Next</button>'
       + (n > 2 ? '<button type="button" class="nh-btn nh-btn-sm" data-a="play" aria-pressed="false">Play</button>' : "")
-      + '<button type="button" class="nh-btn nh-btn-sm" data-a="reset">Reset</button></div>';
+      + '<button type="button" class="nh-btn nh-btn-sm" data-a="reset">Reset</button>' + guessSwitch(n, ctx) + "</div>" + askBox;
     const data = b.data ? '<p class="nh-small nh-muted">' + esc(b.data) + "</p>" : "";
     const head = '<div class="nh-row"><b>' + esc(title) + "</b></div>" + data;
     /* under a plot the story changes height from step to step, so its slider goes above it and never moves while it is dragged */
     /* paper has no slider: a block that asks for it prints every step, with its words, in place of the live stage */
     const paper = b.printAll ? '<div class="nh-player-print">' + b.frames.map((f, i) => playerFrame(b, i, ctx)).join("") + "</div>" : "";
-    const h = (ctx.stage ? stageHead(title, n, "Step") + data + stage + stageBar(n, "step")
+    const h = (ctx.stage ? stageHead(title, n, "Step") + data + stage + stageBar(n, "step", ctx)
       : head + (plot ? controls + '<p class="nh-small nh-muted nh-player-how">Drag the slider, or drag across the graph.</p>' + stage : stage + controls)) + paper;
     return live((plot ? "nh-plotter" : "") + (paper ? " nh-player-all" : "") + (ctx.stage ? " nh-stage" : ""), ctx, b, h, ' data-kind="player" data-i="0" tabindex="0" role="group" aria-label="' + esc(title) + '. Left and right arrow keys move between steps."');
   }
@@ -436,9 +438,9 @@
         movable().mount(w.querySelector(".nh-ia"), b.interactive, kept);
       } else if (kind === "trace") {
         const trs = w.querySelectorAll("tbody tr"), n = trs.length;
-        const upd = k => { trs.forEach((r, i) => { r.hidden = i >= k; r.classList.toggle("nh-now", k > 1 && i === k - 1); }); w.dataset.shown = String(k); kept.i = k; w.querySelector('[data-r="count"]').textContent = "row " + k + " of " + n; };
+        const g = guessFirst(w, ctx, rowAsk(b)), upd = k => { g.clear(); trs.forEach((r, i) => { r.hidden = i >= k; r.classList.toggle("nh-now", k > 1 && i === k - 1); }); w.dataset.shown = String(k); kept.i = k; w.querySelector('[data-r="count"]').textContent = "row " + k + " of " + n; };
         upd(kept.i || 1);
-        w.addEventListener("click", e => { const a = e.target.closest("[data-a]"); if (!a) return; const k = +w.dataset.shown; upd(a.dataset.a === "next" ? Math.min(n, k + 1) : a.dataset.a === "prev" ? Math.max(1, k - 1) : n); });
+        w.addEventListener("click", e => { const a = e.target.closest("[data-a]"); if (!a) return; const k = +w.dataset.shown; if (g.toggled(a) || (a.dataset.a === "next" && g.hold(k, n, onDraw))) return; upd(a.dataset.a === "next" ? Math.min(n, k + 1) : a.dataset.a === "prev" ? Math.max(1, k - 1) : n); });
       } else if (kind === "ex") {
         showSteps(w, 0);
         w.addEventListener("click", e => {
@@ -500,10 +502,46 @@
     });
   }
   const PLAY_MS = 1800;
+  /**
+   * "Guess first" on a stepper: with the switch on, Next first asks what comes next, and shows it on the second press. It never holds the
+   * student: the slider, Back, Play and the switch itself all still move. The choice is one for the whole device (ctx.guess).
+   * @param {Element} w the block @param {object} ctx @param {function(number): string} ask html of the question for step i
+   */
+  function guessFirst(w, ctx, ask) {
+    const box = w.querySelector('[data-r="ask"]'), next = w.querySelector('[data-a="next"]'), label = next && next.textContent;
+    let held = false;
+    const clear = () => { held = false; if (box) { box.hidden = true; box.innerHTML = ""; } if (next) next.textContent = label; };
+    return {
+      clear,
+      /** true: the question is up and the step waits for the next press */
+      hold(i, n, draw) {
+        if (!box || held || i >= n || !ctx.guess || !ctx.guess.get()) return false;
+        held = true;
+        box.innerHTML = "<p>" + ask(i) + "</p>"; box.hidden = false; next.textContent = "Show";
+        if (draw) draw(box);
+        return true;
+      },
+      /** true: the press was on the switch */
+      toggled(a) {
+        if (a.dataset.a !== "guess") return false;
+        const on = !ctx.guess.get();
+        ctx.guess.set(on); clear();
+        w.ownerDocument.querySelectorAll('[data-a="guess"]').forEach(x => x.setAttribute("aria-checked", String(on)));
+        return true;
+      }
+    };
+  }
+  /** what a trace asks before a row: its first cell is given, the rest is the student's */
+  const rowAsk = b => i => {
+    const r = b.rows[i] || [], cols = (b.cols || []).slice(1).map(c => inline(c)).filter(Boolean);
+    return "<b>Next: " + (r.length > 1 ? "<code>" + esc(r[0]) + "</code>" : "row " + (i + 1)) + ".</b> " + (r.length > 1 && cols.length ? "Work out " + cols.join(", ") + ", then press Show." : "What will it say? Decide, then press Show.");
+  };
   function mountTraceStage(w, b, ctx, kept, onDraw) {
     const trs = w.querySelectorAll("tbody tr"), n = trs.length, q = sel => w.querySelector(sel), play = q('[data-a="play"]');
+    const g = guessFirst(w, ctx, rowAsk(b));
     let timer = null;
     const go = k => {
+      g.clear();
       const i = Math.max(0, Math.min(n - 1, k));
       w.dataset.i = String(i); kept.i = i;
       trs.forEach((r, j) => { r.hidden = j > i; r.classList.toggle("nh-now", j === i); });
@@ -524,7 +562,7 @@
     w.addEventListener("click", e => {
       const a = e.target.closest("[data-a]");
       if (!a) return;
-      if (a.dataset.a !== "play") { stop(); go(a.dataset.a === "next" ? at() + 1 : a.dataset.a === "prev" ? at() - 1 : 0); return; }
+      if (a.dataset.a !== "play") { stop(); if (g.toggled(a) || (a.dataset.a === "next" && g.hold(at() + 1, n, onDraw))) return; go(a.dataset.a === "next" ? at() + 1 : a.dataset.a === "prev" ? at() - 1 : 0); return; }
       if (timer) { stop(); return; }
       if (at() >= n - 1) go(0);
       play.textContent = "Pause"; play.setAttribute("aria-pressed", "true");
@@ -537,7 +575,8 @@
     w.addEventListener("input", e => { if (e.target.matches('[data-r="range"]')) { stop(); go(+e.target.value - 1); } });
     w.addEventListener("keydown", e => {
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || (e.key !== "ArrowLeft" && e.key !== "ArrowRight") || (e.target.closest && e.target.closest(".nh-tw, input"))) return;
-      e.preventDefault(); stop(); go(at() + (e.key === "ArrowRight" ? 1 : -1));
+      e.preventDefault(); stop();
+      if (e.key !== "ArrowRight" || !g.hold(at() + 1, n, onDraw)) go(at() + (e.key === "ArrowRight" ? 1 : -1));
     });
     go(kept.i || 0);
   }
@@ -547,7 +586,9 @@
       w.__motion = M.create(view); w.__keys = frameKeys(b.frames);
       if (ctx.anime) ctx.anime();
     }
-    const go = (k, instant) => drawPlayer(w, b, k, ctx, onDraw, instant), at = () => +w.dataset.i, play = w.querySelector('[data-a="play"]');
+    /* a step may carry its own question (ask) */
+    const n = b.frames.length, g = guessFirst(w, ctx, i => (b.frames[i].ask ? "<b>Before step " + (i + 1) + ".</b> " + inline(b.frames[i].ask) : "<b>What changes in step " + (i + 1) + "?</b> Decide, then press Show."));
+    const go = (k, instant) => { g.clear(); drawPlayer(w, b, k, ctx, onDraw, instant); }, at = () => +w.dataset.i, play = w.querySelector('[data-a="play"]');
     let timer = null;
     const stop = () => {
       if (timer) clearInterval(timer);
@@ -569,12 +610,14 @@
       if (!a) return;
       if (a.dataset.a === "play") { if (timer) stop(); else start(); return; }
       stop();
+      if (g.toggled(a) || (a.dataset.a === "next" && g.hold(at() + 1, n, onDraw))) return;
       go(a.dataset.a === "next" ? at() + 1 : a.dataset.a === "prev" ? at() - 1 : 0);
     });
     w.addEventListener("input", e => { if (e.target.matches('[data-r="range"]')) { stop(); go(+e.target.value - 1); } });
     w.addEventListener("keydown", e => {
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || (e.key !== "ArrowLeft" && e.key !== "ArrowRight") || (e.target.closest && e.target.closest(".nh-tw, pre"))) return;
-      e.preventDefault(); stop(); go(at() + (e.key === "ArrowRight" ? 1 : -1));
+      e.preventDefault(); stop();
+      if (e.key !== "ArrowRight" || !g.hold(at() + 1, n, onDraw)) go(at() + (e.key === "ArrowRight" ? 1 : -1));
     });
     /* dragging across a plot scrubs it: left edge is the first step, right edge the last. Up and down still scrolls the page. */
     let drag = null;

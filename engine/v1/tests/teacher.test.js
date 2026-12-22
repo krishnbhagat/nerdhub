@@ -51,6 +51,22 @@ test("a slide escapes everything, takes no tone from the data, and keeps the tra
   assert.ok(!/nh-trapcard|nh-vs|nh-chain/.test(draw(app, { title: "Bare" })));
 });
 
+test("a slide asks before it answers, only when there is something to ask and something to hold back", () => {
+  const app = teaching(), covered = (raw, o) => /nh-covered/.test(draw(app, raw, Object.assign({ cover: true }, o)));
+  assert.ok(covered(slide()) && covered({ title: "T", ask: "A", rule: "$x$" }));
+  assert.ok(!covered({ title: "T", ask: "A" }) && !covered({ title: "T", plain: "P" }) && !covered(slide(), { cover: false }));
+  const html = draw(app, slide(), { cover: true });
+  assert.match(html, /data-a="answer">Show the answer</);
+  /* everything that gives the answer away is marked; the question itself is not */
+  for (const cls of ["nh-slide-plain", "nh-slide-main", "nh-slide-strip"]) assert.match(html, new RegExp("<(p|div)[^>]*(data-cover[^>]*" + cls + "|" + cls + "[^>]*data-cover)"), cls);
+  assert.ok(!/nh-slide-q"[^>]*data-cover/.test(html));
+  assert.deepEqual(hostile(html), []);
+  /* on for a new student, off once they say so */
+  const page = pref => { app.pref = (k, d) => (k === "teachGuess" && pref !== undefined ? pref : d); return T.page(app, { id: "t1" }, null, [slide()]); };
+  assert.match(page(), /role="switch" data-a="cover" aria-checked="true"/);
+  assert.match(page(false), /data-a="cover" aria-checked="false"/);
+});
+
 test("the other ways a file may write a slide read the same", () => {
   const a = T.normalise({ t: "T", vs: { head: ["x", "y"], rows: [["r", "1", "2"]] }, rule: "$a=b$", cue: "one line" });
   assert.equal(a.title, "T");

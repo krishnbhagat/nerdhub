@@ -13,7 +13,7 @@ const CODE = "```js\nclass A {\n    int x;\n}\n```";
 const TABLE = "The state now:\n\n| name | value |\n|---|---|\n| d1 | 3 |";
 /* what a student reads: tags and the inside of code blocks removed, so a literal fence or table rule left in the prose shows up */
 const prose = h => h.replace(/<pre[\s\S]*?<\/pre>/g, " ").replace(/<[^>]+>/g, " ");
-const card = (extra, st) => Q.html(Object.assign({ uid: "chk:t1:q9", id: "q9", type: "MCQ", stem: "S", options: ["a", "b", "c", "d"], key: "B", topic: "t1" }, extra), st || Q.newState(), { mode: "pyq", seed: 7 });
+const card = (extra, st, o) => Q.html(Object.assign({ uid: "chk:t1:q9", id: "q9", type: "MCQ", stem: "S", options: ["a", "b", "c", "d"], key: "B", topic: "t1" }, extra), st || Q.newState(), Object.assign({ mode: "pyq", seed: 7 }, o));
 const done = (picked, ok) => { const st = Q.newState(); st.phase = "done"; st.tried = true; st.res = { verdict: ok ? "correct" : "incorrect", ok: !!ok }; st.picked = picked; return st; };
 /* where a bank choice lands on screen under this seed */
 const posOf = (q, index) => require(path.resolve(__dirname, "../core/quiz.js")).present(q, 7).options.findIndex(o => o.index === index);
@@ -180,4 +180,23 @@ test("a stepped picture sits under the worked method, not in the figure's side c
   assert.ok(html.includes('data-visual="steps"'));
   assert.ok(!html.includes("nh-sol-side"));
   assert.deepEqual(Q.visualsOf({ sol: { visual } }, "steps"), [visual]);
+});
+
+test("a solved question with no picture of its own borrows its lesson's stepper, and says it is another example", () => {
+  const lent = { blocks: [{ t: "player", frames: [{}, {}] }], title: "Widen <b>it</b>", href: "#topic/t/lesson/s" }, sol = { steps: ["s"], trap: "t", rule: "r" };
+  const html = card({ sol }, done([0]), { lent });
+  assert.ok(html.includes('data-visual="lent"') && html.includes("nh-solx-lent"));
+  assert.match(html, /the same idea on a different example, not this question/);
+  assert.ok(html.includes('href="#topic/t/lesson/s"') && !html.includes("<b>it</b>"));
+  assert.ok(html.indexOf("Worked method") < html.indexOf('data-visual="lent"'), "the working comes first");
+  /* never over a picture the question has, before the answer, or with no working to stand beside */
+  for (const own of [{ figure: { svg: "<svg></svg>" } }, { visual: { t: "player", frames: [] } }]) assert.ok(!card({ sol: Object.assign({}, sol, own) }, done([0]), { lent }).includes("nh-solx-lent"));
+  assert.ok(!card({ sol }, Q.newState(), { lent }).includes("nh-lent"));
+  assert.ok(!card({ sol: null }, done([0]), { lent }).includes("nh-lent"));
+});
+test("a solution opens in the view the student chose last, and an unknown one falls back to both sides", () => {
+  const sol = { steps: ["s"], visual: { t: "player", frames: [] } }, view = v => ({ view: { get: () => v, set() {} } });
+  assert.match(card({ sol }, done([0]), view("steps")), /class="nh-solx" data-view="steps"/);
+  assert.match(card({ sol }, done([0]), view("nonsense")), /data-view="split"/);
+  assert.match(card({ sol }, Object.assign(done([0]), { view: "visual" }), view("steps")), /data-view="visual"/);
 });

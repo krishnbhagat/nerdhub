@@ -139,7 +139,7 @@
       const key = topic + " " + data.glossary.length;
       if (glossKey !== key) { glossKey = key; gloss = R.glossary(data.glossary.map(g => (g.topic && g.topic !== topic ? {} : g))); gloss.list = data.glossary; }
       /* fetched when a picture first needs it; without it a step simply changes */
-      return { seen: {}, gloss, plugins, anime: () => { loader.load(ANIME).catch(() => {}); }, registry: [], onMove: (id, ok) => { store.update(s => { s.moves[id] = ok ? 1 : 0; }); } };
+      return { seen: {}, gloss, plugins, anime: () => { loader.load(ANIME).catch(() => {}); }, registry: [], guess: { get: () => app.pref("guessNext", false), set: v => app.setPref("guessNext", v) }, onMove: (id, ok) => { store.update(s => { s.moves[id] = ok ? 1 : 0; }); } };
     };
     const prefs = () => store.get().prefs;
     const setPref = (k, v) => { if (JSON.stringify(prefs()[k]) !== JSON.stringify(v)) store.update(s => { s.prefs[k] = v; }); };
