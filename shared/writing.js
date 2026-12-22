@@ -147,27 +147,27 @@
     #nw canvas { position:absolute; inset:0; width:100%; height:100%; max-width:none; max-height:none; pointer-events:none }
     #nw canvas.locked:not([hidden]) { pointer-events:auto; touch-action:none; cursor:crosshair }
     #nw div { position:absolute; right:12px; bottom:calc(78px + env(safe-area-inset-bottom));
-      display:flex; gap:2px; background:#191c23; padding:4px; border-radius:30px; pointer-events:auto;
-      box-shadow:0 2px 12px #0003,inset 0 0 0 1px #ffffff26 }
-    #nw div:first-of-type { opacity:.76 }
-    #nw div:first-of-type:is(:hover,:focus-within,:has([aria-pressed=true])) { opacity:1 }
+      display:flex; gap:2px; padding:4px; border-radius:12px; pointer-events:auto; background:var(--nh-card,var(--card)); box-shadow:var(--nh-lift,0 2px 12px #0003) }
     #nw div:last-of-type { right:108px }
-    #nw button { display:grid; place-items:center; border:none; padding:0; margin:0; border-radius:50%;
-      width:40px; height:40px; min-width:0; min-height:0; color:#eee; background:none; cursor:pointer }
-    #nw button:is(:hover,[aria-pressed=true]) { background:#414753 }
-    #nw button:focus-visible { outline:2px solid #47e3ff }
-    #nw output { position:absolute; top:calc(8px + env(safe-area-inset-top)); right:12px; padding:4px 12px; border-radius:6px; background:#191c23; color:#eee;
+    #nw button { display:grid; place-items:center; border:none; padding:0; margin:0; border-radius:8px;
+      width:40px; height:40px; min-width:0; min-height:0; color:var(--nh-ink-2,var(--ink)); background:none; cursor:pointer }
+    #nw button:is(:hover,[aria-pressed=true]) { background:var(--nh-hover,var(--wash)); color:var(--nh-ink,var(--ink)) }
+    #nw button:focus-visible { outline:2px solid var(--nh-focus,currentColor) }
+    #nw output { position:absolute; top:calc(8px + env(safe-area-inset-top)); right:12px; padding:4px 12px; border-radius:8px; background:var(--nh-card,var(--card)); color:var(--nh-ink,var(--ink)); box-shadow:var(--nh-shadow,none);
       font:600 14px/1.5 Inter,system-ui,sans-serif; font-variant-numeric:tabular-nums }
     #nw svg { width:21px; height:21px; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; fill:none }
     html.nw-focus :is(main,.ns-page) :is(p,li,.nh-stem,.stem) { -webkit-text-stroke:.018em }
-    @media(max-width:1000px) { body:has(.fp-float:not(.fp-hide)) #nw div { bottom:calc(132px + env(safe-area-inset-bottom)) } }
     body:has(.nh-mock[data-phase=run]) #nw div { bottom:calc(138px + env(safe-area-inset-bottom)) }
-    /* On a phone nothing extra stays on screen: the course's own More menu opens these (an engine page), or one small button does.
-       While drawing, the tools take the place of the bottom bar. */
+    /* On a course page nothing floats over the text: its More menu, and the keys D and F, open these. An older page has no such menu, so
+       where the margin is wide enough they stand in it, and where it is not they fold into one small tab at the edge. */
+    body:has(.nh-app:not([data-chrome=mock])) > #nw div:first-of-type:not(:has([aria-pressed=true])) { display:none }
+    body:not(:has(.nh-app)) > #nw div:first-of-type:not(:has([aria-pressed=true])) { right:0; bottom:calc(96px + env(safe-area-inset-bottom)); flex-direction:column; border-radius:10px 0 0 10px; padding:3px }
+    body:not(:has(.nh-app)) > #nw div:first-of-type:not(:has([aria-pressed=true])) button { width:34px; height:36px }
+    /* while drawing on a phone, the tools take the place of the bottom bar */
     @media screen and (max-width:720px) {
       #nw div:first-of-type { bottom:calc(68px + env(safe-area-inset-bottom))!important }
       #nw div:first-of-type:not(:has([aria-pressed=true])) [data-nw=focus] { display:none }
-      body:has(.nh-app:not([data-chrome=mock])) > #nw div:first-of-type:not(:has([aria-pressed=true])) { display:none }
+      body:not(:has(.nh-app)) > #nw div:first-of-type:not(:has([aria-pressed=true])) button { width:28px }
       #nw div:last-of-type:not([hidden]) { inset:auto 0 0; justify-content:center; gap:12px; border-radius:0; padding:8px 0 calc(8px + env(safe-area-inset-bottom)) }
     }
     body:has(.nh-modal,.nh-palette.is-open,[data-drawer-open]) #nw { display:none }

@@ -6,7 +6,7 @@ var A=window.APP,esc=A.esc,el=A.el;
 var CO_LABEL={warn:"Exam trap",analogy:"Everyday analogy"};
 function rich(s){return A.renderRich(s)}
 function inl(s){return A.inline(s)}
-var CO={def:["Definition","D"],formula:["Formula","f"],example:["Example","E"],warn:["Trap","!"],analogy:["Analogy","≈"],remember:["Remember","★"],notice:["Notice that","i"],tip:["Exam tip","✓"],extra:["Extra, not asked in PYQs","+"]};
+var CO={def:["Definition","D"],formula:["Formula","f"],example:["Example","E"],warn:["Trap","!"],analogy:["Analogy","≈"],remember:["Remember","R"],notice:["Notice that","i"],tip:["Exam tip","✓"],extra:["Extra, not asked in PYQs","+"]};
 
 /* "Step 2 — Label:" header above each step. The step's own words are only moved, never changed: a short opening
  * label ("Route table:") joins the header line. A line that is only a rule, formula or command is set on its own. */

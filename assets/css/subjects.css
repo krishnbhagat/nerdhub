@@ -7,28 +7,28 @@
   --ink: var(--nh-ink); --ink2: var(--nh-ink-2); --muted: var(--nh-muted); --mute: var(--nh-muted); --graphite: var(--nh-muted);
   --line: var(--nh-line); --rule: var(--nh-line); --line2: var(--nh-line-2); --rule2: var(--nh-line-2); --edge: var(--nh-line-2); --ring-bg: var(--nh-line); --unvisited: var(--nh-line-2); --grid: color-mix(in srgb, var(--nh-accent) 12%, transparent);
   --code: var(--nh-well); --codeink: var(--nh-ink);
-  --shadow: none; --shadow-pop: 0 12px 32px -10px rgb(0 0 0 / .35); --pop-shadow: var(--shadow-pop);
+  --shadow: var(--nh-shadow); --shadow-pop: var(--nh-lift); --pop-shadow: var(--shadow-pop);
 
   /* the accent, and "done" and "now" on a map or a drawing */
-  --accent: var(--nh-accent); --ac: var(--nh-accent); --pen: var(--nh-accent); --tc: var(--nh-accent); --accent-ink: var(--nh-accent-ink); --accent-soft: var(--nh-rule-wash); --acbg: var(--nh-rule-wash); --pen-soft: var(--nh-rule-wash);
-  --visited: var(--nh-accent); --visited-soft: var(--nh-rule-wash); --frontier: var(--nh-hue-4); --frontier-soft: color-mix(in srgb, var(--nh-hue-4) 14%, var(--nh-card));
+  --accent: var(--nh-accent); --ac: var(--nh-accent); --pen: var(--nh-accent); --tc: var(--nh-accent); --accent-ink: var(--nh-accent-ink); --accent-soft: var(--nh-accent-soft); --acbg: var(--nh-accent-soft); --pen-soft: var(--nh-accent-soft);
+  --visited: var(--nh-accent); --visited-soft: var(--nh-accent-soft); --frontier: var(--nh-hue-4); --frontier-soft: color-mix(in srgb, var(--nh-hue-4) 14%, var(--nh-card));
 
   /* verdicts and warnings */
   --ok: var(--nh-good); --ok-c: var(--nh-good); --right: var(--nh-good); --ok-ink: var(--nh-good); --good-bd: var(--nh-good); --okbg: var(--nh-good-wash); --ok-bg: var(--nh-good-wash); --ok-soft: var(--nh-good-wash); --good-bg: var(--nh-good-wash);
-  --bad: var(--nh-bad); --err: var(--nh-bad); --error: var(--nh-bad); --wrong: var(--nh-bad); --bad-bd: var(--nh-bad); --badbg: var(--nh-bad-wash); --bad-bg: var(--nh-bad-wash); --err-soft: var(--nh-bad-wash); --error-soft: var(--nh-bad-wash); --trap: var(--nh-bad); --trap-bg: var(--nh-bad-wash);
+  --bad: var(--nh-bad); --err: var(--nh-bad); --error: var(--nh-bad); --wrong: var(--nh-bad); --bad-bd: var(--nh-bad); --badbg: var(--nh-bad-wash); --bad-bg: var(--nh-bad-wash); --err-soft: var(--nh-bad-wash); --error-soft: var(--nh-bad-wash); --trap: var(--nh-trap); --trap-bg: var(--nh-trap-wash);
   --warn: var(--nh-trap); --wait: var(--nh-trap); --cue: var(--nh-trap); --dispatch: var(--nh-trap); --warnbg: var(--nh-trap-wash); --wait-soft: var(--nh-trap-wash); --cue-bg: var(--nh-trap-wash); --warn-bg: var(--nh-trap-wash); --warn-bd: var(--nh-trap);
   /* the highlighter: a fill that ink stays readable on */
   --hl: color-mix(in srgb, var(--nh-trap) 24%, var(--nh-card)); --mark: var(--hl); --hl-soft: var(--nh-trap-wash); --hlsoft: var(--nh-trap-wash); --markink: var(--nh-ink);
 
   /* boxes of a lesson */
-  --def-bg: transparent; --def-bd: var(--nh-accent); --for-bg: var(--nh-trap-wash); --for-bd: var(--nh-trap); --ex-bg: var(--nh-card); --ex-bd: var(--nh-line); --tip-bg: var(--nh-rule-wash); --tip-bd: var(--nh-rule-c);
-  --c-def: var(--nh-hue-1); --c-tip: var(--nh-hue-3); --c-warn: var(--nh-trap); --c-bad: var(--nh-bad); --c-ana: var(--nh-hue-2); --c-ex: var(--nh-hue-5); --c-for: var(--nh-hue-7);
-  --k-def: var(--nh-hue-1); --k-tip: var(--nh-hue-3); --k-warn: var(--nh-bad); --k-ana: var(--nh-hue-2); --k-ex: var(--nh-hue-5); --k-for: var(--nh-hue-7); --k-note: var(--nh-trap);
+  --def-bg: var(--nh-panel); --def-bd: var(--nh-accent); --for-bg: var(--nh-formula-wash); --for-bd: var(--nh-formula); --ex-bg: var(--nh-example-wash); --ex-bd: var(--nh-example); --tip-bg: var(--nh-rule-wash); --tip-bd: var(--nh-rule-c);
+  --c-def: var(--nh-accent); --c-tip: var(--nh-hue-3); --c-warn: var(--nh-trap); --c-bad: var(--nh-bad); --c-ana: var(--nh-hue-2); --c-ex: var(--nh-example); --c-for: var(--nh-formula);
+  --k-def: var(--nh-accent); --k-tip: var(--nh-hue-3); --k-warn: var(--nh-trap); --k-ana: var(--nh-hue-2); --k-ex: var(--nh-example); --k-for: var(--nh-formula); --k-note: var(--nh-trap);
 
   /* pairs a drawing keeps apart: input and output, request and response, stack and heap */
-  --in: var(--nh-accent); --in-soft: var(--nh-rule-wash); --out: var(--nh-hue-6); --out-soft: color-mix(in srgb, var(--nh-hue-6) 12%, var(--nh-card));
-  --req: var(--nh-hue-4); --req-soft: color-mix(in srgb, var(--nh-hue-4) 12%, var(--nh-card)); --res: var(--nh-accent); --res-soft: var(--nh-rule-wash);
-  --stack: var(--nh-accent); --stack-soft: var(--nh-rule-wash); --on-stack: var(--nh-accent-ink); --edge-stack: color-mix(in srgb, var(--nh-accent) 40%, var(--nh-line));
+  --in: var(--nh-accent); --in-soft: var(--nh-accent-soft); --out: var(--nh-hue-6); --out-soft: color-mix(in srgb, var(--nh-hue-6) 12%, var(--nh-card));
+  --req: var(--nh-hue-4); --req-soft: color-mix(in srgb, var(--nh-hue-4) 12%, var(--nh-card)); --res: var(--nh-accent); --res-soft: var(--nh-accent-soft);
+  --stack: var(--nh-accent); --stack-soft: var(--nh-accent-soft); --on-stack: var(--nh-accent-ink); --edge-stack: color-mix(in srgb, var(--nh-accent) 40%, var(--nh-line));
   --heap: var(--nh-hue-3); --heap-soft: color-mix(in srgb, var(--nh-hue-3) 12%, var(--nh-card)); --on-heap: var(--nh-accent-ink); --edge-heap: color-mix(in srgb, var(--nh-hue-3) 40%, var(--nh-line));
 
   /* one hue per topic */
@@ -40,3 +40,49 @@
 }
 html[data-large="on"], html[data-large="true"] { --nh-size: 20px; }
 .katex { font-size: var(--nh-math); }
+
+/* ---------- icons, drawn as masks so they take the colour of the words beside them ---------- */
+:is(.ni-play, .ni-star)::before { content: ""; display: inline-block; flex: none; width: .95em; height: .95em; margin-right: .35em; background: currentColor; -webkit-mask: var(--ni) center / contain no-repeat; mask: var(--ni) center / contain no-repeat; vertical-align: -.1em; }
+:is(.ni-play, .ni-star):empty::before { margin-right: 0; }
+.ni-play { --ni: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 4.5v15l12.5-7.5z'/%3E%3C/svg%3E"); }
+.ni-star { --ni: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z'/%3E%3C/svg%3E"); }
+.ni-star[aria-pressed="false"] { --ni: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z'/%3E%3C/svg%3E"); }
+
+/* ---------- depth and touch: the same recipes as the engine (tokens.css), for the controls all five sites share.
+ * This file loads before a site's own, so each rule starts at html:root to win over it. ---------- */
+html:root :is(.box, .qcard, .tcard, .card, .tk) { border-color: transparent; border-radius: var(--nh-radius); background: var(--nh-card); box-shadow: var(--nh-shadow); }
+html:root .qcard { border-top-color: transparent; }
+html:root .qcard.ok { box-shadow: var(--nh-emit); }
+html:root .qcard.bad { box-shadow: var(--nh-absorb); }
+html:root a:is(.box, .tcard, .card, .tk) { transition: transform .18s var(--nh-ease), box-shadow .18s ease; }
+html:root a:is(.box, .tcard, .card, .tk):hover { transform: translateY(-2px); box-shadow: var(--nh-lift); }
+html:root .btn { border-color: transparent; border-radius: var(--nh-radius-sm); background-color: var(--nh-accent); color: var(--nh-accent-ink); box-shadow: var(--nh-key); transition: transform .12s var(--nh-ease), box-shadow .12s ease, background-color .12s ease; }
+html:root .btn:hover:not(:disabled) { background-color: color-mix(in srgb, var(--nh-accent) 86%, var(--nh-ink)); color: var(--nh-accent-ink); filter: none; transform: none; }
+html:root .btn:is(.ghost, .light, .sec) { background-color: var(--nh-hover); color: var(--nh-ink); box-shadow: var(--nh-key-soft); }
+html:root .btn:is(.ghost, .light, .sec):hover:not(:disabled) { background-color: color-mix(in srgb, var(--nh-ink) 9%, var(--nh-hover)); color: var(--nh-ink); }
+html:root .btn.bad { background-color: var(--nh-bad-wash); color: var(--nh-bad); box-shadow: var(--nh-key-soft); }
+html:root .btn:active:not(:disabled) { box-shadow: var(--nh-key-down); transform: translateY(1px); }
+html:root #top { background: var(--nh-canvas) !important; border-bottom: 1px solid var(--nh-line); }   /* its own rule is !important too */
+html:root .topbar { background: var(--nh-canvas); border-bottom: 1px solid var(--nh-line); }
+html:root :is(.topbar .tb-cont, #top .hcont) { border: 0; border-radius: var(--nh-radius-sm); background: var(--nh-cta); color: var(--nh-cta-ink); box-shadow: var(--nh-key); font-weight: 650; }
+html:root :is(.topbar .tb-cont, #top .hcont):hover { background: color-mix(in srgb, var(--nh-cta) 88%, var(--nh-canvas)); color: var(--nh-cta-ink); }
+html:root .chip:is(button, a) { border-color: transparent; border-radius: var(--nh-radius-sm); box-shadow: var(--nh-pick-off); }
+html:root .chip:is(button, a).on { background: var(--nh-accent-soft); color: var(--nh-accent); box-shadow: inset 0 0 0 1px var(--nh-accent); }
+html:root .exseg { gap: 2px; padding: 3px; border-color: transparent; border-radius: 11px; background: var(--nh-well); box-shadow: var(--nh-pick-off); }
+html:root .exseg :is(button, a) { border-radius: 8px; background: none; box-shadow: none; }
+html:root .exseg :is(button, a).on, html:root #app-top .exseg a.on { border-radius: 8px; background: var(--nh-hover); color: var(--nh-ink); box-shadow: var(--nh-shadow); }
+html:root .exseg button.on small { color: inherit; }
+
+/* an answer: chosen, then right or wrong by its left edge */
+html:root .opt { border-color: transparent; border-radius: var(--nh-radius-sm); background: var(--nh-panel); box-shadow: var(--nh-pick-off); transition: box-shadow .12s ease, background-color .12s ease; }
+html:root .opt:hover:not(.locked) { background: var(--nh-hover); }
+html:root .opt.sel { background: var(--nh-accent-soft); box-shadow: var(--nh-pick); }
+html:root .opt.sel .k2 { background: var(--nh-accent); border-color: transparent; color: var(--nh-accent-ink); }
+html:root .opt:is(.right, .xp-key) { background: var(--nh-good-wash); box-shadow: var(--nh-emit); }
+html:root .opt.wrong { background: var(--nh-bad-wash); box-shadow: var(--nh-absorb); }
+html:root .opt .k2 { border-radius: 6px; font-family: var(--nh-font-mono); font-weight: 700; }
+
+html:root :is(th, .tbl th, .cmp th) { background: var(--nh-panel); color: var(--nh-ink); }
+html:root pre { border-radius: var(--nh-radius-sm); }
+html:root :is(h1, h2) { letter-spacing: -.021em; text-wrap: balance; }
+@media (prefers-reduced-motion: reduce) { html:root :is(.btn, .opt, .box, .tcard, .card, .tk) { transition: none; } }

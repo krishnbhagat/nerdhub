@@ -88,7 +88,7 @@
     host.textContent = ""; host.style.minHeight = ""; if (!all.length) return;
     if (!document.getElementById("nhv-css")) { var s = el("style", null, CSS); s.id = "nhv-css"; document.head.appendChild(s); }
     function has(l) { return all.some(function (c) { return c.lang === l; }); }
-    var d = el("details", "nhv"), sum = el("summary", null, "▶ " + (opts.name || "Watch Just Enough") + " "), open = !!opts.all || (!!opts.overview && window.innerWidth >= 600); d.open = true;
+    var d = el("details", "nhv"), sum = el("summary", "ni-play", (opts.name || "Watch Just Enough") + " "), open = !!opts.all || (!!opts.overview && window.innerWidth >= 600); d.open = true;
     sum.appendChild(el("small", null, "(" + all.length + " clip" + (all.length === 1 ? "" : "s") + " · " + LANGS.filter(function (l) { return has(l[0]); }).map(function (l) { return l[1]; }).join(" / ") + ")")); var pill = el("span", "nhv-pill"); sum.appendChild(pill); d.appendChild(sum);
     var inner = el("div", "nhv-in"), bar = el("div", "nhv-langs"), list = el("div", "nhv-list"), more = el("button", "nhv-all"), gap = el("p", "nhv-gap"); bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "Video language"); more.type = "button";
     var lang, count = 0;
@@ -145,7 +145,7 @@
     Array.prototype.forEach.call(host.parentNode ? host.parentNode.querySelectorAll(".pgroup[data-secs]>summary") : [], function (sm) {
       var keys = sm.parentNode.dataset.secs.split(" ");
       if (sm.querySelector(".nhv-jump") || !all.some(function (c) { return matches(c, keys); })) return;
-      var b = el("button", "nhv-jump", "▶ Watch clip"); b.type = "button"; b.setAttribute("aria-label", "Watch clip: " + sm.querySelector("span").textContent);
+      var b = el("button", "nhv-jump ni-play", "Watch clip"); b.type = "button"; b.setAttribute("aria-label", "Watch clip: " + sm.querySelector("span").textContent);
       b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); watch(keys); }; sm.appendChild(b);
     });
   }

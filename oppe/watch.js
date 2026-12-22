@@ -7,6 +7,10 @@ try {
 } catch {
   // Language switches still work for this page.
 }
+const mark = (d) =>
+  `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="${d}"/></svg>`;
+const PLAY = mark("M8 5.5v13l10.5-6.5z");
+const STOP = mark("M7 7h10v10H7z");
 const clock = (seconds) =>
   [Math.floor(seconds / 60), seconds % 60].map((n) => String(n).padStart(2, "0")).join(":");
 
@@ -28,7 +32,7 @@ export function watch(slot, groups, esc, link, lessons) {
   const box = document.createElement("details");
   box.className = "watch";
   box.open = true;
-  box.innerHTML = `<summary><span>▶ Watch Just Enough</span> <small></small></summary>
+  box.innerHTML = `<summary><span>${PLAY} Watch Just Enough</span> <small></small></summary>
     <div class="video-controls" role="group" aria-label="Video language">
       <button data-lang="hi">Hinglish</button><button data-lang="en">English</button>
     </div><div class="video-list"></div><button class="video-more"></button>`;
@@ -41,7 +45,7 @@ export function watch(slot, groups, esc, link, lessons) {
     const active = list.querySelector('[aria-pressed="true"]');
     if (active) {
       active.setAttribute("aria-pressed", "false");
-      active.textContent = "▶";
+      active.innerHTML = PLAY;
     }
   }
   box.ontoggle = () => {
@@ -67,7 +71,7 @@ export function watch(slot, groups, esc, link, lessons) {
             ? clock(start) + "–" + clock(end) + " · excerpt"
             : clock(length) + " · full video";
         return `<article class="watch-card">
-        <button class="play-clip" data-index="${i}" aria-label="Play or stop ${label}" aria-pressed="false">▶</button>
+        <button class="play-clip" data-index="${i}" aria-label="Play or stop ${label}" aria-pressed="false">${PLAY}</button>
         <div><strong>${label}</strong><p class="muted">${esc(title)}</p>
         <p class="mono">${esc(author)} · ${time}</p></div>
         <p class="watch-guide">${esc(guidance[key] || lessons[key][0])}</p>
@@ -93,7 +97,7 @@ export function watch(slot, groups, esc, link, lessons) {
           frame.referrerPolicy = "strict-origin-when-cross-origin";
           frame.src = `https://www.youtube-nocookie.com/embed/${clip.id}?start=${clip.start}&end=${clip.end}&rel=0&autoplay=1`;
           b.closest("article").append(frame);
-          b.textContent = "■";
+          b.innerHTML = STOP;
           b.setAttribute("aria-pressed", "true");
         }),
     );

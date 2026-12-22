@@ -144,7 +144,7 @@ A.qcard=function(q,opt){
     var s=q.sol||{},w=el("div","sol");
     function sec(t,body){return body?"<h4>"+t+"</h4>"+body:""}
     function rr(x){return x==null?"":Array.isArray(x)?"<ul>"+x.map(function(y){return "<li>"+A.inline(y)+"</li>"}).join("")+"</ul>":'<div class="prose">'+A.renderRich(x)+"</div>"}
-    w.innerHTML=(s.warn?'<div class="flagbox sol-warn"><b>⚠ Misprint in this question.</b> '+A.inline(s.warn)+"</div>":"")+sec("What is asked",rr(s.asked))+sec("What is given",rr(s.given))+sec("Clue words",rr(s.clues))+sec("The governing idea",rr(s.idea))
+    w.innerHTML=(s.warn?'<div class="flagbox sol-warn"><b>Misprint in this question.</b> '+A.inline(s.warn)+"</div>":"")+sec("What is asked",rr(s.asked))+sec("What is given",rr(s.given))+sec("Clue words",rr(s.clues))+sec("The governing idea",rr(s.idea))
       +(s.method?'<div class="method-card"><span>Method card</span>'+A.inline(s.method)+"</div>":"")+'<h4>Worked method, one step at a time</h4><div data-slot="steps"></div>'
       +optionNotesHTML(s.optionNotes)
       +sec("Other methods",typeof s.other==="string"?(/^one practical method$/i.test(s.other.trim())?"":rr(s.other)):(s.other||[]).map(function(o){return '<div class="other"><b>'+A.inline(o.idea)+"</b><p><i>Cue:</i> "+A.inline(o.cue||"")+"</p><p><i>Trade-off:</i> "+A.inline(o.tradeoff||"")+"</p>"+(o.work?'<div class="prose">'+A.renderRich(o.work)+"</div>":"")+"</div>"}).join(""))
@@ -274,9 +274,9 @@ A.setPin=function(key,meta,on){
   A.save();A.paintPins();
   window.dispatchEvent(new CustomEvent("nh-pins",{detail:{key:key,on:!!on}}));
 };
-function paintStar(b){var on=A.isPinned(b.dataset.pin);b.textContent=on?"★":"☆";b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.title=on?"Unpin":"Pin to your pinboard";b.setAttribute("aria-label",b.title)}
+function paintStar(b){var on=A.isPinned(b.dataset.pin);b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.title=on?"Unpin":"Pin to your pinboard";b.setAttribute("aria-label",b.title)}
 A.pinButton=function(key,meta){
-  var b=el("button","pinbtn");b.type="button";b.dataset.pin=key;paintStar(b);
+  var b=el("button","pinbtn ni-star");b.type="button";b.dataset.pin=key;paintStar(b);
   b.onclick=function(e){e.preventDefault();e.stopPropagation();var on=!A.isPinned(key);A.setPin(key,on?(typeof meta==="function"?meta():meta):null,on)};
   return b;
 };
@@ -284,7 +284,7 @@ function row(p){
   var li=el("li","pinrow");li.dataset.key=p.key;li.dataset.kind=p.kind;
   var href=/^#[\w\/:%.-]*$/.test(p.href||"")?p.href:"#pinned";   /* saved state may come from an imported file */
   li.innerHTML='<a href="'+esc(href)+'"><span class="pill">'+(p.kind==="pyq"?"Question":"Trap")+"</span> <b>"+A.inline(p.title)+"</b><small>"+esc(p.sub)+"</small></a>";
-  var u=el("button","pinbtn on","★");u.type="button";u.title="Unpin";u.setAttribute("aria-label","Unpin "+A.plain(p.title));u.onclick=function(){A.setPin(p.key,null,false)};
+  var u=el("button","pinbtn ni-star on");u.type="button";u.title="Unpin";u.setAttribute("aria-label","Unpin "+A.plain(p.title));u.onclick=function(){A.setPin(p.key,null,false)};
   li.appendChild(u);return li;
 }
 /* every star, count and list on the page follows the saved pins */
@@ -294,7 +294,7 @@ A.paintPins=function(){
   $$(".pin-n").forEach(function(c){c.textContent=n?String(n):""});
   $$("[data-pinlist]").forEach(function(box){
     var kind=box.dataset.filter||"",l=list.filter(function(p){return !kind||p.kind===kind});box.innerHTML="";
-    if(!l.length){box.appendChild(el("p","mute pin-empty",n?"No pinned items of this kind.":"Nothing pinned yet. Tap ☆ on a past question or a trap to keep it here."));return}
+    if(!l.length){box.appendChild(el("p","mute pin-empty",n?"No pinned items of this kind.":"Nothing pinned yet. Tap the star on a past question or a trap to keep it here."));return}
     var ul=el("ul","pinlist");l.forEach(function(p){ul.appendChild(row(p))});box.appendChild(ul);A.math(box);
   });
   $$("[data-pinsec]").forEach(function(s){s.hidden=!n});

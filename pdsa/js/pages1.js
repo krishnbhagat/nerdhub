@@ -124,7 +124,7 @@ var TOOLKIT=[["proof","proof","PYQ Proof","See how much of the latest paper earl
 P.pages.home=function(root){
   var M=P.manifest,S=P.load(),b=bank(),T=M.topics,nx=nextStep(),total=sum(b.all);
   root.innerHTML='<div class="page home">'
-   +'<header class="home-top"><h1>PDSA Quiz 2 study guide</h1><p class="sub">'+b.all.length+" past questions from "+M.papers.length+" papers ("+total+' marks), taught from zero. <a class="home-videos" href="#videos">▶ Watch videos</a></p>'+(P.marks?P.marks.homeLinks():"")+"</header>"
+   +'<header class="home-top"><h1>PDSA Quiz 2 study guide</h1><p class="sub">'+b.all.length+" past questions from "+M.papers.length+" papers ("+total+' marks), taught from zero. <a class="home-videos ni-play" href="#videos">Watch videos</a></p>'+(P.marks?P.marks.homeLinks():"")+"</header>"
    +'<section class="mapcard" id="home-map"><h2 class="h2">How the topics connect</h2><p class="sub">An arrow points to a topic that builds on it. Click a circle to open it.</p><div class="mapwrap">'+courseGraph(T,false,nx.m&&nx.m.id)+courseGraph(T,true,nx.m&&nx.m.id)+'</div><ul class="legend"><li><i class="lg visited"></i>Done</li><li><i class="lg frontier"></i>Up next or in progress</li><li><i class="lg unvisited"></i>Not started</li></ul></section>'
    +'<section class="hsec" id="home-topics"><h2 class="h2">Topics</h2><ol class="tlist" id="home-cards"></ol></section>'
    +'<section class="hsec" id="home-toolkit"><h2 class="h2">Study toolkit</h2><div class="toolkit">'+TOOLKIT.map(function(x){return '<a class="tk" href="#'+x[0]+'">'+P.ico(x[1])+"<b>"+esc(x[2])+"</b><span>"+esc(x[3])+"</span></a>"}).join("")+"</div></section>"
@@ -209,7 +209,7 @@ function videoFiles(){
   return videoLoad;
 }
 /* the strip's frame, drawn at once so the videos are visible while their two files are still on the way */
-function videoBox(closed){var s=el("div","vids-slot");s.innerHTML='<details class="vids"'+(closed?"":" open")+'><summary><b>▶ Watch Just Enough</b><small>Loading clips…</small></summary></details>';return s}
+function videoBox(closed){var s=el("div","vids-slot");s.innerHTML='<details class="vids"'+(closed?"":" open")+'><summary><b class="ni-play">Watch Just Enough</b><small>Loading clips…</small></summary></details>';return s}
 /* the clips arrive after the page is drawn: if the reader is already below the strip, they stay where they are */
 function steady(box,change){
   var below=box.isConnected&&box.getBoundingClientRect().bottom<=0,h=box.offsetHeight,de=document.documentElement;

@@ -9,7 +9,7 @@ A.clip=function(s,n){return s.length<=n?s:s.slice(0,n).replace(/\s+\S*$/,"")+"�
 /* a short stable id for a trap card, from its own text */
 function hash(s){for(var h=5381,i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)}
 var NOGL={seen:null};   /* headings, worked steps and interactive widgets carry no glossary popovers */
-var CO={def:["Definition","D"],formula:["Formula","f"],example:["Example","E"],warn:["Trap","!"],analogy:["Analogy","≈"],remember:["Remember","★"],notice:["Notice that","i"],tip:["Exam tip","✓"],extra:["Extra, not asked in PYQs","+"]};
+var CO={def:["Definition","D"],formula:["Formula","f"],example:["Example","E"],warn:["Trap","!"],analogy:["Analogy","≈"],remember:["Remember","R"],notice:["Notice that","i"],tip:["Exam tip","✓"],extra:["Extra, not asked in PYQs","+"]};
 
 /* "Step 2 — Label:" header above each step. The step's own words are only moved, never changed: a short opening
  * label ("Route table:") joins the header line. A line that is only a rule, formula or command is set on its own. */

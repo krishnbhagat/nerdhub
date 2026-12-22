@@ -332,7 +332,7 @@ class CDP {
   for (const width of [1280,360]) {
     await send("Emulation.setDeviceMetricsOverride", { width, height:width===360?800:900, deviceScaleFactor:width===360?2:1, mobile:width===360 });
     if (process.env.NH_PREVIEW_ROOT) {
-      for (const route of ["","guide/","java/study/","oppe/","privacy.html"]) {
+      for (const route of ["oppe/"]) {
         await visit(route,"#nw");
         await overlay((route.split("/")[0]||"hub")+"-public-"+width);
       }

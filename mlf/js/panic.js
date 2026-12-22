@@ -162,7 +162,7 @@
         '<details data-stem="' + esc(p.key) + '"><summary>Show the question</summary><div class="nhp-stem"></div></details><div class="nhp-links"><a class="nhp-btn" data-open="' + esc(p.key) + '" href="' + esc(it.q.href) + '">Open and answer</a></div>';
       else body = '<div class="nhp-mute">' + (it.kind === 'f' ? 'Formula' : 'Trap') + ' · <a href="' + esc(it.t.lessonHref) + '">' + esc(it.t.name) + '</a></div>' + (it.kind === 'f' ? formulaBody(it.f) : trapBody(it.x));
       return '<li data-pinned="' + esc(p.key) + '"><div class="nhp-item"><div class="nhp-top"><div class="nhp-body">' + body + '</div>' + N().starHTML(p.key, { kind: p.kind, topic: p.topic }) + '</div></div></li>';
-    }).join('') + '</ul>' : '<p class="nhp-mute" data-nhp-empty>Nothing pinned' + (filter ? ' of this kind' : ' yet') + '. Press ☆ on a past question, formula or trap to keep it here.</p>';
+    }).join('') + '</ul>' : '<p class="nhp-mute" data-nhp-empty>Nothing pinned' + (filter ? ' of this kind' : ' yet') + '. Press the star on a past question, formula or trap to keep it here.</p>';
     Array.prototype.forEach.call(box.querySelectorAll('details[data-stem]'), function (d) {
       d.addEventListener('toggle', function () { var s = d.querySelector('.nhp-stem'); if (d.open && !s.firstChild) { s.innerHTML = m.items[d.getAttribute('data-stem')].q.stem(); m.math(s); } });
     });
@@ -275,7 +275,7 @@
   API.renderPinned = function (host) {
     style();
     var m = model();
-    host.innerHTML = '<div class="nhp"><h1>Pinned <em data-pin-count></em></h1><p>Your starred past questions, formulas and traps. Press ★ to unpin.</p>' +
+    host.innerHTML = '<div class="nhp"><h1>Pinned <em data-pin-count></em></h1><p>Your starred past questions, formulas and traps. Press the star to unpin.</p>' +
       '<div class="nhp-filter" role="group" aria-label="Show">' + [['', 'All'], ['q', 'Past questions'], ['f', 'Formulas'], ['t', 'Traps']].map(function (x) { return '<button type="button" class="nhp-btn" data-filter="' + x[0] + '" aria-pressed="' + (pinFilter === x[0]) + '">' + x[1] + '</button>'; }).join('') + '<a class="nhp-btn" href="#panic">24h Panic Mode</a></div>' +
       '<section class="nhp-card" data-nhp="pinboard"><div data-nhp-pins></div></section></div>';
     var root = host.firstChild, box = root.querySelector('[data-nhp-pins]');

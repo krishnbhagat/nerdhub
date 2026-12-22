@@ -29,8 +29,7 @@
     return !!on;
   }
   function paintStar(b) {
-    var on = isPinned(b.getAttribute('data-pin')), text = on ? '★' : '☆', label = on ? 'Unpin' : 'Pin';
-    if (b.textContent !== text) b.textContent = text;
+    var on = isPinned(b.getAttribute('data-pin')), label = on ? 'Unpin' : 'Pin';
     b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.setAttribute('aria-label', label); b.title = label;
   }
   function paint() {
@@ -41,7 +40,7 @@
   }
   function starHTML(key, meta) {
     var on = isPinned(key);
-    return '<button type="button" class="nh-star" data-pin="' + esc(key) + '" data-kind="' + esc(meta.kind) + '" data-topic="' + esc(meta.topic || '') + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Unpin' : 'Pin') + '" title="' + (on ? 'Unpin' : 'Pin') + '">' + (on ? '★' : '☆') + '</button>';
+    return '<button type="button" class="nh-star ni-star" data-pin="' + esc(key) + '" data-kind="' + esc(meta.kind) + '" data-topic="' + esc(meta.topic || '') + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Unpin' : 'Pin') + '" title="' + (on ? 'Unpin' : 'Pin') + '"></button>';
   }
   function reportHTML(itemId) { return '<button type="button" class="nh-report" data-report="' + esc(itemId) + '" title="Report a problem with this">Report</button>'; }
 

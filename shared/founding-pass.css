@@ -9,10 +9,9 @@
 .fp-wrap { display: inline-flex; align-items: center; gap: 6px; box-sizing: border-box; }
 .fp-wrap *, .fp-ov *, .fp-ov { box-sizing: border-box; }
 .fp-pill, .fp-share {
-  min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--fp-line); background: var(--fp-bg); color: var(--fp-text);
+  min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--fp-line); background: var(--fp-bg); color: var(--fp-text);
   font: 600 13px/1 var(--nh-font-ui, system-ui, sans-serif); cursor: pointer; white-space: nowrap;
 }
-.fp-pill { border-color: var(--fp-accent); }
 .fp-pill:hover, .fp-share:hover { background: var(--fp-bg2); }
 .fp-pill:focus-visible, .fp-share:focus-visible, .fp-btn:focus-visible, .fp-x:focus-visible { outline: 2px solid var(--fp-accent); outline-offset: 2px; }
 
@@ -21,12 +20,10 @@
 .hub-header .nh-wrap > .hub-mark { margin-left: auto; }
 @media (max-width: 520px) { .hub-header .nh-wrap > .hub-mark { display: none; } .hub-header .nh-wrap > .fp-in-header { margin-left: auto; } }
 
-/* the subjects: a small floating pair, bottom right, clear of the phone tab bar */
-.fp-float { position: fixed; z-index: 80; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 4px 16px rgba(0, 0, 0, .14); border-radius: 999px; background: var(--fp-bg); }
-@media (max-width: 1000px) { .fp-float { bottom: calc(78px + env(safe-area-inset-bottom, 0px)); } }
-.fp-float { transition: transform .18s ease, opacity .18s ease; }
-.fp-float.fp-hide { transform: translateY(calc(100% + 96px)); opacity: 0; pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { .fp-float { transition: none; } }
+/* the subjects: a line of its own at the foot of the page. It never floats, so it is never on top of a card or an answer */
+.fp-foot { display: flex; width: fit-content; margin: 0 auto; padding: 8px 0 calc(28px + env(safe-area-inset-bottom, 0px)); }
+@media (max-width: 1000px) { .fp-foot { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); } }
+@media print { .fp-wrap { display: none; } }
 
 .fp-ov { position: fixed; inset: 0; z-index: 2147482000; display: flex; align-items: center; justify-content: center; padding: 12px; background: var(--fp-scrim); }
 .fp-card {
@@ -68,10 +65,3 @@
 }
 .fp-toast.on { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .fp-toast { transition: none; } }
-/* In the reading flow on phones, never above an answer or diagram. */
-@media (max-width: 600px) {
-  body > .fp-wrap.fp-float {
-    position: static; display: flex; width: fit-content; margin: 8px auto;
-    transform: none; opacity: 1; pointer-events: auto; box-shadow: none;
-  }
-}

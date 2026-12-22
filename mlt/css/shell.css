@@ -275,7 +275,7 @@ body.quick .secbody .box.analogy,body.quick .secbody .box.notice,body.quick .why
 @media print{.nhv-host,.vgroup,.videos-cta,.vjump-row{display:none}}
 .hvid{white-space:nowrap}
 @media (max-width:420px){#top{padding:0 6px;gap:2px}.hvid{padding:0 3px;font-size:13px}#btn-menu{width:32px}}
-@media (max-width:359px){#top .hvid{font-size:0;padding:0}#top .hvid::before{content:"\25B6";font-size:13px;padding:0 5px}}
+@media (max-width:359px){#top .hvid{font-size:0;padding:0}#top .hvid::before{font-size:13px;margin:0 5px}}
 
 /* nothing on the home page to expand */
 body[data-page="home"] .xpbtn,body[data-page="home"] #btn-xp{display:none!important}

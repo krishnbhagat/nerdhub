@@ -22,9 +22,4 @@ function leftOut(rel, dirs = rootDirs) {
   return hit ? hit[1] : null;
 }
 
-/* The static study guides have no common script entry point: they get the writing tools when they are packaged. */
-const isStudyPage = rel => rel.includes("/study/") && rel.endsWith(".html");
-const withStudyTools = html => (html.includes("/shared/writing.js") ? html
-  : html.replace("</head>", '<script defer src="/shared/writing.js"></script>\n</head>'));
-
-module.exports = { ROOT_FILES, leftOut, isStudyPage, withStudyTools };
+module.exports = { ROOT_FILES, leftOut };

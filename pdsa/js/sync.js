@@ -45,9 +45,9 @@
 
   function paint(msg) {
     if (!chip) return;
-    if (!user) { chip.textContent = "☁ " + (msg || "Sign in to sync"); chip.title = "Sign in with your Google account to sync progress across devices"; return; }
+    if (!user) { chip.textContent = (msg || "Sign in to sync"); chip.title = "Sign in with your Google account to sync progress across devices"; return; }
     var t = lastOk ? new Date(lastOk).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
-    chip.textContent = "☁ " + user.email.split("@")[0] + (msg ? " · " + msg : t ? " · synced " + t : "");
+    chip.textContent = user.email.split("@")[0] + (msg ? " · " + msg : t ? " · synced " + t : "");
     chip.title = "Signed in as " + user.email + ". Click to sign out.";
   }
 

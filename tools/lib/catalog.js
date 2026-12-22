@@ -22,7 +22,9 @@ const TAKEN = new Set([...SHARED_DIRS, "admin", "tests", "tools", "dist", "publi
 const slug = s => typeof s === "string" && /^[a-z][a-z0-9-]*$/.test(s) && !TAKEN.has(s);
 const text = v => typeof v === "string" && v.trim() !== "";
 const EXAM_FIELDS = new Set(["route", "engine", "tier", "status", "reservedPaper", "questions", "progress", "searchName", "ownPage", "files"]);
-const SUBJECT_FIELDS = new Set(["id", "short", "title", "level", "guide", "exams"]);
+const SUBJECT_FIELDS = new Set(["id", "short", "title", "level", "accent", "guide", "exams"]);
+/* the jewel a subject's pages use for links, progress and focus: one [data-accent] set each in assets/css/tokens.css */
+const ACCENTS = ["sapphire", "amethyst", "jade", "orchid", "aquamarine", "peridot"];
 
 function parseCatalog(raw) {
   const fail = msg => { throw Error("catalog.json: " + msg); };
@@ -37,6 +39,7 @@ function parseCatalog(raw) {
     if (shorts.has(s.short.toLowerCase())) fail(s.id + ": another subject is called " + s.short);
     shorts.add(s.short.toLowerCase());
     if (!raw.levels.includes(s.level)) fail(s.id + ": level must be one of " + raw.levels.join(", "));
+    if (s.accent !== undefined && !ACCENTS.includes(s.accent)) fail(s.id + ": accent must be one of " + ACCENTS.join(", "));
     if (!s.exams || !Object.keys(s.exams).length) fail(s.id + ": needs an exam");
     const subject = { ...s, exams: [] };
     for (const exam of Object.keys(labels)) {
@@ -56,7 +59,7 @@ function parseCatalog(raw) {
       if (e.progress && !(Number.isInteger(e.questions) && e.questions > 0)) bad("progress on the hub needs the number of questions");
       const files = { bank: at + ".md", keys: at + ".keys.json", solutions: "solutions.json", ...e.files };
       const entry = {
-        id: at, subject: s.id, exam, dir, engine, status, tier: e.tier, short: s.short, title: s.title, label: labels[exam], level: s.level,
+        id: at, subject: s.id, exam, dir, engine, status, tier: e.tier, short: s.short, title: s.title, label: labels[exam], level: s.level, accent: s.accent || ACCENTS[0],
         pilot: Boolean(e.ownPage), legacy: engine === "legacy", files, reservedPaper: e.reservedPaper || null, questions: e.questions || null, progress: Boolean(e.progress),
         searchName: e.searchName || (engine === "legacy" ? s.short : s.short + " " + labels[exam])
       };
@@ -101,4 +104,4 @@ function loadCatalog(file = FILE) {
 
 const catalog = loadCatalog();
 if (require.main === module) console.log(JSON.stringify({ exams: catalog.exams, oppes: catalog.oppes, legacy: catalog.legacy }, null, 1));
-module.exports = { ...catalog, FILE, SHARED_DIRS, TIERS, slug, loadCatalog, parseCatalog };
+module.exports = { ...catalog, FILE, SHARED_DIRS, TIERS, ACCENTS, slug, loadCatalog, parseCatalog };

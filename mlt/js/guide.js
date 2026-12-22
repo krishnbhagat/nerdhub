@@ -145,7 +145,7 @@
     d.edges.forEach(e => {
       const a = d.nodes[e[0]], b = d.nodes[e[1]]; if (!a || !b) return;
       const r = document.createElement('div'); r.className = 'cl-r';
-      r.innerHTML = '<b>' + esc(plainMath(a.t)) + '</b><span class="cl-a">' + (e[2] ? esc(plainMath(e[2])) : '') + ' ➜</span><b>' + esc(plainMath(b.t)) + '</b>';
+      r.innerHTML = '<b>' + esc(plainMath(a.t)) + '</b><span class="cl-a">' + (e[2] ? esc(plainMath(e[2])) : '') + ' →</span><b>' + esc(plainMath(b.t)) + '</b>';
       box.appendChild(r);
     });
     return box;
@@ -155,7 +155,7 @@
   function atlas(topic, g, meta) {
     const root = document.createElement('section'); root.className = 'atlas'; root.id = 'atlas';
     const tabs = [['story', '1  The story'], ['mind', '2  Mind map'], ['conn', '3  How ideas connect'], ['exam', '4  Where the marks are'], ['road', '5  Roadmap']];
-    root.innerHTML = '<div class="atlas-h"><div class="atlas-t"><span class="atlas-i">' + (g.icon || '📘') + '</span><div><b>Start here: the big picture</b><small>Read this once before the details. It answers: what are we studying, why, and how the pieces fit.</small></div></div><div class="atlas-tabs" role="tablist"></div></div><div class="atlas-p"></div>';
+    root.innerHTML = '<div class="atlas-h"><div class="atlas-t"><div><b>Start here: the big picture</b><small>Read this once before the details. It answers: what are we studying, why, and how the pieces fit.</small></div></div><div class="atlas-tabs" role="tablist"></div></div><div class="atlas-p"></div>';
     const tb = $('.atlas-tabs', root), pb = $('.atlas-p', root);
     const panels = {};
     const build = {
@@ -174,7 +174,7 @@
           if (s.id === 'remember') return;
           d.insertAdjacentHTML('beforeend', '<li><a href="#" data-go="sec-' + s.id + '"><span class="rn">' + (i + 1) + '</span><span class="rt"><b>' + esc(s.title) + '</b>' + (gs.q ? '<small>' + gs.q + '</small>' : '') + '</span></a></li>');
         });
-        d.insertAdjacentHTML('beforeend', '<li><a href="#" data-go="sec-remember"><span class="rn">★</span><span class="rt"><b>Things to remember</b><small>Properties, formulas, traps and one-line memory hooks, all in one place at the end.</small></span></a></li>');
+        d.insertAdjacentHTML('beforeend', '<li><a href="#" data-go="sec-remember"><span class="rn ni-star"></span><span class="rt"><b>Things to remember</b><small>Properties, formulas, traps and one-line memory hooks, all in one place at the end.</small></span></a></li>');
         $$('a', d).forEach(a => a.addEventListener('click', e => { e.preventDefault(); jump(a.getAttribute('data-go')); }));
         return d;
       }
@@ -194,14 +194,14 @@
     const d = document.createElement('div'); d.className = 'why';
     d.innerHTML = '<div class="why-nav">You are here: step ' + idx + ' of ' + total + (prevT ? ' · after <i>' + esc(prevT) + '</i>' : '') + (nextT ? ' · before <i>' + esc(nextT) + '</i>' : '') + '</div>' +
       '<div class="why-g">' +
-      '<div class="why-c q"><span class="why-l">❓ The question</span><p>' + gs.q + '</p></div>' +
-      '<div class="why-c w"><span class="why-l">🎯 Why we need it</span><p>' + gs.why + '</p></div>' +
-      '<div class="why-c p"><span class="why-l">💬 In plain words</span><p>' + gs.plain + '</p></div></div>';
+      '<div class="why-c q"><span class="why-l">The question</span><p>' + gs.q + '</p></div>' +
+      '<div class="why-c w"><span class="why-l">Why we need it</span><p>' + gs.why + '</p></div>' +
+      '<div class="why-c p"><span class="why-l">In plain words</span><p>' + gs.plain + '</p></div></div>';
     return d;
   }
   function remember(gs) {
     const d = document.createElement('div'); d.className = 'rem';
-    d.innerHTML = '<div class="rem-h">✅ Remember from this section</div><ul>' + gs.remember.map(x => '<li>' + x + '</li>').join('') + '</ul>';
+    d.innerHTML = '<div class="rem-h">Remember from this section</div><ul>' + gs.remember.map(x => '<li>' + x + '</li>').join('') + '</ul>';
     return d;
   }
 
@@ -210,14 +210,14 @@
   function rememberHTML(topic, g) {
     const e = g.end || {};
     let h = '<p class="lead">Everything you should be able to say without looking: properties, formulas with their conditions, traps, and the first move for each kind of question. Read this the night before and again just before the exam.</p>';
-    h += '<div class="rm-links"><a class="btn small" href="#cards-' + topic.id + '">🃏 Flashcards for this topic</a><a class="btn small sec" href="#revise-' + topic.id + '">🌙 Printable last-night sheet</a><a class="btn small sec" href="#glossary">📖 Glossary</a></div>';
-    if (e.props && e.props.length) h += '<h3>🔖 Properties and facts</h3><div class="tablewrap"><table><tr><th>Idea</th><th>What to remember</th></tr>' + e.props.map(r => '<tr><td><b>' + r[0] + '</b></td><td>' + r[1] + '</td></tr>').join('') + '</table></div>';
+    h += '<div class="rm-links"><a class="btn small" href="#cards-' + topic.id + '">Flashcards for this topic</a><a class="btn small sec" href="#revise-' + topic.id + '">Printable last-night sheet</a><a class="btn small sec" href="#glossary">Glossary</a></div>';
+    if (e.props && e.props.length) h += '<h3>Properties and facts</h3><div class="tablewrap"><table><tr><th>Idea</th><th>What to remember</th></tr>' + e.props.map(r => '<tr><td><b>' + r[0] + '</b></td><td>' + r[1] + '</td></tr>').join('') + '</table></div>';
     if (topic.formulas && topic.formulas.length) h += '<h3>∑ Formulas, with their conditions</h3><div class="fgrid2">' + topic.formulas.map(f => '<div class="fc"><b>' + clean(f.name) + '</b><div>$$' + f.tex + '$$</div>' + (f.note ? '<small>' + clean(f.note) + '</small>' : '') + '</div>').join('') + '</div>';
-    if (e.cues && e.cues.length) h += '<h3>🧭 Wording → first move</h3><div class="tablewrap"><table><tr><th>If the question says…</th><th>Do this first</th></tr>' + e.cues.map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>').join('') + '</table></div>';
+    if (e.cues && e.cues.length) h += '<h3>Wording → first move</h3><div class="tablewrap"><table><tr><th>If the question says…</th><th>Do this first</th></tr>' + e.cues.map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>').join('') + '</table></div>';
     const mv = (window.STUDY && window.STUDY.moves && window.STUDY.moves[topic.id]) || [];
-    if (mv.length) h += '<h3>⏱️ Exam moves: question type, fast method, time, check</h3><div class="tablewrap"><table><tr><th>Question type</th><th>Fast method</th><th>Time</th><th>Sanity check</th></tr>' + mv.map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td></tr>').join('') + '</table></div>';
-    if (e.traps && e.traps.length) h += '<h3>⚠️ Traps</h3><div class="traps">' + e.traps.map(x => '<div class="trap">' + x + '</div>').join('') + '</div>';
-    if (e.hooks && e.hooks.length) h += '<h3>🧠 One-line memory hooks</h3><ol class="hooks">' + e.hooks.map(x => '<li>' + x + '</li>').join('') + '</ol>';
+    if (mv.length) h += '<h3>Exam moves: question type, fast method, time, check</h3><div class="tablewrap"><table><tr><th>Question type</th><th>Fast method</th><th>Time</th><th>Sanity check</th></tr>' + mv.map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td></tr>').join('') + '</table></div>';
+    if (e.traps && e.traps.length) h += '<h3>Traps</h3><div class="traps">' + e.traps.map(x => '<div class="trap">' + x + '</div>').join('') + '</div>';
+    if (e.hooks && e.hooks.length) h += '<h3>One-line memory hooks</h3><ol class="hooks">' + e.hooks.map(x => '<li>' + x + '</li>').join('') + '</ol>';
     return h;
   }
 

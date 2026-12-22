@@ -3,7 +3,7 @@
 var P=window.PDSA,esc=P.esc,el=P.el,md=P.md;
 function prose(s){return '<div class="prose">'+md(s)+"</div>"}
 P.prose=prose;
-var CO={def:["Definition","D"],formula:["Formula","ƒ"],example:["Example","E"],warn:["Exam trap","!"],analogy:["Everyday analogy","≈"],remember:["Remember","★"],notice:["Notice that","i"],tip:["Exam tip","✓"],extra:["Extra, not asked in PYQs","+"]};
+var CO={def:["Definition","D"],formula:["Formula","ƒ"],example:["Example","E"],warn:["Exam trap","!"],analogy:["Everyday analogy","≈"],remember:["Remember","R"],notice:["Notice that","i"],tip:["Exam tip","✓"],extra:["Extra, not asked in PYQs","+"]};
 function table(head,rows,cls,numcols){
   var h="<div class='tw'><table class='"+(cls||"")+"'>";
   if(head&&head.length)h+="<thead><tr>"+head.map(function(c){return "<th>"+P.inline(c)+"</th>"}).join("")+"</tr></thead>";

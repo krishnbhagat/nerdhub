@@ -47,7 +47,7 @@ A.videoStrip=function(d,topicId,opts){
   var have=LANGS.filter(function(l){return list.some(function(v){return v.lang===l[0]})});
   if(!have.length){d.hidden=true;return}
   var sm=d.querySelector("summary");
-  sm.querySelector("b").textContent="▶ "+(opts.name||"Watch Just Enough");
+  sm.querySelector("b").textContent=opts.name||"Watch Just Enough";
   sm.querySelector("span").textContent="("+list.length+" clip"+(list.length===1?"":"s")+" · "+have.map(function(l){return l[1]}).join(" / ")+")";
   var pill=sm.querySelector(".vcover")||sm.appendChild(el("em","vcover"));
   var lang,shown,cards,more;
@@ -107,7 +107,7 @@ A.videoStrip=function(d,topicId,opts){
   Array.prototype.forEach.call(topic?topic.querySelectorAll(".pgroup[data-sub]>summary"):[],function(s){
     var subId=s.parentNode.dataset.sub;
     if(s.querySelector(".vwatch")||!list.some(function(v){return v.coversPyqs.subs.indexOf(subId)>=0}))return;
-    var b=el("button","chip vwatch","▶ Watch clip");b.type="button";b.setAttribute("aria-label","Watch clip: "+s.querySelector("span").textContent);
+    var b=el("button","chip vwatch ni-play","Watch clip");b.type="button";b.setAttribute("aria-label","Watch clip: "+s.querySelector("span").textContent);
     b.onclick=function(e){e.preventDefault();e.stopPropagation();watch(subId)};s.appendChild(b);
   });
 };

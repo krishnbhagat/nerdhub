@@ -199,7 +199,7 @@ function inspect(sel) {
   ok(JSON.stringify(await onKeys()) === JSON.stringify(three), "stored pins " + JSON.stringify(await stored()));
   ok(await ev("document.querySelectorAll('[data-nhp=pinned]:not([hidden]) [data-pinned]').length===3"), "pinned block does not mirror 3 stars");
   ok((await badge()).every(x => x === "3"), "count badge " + JSON.stringify(await badge()));
-  ok(await ev(`[].every.call(document.querySelectorAll('[data-pin="${qKey}"]'),function(b){return b.textContent==='★'&&b.getAttribute('aria-pressed')==='true'})`), "star not filled everywhere");
+  ok(await ev(`[].every.call(document.querySelectorAll('[data-pin="${qKey}"]'),function(b){return b.getAttribute('aria-pressed')==='true'})`), "star not filled everywhere");
   await load("#panic"); await panicUp();
   ok(JSON.stringify(await onKeys()) === JSON.stringify(three), "pins lost on reload");
   ok(await ev("(function(){var p=document.querySelector('[data-nhp=pinned]');return !p.hidden&&p===document.querySelector('.nhp>section')&&p.querySelectorAll('[data-pinned]').length===3})()"), "pins not at the top after reload");

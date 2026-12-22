@@ -364,23 +364,13 @@
   function mount() {
     if (wrap || !document.body) return;
     var host = document.querySelector(".hub-header .nh-wrap");
-    wrap = document.createElement("span"); wrap.className = "fp-wrap " + (host ? "fp-in-header" : "fp-float");
+    wrap = document.createElement("span"); wrap.className = "fp-wrap " + (host ? "fp-in-header" : "fp-foot");
     pill = document.createElement("button"); pill.type = "button"; pill.className = "fp-pill"; pill.setAttribute("aria-haspopup", "dialog");
     shareBtn = document.createElement("button"); shareBtn.type = "button"; shareBtn.className = "fp-share"; shareBtn.textContent = "Share"; shareBtn.setAttribute("aria-label", "Share this page");
     pill.addEventListener("click", function () { open(); });
     shareBtn.addEventListener("click", function () { share(); });
     wrap.appendChild(pill); wrap.appendChild(shareBtn);
-    const header = document.querySelector("body > header");
-    if (!host && header && !document.getElementById("nh-root")) header.after(wrap);
-    else (host || document.body).appendChild(wrap);
-    if (!host) {   /* the floating pair steps aside while you read down the page and comes back on the way up */
-      var lastY = window.pageYOffset || 0;
-      window.addEventListener("scroll", function () {
-        var y = window.pageYOffset || 0;
-        wrap.classList.toggle("fp-hide", y > lastY && y > 80); lastY = y;
-      }, { passive: true });
-      wrap.addEventListener("focusin", function () { wrap.classList.remove("fp-hide"); });
-    }
+    (host || document.body).appendChild(wrap);
     paint();
   }
 

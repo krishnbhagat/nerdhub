@@ -130,7 +130,7 @@ function assertSafeOutDir(outDir) {
   }
 }
 
-const { leftOut, isStudyPage, withStudyTools } = require("./lib/publish.js");
+const { leftOut } = require("./lib/publish.js");
 
 function walkAll(dir, base = dir, out = []) {
   for (const d of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -156,11 +156,7 @@ function copyTreeBase() {
     const src = path.join(REPO, rel);
     const dst = path.join(OUT, rel);
     fs.mkdirSync(path.dirname(dst), { recursive: true });
-    if (isStudyPage(rel)) {
-      fs.writeFileSync(dst, withStudyTools(fs.readFileSync(src, "utf8")));
-    } else {
-      fs.copyFileSync(src, dst);
-    }
+    fs.copyFileSync(src, dst);
     copied++;
   }
   return copied;
@@ -242,7 +238,7 @@ function writeStudyPages(noPyqs) {
   for (const [rel, text] of files) {
     const dst = safeJoin(OUT, rel);
     fs.mkdirSync(path.dirname(dst), { recursive: true });
-    fs.writeFileSync(dst, isStudyPage(rel) ? withStudyTools(text) : text);
+    fs.writeFileSync(dst, text);
   }
   const map = path.join(OUT, "sitemap.xml"), paths = sitemapPaths(require("./lib/catalog.js"), files.keys());
   fs.writeFileSync(map, sitemap(fs.readFileSync(map, "utf8"), paths));

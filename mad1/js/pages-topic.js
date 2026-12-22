@@ -87,7 +87,7 @@ function lesson(art,t,m,sec,cur,secs){
   art.innerHTML='<p class="kicker">Lesson '+(cur+1)+" of "+secs.length+" · about "+A.sectionMins(sec)+" min"+(sec.patch?' <span class="pill">added for '+esc(A.examLabel(A.exam()))+"</span>":"")+'</p><h2><span class="cn">'+(cur+1)+"</span> "+esc(sec.title)+"</h2>"
     +'<div class="plainbox"><span class="co-label">In plain words</span><p class="lede">'+A.inline(sec.plain,ctx.seen)+"</p></div>"
     +'<p class="lesson-why"><span><b>You will study</b> '+A.inline(sec.studying)+'.</span> <span><b>Why it matters:</b> '+A.inline(sec.why)+".</span></p>";
-  var acts=el("div","lacts");var vj=el("button","btn sm ghost vjump","▶ Watch clips");vj.type="button";vj.setAttribute("aria-label","Watch the clips for this topic");vj.onclick=watchClips;acts.appendChild(vj);
+  var acts=el("div","lacts");var vj=el("button","btn sm ghost vjump ni-play","Watch clips");vj.type="button";vj.setAttribute("aria-label","Watch the clips for this topic");vj.onclick=watchClips;acts.appendChild(vj);
   acts.appendChild(A.reportButton("lesson:"+t.id+"/"+sec.id,here));art.appendChild(acts);
   /* fast path: a switch that hides side material and every question inside the lesson */
   var quick=!!S.prefs.quick,qs=el("div","quickbar",'<button class="switch" type="button" role="switch" aria-checked="'+quick+'" aria-label="Quick read"><i></i></button><span><b>Quick read</b> hides analogies, side notes, deep dives and every check-yourself question, so only the core path is left.</span>');
@@ -226,7 +226,7 @@ function steady(box,change){
   change();
   if(below){window.scrollBy({top:box.offsetHeight-h,behavior:"instant"});de.style.overflowAnchor=""}
 }
-function videoBox(){var d=el("details","vstrip",'<summary><b>▶ Watch Just Enough</b><span>Loading clips…</span></summary><div class="vbody"></div>');d.open=true;return d}
+function videoBox(){var d=el("details","vstrip",'<summary><b class="ni-play">Watch Just Enough</b><span>Loading clips…</span></summary><div class="vbody"></div>');d.open=true;return d}
 function videoSlot(id,open,lesson){
   var d=videoBox(),box=d.querySelector(".vbody"),note=d.querySelector("summary span");d.open=open!==false;
   (function load(){

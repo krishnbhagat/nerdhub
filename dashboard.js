@@ -143,6 +143,8 @@
     box.hidden = !recent;
     if (!recent) { delete box.dataset.subject; return; }
     box.dataset.subject = recent.slug;
+    var own = document.querySelector('.card[data-subject="' + recent.slug.split("/")[0] + '"]');
+    if (own && own.dataset.accent) box.dataset.accent = own.dataset.accent;
     var text = el("p", "db-resume__text");
     text.appendChild(el("strong", "", "Continue " + recent.name + ": " + routeLabel(recent)));
     if (recent.at) text.appendChild(el("span", "", " · " + when(recent.at)));

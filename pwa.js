@@ -47,17 +47,17 @@
     if (document.getElementById("nh-update")) return;
     var box = document.createElement("div");
     box.id = "nh-update"; box.setAttribute("role", "status");
-    box.style.cssText = "position:fixed;z-index:2147483000;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);box-sizing:border-box;padding:8px 10px 8px 16px;border-radius:999px;background:#161a22;color:#e8eaed;border:1px solid #3a404c;box-shadow:0 8px 24px rgba(0,0,0,.35);font:14px/1.4 system-ui,-apple-system,sans-serif;white-space:nowrap";
+    box.style.cssText = "position:fixed;z-index:2147483000;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);box-sizing:border-box;padding:8px 10px 8px 16px;border-radius:12px;background:#1e1d1c;color:#e0deda;border:1px solid #514f4d;box-shadow:0 20px 44px -18px rgba(0,0,0,.72);font:14px/1.4 system-ui,-apple-system,sans-serif;white-space:nowrap";
     var text = document.createElement("span"); text.textContent = "Update ready";
     function button(label, css, fn) {
       var b = document.createElement("button"); b.type = "button"; b.textContent = label;
-      b.style.cssText = "min-height:32px;border:0;border-radius:999px;cursor:pointer;font:600 14px system-ui,sans-serif;" + css;
+      b.style.cssText = "min-height:32px;border:0;border-radius:8px;cursor:pointer;font:600 14px system-ui,sans-serif;" + css;
       b.addEventListener("click", fn); return b;
     }
-    var close = button("×", "min-width:32px;background:transparent;color:#9aa0a6", function () { box.remove(); });
+    var close = button("×", "min-width:32px;background:transparent;color:#a29e9a", function () { box.remove(); });
     close.setAttribute("aria-label", "Dismiss");
     box.appendChild(text);
-    box.appendChild(button("Refresh", "padding:0 14px;background:#7ee787;color:#0f1115", function () { location.reload(); }));
+    box.appendChild(button("Refresh", "padding:0 14px;background:#f5f3f0;color:#0f0d0c", function () { location.reload(); }));
     box.appendChild(close);
     document.body.appendChild(box);
   }

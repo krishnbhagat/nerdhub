@@ -128,7 +128,7 @@ module.exports = async function discovery(name, shots) {
         await ready(t); await sleep(120);
         let s = await state();
         ok(s.strips === 1 && s.open && s.height > 0, "want one open, visible strip " + JSON.stringify([s.strips, s.open, s.height]));
-        ok(/▶ Watch Just Enough/.test(s.head) && /Hinglish|English/.test(s.head), "header reads " + s.head);
+        ok(/Watch Just Enough/.test(s.head) && /Hinglish|English/.test(s.head), "header reads " + s.head);
         if (w > 1000) ok(s.top >= 0 && s.top + 60 < s.view, "strip is not above the fold: top " + Math.round(s.top));
         const perLang = mine(t).filter(c => c.lang === (mine(t).some(x => x.lang === "hinglish") ? "hinglish" : "english")).length;
         /* a grid site opens every card on a wide topic page; elsewhere the list starts folded to one clip */

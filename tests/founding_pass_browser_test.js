@@ -140,12 +140,12 @@ class CDP {
     var c=document.querySelector('.fp-card');
     if(c){var cv=document.createElement("canvas").getContext("2d");var lum=function(css){cv.fillStyle=css;cv.fillRect(0,0,1,1);var a=[].slice.call(cv.getImageData(0,0,1,1).data,0,3).map(function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*a[0]+.7152*a[1]+.0722*a[2]},
       bg=lum(getComputedStyle(c).backgroundColor),fg=lum(getComputedStyle(c.querySelector('.fp-p')||c).color),hi=Math.max(bg,fg),lo=Math.min(bg,fg);out.contrast=(hi+.05)/(lo+.05)}
-    out.W=W;out.H=H;out.float=!!document.querySelector('.fp-float');return out})()`;
+    out.W=W;out.H=H;return out})()`;
   function geometry(g, what) {
     ok(g.sw <= g.W, what + " horizontal overflow " + g.sw + " > " + g.W);
     g.items.forEach(i => {
       ok(i.l >= -0.5 && i.r <= g.W + 0.5, what + " " + i.s + " outside the width (" + Math.round(i.l) + ".." + Math.round(i.r) + " of " + g.W + ")");
-      if (i.s === ".fp-card" || g.float) ok(i.t >= -0.5 && i.b <= g.H + 0.5, what + " " + i.s + " outside the height");   /* the hub's header pill scrolls away with the header */
+      if (i.s === ".fp-card") ok(i.t >= -0.5 && i.b <= g.H + 0.5, what + " " + i.s + " outside the height");   /* the pair scrolls with the page */
       if (i.s !== ".fp-card") ok(i.h >= 35.5, what + " " + i.s + " touch target " + i.h);
       else ok(i.sw <= i.cw + 1, what + " dialog scrolls sideways");
     });

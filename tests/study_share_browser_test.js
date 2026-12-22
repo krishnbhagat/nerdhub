@@ -95,7 +95,7 @@ class CDP {
     return r.result.value;
   }
   async function until(expr, what) { for (let i = 0; i < 100; i++) { try { if (await ev(expr)) return true; } catch (e) {} await sleep(100); } fail("timed out: " + what); return false; }
-  const ready = "document.readyState==='complete' && !!window.NH_FP && !!document.querySelector('.fp-float') && getComputedStyle(document.querySelector('.fp-float')).position===(innerWidth<=600?'static':'fixed')";
+  const ready = "document.readyState==='complete' && !!window.NH_FP && !!document.querySelector('.fp-foot') && getComputedStyle(document.querySelector('.fp-foot')).position==='static'";
   async function nav(url) {
     await send("Page.navigate", { url: "about:blank" });
     await send("Page.navigate", { url: ORIGIN + url });
@@ -118,10 +118,9 @@ class CDP {
       ok(r.share && r.pill, "floating Founding Pass and Share on screen");
       ok(r.inv === 0, "no code added to links without ?inv=");
       ok(r.sw === 0 && (await ev("navigator.serviceWorker.getRegistrations().then(l=>l.length)")) === 0, "no service worker");
-      const clear = await ev(`(async()=>{ scrollTo(0, document.documentElement.scrollHeight); await new Promise(r=>setTimeout(r,100)); const w=document.querySelector('.fp-float'); w.style.transition='none'; w.classList.remove('fp-hide');
-        const top=w.getBoundingClientRect().top; if(innerWidth<=600)return w.getBoundingClientRect().bottom<=document.querySelector('main').getBoundingClientRect().top;
-        return [...document.querySelectorAll('footer p')].every(e=>e.getBoundingClientRect().bottom<=top) })()`);
-      ok(clear, "the pair does not cover the footer at the end of the page");
+      const clear = await ev(`(()=>{ const top=document.querySelector('.fp-foot').getBoundingClientRect().top;
+        return [...document.querySelectorAll('main,footer p')].every(e=>e.getBoundingClientRect().bottom<=top+0.5) })()`);
+      ok(clear, "the pair stands below the page and its footer, and covers neither");
     }
 
     where = "attribution @" + width;

@@ -63,7 +63,7 @@ function orientation(t,m){
 }
 /* short clips: both files are fetched only when a topic page or #videos is opened (never on the home page) */
 /* the strip's frame, drawn at once so the videos are visible while their two files are still on the way */
-function videoBox(){var s=el("div","vids-slot");s.innerHTML='<details class="vids" open><summary><b>▶ Watch Just Enough</b><small>Loading clips…</small></summary></details>';return s}
+function videoBox(){var s=el("div","vids-slot");s.innerHTML='<details class="vids" open><summary><b class="ni-play">Watch Just Enough</b><small>Loading clips…</small></summary></details>';return s}
 /* the clips arrive after the page is drawn: if the reader is already below the strip, they stay where they are */
 function steady(box,change){
   var below=box.isConnected&&box.getBoundingClientRect().bottom<=0,h=box.offsetHeight,de=document.documentElement;
@@ -131,7 +131,7 @@ function lesson(art,t,m,sec,cur,secs){
   art.innerHTML='<p class="kicker">Lesson '+(cur+1)+" of "+secs.length+" · about "+A.sectionMins(sec)+" min"+(sec.patch?' <span class="pill">added for '+esc(A.examLabel(A.exam()))+"</span>":"")+"</p><h2><span class=\"cn\">"+(cur+1)+"</span> "+esc(sec.title)+"</h2>"
     +'<p class="lede">'+A.inline(sec.plain,ctx.seen)+"</p>"
     +'<p class="lesson-why"><span><b>You will study</b> '+A.inline(sec.studying)+'.</span> <span><b>Why it matters:</b> '+A.inline(sec.why)+".</span></p>";
-  {var vr=el("div","vjump-row"),vj=el("button","btn sm ghost vjump","▶ Watch clips");vj.type="button";vj.setAttribute("aria-label","Watch the clips for this topic");vj.onclick=watchClips;vr.appendChild(vj);art.appendChild(vr)}
+  {var vr=el("div","vjump-row"),vj=el("button","btn sm ghost vjump ni-play","Watch clips");vj.type="button";vj.setAttribute("aria-label","Watch the clips for this topic");vj.onclick=watchClips;vr.appendChild(vj);art.appendChild(vr)}
   if(A.marks)A.marks.section(art,where);
   /* fast path: the key points and the new words first, and a switch that hides side material */
   var quick=!!S.prefs.quick,qs=el("div","quickbar",'<button class="switch" type="button" role="switch" aria-checked="'+quick+'" aria-label="Quick read"><i></i></button><span><b>Quick read</b> hides analogies, side notes and the deep dives, so only the core path is left.</span>');

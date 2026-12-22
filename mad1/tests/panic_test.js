@@ -159,9 +159,9 @@ class CDP {
   await ev(`(APP.resetState(),APP.setTheme(false),true)`);
   const uid = await ev(`APP.toc["flask-core"].pyqs[0].uid`);
   await load("#pyq/" + uid);
-  await expect("star on a question", `var b=document.querySelector("#main .qcard .qh .pinbtn");if(!b||b.textContent!=="☆")return "no empty star";b.click();
-    var p=APP.load().pins["pyq:${uid}"];return b.textContent==="★"&&b.getAttribute("aria-pressed")==="true"&&p&&p.on&&p.href==="#pyq/${uid}"&&document.querySelector("#app-top .pin-n").textContent==="1"?"ok":"star not saved or counted"`);
-  await load("#pyq/" + uid); await expect("star survives reload", `return document.querySelector("#main .qcard .pinbtn").textContent==="★"&&document.querySelector("#app-top .pin-n").textContent==="1"?"ok":"lost on reload"`);
+  await expect("star on a question", `var b=document.querySelector("#main .qcard .qh .pinbtn");if(!b||b.getAttribute("aria-pressed")!=="false")return "no empty star";b.click();
+    var p=APP.load().pins["pyq:${uid}"];return b.getAttribute("aria-pressed")==="true"&&p&&p.on&&p.href==="#pyq/${uid}"&&document.querySelector("#app-top .pin-n").textContent==="1"?"ok":"star not saved or counted"`);
+  await load("#pyq/" + uid); await expect("star survives reload", `return document.querySelector("#main .qcard .pinbtn").getAttribute("aria-pressed")==="true"&&document.querySelector("#app-top .pin-n").textContent==="1"?"ok":"lost on reload"`);
   const warn = await ev(`APP.ensureExam("q2").then(function(){var o=null;APP.manifest.topics.forEach(function(m){APP.topics[m.id].sections.forEach(function(s){if(!o&&s.core.some(function(b){return b.t==="co"&&b.kind==="warn"}))o={t:m.id,s:s.id}})});return o})`);
   await visit("#topic/" + warn.t + "/lesson/" + warn.s);
   await expect("stars on lesson traps", `var sec=document.getElementById("s-${warn.s}"),a=sec.querySelector(".co.warn .pinbtn"),b=sec.querySelector(".mistakes .pinbtn");if(!a||!b)return "trap "+!!a+" mistakes "+!!b;a.click();b.click();return APP.pinList().length===3?"ok":"pins "+APP.pinList().length`);

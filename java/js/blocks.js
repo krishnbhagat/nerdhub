@@ -4,7 +4,7 @@
 var A=window.APP,esc=A.esc,el=A.el;
 function rich(s,ctx){return A.renderRich(s,{seen:ctx&&ctx.seen})}
 function inl(s,ctx){return A.inline(s,ctx&&ctx.seen)}
-var CO={def:["Definition","D"],formula:["Formula","f"],example:["Example","E"],warn:["Trap","!"],analogy:["Analogy","≈"],remember:["Remember","★"],notice:["Notice that","i"],tip:["Exam tip","✓"],extra:["Extra, not asked in PYQs","+"],breaks:["When this breaks","✗"]};
+var CO={def:["Definition","D"],formula:["Formula","f"],example:["Example","E"],warn:["Trap","!"],analogy:["Analogy","≈"],remember:["Remember","R"],notice:["Notice that","i"],tip:["Exam tip","✓"],extra:["Extra, not asked in PYQs","+"],breaks:["When this breaks","✗"]};
 /* the theme may draw its own pieces; logic keeps a plain fallback */
 function hook(name){var f=A.flavour&&A.flavour[name];return typeof f==="function"?f:null}
 

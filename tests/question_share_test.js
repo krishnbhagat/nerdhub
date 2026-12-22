@@ -220,12 +220,12 @@ class CDP {
         ok(await ev("!document.querySelector('.nh-guide-ov')"), "the first-visit guide does not cover a shared question");
         ok(await ev("document.documentElement.scrollWidth<=document.documentElement.clientWidth"), "no sideways scroll");
         ok(await ev(`!!Array.from(document.querySelectorAll('#main ${S_.card}')).find(function(c){return ${S_.cardRef}===${JSON.stringify(q.ref)}}).querySelector('[data-share]')`), "it can be shared onward");
-        if (width === 360) ok(await ev(`(() => {
-          const pair = document.querySelector(".fp-float");
+        ok(await ev(`(() => {
+          const pair = document.querySelector(".fp-foot");
           if (!pair || getComputedStyle(pair).position !== "static") return false;
           const rect = pair.getBoundingClientRect();
-          return Array.from(document.querySelectorAll("#main ${S_.card}")).every(c => !c.getClientRects().length || c.getBoundingClientRect().top >= rect.bottom);
-        })()`), "Founding Pass and Share stay above every question at phone width");
+          return Array.from(document.querySelectorAll("#main ${S_.card}")).every(c => !c.getClientRects().length || c.getBoundingClientRect().bottom <= rect.top + 0.5);
+        })()`), "Founding Pass and Share stand below every question and cover none");
         if (t === first.t && q.ref === first.q.ref) await shot(`${site}-${width}-question`);
       }
     }

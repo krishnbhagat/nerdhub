@@ -1,14 +1,16 @@
 /* Shared base for the landing pages: / and the 404 page. Do NOT link from the sub-apps. Needs tokens.css before it; the names below are
    what these pages call the design system's colours, plus their own spacing. */
-:root {
+:root, [data-accent] {
   --nh-bg: var(--nh-canvas); --nh-bg-deep: var(--nh-well); --nh-surface: var(--nh-card); --nh-surface-hi: var(--nh-hover); --nh-line-soft: var(--nh-line);
   --nh-text: var(--nh-ink); --nh-text-dim: var(--nh-ink-2); --nh-text-faint: var(--nh-muted); --nh-chalk: var(--nh-ink-2); --nh-annot: var(--nh-ink-2); --nh-annot-faint: var(--nh-muted);
+}
+:root {
   --nh-font-sans: var(--nh-font-ui); --nh-font-serif: var(--nh-font-read);
 
   --nh-text-xs: 0.75rem; --nh-text-sm: 0.875rem; --nh-text-base: 1rem; --nh-text-lg: 1.125rem;
   --nh-space-1: 4px; --nh-space-2: 8px; --nh-space-3: 12px; --nh-space-4: 16px; --nh-space-5: 24px; --nh-space-6: 32px; --nh-space-7: 48px; --nh-space-8: 72px;
   --nh-width: 1080px; --nh-width-narrow: 760px; --nh-gutter: clamp(16px, 4vw, 40px);
-  --nh-ease: cubic-bezier(0.2, 0.7, 0.2, 1); --nh-dur-fast: 120ms; --nh-dur: 180ms;
+  --nh-dur-fast: 120ms; --nh-dur: 180ms;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -54,10 +56,11 @@ a:hover { text-decoration-thickness: 2px; }
   font: 600 var(--nh-text-sm) / 1 var(--nh-font-sans); text-decoration: none; cursor: pointer;
   transition: transform var(--nh-dur-fast) var(--nh-ease), background var(--nh-dur-fast) var(--nh-ease), border-color var(--nh-dur-fast) var(--nh-ease);
 }
-.nh-btn--primary { background: var(--nh-accent); color: var(--nh-accent-ink); }
-.nh-btn--primary:hover { transform: translateY(-1px); text-decoration: none; }
-.nh-btn--ghost { color: var(--nh-text); border-color: var(--nh-line); }
-.nh-btn--ghost:hover { border-color: var(--nh-text-dim); text-decoration: none; }
+.nh-btn:hover { text-decoration: none; }
+.nh-btn:active { transform: translateY(1px); }
+.nh-btn--primary { background: var(--nh-accent); box-shadow: var(--nh-key); color: var(--nh-accent-ink); }
+.nh-btn--ghost { box-shadow: var(--nh-key-soft); color: var(--nh-text); }
+.nh-btn--ghost:hover { background: var(--nh-hover); }
 
 /* Landing pages only: honour reduced motion globally. */
 @media (prefers-reduced-motion: reduce) {

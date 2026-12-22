@@ -190,10 +190,10 @@ A.pages.home=function(root){
     :C.pyqs?C.pyqs+" past questions from "+(C.papers||[]).length+" papers ("+A.fmt(C.marks)+" marks), taught from zero.":"Every topic of the course, taught from zero.";
   var bars=A.topicBars(ex,T),heat=A.paperTopicTable(ex,T),nid=nx.m&&nx.m.id;
   var p=el("div","page home");
-  p.innerHTML='<header class="home-top"><h1>'+esc(M.short+" "+(ex==="all"?"full course":E.label+" study guide"))+'</h1><p class="sub">'+esc(line)+' <a class="home-videos" href="#videos">▶ Watch videos</a></p>'
+  p.innerHTML='<header class="home-top"><h1>'+esc(M.short+" "+(ex==="all"?"full course":E.label+" study guide"))+'</h1><p class="sub">'+esc(line)+' <a class="home-videos ni-play" href="#videos">Watch videos</a></p>'
     +'<div class="home-ex">'+A.examSelect("home-exam")+"</div>"
     +'<nav class="qstrip" aria-label="Last-day tools"><a class="qs-panic" href="#panic">'+A.ico("panic")+'<span><b>24h Panic Mode</b><small>Exam tomorrow? Start here.</small></span></a>'
-    +'<a class="qs-pins" href="#pinned"><span class="qs-star" aria-hidden="true">★</span><span><b>Pinned <em class="mk-count"></em></b><small>Your starred questions.</small></span></a></nav></header>'
+    +'<a class="qs-pins" href="#pinned"><span class="qs-star ni-star" aria-hidden="true"></span><span><b>Pinned <em class="mk-count"></em></b><small>Your starred questions.</small></span></a></nav></header>'
     +'<section class="mapcard" id="home-map" aria-labelledby="home-map-h"><h2 class="h2" id="home-map-h">How the Topics Connect</h2><p class="sub">An arrow points from a topic to one that needs it. Click a box to open that topic.</p><div class="mapwrap">'+A.topicGraph(T,false,nid)+A.topicGraph(T,true,nid)+'</div><ul class="legend"><li><i class="lg visited"></i>Done</li><li><i class="lg frontier"></i>Up next or in progress</li><li><i class="lg unvisited"></i>Not started</li></ul></section>'
     +'<section class="hsec" id="home-topics"><h2 class="h2">Topics</h2><ol class="tcards">'+T.map(function(m,i){return topicCard(m,i,ex,S)}).join("")+"</ol></section>"
     +A.toolkit()

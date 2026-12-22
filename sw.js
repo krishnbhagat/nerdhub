@@ -129,8 +129,8 @@ self.addEventListener("activate", function (e) {
 
 function offlinePage() {
   return new Response('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline · nerdhub</title>'
-    + '<body style="margin:0;padding:48px 24px;background:#0f1115;color:#e8eaed;font:16px/1.6 system-ui,sans-serif"><h1>Not saved for offline yet</h1>'
-    + '<p>Open this page once while online and it will work without a connection.</p><p><a style="color:#7ee787" href="/">Back to nerdhub</a></p>',
+    + '<body style="margin:0;padding:48px 24px;background:#0f0d0c;color:#e0deda;font:16px/1.6 system-ui,sans-serif"><h1>Not saved for offline yet</h1>'
+    + '<p>Open this page once while online and it will work without a connection.</p><p><a style="color:#e0deda" href="/">Back to nerdhub</a></p>',
     { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } });
 }
 

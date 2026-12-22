@@ -1041,6 +1041,4 @@ section.bd .bd-top{display:flex;align-items:center;justify-content:space-between
 
 /* The mobile header is fixed. Reserve its space above the in-flow share row. */
 @media (max-width:600px){
-  body > #app-top ~ .fp-wrap.fp-float{margin-top:calc(var(--topbar) + 8px)}
-  body > #app-top ~ .fp-wrap.fp-float ~ #main{padding-top:0}
 }

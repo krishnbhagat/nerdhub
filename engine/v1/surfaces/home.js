@@ -41,10 +41,10 @@
     if (!keys.length) return "";
     return '<p class="nh-facts">Past-paper marks by block of weeks: ' + keys.map(k => "weeks " + esc(k.replace("-", " to ")) + ": " + R.fmt(E.blocks[k])).join(" · ") + ". This describes our question bank, not official exam weight.</p>";
   }
-  const action = (href, cls, name, text) => '<a class="nh-act ' + cls + '" href="' + esc(href) + '"><b>' + esc(name) + "</b><span>" + esc(text) + "</span></a>";
+  const action = (href, cls, name, text, icon) => '<a class="nh-act ' + cls + '" href="' + esc(href) + '">' + U.icon(icon) + '<b>' + esc(name) + "</b><span>" + esc(text) + "</span></a>";
   function toolkit(app) {
     const coming = app.manifest.coming || [];
-    return '<h2>Study toolkit</h2><ul class="nh-kit">' + KIT.map(k => '<li><a href="' + esc(app.href(k[0])) + '"><b>' + esc(k[1]) + "</b><span>" + esc(coming.indexOf(k[0]) >= 0 ? "Not ready for this course yet." : k[2]) + "</span></a></li>").join("") + "</ul>";
+    return '<h2>Study toolkit</h2><ul class="nh-kit">' + KIT.map(k => '<li><a href="' + esc(app.href(k[0])) + '">' + U.icon(k[0]) + '<b>' + esc(k[1]) + "</b><span>" + esc(coming.indexOf(k[0]) >= 0 ? "Not ready for this course yet." : k[2]) + "</span></a></li>").join("") + "</ul>";
   }
 
   return {
@@ -64,7 +64,8 @@
       if (stats.answered) h += '<p class="nh-sofar">Covered <b>' + stats.answered + "</b> · Demonstrated <b>" + stats.correct + '</b> correct · <a href="' + esc(app.href("mistakes")) + '"><b>' + stats.mistakes + "</b> need revision</a></p>";
       const next = S.weakConcepts(st, S.conceptRows(man, app.data.toc, exam), ctx.now, 3).filter(w => st.bkt && st.bkt[w.key]);
       if (next.length) h += '<p class="nh-sub">Most worth a look next: ' + next.map(w => esc(app.data.conceptName(w.topic, w.concept))).join(", ") + ".</p>";
-      h += '<div class="nh-actions">' + action(app.href("panic"), "nh-act-panic", "24h Panic mode", "Exam tomorrow? Start here.") + action(app.href("today"), "nh-act-today", "Today's plan", "What to study today, in order.") + (asked ? action(app.href("sprint"), "nh-act-sprint", "15-minute sprint", "Six questions from your weak spots.") : "") + "</div></section>";
+      h += C.marksRule(man, app.data.counts, app.data.toc, st, exam);
+      h += '<div class="nh-actions">' + action(app.href("panic"), "nh-act-panic", "24h Panic mode", "Exam tomorrow? Start here.", "panic") + action(app.href("today"), "nh-act-today", "Today's plan", "What to study today, in order.", "today") + (asked ? action(app.href("sprint"), "nh-act-sprint", "15-minute sprint", "Six questions from your weak spots.", "sprint") : "") + "</div></section>";
       h += '<div data-r="score"></div>';
 
       h += C.conceptMap(app, st, exam);

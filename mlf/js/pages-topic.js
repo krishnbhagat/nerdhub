@@ -87,7 +87,7 @@ function lesson(art,t,m,sec,cur,secs){
   art.innerHTML='<p class="kicker">Lesson '+(cur+1)+" of "+secs.length+" · about "+A.sectionMins(sec)+" min"+(sec.patch?' <span class="pill">added for '+esc(A.examLabel(A.exam()))+"</span>":"")+'</p><h2><span class="cn">'+(cur+1)+"</span> "+esc(sec.title)+"</h2>"+secReport(t.id,sec.id)
     +'<p class="lede">'+A.inline(sec.plain)+"</p>"
     +'<p class="lesson-why"><span><b>You will study</b> '+A.inline(sec.studying)+'.</span> <span><b>Why it matters:</b> '+A.inline(sec.why)+".</span></p>";
-  var vr=el("div","vjump-row"),vj=el("button","btn sm ghost vjump","▶ Watch clips");vj.type="button";vj.setAttribute("aria-label","Watch the clips for this topic");vj.onclick=watchClips;vr.appendChild(vj);art.appendChild(vr);
+  var vr=el("div","vjump-row"),vj=el("button","btn sm ghost vjump ni-play","Watch clips");vj.type="button";vj.setAttribute("aria-label","Watch the clips for this topic");vj.onclick=watchClips;vr.appendChild(vj);art.appendChild(vr);
   /* fast path: the key points and the new words first, and a switch that hides side material */
   var quick=!!S.prefs.quick,qs=el("div","quickbar",'<button class="switch" type="button" role="switch" aria-checked="'+quick+'" aria-label="Quick read"><i></i></button><span><b>Quick read</b> hides analogies, side notes and the deep dives, so only the core path is left.</span>');
   qs.querySelector("button").onclick=function(){var S2=A.load();S2.prefs.quick=!S2.prefs.quick;A.save();document.body.classList.toggle("quick",S2.prefs.quick);this.setAttribute("aria-checked",S2.prefs.quick)};
@@ -152,9 +152,9 @@ function steady(box,change){
 function mountVideos(wrap,before,id,opts){
   var host=el("div","nhv-host");wrap.insertBefore(host,before||null);
   function load(){
-    host.innerHTML='<p class="nhv-wait" role="status">▶ Watch Just Enough <small>Loading clips…</small></p>';
+    host.innerHTML='<p class="nhv-wait ni-play" role="status">Watch Just Enough <small>Loading clips…</small></p>';
     videoFiles().then(function(){if(host.isConnected)steady(host,function(){window.NHVideos.mount(host,id,opts);var d=opts.closed&&host.querySelector("details");if(d)d.open=false})},function(){
-      host.innerHTML='<p class="nhv-wait" role="status">▶ Watch Just Enough <small>The video list did not load.</small> <button type="button" class="btn sm ghost">Try again</button></p>';
+      host.innerHTML='<p class="nhv-wait ni-play" role="status">Watch Just Enough <small>The video list did not load.</small> <button type="button" class="btn sm ghost">Try again</button></p>';
       host.querySelector("button").onclick=load;
     });
   }

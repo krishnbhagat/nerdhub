@@ -378,9 +378,17 @@ summary {
 .toolbar {
   padding-top: 18px;
 }
+.ico {
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.14em;
+}
 #pin {
   font-size: 20px;
   padding: 3px 10px;
+}
+#pin[aria-pressed="true"] .ico {
+  fill: currentColor;
 }
 #pin[aria-pressed="true"] {
   color: var(--green);

@@ -491,7 +491,7 @@
       docked = docked || (doc.querySelector ? doc.querySelector("body > .fp-wrap, body > [data-nh-dock]") : null);
       const host = docked && mount.querySelector('[data-dock="' + (wide && wide.matches ? "rail" : "foot") + '"]');
       if (!host || docked.parentNode === host) return;
-      docked.classList.remove("fp-float", "fp-hide"); docked.classList.add("nh-docked");
+      docked.classList.remove("fp-foot"); docked.classList.add("nh-docked");
       host.appendChild(docked);
     }
     if (win.MutationObserver && doc.body) new win.MutationObserver(dock).observe(doc.body, { childList: true });

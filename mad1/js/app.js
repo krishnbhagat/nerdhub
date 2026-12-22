@@ -98,8 +98,8 @@ function buildTop(){
   tb.innerHTML='<button class="iconbtn tb-rail" id="b-rail2" type="button" aria-label="Show or hide the topic list"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><a class="brand" href="#home">'+LOGO+'<span><b>'+esc(M.short||"MAD 1")+'</b></span><span class="tb-sub">Study</span></a>'
     +'<nav class="tb-nav" aria-label="Main"><a href="#home" data-n="home" class="tb-l">Learn</a>'+menu("Practice",A.NAV.filter(function(n){return ["practice","mock","cards","mistakes"].indexOf(n[0])>=0}))+menu("Revise",A.NAV2)
       +'<a href="#panic" data-n="panic" class="tb-l tb-panic" title="24h Panic Mode: the night before the exam">24h Panic</a>'
-      +'<a href="#pinned" data-n="pinned" class="tb-l tb-pin" title="Pinned: your starred questions and traps" aria-label="Pinned"><span aria-hidden="true">★</span><em class="pin-n"></em></a>'
-      +'<a href="#videos" data-n="videos" class="tb-l tb-videos" title="Videos: short clips for every topic" aria-label="Videos"><span aria-hidden="true">▶</span><span class="tbv-t">Videos</span></a></nav>'
+      +'<a href="#pinned" data-n="pinned" class="tb-l tb-pin" title="Pinned: your starred questions and traps" aria-label="Pinned"><span class="ni-star" aria-hidden="true"></span><em class="pin-n"></em></a>'
+      +'<a href="#videos" data-n="videos" class="tb-l tb-videos" title="Videos: short clips for every topic" aria-label="Videos"><span class="ni-play" aria-hidden="true"></span><span class="tbv-t">Videos</span></a></nav>'
     +'<button class="tb-search" id="b-search3" type="button">'+ico("search")+'<span>Search notes, PYQs, terms</span><kbd>⌘ K</kbd></button>'
     +'<a class="cont tb-cont" href="#home"><span class="lt"><b>Start learning</b><small class="cl"></small></span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>'
     +xpBtn("b-xp")

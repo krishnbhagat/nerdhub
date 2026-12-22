@@ -12,6 +12,13 @@ const esc = (s) =>
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
+const svg = (d, fill) =>
+  `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="${fill || "none"}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${d}"/></svg>`;
+const icon = {
+  star: svg("M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"),
+  expand: svg("M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"),
+  play: svg("M8 5.5v13l10.5-6.5z", "currentColor"),
+};
 const pad = (n) => String(n).padStart(2, "0");
 
 let db = {},
@@ -291,7 +298,7 @@ function workspace(q, timed, panelName) {
       timed
         ? `<strong id="time"></strong><button id="finish">Finish mock</button>`
         : `<span class="mono">${meta(q)}</span><div class="row">${idx ? '<a aria-label="Previous question" href="' + link(pool[idx - 1]) + '">←</a>' : ""}
-    <button id="pin" aria-label="Save question" aria-pressed="${!!w.pin}">${w.pin ? "★" : "☆"}</button>
+    <button id="pin" aria-label="Save question" aria-pressed="${!!w.pin}">${icon.star}</button>
     ${pool[idx + 1] ? '<a aria-label="Next question" href="' + link(pool[idx + 1]) + '">Next →</a>' : ""}</div>`
     }
     </div>
@@ -315,9 +322,9 @@ function workspace(q, timed, panelName) {
     <nav id="tabs">${(timed ? ["Problem"] : ["Problem", "Learn", "Drills", "+1 Level"]).map((x) => `<button>${x}</button>`).join("")}</nav>
     <div id="panel"></div></article>
     <article class="ide">
-    <div class="row idehead"><strong>Python 3</strong><span id="saved">${progress.blocked ? "Not saved" : "Local draft"}</span><button id="expand" aria-label="Toggle full editor">⛶</button></div>
+    <div class="row idehead"><strong>Python 3</strong><span id="saved">${progress.blocked ? "Not saved" : "Local draft"}</span><button id="expand" aria-label="Toggle full editor">${icon.expand}</button></div>
     <div id="editor"></div><div class="keybar" aria-label="Code shortcuts"></div>
-    <div class="controls row"><button id="run">▷ Run</button>${timed ? "" : '<button id="trace">Dry run</button>'}<button id="stop" hidden>Stop</button><button class="primary" id="submit">Submit →</button></div>
+    <div class="controls row"><button id="run">${icon.play} Run</button>${timed ? "" : '<button id="trace">Dry run</button>'}<button id="stop" hidden>Stop</button><button class="primary" id="submit">Submit →</button></div>
     <div class="console"><label for="stdin">Standard input</label><button id="sample">Restore sample</button>
     <textarea id="stdin" spellcheck="false" rows="3">${esc(w.input ?? q.sample_input)}</textarea>
     <div id="output" role="status">Run uses your input. Submit checks the sample and two extra cases.</div></div>
@@ -336,7 +343,6 @@ function workspace(q, timed, panelName) {
     $("#pin").onclick = () => {
       w.pin = !w.pin;
       save();
-      $("#pin").textContent = w.pin ? "★" : "☆";
       $("#pin").setAttribute("aria-pressed", w.pin);
     };
   $("#jump").onclick = () => {

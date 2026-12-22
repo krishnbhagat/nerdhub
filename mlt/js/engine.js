@@ -391,7 +391,7 @@
     const keyTxt = p.type === 'SA' ? (p.key.show || (p.key.lo + ' to ' + p.key.hi)) : p.key.opts.map(LETTER).join(', ') + ((p.key.alt || []).length ? ' (also accepted: ' + p.key.alt.map(a => a.map(LETTER).join(', ')).join('; ') + ')' : '');
     /* written solutions number the options; show the same letters as the question */
     const lettered = t => String(t).replace(/\b([Oo]ptions?)\s+([1-6])\b/g, (m, w, n) => w + ' ' + LETTER(n - 1));
-    let h = (s.warn ? '<p class="sol-warn"><b>⚠ Misprint in this question.</b> ' + s.warn + '</p>' : '') + '<p class="sol-key"><b>Key:</b> ' + (p.type === 'SA' ? '' : 'option(s) ') + esc(keyTxt) + ' <span class="tag ' + p.tag + '">[' + p.tag + ']</span> ' + (p.tagNote ? '<span class="notice">' + p.tagNote + '</span>' : '') + '</p>';
+    let h = (s.warn ? '<p class="sol-warn"><b>Misprint in this question.</b> ' + s.warn + '</p>' : '') + '<p class="sol-key"><b>Key:</b> ' + (p.type === 'SA' ? '' : 'option(s) ') + esc(keyTxt) + ' <span class="tag ' + p.tag + '">[' + p.tag + ']</span> ' + (p.tagNote ? '<span class="notice">' + p.tagNote + '</span>' : '') + '</p>';
     const step = (n, title) => '<h4 class="sol-step" data-step="' + n + '"><b>Step ' + n + ' —</b> ' + title + '</h4>';
     h += '' + step(1, 'What is asked, what is given, clue words') + '' + s.asked;
     h += '' + step(2, 'The governing idea and why it applies') + '' + s.idea;
@@ -572,7 +572,7 @@
         sec.appendChild(el('div', { class: 'eyebrow' }, 'Section ' + (i + 1) + ' of ' + topic.sections.length));
         sec.appendChild(el('h2', {}, s.title));
         if (window.NHMarks) sec.appendChild(el('div', { class: 'nh-secact' }, NHMarks.reportHTML('sec:' + topic.id + ':' + s.id)));
-        if (!s.kind) { const row = el('div', { class: 'vjump-row' }), b = el('button', { type: 'button', class: 'btn small sec vjump', 'aria-label': 'Watch the clips for this topic' }, '▶ Watch clips'); b.addEventListener('click', watchClips); row.appendChild(b); sec.appendChild(row); }
+        if (!s.kind) { const row = el('div', { class: 'vjump-row' }), b = el('button', { type: 'button', class: 'btn small sec vjump ni-play', 'aria-label': 'Watch the clips for this topic' }, 'Watch clips'); b.addEventListener('click', watchClips); row.appendChild(b); sec.appendChild(row); }
         const body = el('div', { class: 'secbody' });
         if (s.html) body.innerHTML = s.html;
         sec.appendChild(body);
@@ -759,11 +759,11 @@
     const load = () => {
       let done;
       const wait = videoWait = new Promise(res => { done = () => { if (videoWait === wait) videoWait = null; res(); }; setTimeout(() => done(), 2500); });
-      host.innerHTML = '<p class="nhv-wait" role="status">▶ Watch Just Enough <small>Loading clips…</small></p>';
+      host.innerHTML = '<p class="nhv-wait ni-play" role="status">Watch Just Enough <small>Loading clips…</small></p>';
       videoFiles().then(ok => {
         if (!host.isConnected) return done();
         if (ok) { steady(host, () => window.NHVideos.mount(host, id, { overview: true })); if (!host.firstChild) $$('.vjump-row', col).forEach(n => n.remove()); return done(); }
-        host.innerHTML = '<p class="nhv-wait" role="status">▶ Watch Just Enough <small>The video list did not load.</small> <button type="button" class="btn small sec">Try again</button></p>';
+        host.innerHTML = '<p class="nhv-wait ni-play" role="status">Watch Just Enough <small>The video list did not load.</small> <button type="button" class="btn small sec">Try again</button></p>';
         $('button', host).addEventListener('click', load);
         done();
       });

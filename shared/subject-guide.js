@@ -78,7 +78,7 @@
 
   function zones() {
     var phone = S.sideMenu
-      ? "On a phone, ☰ holds the topics, 24h Panic, practice and mistakes; ⋯ holds settings and sign-in."
+      ? "On a phone, the menu at the top left holds the topics, 24h Panic, practice and mistakes; the one at the right holds settings and sign-in."
       : "On a phone, the bottom bar holds Course, Videos, Practice, Mock, " + (id === "pdsa" ? "Flashcards" : "Cards") + " and More.";
     return [
       { key: "top", title: "Top bar", note: phone, items: [
@@ -87,7 +87,7 @@
         ["practice", "Practice menu", S.practice + " (picks questions for you), " + S.mock + " (timed), Flashcards and Mistakes (what you got wrong)."],
         ["revise", "Revise menu", "Cheatsheet &amp; Traps, Study Plan &amp; 90% Route, PYQ Analysis and PYQ Proof."],
         ["panic", "24h Panic", "The night-before page."],
-        ["pinned", "★", "Everything you pinned."],
+        ["pinned", "Pinned", "Everything you pinned."],
         ["search", "Search", "Notes, PYQs and terms. Ctrl/⌘ + K, or press /."],
         ["continue", "Start learning / Continue", S.resumes ? "Takes you back to where you left off." : "Opens your next unfinished step: a lesson, a PYQ set or a topic test."],
         ["expand", "Expand all", "Opens every hidden answer on the page. Answers seen this way don’t count as attempts."]
@@ -106,7 +106,7 @@
         ["pinonly", "Pinned only", "Keep only your starred questions."]
       ] },
       { key: "tools", title: "Question tools", note: "On each past question.", items: [
-        ["pin", "Pin ☆", "Keep a question for later; find it under ★."],
+        ["pin", "Pin", "Press the star to keep a question for later; find it under Pinned."],
         ["sure", "How sure are you?", "Sure, Unsure or Guess. Being sure and wrong is the mistake to fix first."],
         ["report", "Report", "Wrong answer key, typo or glitch. Pick a reason and send."]
       ] }
@@ -115,7 +115,7 @@
   function wire(z) {
     var chips = { top: ["Learn", "Practice", "24h Panic", "⌕", "Continue"], tabs: ["Lessons", "Teacher", "PYQs", "Revise"], filters: ["Subtopic ▾", "Year ▾", "Type ▾"], tools: ["Sure", "Unsure", "Guess"] }[z.key];
     var extra = z.key === "filters" ? '<span class="nh-guide-line">＋ Subtopic group</span><span class="nh-guide-line">＋ Subtopic group</span>'
-      : z.key === "tools" ? '<span class="nh-guide-line">☆ &nbsp;Question … <em>Report</em></span>' : "";
+      : z.key === "tools" ? '<span class="nh-guide-line">Question … <em>Pin</em> <em>Report</em></span>' : "";
     var row = '<span class="nh-guide-chips">' + chips.map(function (c) { return "<span>" + c + "</span>"; }).join("") + "</span>";
     return z.key === "tools" ? extra + row : row + extra;
   }

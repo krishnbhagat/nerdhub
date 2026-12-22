@@ -155,7 +155,7 @@ class CDP {
     await go(SITE.pyqHash); await until(`!!document.querySelector('#main .qcard .mk-star')`, "a star on a PYQ");
     check(await run(`return [].every.call(document.querySelectorAll('#main .qcard'),function(c){return !!c.querySelector(':scope > .qh .mk-star')&&!!c.querySelector(':scope > .qh .mk-report')})`), "a PYQ card lacks star or Report");
     const qkey = await run(`var b=document.querySelector(SITE_CARD+' .mk-star');b.click();return b.dataset.pinBtn`.replace("SITE_CARD", JSON.stringify(SITE.card)));
-    check(await run(`var b=document.querySelector('[data-pin-btn="${qkey}"]');return b.textContent==="★"&&b.getAttribute("aria-pressed")==="true"`), "star did not fill");
+    check(await run(`var b=document.querySelector('[data-pin-btn="${qkey}"]');return b.getAttribute("aria-pressed")==="true"`), "star did not fill");
     check(await run(`return [].some.call(document.querySelectorAll('.mk-count'),function(e){return e.textContent==="1"})`), "count badge is not 1");
     await go(SITE.lessonHash); await until(`!!document.querySelector('#main .mk-bar .mk-star')`, "a star on a lesson card");
     const bkey = await run(`var all=document.querySelectorAll('#main .mk-bar .mk-star');var b=all[all.length>1?1:0];b.click();return b.dataset.pinBtn`);

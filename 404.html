@@ -4,26 +4,33 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0f1115">
+<meta name="theme-color" content="#0f0d0c">
 <title>Page not found · nerdhub</title>
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <link rel="stylesheet" href="/assets/css/base.css">
 <style>
-main { max-width: var(--nh-width-narrow); margin: 0 auto; padding: var(--nh-space-8) var(--nh-gutter); }
-h1 { font: 500 var(--nh-text-xl) / 1.15 var(--nh-font-serif); margin: var(--nh-space-3) 0; }
-p { color: var(--nh-text-dim); margin: 0 0 var(--nh-space-5); }
-.code { font-family: var(--nh-font-mono); font-size: var(--nh-text-sm); color: var(--nh-accent); margin: 0; }
-a { color: var(--nh-accent); }
+main { display: grid; align-content: center; min-height: 100vh; max-width: var(--nh-width-narrow); margin: 0 auto; padding: var(--nh-space-6) var(--nh-gutter); }
+h1 { font: 560 clamp(2rem, 6vw, 3rem) / 1.08 var(--nh-font-serif); letter-spacing: -0.03em; }
+p { max-width: 46ch; margin: var(--nh-space-3) 0 var(--nh-space-5); color: var(--nh-text-dim); font-size: 1.05rem; }
+figure { margin: 0 0 var(--nh-space-6); }
+figure svg { width: 100%; height: auto; }
+figcaption { margin-top: var(--nh-space-3); color: var(--nh-muted); font: italic 400 0.9rem / 1.4 var(--nh-font-serif); }
+.ways { display: flex; flex-wrap: wrap; align-items: center; gap: var(--nh-space-3) var(--nh-space-5); }
+.ways .nh-btn { min-height: 44px; background: var(--nh-cta); color: var(--nh-cta-ink); }
+.ways a:not(.nh-btn) { display: inline-flex; align-items: center; min-height: 44px; color: var(--nh-text-dim); }
 </style>
 </head>
 <body>
 <main>
-  <p class="code">404</p>
+  <figure>
+    <svg viewBox="0 0 640 230" role="img" aria-label="The curve of a function with one open circle: at x = 404 the function has no value."><path d="M40 20v176h572" fill="none" stroke="var(--nh-line-2)"/><path d="M190 196v6M340 196v6M490 196v6" stroke="var(--nh-line-2)"/><path d="M340 196V101" stroke="var(--nh-line-2)" stroke-dasharray="3 5"/><path d="M40 178C130 172 220 150 333 100M347 92C430 54 520 38 606 34" fill="none" stroke="var(--nh-accent)" stroke-width="2.5" stroke-linecap="round"/><circle cx="340" cy="96" r="7" fill="none" stroke="var(--nh-accent)" stroke-width="2"/><g fill="var(--nh-muted)" font-family="var(--nh-font-mono)" font-size="13" text-anchor="middle"><text x="190" y="220">403</text><text x="340" y="220" fill="var(--nh-ink)">404</text><text x="490" y="220">405</text></g></svg>
+    <figcaption>fig. — a removable discontinuity: the site is defined on both sides, but not here</figcaption>
+  </figure>
   <h1>Page not found</h1>
   <p>There is nothing at this address. The link may be old or mistyped.</p>
-  <a href="/">← Back to nerdhub</a>
+  <div class="ways"><a class="nh-btn" href="/">Back to nerdhub</a><a href="/guide/">How to use nerdhub</a></div>
 </main>
 </body>
 </html>

@@ -9,7 +9,7 @@ function page(e, study, siblings) {
   const url = "https://nerdhub.tech/" + e.dir + (study ? "/study/" : "/");
   const head = `<!doctype html>
 ${marker}
-<html lang="en" data-level="${e.level}">
+<html lang="en" data-level="${e.level}" data-accent="${e.accent}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -23,17 +23,19 @@ ${marker}
     const { rows, reserved } = study;
     const sections = rows.map(({ m, qs, t }) => {
       const topic = "../#topic/" + m.id;
-      const lessons = (t.sections || []).map(s => `<li><a href="${topic}/lesson/${esc(s.id)}">${esc(s.title)}</a> ${esc(s.plain || "")}</li>`);
+      const lessons = (t.sections || []).map(s => `<li><a href="${topic}/lesson/${esc(s.id)}">${esc(s.title)}</a> <span>${esc(s.plain || "")}</span></li>`);
       const publicQs = qs.filter(q => !reserved.has(String(q.id))).map(q =>
-        `<li>${esc(q.paper)} · Q${q.qno}${q.marks ? " · " + q.marks + (+q.marks === 1 ? " mark" : " marks") : ""} · ${esc(q.pattern)} <a class="check" href="../#pyq/${esc(q.uid)}">Check answer</a></li>`);
-      return `<section><h2><a href="${topic}">${esc(m.name)}</a></h2><p>${esc(m.why || "")}</p><ul>${[...lessons, ...publicQs].join("\n")}</ul></section>`;
+        `<li><span><b>${esc(q.paper)} · Q${q.qno}</b>${q.marks ? " · " + q.marks + (+q.marks === 1 ? " mark" : " marks") : ""} · ${esc(q.pattern)}</span> <a class="check" href="../#pyq/${esc(q.uid)}">Check answer</a></li>`);
+      const list = (name, items) => items.length ? `<ul class="${name}">${items.join("\n")}</ul>` : "";
+      return `<section class="topic"><h2><a href="${topic}">${esc(m.name)}</a></h2><p>${esc(m.why || "")}</p>${list("lessons", lessons)}${list("asked", publicQs)}</section>`;
     });
     return `${head}
 <link rel="stylesheet" href="../../../assets/css/tokens.css">
 <link rel="stylesheet" href="../../../study.css">
 </head>
-<body><main><nav><a href="../../../">NerdHub</a> / <a href="../">Open practice</a></nav>
-<h1>${title}</h1><p>${esc(e.title)}. The newest paper is reserved for the mock.</p>
+<body><header><nav aria-label="Breadcrumb"><a href="../../../">NerdHub</a> / ${esc(e.short + " " + e.label)}</nav>
+<h1>${title}</h1><p>${esc(e.title)}. The newest paper is reserved for the mock.</p><p><a class="btn" href="../">Open practice</a></p></header>
+<main>
 ${sections.join("\n")}
 </main>
 <script defer src="/shared/analytics.js"></script>

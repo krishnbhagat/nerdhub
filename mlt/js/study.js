@@ -125,12 +125,12 @@
     /* refreshers hint in the prerequisite section */
     const pre = document.getElementById('sec-prereq');
     if (pre && NEEDS[topic.id]) {
-      const R = D().refreshers; const links = NEEDS[topic.id].map(id => { const r = R.find(x => x.id === id); return r ? '<a href="#refresh-' + r.id + '">' + r.icon + ' ' + esc(r.t) + '</a>' : ''; }).join(' ');
+      const R = D().refreshers; const links = NEEDS[topic.id].map(id => { const r = R.find(x => x.id === id); return r ? '<a href="#refresh-' + r.id + '">' + esc(r.t) + '</a>' : ''; }).join(' ');
       const b = $('.secbody', pre); if (b && !$('.rusty', b)) b.insertBefore(mk('div', 'box tip rusty', '<div class="bt">Rusty on the maths?</div>Two-minute refreshers with practice questions: ' + links + '. Dotted words in the text show a plain-English definition when you hover or tap them.'), b.firstChild);
     }
     /* readiness card */
     const at = $('.atlas', col) || $('section.sec', col);
-    const card = mk('section', 'readiness'); const draw = () => { card.innerHTML = '<div class="rd-h"><b>Your progress on this topic</b><small>Counts only what you have done on this device.</small></div><div class="rd-body">' + readinessHTML(readiness(topic)) + '</div><div class="rd-links"><a class="btn small" href="#cards-' + topic.id + '">🃏 Flashcards</a><a class="btn small sec" href="#revise-' + topic.id + '">🌙 Last-night sheet</a><a class="btn small sec" href="#plan">🗓️ Study plan</a><a class="btn small sec" href="#glossary">📖 Glossary</a></div>'; };
+    const card = mk('section', 'readiness'); const draw = () => { card.innerHTML = '<div class="rd-h"><b>Your progress on this topic</b><small>Counts only what you have done on this device.</small></div><div class="rd-body">' + readinessHTML(readiness(topic)) + '</div><div class="rd-links"><a class="btn small" href="#cards-' + topic.id + '">Flashcards</a><a class="btn small sec" href="#revise-' + topic.id + '">Last-night sheet</a><a class="btn small sec" href="#plan">Study plan</a><a class="btn small sec" href="#glossary">Glossary</a></div>'; };
     draw(); if (at) col.insertBefore(card, at); else col.appendChild(card);
     if (!window.__rdHooked) { window.__rdHooked = true; window.addEventListener('mltq-saved', () => { const c = $('.readiness'); if (c && c.__draw) c.__draw(); }); }
     card.__draw = draw;
@@ -138,8 +138,8 @@
   }
 
   /* ---------- page shell ---------- */
-  const NAV = [['plan', '🗓️', 'Study plan'], ['cards', '🃏', 'Flashcards'], ['glossary', '📖', 'Glossary'], ['refresh', '🧮', 'Maths refreshers'], ['revise', '🌙', 'Last night']];
-  function nav(active) { return '<nav class="stnav" aria-label="Study tools">' + NAV.map(n => '<a class="' + (n[0] === active ? 'on' : '') + '" href="#' + n[0] + '">' + n[1] + ' ' + n[2] + '</a>').join('') + '</nav>'; }
+  const NAV = [['plan', 'Study plan'], ['cards', 'Flashcards'], ['glossary', 'Glossary'], ['refresh', 'Maths refreshers'], ['revise', 'Last night']];
+  function nav(active) { return '<nav class="stnav" aria-label="Study tools">' + NAV.map(n => '<a class="' + (n[0] === active ? 'on' : '') + '" href="#' + n[0] + '">' + n[1] + '</a>').join('') + '</nav>'; }
   function page(active, title, lead) {
     const a = A(); a.enter('study'); const m = a.main(); m.innerHTML = '';
     const c = mk('div', 'col study st-' + active, nav(active) + '<div class="hero"><div class="eyebrow">Study tools</div><h1>' + esc(title) + '</h1><p class="lead">' + lead + '</p></div>');
@@ -324,7 +324,7 @@
     const r = id && R.find(x => x.id === id);
     if (!r) {
       const c = page('refresh', 'Maths refreshers', 'Six short lessons on the maths that every topic quietly uses. Each takes about five minutes and ends with three practice questions. Do any you feel rusty on.');
-      const g = mk('div', 'rfgrid'); R.forEach(x => g.appendChild(mk('a', 'rfc', '<span class="rfi">' + x.icon + '</span><b>' + esc(x.t) + '</b><small>' + esc(x.one) + '</small><em>' + (sc[x.id] != null ? 'Best score ' + sc[x.id] + ' / ' + x.quiz.length : 'Not tried yet') + '</em>', { href: '#refresh-' + x.id }))); c.appendChild(g); return;
+      const g = mk('div', 'rfgrid'); R.forEach(x => g.appendChild(mk('a', 'rfc', '<b>' + esc(x.t) + '</b><small>' + esc(x.one) + '</small><em>' + (sc[x.id] != null ? 'Best score ' + sc[x.id] + ' / ' + x.quiz.length : 'Not tried yet') + '</em>', { href: '#refresh-' + x.id }))); c.appendChild(g); return;
     }
     const c = page('refresh', r.t, esc(r.one) + '. Read it top to bottom, then answer the three questions at the end.');
     const body = mk('div', 'rfbody'); r.body.forEach((p, i) => body.appendChild(mk('section', 'rfs', '<h2><span>' + (i + 1) + '</span>' + esc(p[0]) + '</h2>' + p[1]))); c.appendChild(body);
@@ -337,7 +337,7 @@
   /* ---------- last-night sheets ---------- */
   function sheetHTML(t, full, bare) {
     const g = G()[t.id] || {}, e = g.end || {}, mv = D().moves[t.id] || [];
-    let h = '<article class="rv' + (bare ? ' bare' : '') + '" style="--tc:' + (g.color || 'var(--nh-hue-1)') + '">' + (bare ? '' : '<h2><span>' + (g.icon || '') + '</span>' + esc(t.title) + '<small>' + ((window.COUNTS || {})[t.id] || {}).marks + ' PYQ marks · ' + (t.pyqs || []).length + ' questions</small></h2><p class="rv-one">' + (g.one || '') + '</p>');
+    let h = '<article class="rv' + (bare ? ' bare' : '') + '" style="--tc:' + (g.color || 'var(--nh-hue-1)') + '">' + (bare ? '' : '<h2>' + esc(t.title) + '<small>' + ((window.COUNTS || {})[t.id] || {}).marks + ' PYQ marks · ' + (t.pyqs || []).length + ' questions</small></h2><p class="rv-one">' + (g.one || '') + '</p>');
     if (t.formulas && t.formulas.length) h += '<h3>Formulas</h3><div class="rv-f">' + t.formulas.map(f => '<div><b>' + clean(f.name) + '</b>$$' + f.tex + '$$' + (f.note ? '<small>' + clean(f.note) + '</small>' : '') + '</div>').join('') + '</div>';
     if (full && e.props) h += '<h3>Facts and properties</h3><table>' + e.props.map(r => '<tr><td><b>' + r[0] + '</b></td><td>' + r[1] + '</td></tr>').join('') + '</table>';
     if (mv.length) h += '<h3>Exam moves</h3><table><tr><th>If you see</th><th>Do this</th>' + (full ? '<th>Check</th>' : '') + '</tr>' + mv.map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td>' + (full ? '<td>' + r[3] + '</td>' : '') + '</tr>').join('') + '</table>';
@@ -347,7 +347,7 @@
   }
   function viewRevise(id) {
     const c = page('revise', id ? 'Last-night sheet' : 'Last-night sheets', id ? 'Everything for one topic on one printable page: formulas, facts, exam moves, traps and memory hooks. Read it the night before, then again just before the exam.' : 'One printable page per topic: formulas, exam moves, traps and memory hooks. Use "Print" and choose "Save as PDF" to keep a copy offline. Open a single topic for the full version with facts and properties.');
-    const bar = mk('div', 'rvbar'); const pr = mk('button', 'btn', '🖨️ Print or save as PDF'); pr.addEventListener('click', () => window.print()); bar.appendChild(pr); c.appendChild(bar);
+    const bar = mk('div', 'rvbar'); const pr = mk('button', 'btn', 'Print or save as PDF'); pr.addEventListener('click', () => window.print()); bar.appendChild(pr); c.appendChild(bar);
     c.appendChild(mk('p', 'notice', 'Loading...'));
     loadAll().then(topics => {
       if (!$('.st-revise')) return; c.lastChild.remove();
@@ -380,7 +380,7 @@
     const plink = p => '<a class="pylink" href="#t-' + t.id + '" data-t="' + t.id + '" data-p="' + esc(p.id) + '">' + esc(examName(p.exam)) + ' ' + esc(p.qno) + '</a>';
     const secOf = c => t.sections.find(s => s.id === c) || (c === 'structure' ? t.sections.find(s => s.id === 'struct') : null);
     let h = '<p class="lead">This page is built from the <b>' + st.ps.length + ' past-year questions</b> of this topic (<b>' + num(total) + ' marks</b>) in <b>' + exams.length + ' papers</b> (' + exams.join(', ') + '). It tells you what is asked, how often, and the fastest way to answer. Read it last, and again just before the exam.</p>';
-    h += '<div class="rm-links"><a class="btn small" href="#cards-' + t.id + '">🃏 Flashcards</a><a class="btn small sec" href="#revise-' + t.id + '">🖨️ Printable version</a></div>';
+    h += '<div class="rm-links"><a class="btn small" href="#cards-' + t.id + '">Flashcards</a><a class="btn small sec" href="#revise-' + t.id + '">Printable version</a></div>';
     h += '<h3>1. What the questions test, ranked by marks</h3><div class="tablewrap"><table class="cs-t"><tr><th>#</th><th>Idea</th><th>Qs</th><th>Marks</th><th>Share of topic</th><th>Types</th><th>Seen in</th></tr>';
     st.cs.forEach((c, i) => {
       const sec = secOf(c.k), share = total ? Math.round(100 * c.m / total) : 0;

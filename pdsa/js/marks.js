@@ -28,7 +28,7 @@ function set(k,info,on){
   document.dispatchEvent(new CustomEvent("pins-changed",{detail:{key:k,on:!!on}}));
 }
 function starState(b){
-  var on=isOn(b.dataset.pinBtn);b.setAttribute("aria-pressed",on);b.textContent=on?"★":"☆";
+  var on=isOn(b.dataset.pinBtn);b.setAttribute("aria-pressed",on);
   b.title=on?"Unpin":"Pin";b.setAttribute("aria-label",(on?"Unpin ":"Pin ")+b.dataset.pinName);
 }
 function paint(){
@@ -39,7 +39,7 @@ function paint(){
 function all(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
 function btn(cls,text,fn){var b=document.createElement("button");b.type="button";b.className=cls;b.textContent=text;b.onclick=function(e){e.preventDefault();e.stopPropagation();fn(b)};return b}
 function star(key,info){
-  var b=btn("mk-star","☆",function(){set(key,info,!isOn(key))});b.dataset.pinBtn=key;b.dataset.pinName=info.label;starState(b);return b;
+  var b=btn("mk-star ni-star","",function(){set(key,info,!isOn(key))});b.dataset.pinBtn=key;b.dataset.pinName=info.label;starState(b);return b;
 }
 function reportBtn(itemId,name){var b=btn("mk-report","Report",function(){openReport(itemId,name)});b.setAttribute("aria-label","Report a problem with "+name);return b}
 function clip(s,n){s=String(s||"").replace(/\s+/g," ").trim();return s.length>n?s.slice(0,n-1)+"…":s}
@@ -73,7 +73,7 @@ function safeHref(h){return /^#[\w\-\/:.%]*$/.test(h||"")?h:"#home"}
 function drawPins(box,filter){
   var items=list().filter(function(p){return !filter||p.kind===filter});
   box.innerHTML="";
-  if(!items.length){box.innerHTML='<p class="mk-empty">'+(list().length?"Nothing of this kind is pinned.":"Nothing pinned yet. Press ☆ on a past question or a key lesson card and it is kept here.")+"</p>";return}
+  if(!items.length){box.innerHTML='<p class="mk-empty">'+(list().length?"Nothing of this kind is pinned.":"Nothing pinned yet. Press the star on a past question or a key lesson card and it is kept here.")+"</p>";return}
   var ul=document.createElement("ul");ul.className="mk-list";
   items.forEach(function(p){
     var li=document.createElement("li");li.dataset.key=p.key;
@@ -182,7 +182,7 @@ function openReport(itemId,name){
 }
 /* a small row that both the home page and the pinned count use */
 function homeLinks(){
-  return '<nav class="mk-quick" aria-label="Last-day tools"><a class="mk-q-panic" href="#panic"><b>24h Panic Mode</b><small>Top-weight topics, traps and the latest papers on one page</small></a><a class="mk-q-pins" href="#pinned"><b>★ Pinned <em class="mk-count">'+(list().length||"")+'</em></b><small>Questions and lesson cards you starred</small></a></nav>';
+  return '<nav class="mk-quick" aria-label="Last-day tools"><a class="mk-q-panic" href="#panic"><b>24h Panic Mode</b><small>Top-weight topics, traps and the latest papers on one page</small></a><a class="mk-q-pins" href="#pinned"><b class="ni-star">Pinned <em class="mk-count">'+(list().length||"")+'</em></b><small>Questions and lesson cards you starred</small></a></nav>';
 }
 return {card:card,block:block,section:section,isOn:isOn,list:list,set:set,merge:merge,paint:paint,drawPins:drawPins,pinnedPage:pinnedPage,homeLinks:homeLinks,pending:pending,flush:flush,report:openReport,
   latestOpen:false,clearReports:function(){memQ=[];try{localStorage.removeItem(env.queueKey)}catch(e){}}};

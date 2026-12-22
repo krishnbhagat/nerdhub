@@ -88,7 +88,7 @@
       '<p class="lead">Notes that start from zero, a check after every idea, and every past-year question solved step by step. Your progress stays in this browser' + (window.MLTQ_FIREBASE && window.MLTQ_FIREBASE.enabled ? ' and syncs when you sign in' : '') + '.</p>' +
       '<div class="row"><a class="btn" href="#practice">Practise what you are weakest at</a><a class="btn sec" href="#home">' + (q2.pqD ? 'Continue studying' : 'Start studying') + '</a></div></div>' +
       '<div>' + projSVG() + '</div></section>' +
-      '<section class="videos-cta" aria-label="Videos"><a class="btn" href="#videos">▶ Watch videos</a><p>Watch Just Enough: short Hinglish or English clips for every topic.</p></section>' +
+      '<section class="videos-cta" aria-label="Videos"><a class="btn ni-play" href="#videos">Watch videos</a><p>Watch Just Enough: short Hinglish or English clips for every topic.</p></section>' +
       '<div class="courses">' +
       '<a class="course" href="#home"><div class="cn">Quiz 2</div><div><p class="ct">Weeks 5 to 8: regression to cross-validation</p><p class="cd">' + q2topics + ' topics: linear regression, ridge and lasso, kernel regression, k-NN, decision trees, Naive Bayes, cross-validation and legacy material.</p></div><div class="cp"><b>' + q2.pqD + ' / ' + q2.pqT + '</b>PYQs solved' + bar(pct(q2.pqD, q2.pqT)) + q2.secD + ' of ' + q2.secT + ' sections read</div></a>' +
       '<a class="course" href="#endterm"><div class="cn">End-term</div><div><p class="ct">Whole-course revision</p><p class="cd">One path through the course: adaptive practice, a mixed mock test, the cheatsheet and your mistakes.</p></div><div class="cp"><b>' + q2.pqD + ' / ' + q2.pqT + '</b>PYQs solved across the course' + bar(pct(q2.pqD, q2.pqT)) + '</div></a>' +

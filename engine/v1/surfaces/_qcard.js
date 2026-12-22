@@ -40,6 +40,36 @@
   const R = dep("render"), Q = dep("quiz");
   const { esc, inline, rich, flow } = R;
   const CONF = ["Sure", "Unsure", "Guess"];
+  /**
+   * A picture that is only black ink on white (a formula, a graph drawn in lines) is printed on the card itself: data-ink, see surfaces.css;
+   * data-ink="line" when it is no taller than a line or two of text.
+   * One with colour, or large grey or black areas, or whose description speaks of shades, keeps its paper. When in doubt, paper.
+   */
+  function isInk(data) {
+    let seen = 0, dark = 0, grey = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      const a = data[i + 3] / 255, r = 255 + (data[i] - 255) * a, g = 255 + (data[i + 1] - 255) * a, b = 255 + (data[i + 2] - 255) * a;
+      if (Math.max(r, g, b) - Math.min(r, g, b) > 28) return false;
+      seen++;
+      if (r < 90) dark++; else if (r < 235) grey++;
+    }
+    return seen > 0 && dark + grey > 0 && dark / seen < 0.22 && grey / seen < 0.3;
+  }
+  function markInk(img) {
+    if (typeof document === "undefined" || !img.addEventListener || /\b(black|white|shad\w*|dark\w*|light\w*|gr[ae]y\w*|colou?r\w*)\b/i.test(img.alt || "")) return;
+    const look = () => {
+      const w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, 320 / Math.max(w, h, 1));
+      if (!w || !h) return;
+      try {
+        const c = document.createElement("canvas"), x = c.getContext("2d", { willReadFrequently: true });
+        c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+        x.drawImage(img, 0, 0, c.width, c.height);
+        if (isInk(x.getImageData(0, 0, c.width, c.height).data)) img.setAttribute("data-ink", (img.getBoundingClientRect().height || h) < 72 ? "line" : "");
+      } catch (e) { /* a picture that cannot be read stays on its paper */ }
+    };
+    if (img.complete && img.naturalWidth) look(); else img.addEventListener("load", look, { once: true });
+  }
+
   const ZOOM_BUTTON = '<button type="button" class="nh-zoom" aria-haspopup="dialog" title="Enlarge" aria-label="Enlarge picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button>';
   /* the picture at full size in a native dialog: it keeps focus inside and closes on Esc; a tap beside the panel closes it too */
   function enlarge(img, opener) {
@@ -422,7 +452,8 @@
     /* each question picture gets a button beside it; a picture in a choice keeps its tap for choosing */
     function addZoom() {
       if (!host.querySelectorAll) return;
-      host.querySelectorAll("img.nh-qimg").forEach(img => { if (!inner(img)) img.insertAdjacentHTML("afterend", ZOOM_BUTTON); });
+      host.querySelectorAll("img.nh-qimg").forEach(img => {
+        markInk(img); if (!inner(img)) img.insertAdjacentHTML("afterend", ZOOM_BUTTON); });
     }
     function draw(focusResult) {
       /* in a long list a picture waits until its question is near the screen */

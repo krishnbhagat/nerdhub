@@ -45,6 +45,7 @@ The only list of subjects and exams. Never add a subject name to a script, page 
 which fills the `catalog:` blocks in `dashboard.js`, `pwa.js`, `sw.js`, `index.html`, `shared/*.js`, `firestore.rules` and the guide, and rewrites `.oxlintrc.json`.
 
 - Subject: `id`, `short`, `title`, `level` (`foundation`, `programming`, `data-science`, `degree`), `exams` (`q1`, `q2`, `et`).
+- `accent` (optional, default `sapphire`): the subject's jewel colour, one of `ACCENTS` in `tools/lib/catalog.js`. A hand-written page carries it as `data-accent` on `<html>`.
 - Exam: `tier` is required. `route` defaults to `<subject>/<exam>`. `"status": "planned"` declares it with no page and no links.
 - The reserved paper is the newest by date. `"reservedPaper": "<paper label>"` names another one.
 - Progress sync needs nothing per exam: `shared/exam-sync.js` keeps each exam page's progress in `progress/{uid}/exams/<subject>-<exam>`, and the rules accept any such name.
@@ -87,6 +88,12 @@ and exact text; it cannot see a paraphrase, so you must.
 subjects' names onto it. Never add a hex colour or a `@font-face` to a page, a subject or the engine. Every verdict carries a mark and words, not only a
 colour. `tests/design_tokens.test.js` holds the rules (4.5:1 on all five surfaces). `--nh-level` is only for the breadcrumb dot, the active marker and
 progress fills.
+
+`DESIGN.md` describes the look and its bans; read it before any visual change. In short: neutral obsidian (or paper) surfaces in tiers, and colour only in the ink.
+`data-accent` on `<html>`, or on one part of a page, changes the accent and nothing else. Depth is a recipe in `tokens.css`; a rule elsewhere asks for one and never
+writes its own shadow: `--nh-shadow` (a card), `--nh-lift` (raised), `--nh-key`, `--nh-key-soft`, `--nh-key-down` (a control), `--nh-pick`, `--nh-pick-off` (chosen or not),
+`--nh-emit`, `--nh-absorb`, `--nh-absorb-off` (right, wrong, passed over). No glows, no dyed backgrounds, no floating buttons over content, no glyphs as icons.
+After a visual change run `node tests/design_look.js` and look at the pictures.
 
 ## Figures: inline SVG only
 

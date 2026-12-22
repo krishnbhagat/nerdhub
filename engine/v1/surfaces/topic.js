@@ -34,8 +34,8 @@
     const pyqN = studyQuestions(app, m.id, ctx.exam).length, hasTest = !!(t && t.test && t.test.length);
     const only = questionsOnly(app, m, t || {}, ctx.exam);
     const tabs = (only ? [] : [{ href: app.href("topic", { id: m.id }), label: "Lessons", current: tab === "lessons" }])
-      .concat(T.file(app.manifest, m.id) ? [{ href: app.href("topic.teacher", { id: m.id }), label: "Teacher mode", current: tab === "teacher" }] : [])
-      .concat([{ href: app.href("topic.pyqs", { id: m.id }), label: "Past questions (" + pyqN + ")", current: tab === "pyqs" }])
+      .concat(T.file(app.manifest, m.id) ? [{ href: app.href("topic.teacher", { id: m.id }), label: "Teacher", more: " mode", current: tab === "teacher" }] : [])
+      .concat([{ href: app.href("topic.pyqs", { id: m.id }), label: "Past questions", more: " (" + pyqN + ")", current: tab === "pyqs" }])
       .concat(hasTest ? [{ href: app.href("topic.test", { id: m.id }), label: "Topic test", current: tab === "test" }] : [])
       .concat(only && !hasRevise(t) ? [] : [{ href: app.href("topic.revise", { id: m.id }), label: "Revise", current: tab === "revise" }]);
     const at = S.examTopics(app.manifest, ctx.exam).findIndex(x => x.id === m.id);

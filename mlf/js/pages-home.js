@@ -197,10 +197,10 @@ A.pages.home=function(root){
   var planned=E.status&&E.status!=="ready"&&E.status!=="in-progress";
   var line=planned?E.label+" is "+E.status+": its past papers are not added yet.":C.pyqs?C.pyqs+" past questions from "+(C.papers||[]).length+" papers ("+A.fmt(C.marks)+" marks), taught from zero.":"Past questions are being added.";
   var bars=A.topicBars(ex,T),heat=A.paperTopicTable(ex,T);
-  var h='<div class="page home"><header class="home-top"><h1>'+esc((M.short||"MLF")+" "+(ex==="all"?"full course":E.label+" study guide"))+'</h1><p class="sub">'+esc(line)+' <a class="home-videos" href="#videos">▶ Watch videos</a></p>'
+  var h='<div class="page home"><header class="home-top"><h1>'+esc((M.short||"MLF")+" "+(ex==="all"?"full course":E.label+" study guide"))+'</h1><p class="sub">'+esc(line)+' <a class="home-videos ni-play" href="#videos">Watch videos</a></p>'
     +'<div class="home-ex">'+A.examSelect("home-exam")+"</div>"
     +'<div class="qstrip"><div class="panic-cta"><a href="#panic">'+A.ico("examday")+'<span><b>24h Panic Mode</b><small>Exam tomorrow? Start here.</small></span></a></div>'
-    +'<a class="qs-pins" href="#pinned"><span class="qs-star" aria-hidden="true">★</span><span><b>Pinned<em data-pin-count></em></b><small>Your starred questions, formulas and traps.</small></span></a></div></header>'
+    +'<a class="qs-pins" href="#pinned"><span class="qs-star ni-star" aria-hidden="true"></span><span><b>Pinned<em data-pin-count></em></b><small>Your starred questions, formulas and traps.</small></span></a></div></header>'
     +'<section class="mapcard" id="home-map"><h2 class="h2">How the topics connect</h2><p class="sub">An arrow points to a topic that uses it. Click a circle to open it.</p><div class="mapwrap">'+A.routeGraph(T,false,nx.m&&nx.m.id)+A.routeGraph(T,true,nx.m&&nx.m.id)+'</div><ul class="legend"><li><i class="lg visited"></i>Done</li><li><i class="lg frontier"></i>Up next or in progress</li><li><i class="lg unvisited"></i>Not started</li></ul></section>'
     +'<section class="hsec" id="home-topics"><h2 class="h2">Topics</h2><ol class="tlist" id="home-cards"></ol></section>'
     +A.toolkit()

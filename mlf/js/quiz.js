@@ -152,7 +152,7 @@ A.qcard=function(q,opt){
     var s=q.sol||{},w=el("div","sol");
     function sec(t,body){return body?"<h4>"+t+"</h4>"+body:""}
     function rr(x){return x==null?"":Array.isArray(x)?"<ul>"+x.map(function(y){return "<li>"+A.inline(y)+"</li>"}).join("")+"</ul>":'<div class="prose">'+A.renderRich(x)+"</div>"}
-    w.innerHTML=(s.warn?'<div class="flagbox sol-warn"><b>⚠ Misprint in this question.</b> '+A.inline(s.warn)+"</div>":"")+sec("What is asked",rr(s.asked))+sec("What is given",rr(s.given))+sec("Spot the pattern",rr(s.clues))+sec("The governing idea",rr(s.idea))
+    w.innerHTML=(s.warn?'<div class="flagbox sol-warn"><b>Misprint in this question.</b> '+A.inline(s.warn)+"</div>":"")+sec("What is asked",rr(s.asked))+sec("What is given",rr(s.given))+sec("Spot the pattern",rr(s.clues))+sec("The governing idea",rr(s.idea))
       +(s.method?'<div class="method-card"><span>Method card</span>'+A.inline(s.method)+"</div>":"")+'<h4>Worked method, one step at a time</h4><div data-slot="steps"></div>'
       +optionNotesHTML(s.optionNotes)
       +sec("Other methods",typeof s.other==="string"?(/^one practical method$/i.test(s.other.trim())?"":rr(s.other)):(s.other||[]).map(function(o){return '<div class="other"><b>'+A.inline(o.idea)+"</b><p><i>Cue:</i> "+A.inline(o.cue||"")+"</p><p><i>Trade-off:</i> "+A.inline(o.tradeoff||"")+"</p>"+(o.work?'<div class="prose">'+A.renderRich(o.work)+"</div>":"")+"</div>"}).join(""))

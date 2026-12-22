@@ -59,6 +59,7 @@ test("a mistake in catalog.json is named", () => {
     [c => c.subjects.push({ ...dummy, id: "mlf" }), /invalid or repeated subject id mlf/],
     [c => c.subjects.push({ ...dummy, short: "mlf" }), /another subject is called mlf/],
     [c => c.subjects.push({ ...dummy, level: "masters" }), /dummy: level must be one of/],
+    [c => c.subjects.push({ ...dummy, accent: "beige" }), /dummy: accent must be one of/],
     [c => c.subjects.push({ ...dummy, exams: { q3: { tier: "A" } } }), /exam must be one of q1, q2, et, not q3/],
     [c => { mlf(c).exams.et.tier = "D"; }, /mlf-et: tier must be A, B or C/],
     [c => { mlf(c).exams.et.route = "mlf/q1"; }, /mlf-et: another exam has the route mlf\/q1/],

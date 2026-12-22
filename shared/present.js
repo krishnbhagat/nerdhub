@@ -6,7 +6,7 @@
   const style = document.createElement("style");
   style.textContent = `
     html.nw-focus :is(.nh-top,.nh-foot,.nh-rail,.nh-lrail,#app-top,#side,.lrail,.t-body.learn>.route,
-      .route-show,.railbtn,.nh-bottom,.fp-float,.nh-palette:not(.is-open),.mbar,
+      .route-show,.railbtn,.nh-bottom,.fp-foot,.nh-palette:not(.is-open),.mbar,
       .nh-page:has(.nh-q) > :is(.nh-crumbs,.nh-thead,.nh-sub,.nh-scope,.nh-learn),.nh-filters,.nh-patfold,.nh-qprog,.nh-q-more,.nh-q-report,.nh-doubt-open) {
       visibility:hidden !important; pointer-events:none !important;
     }

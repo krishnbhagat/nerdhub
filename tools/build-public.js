@@ -27,7 +27,7 @@ if (args.includes("--scratch")) {
   process.on("exit", () => fs.rmSync(tmp, { recursive: true, force: true }));
   OUT = path.join(tmp, "public");
 }
-const { leftOut, isStudyPage, withStudyTools } = require("./lib/publish.js");
+const { leftOut } = require("./lib/publish.js");
 
 function tracked() {
   try {
@@ -63,8 +63,7 @@ for (const p of tracked()) {
   const src = path.join(REPO, p);
   if (!fs.existsSync(src)) continue;   /* deleted in the working tree */
   fs.mkdirSync(path.dirname(path.join(OUT, p)), { recursive: true });
-  if (isStudyPage(p)) fs.writeFileSync(path.join(OUT, p), withStudyTools(fs.readFileSync(src, "utf8")));
-  else fs.copyFileSync(src, path.join(OUT, p));
+  fs.copyFileSync(src, path.join(OUT, p));
   copied++;
 }
 for (const must of ["index.html", "sw.js", "shared/ai/llmClient.js"]) {

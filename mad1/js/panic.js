@@ -182,8 +182,8 @@ function main(root,parts){
   var w=el("div","page pn");
   var secs=[["pn-top","Top topics"],["pn-papers","Latest 3 papers"],["pn-strip","Cheat strip"],["pn-traps","When this breaks"]];
   w.innerHTML='<nav class="crumb"><a href="#home">Course</a><span>24h Panic Mode</span></nav><h1>24h Panic Mode</h1>'
-    +'<p class="sub">The night before: highest-mark topics, recent papers, syntax and traps on one page. Star <b aria-hidden="true">☆</b> a question or trap to keep it at the top.</p>'+A.superTabs("panic")
-    +'<div class="pn-jump" role="group" aria-label="Jump to">'+secs.map(function(s){return '<button type="button" class="chip" data-jump="'+s[0]+'">'+s[1]+"</button>"}).join("")+'<a class="chip" href="#pinned">★ Pinned <em class="pin-n"></em></a></div>'
+    +'<p class="sub">The night before: highest-mark topics, recent papers, syntax and traps on one page. Star a question or trap to keep it at the top.</p>'+A.superTabs("panic")
+    +'<div class="pn-jump" role="group" aria-label="Jump to">'+secs.map(function(s){return '<button type="button" class="chip" data-jump="'+s[0]+'">'+s[1]+"</button>"}).join("")+'<a class="chip ni-star" href="#pinned">Pinned <em class="pin-n"></em></a></div>'
     +'<section class="pn-sec" id="pn-pins" data-pinsec><h2 class="h2">My pinned items <em class="pin-n"></em></h2><div data-pinlist></div></section>'
     +'<section class="pn-sec" id="pn-top"><h2 class="h2">Top 80% by marks</h2>'+topHTML()+"</section>"
     +'<section class="pn-sec" id="pn-papers"><h2 class="h2">Latest 3 papers sprint</h2>'+papersHTML()+"</section>"

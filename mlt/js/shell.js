@@ -47,9 +47,9 @@
     const brand = $('#brand'); if (brand) brand.innerHTML = '<span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="2" y="2" width="20" height="20" rx="6" fill="var(--pen)"/><path d="M7 16.5 10 9l3 5 4-7" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>MLT</b><span class="bname">Study</span>';
     const nav = mk('nav', 'hnav', null, { 'aria-label': 'Main' });
     const learn = mk('a', 'hl', 'Learn', { href: '#home', 'data-route': 'home' });
-    nav.append(learn, dropdown('practice', MENUS.practice), dropdown('revise', MENUS.revise), mk('a', 'hl', '24h Panic', { href: '#panic', 'data-route': 'panic', title: '24h Panic Mode' }), mk('a', 'hl hstar', '★<em data-pin-count></em>', { href: '#pinned', 'data-route': 'pinned', title: 'Pinned items', 'aria-label': 'Pinned items' }));
+    nav.append(learn, dropdown('practice', MENUS.practice), dropdown('revise', MENUS.revise), mk('a', 'hl', '24h Panic', { href: '#panic', 'data-route': 'panic', title: '24h Panic Mode' }), mk('a', 'hl hstar ni-star', '<em data-pin-count></em>', { href: '#pinned', 'data-route': 'pinned', title: 'Pinned items', 'aria-label': 'Pinned items' }));
     /* outside the nav: it stays in the bar on a phone, where the nav is hidden */
-    const vids = mk('a', 'hl hvid', '<span aria-hidden="true">▶</span> Videos', { href: '#videos', 'data-route': 'videos' });
+    const vids = mk('a', 'hl hvid', '<span class="ni-play" aria-hidden="true"></span> Videos', { href: '#videos', 'data-route': 'videos' });
     const sbtn = mk('button', 'hsearch', ICON.search + '<span>Search notes, PYQs, terms</span><kbd>' + (/Mac|iP/.test(navigator.platform) ? '⌘' : 'Ctrl') + ' K</kbd>', { type: 'button', 'aria-label': 'Search' });
     sbtn.addEventListener('click', openPalette);
     const right = mk('div', 'hright');
@@ -204,8 +204,8 @@
     const a = A(); if (!a || !c) return;
     const ts = Q2(), leg = a.M().topics.filter(t => t.course !== 'q1' && t.legacy && t.status === 'ready');
     const sum = k => ts.reduce((s, t) => s + (((window.COUNTS || {})[t.id] || {})[k] || 0), 0);
-    const head = mk('section', 'hhead', '<h1>MLT Quiz 2 study guide</h1><p>' + ts.length + ' topics, ' + sum('pyqs') + ' past questions (' + sum('marks') + ' marks), taught from zero. <a class="hh-vid" href="#videos">▶ Watch videos</a></p>');
-    const strip = mk('div', 'hstrip', '<a class="hs panic-entry" href="#panic"><span class="hs-i" aria-hidden="true">⚡</span><b>24h Panic Mode</b><small>Exam tomorrow? Start here.</small></a><a class="hs pinned" href="#pinned"><span class="hs-i" aria-hidden="true">★</span><b>Pinned<em data-pin-count></em></b><small>Your starred questions, formulas and traps.</small></a>');
+    const head = mk('section', 'hhead', '<h1>MLT Quiz 2 study guide</h1><p>' + ts.length + ' topics, ' + sum('pyqs') + ' past questions (' + sum('marks') + ' marks), taught from zero. <a class="hh-vid ni-play" href="#videos">Watch videos</a></p>');
+    const strip = mk('div', 'hstrip', '<a class="hs panic-entry" href="#panic"><span class="hs-i" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></svg></span><b>24h Panic Mode</b><small>Exam tomorrow? Start here.</small></a><a class="hs pinned" href="#pinned"><span class="hs-i ni-star" aria-hidden="true"></span><b>Pinned<em data-pin-count></em></b><small>Your starred questions, formulas and traps.</small></a>');
     const map = mk('section', 'hmap', '<h2>How the Topics Connect</h2><p>An arrow points to a topic that uses it. Click a circle to open it.</p><div class="dep-host"></div><p class="dep-key"><span class="k done">Done</span><span class="k next">Up next or in progress</span><span class="k new">Not started</span></p>');
     const phone = window.matchMedia('(max-width:700px)'), host = $('.dep-host', map);
     const drawMap = () => { host.innerHTML = graph(phone.matches); };
