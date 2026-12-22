@@ -47,6 +47,7 @@ which fills the `catalog:` blocks in `dashboard.js`, `pwa.js`, `sw.js`, `index.h
 - Subject: `id`, `short`, `title`, `level` (`foundation`, `programming`, `data-science`, `degree`), `exams` (`q1`, `q2`, `et`).
 - Exam: `tier` is required. `route` defaults to `<subject>/<exam>`. `"status": "planned"` declares it with no page and no links.
 - The reserved paper is the newest by date. `"reservedPaper": "<paper label>"` names another one.
+- Progress sync needs nothing per exam: `shared/exam-sync.js` keeps each exam page's progress in `progress/{uid}/exams/<subject>-<exam>`, and the rules accept any such name.
 - `firestore.rules` changes only take effect after a separate rules deploy, which is the owner's to do.
 
 | Tier | Has |

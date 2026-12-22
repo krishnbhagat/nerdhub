@@ -23,7 +23,7 @@ const { stripJs, stripCss } = require("./lib/strip.js");
 const DIR = "assets/app";
 const ENGINE = "engine/v1/";
 /* scripts an entry page may name that go in the shared bundle, in this order, before the engine's own */
-const SHARED = ["mlt/vendor/katex/auto-render.min.js", "shared/present.js", "shared/writing.js", "shared/solve.js", "shared/sync-core.js"];
+const SHARED = ["mlt/vendor/katex/auto-render.min.js", "shared/present.js", "shared/writing.js", "shared/solve.js", "shared/sync-core.js", "shared/exam-sync.js"];
 const STYLES = ["assets/css/tokens.css", ENGINE + "theme/surfaces.css"];
 /* a page's own tags that stay as they are */
 const APART = ["mlt/vendor/katex/katex.min.js", "pwa.js"];

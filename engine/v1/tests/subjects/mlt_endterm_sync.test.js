@@ -8,6 +8,7 @@ const { loadLegacyMlt, MLT } = require("./legacy_harness.js");
 const { buildQuiz2Store, etUids } = require("./realistic_store.js");
 const { createStore, memoryStorage } = require("../../core/store.js");
 const SYNC = require(path.join(MLT, "endterm/js/sync.js"));
+require("../../../../shared/exam-sync.js");
 const MERGE = require(path.join(MLT, "js/merge.js"));
 
 const clone = x => JSON.parse(JSON.stringify(x));
@@ -119,5 +120,5 @@ test("the real legacy merge keeps what the adapter wrote, whichever side it is o
 
 test("a full Quiz 2 state with all 189 answers stays under the 900,000 character rule", () => {
   const size = JSON.stringify(SYNC.merge(quiz2, device(189).get().ans).state).length;
-  assert.ok(size < SYNC.LIMIT, String(size));
+  assert.ok(size < globalThis.NHExamSync.LIMIT, String(size));
 });

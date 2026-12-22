@@ -22,7 +22,20 @@ service cloud.firestore {
         && d.email == request.auth.token.email;
     }
 
-    // MLT site
+    // Progress of one exam page, for every subject there is or will be: progress/{uid}/exams/{subject}-{q1|q2|et}
+    // (shared/exam-sync.js). A new exam needs no change and no deploy here.
+    match /progress/{uid}/exams/{exam} {
+      allow read: if student() && request.auth.uid == uid;
+      allow create, update: if student() && request.auth.uid == uid
+        && exam.matches('[a-z][a-z0-9-]{1,30}-(q1|q2|et)') && validDoc([]);
+      allow delete: if student() && request.auth.uid == uid;
+    }
+    match /{path=**}/exams/{exam} {
+      allow read: if owner();   // one list of everybody's, across accounts
+    }
+
+    // The five blocks below hold the progress of the older pages, one collection each. Nothing new goes here.
+    // MLT site, and its End term page
     match /users/{uid} {
       allow read: if student() && request.auth.uid == uid;
       allow read: if owner();
@@ -62,12 +75,12 @@ service cloud.firestore {
       allow delete: if student() && request.auth.uid == uid;
     }
 
-    // Bug and typo reports from the Report buttons on all five sites. A signed-in student can only add one;
+    // Bug and typo reports from the Report buttons. A signed-in student can only add one;
     // only the owner can read or remove them. No name or email is stored in a report.
     function validReport(d) {
       return d.keys().hasAll(['subject', 'itemId', 'route', 'timestamp', 'reason', 'note'])
         && d.keys().hasOnly(['subject', 'itemId', 'route', 'timestamp', 'reason', 'note', 'engineVersion', 'rid'])
-        && d.subject in /* catalog:report-subjects */ ['pdsa', 'mlt', 'mad1', 'mlf', 'java'] /* end catalog:report-subjects */
+        && d.subject is string && d.subject.matches('[a-z][a-z0-9-]{1,30}')   // any subject's id, so a new one can report at once
         && d.reason in ['Wrong Answer', 'Typo / Wording', 'Math / Typo', 'Visualizer Glitch', 'Other']
         && d.itemId is string && d.itemId.size() <= 200
         && d.route is string && d.route.size() <= 300

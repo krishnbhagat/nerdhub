@@ -76,40 +76,40 @@ ok(N.fingerprint(Object.assign({}, s, { shaky: {} })) !== fp, "removing the last
   });
   const act = k => { state.read[k] = 1; w.changed(); };
 
-  act("before"); await tick(70000);
+  act("before"); await tick(310000);
   ok(sent.length === 0 && resyncs > 0, "wrote before the cloud copy was read");
   w.synced();
 
   for (let i = 0; i < 20; i++) { act("burst" + i); await tick(100); }
   ok(sent.length === 0, "wrote during a burst");
-  await tick(20000);
+  await tick(300000);
   ok(sent.length === 1 && sent[0] === 21, "a burst of 20 saves should be one write of all of them, got " + JSON.stringify(sent));
 
   for (let i = 0; i < 10; i++) { state.savedAt = i; state.prefs.last = "#" + i; w.changed(); await tick(25000); }
   ok(sent.length === 1, "navigation wrote");
 
   sent.length = 0;
-  for (let i = 0; i < 60; i++) { act("steady" + i); await tick(5000); }   /* five minutes of unbroken work */
-  ok(sent.length >= 4 && sent.length <= 6, "five minutes of work should be about 5 writes, got " + sent.length);
+  for (let i = 0; i < 360; i++) { act("steady" + i); await tick(5000); }   /* half an hour of unbroken work */
+  ok(sent.length >= 5 && sent.length <= 6, "half an hour of work should be about 6 writes, got " + sent.length);
 
-  await tick(60000); sent.length = 0;
+  await tick(300000); sent.length = 0;
   act("hide"); await w.flush();
   ok(sent.length === 1, "hiding the tab did not send at once");
-  await tick(70000); await w.flush();
+  await tick(310000); await w.flush();
   ok(sent.length === 1, "the same state was sent twice");
 
-  online = false; act("offline"); await tick(70000);
+  online = false; act("offline"); await tick(310000);
   ok(sent.length === 1, "wrote while offline");
   online = true; await w.flush();
   ok(sent.length === 2, "the offline change was not sent on reconnect");
 
-  refuse = true; act("refused"); await tick(70000);
+  refuse = true; act("refused"); await tick(310000);
   refuse = false; await w.flush();
   ok(sent.length === 3, "a refused write was not tried again");
 
-  act("pending"); w.stop(); await tick(70000); await w.flush(); act("after"); await tick(70000);
+  act("pending"); w.stop(); await tick(310000); await w.flush(); act("after"); await tick(310000);
   ok(sent.length === 3, "wrote after Reset all progress");
-  w.reset(); act("other account"); await tick(70000);
+  w.reset(); act("other account"); await tick(310000);
   ok(sent.length === 3, "wrote to a new account before reading it");
 
   for (const p of problems) console.log("FAIL " + p);

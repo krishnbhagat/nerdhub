@@ -14,6 +14,8 @@ const { createStore, memoryStorage } = require("../../core/store.js");
 globalThis.NH_SYNC_TIMING = { quiet: 1, max: 1, gap: 0 };
 require("../../../../shared/sync-core.js");   /* shared/ is an ES module folder, so the script sets the global, as on a page */
 const NHSync = globalThis.NHSync;
+require("../../../../shared/exam-sync.js");
+const NHExamSync = globalThis.NHExamSync;
 const SYNC = require(path.join(MLT, "endterm/js/sync.js"));
 
 const settle = async () => { for (let i = 0; i < 12; i++) await new Promise(r => setImmediate(r)); };
@@ -45,7 +47,7 @@ function page(o) {
     copy: text => { log.copied.push(text); return Promise.resolve(true); }, report: { flush: () => { log.flushed++; return Promise.resolve(); } }
   };
   const win = {
-    MLTQ_FIREBASE: {}, NHSync, MLT_ET_SYNC_ADAPTER: adapter, localStorage: local, location: { href: "https://example.test/mlt/endterm/#settings" }, navigator: { onLine: true },
+    MLTQ_FIREBASE: {}, NHSync, NHExamSync, MLT_ET_SYNC_ADAPTER: adapter, localStorage: local, location: { href: "https://example.test/mlt/endterm/#settings" }, navigator: { onLine: true },
     document: { addEventListener() {}, hidden: false }, addEventListener() {}, NH_FP: o.inApp ? { inApp: () => true } : undefined,
     confirm() { throw new Error("window.confirm must not be used"); },
     NHEngine: { adapt: null, ui: { dialog: (a, d) => { asked.push(d); const v = o.ask ? o.ask(d, asked.length) : d.cancel; return Promise.resolve(v === undefined ? d.cancel : v); } } }
@@ -94,7 +96,7 @@ test("a sign-in popup that fails says why in words the student can act on", asyn
 });
 
 test("the account chooser is asked for every time, so another Google account can be picked", () => {
-  const src = require("node:fs").readFileSync(path.join(MLT, "endterm/js/sync.js"), "utf8");
+  const src = require("node:fs").readFileSync(path.join(MLT, "../shared/exam-sync.js"), "utf8");
   assert.match(src, /setCustomParameters\(\{ prompt: "select_account" \}\)/);
   assert.ok(!/win\.confirm|window\.confirm/.test(src.replace(/\/\*[\s\S]*?\*\//g, "")), "no window.confirm left in the code");
 });

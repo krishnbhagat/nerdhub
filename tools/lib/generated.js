@@ -39,7 +39,6 @@ function blocks(c) {
     ["shared/founding-pass.js", "pages", "/^\\/(?:(?:" + [...c.subjectIds, "oppe", "guide"].join("|") + ")\\/.*)?$/"],
     ["shared/subject-guide.js", "subjects", lines(c.subjects.filter(s => s.guide).map(s => s.id + ": " + object({ name: s.short, ...s.guide })))],
     ["sw.js", "folders", "/^\\/(?:" + c.rootDirs.join("|") + ")\\//"],
-    ["firestore.rules", "report-subjects", "[" + quoted + "]"],
     ["firestore.rules", "pass-subjects", "[" + quoted + "]"],
     ["index.html", "tags", live.map(s => s.short).join(" · ")]
   ];

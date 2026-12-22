@@ -1,4 +1,4 @@
-/* Standalone v1 exams have their own progress and no legacy sync adapter. */
+/* Starts the engine for an exam page that has its own progress, and offers to sync it (exam-sync.js). */
 (function () {
   "use strict";
   const manifest = window.APP.manifest;
@@ -12,6 +12,10 @@
     reportSubject: manifest.slug, adoptReports: [manifest.slug + "-" + manifest.defaultExam], reportEmail: "krishnbhagat01@gmail.com"
   }).then(app => {
     window.nhApp = app;
+    if (window.NHExamSync) window.NHExamSync.start(app, window, window.NHExamSync.wholeExam({
+      id: manifest.slug + "-" + manifest.defaultExam, adapter: window.NH_EXAM_SYNC_ADAPTER,
+      what: manifest.short + " " + exams[manifest.defaultExam].label
+    }));
     document.documentElement.dataset.ready = "1";
   }).catch(error => {
     document.documentElement.dataset.error = error.message;

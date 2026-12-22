@@ -48,7 +48,7 @@ test("every file a page can ask for is in exactly one bundle", () => {
 test("an entry page asks for four scripts, in an order that works", t => {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), "nh-bundle-"));
   t.after(() => fs.rmSync(out, { recursive: true, force: true }));
-  for (const d of ["engine", "shared", "assets/css", "mlt/vendor/katex", "mlf/et"]) fs.cpSync(path.join(root, d), path.join(out, d), { recursive: true });
+  for (const d of ["engine", "shared", "assets/css", "mlt/vendor/katex", "mlt/js/firebase-config.js", "mlf/et"]) fs.cpSync(path.join(root, d), path.join(out, d), { recursive: true });
   const first = bundle(out), page = fs.readFileSync(path.join(out, "mlf/et/index.html"), "utf8");
   assert.deepEqual(first.entries, ["mlf/et/index.html"]);
   const srcs = [...page.matchAll(/<script[^>]*src="([^"]+)"/g)].map(m => m[1]);

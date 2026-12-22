@@ -1,4 +1,4 @@
-/* What the five subjects' js/sync.js (and Founding Pass) share, so that signed-out visitors load no Firebase and
+/* What every sync script (the older subjects' js/sync.js, exam-sync.js) and Founding Pass share, so that signed-out visitors load no Firebase and
  * signed-in students write only when their study data changes.
  *  - hasSession(): is an account signed in on this device? Reads local storage only; creates nothing.
  *  - writer(): collects rapid saves into few writes and drops the ones that change nothing.
@@ -9,9 +9,10 @@
   /* where the Firebase Auth SDK (10.14.1) keeps a signed-in user; the record is removed on sign-out */
   var DB = "firebaseLocalStorageDb", STORE = "firebaseLocalStorage", USER = "firebase:authUser:";
 
-  /* quiet: wait this long after the last save. max: never hold a change longer. gap: least time between tab-return reads.
-   * window.NH_SYNC_TIMING shortens them for the browser test. */
-  var TIMING = Object.assign({ quiet: 20000, max: 60000, gap: 60000 }, root.NH_SYNC_TIMING);
+  /* quiet: wait this long after the last save. max: never hold a change longer, so unbroken work is about one write in five minutes
+   * (the free Firestore plan allows 20,000 a day for everybody together); a hidden or closing tab sends the rest at once.
+   * gap: least time between tab-return reads. window.NH_SYNC_TIMING shortens them for the browser test. */
+  var TIMING = Object.assign({ quiet: 300000, max: 300000, gap: 60000 }, root.NH_SYNC_TIMING);
 
   /** @param {Storage|undefined} s */
   function inStorage(s) {

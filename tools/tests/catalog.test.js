@@ -39,7 +39,7 @@ test("an exam added only to catalog.json is routed, published and listed with no
   assert.equal(sw.ours("/other/et/index.html"), null);
   for (const name of ["dashboard.js", "pwa.js", "shared/analytics.js", "shared/founding-pass.js", "shared/subject-guide.js"]) new vm.Script(files.get(name), { filename: name });
   assert.match(files.get("shared/founding-pass.js"), /key: "dummy", label: "Dummy"/);
-  assert.equal(files.get("firestore.rules").match(/'dummy'/g).length, 2);
+  assert.equal(files.get("firestore.rules").match(/'dummy'/g).length, 1);   /* Founding Pass; progress and reports take any subject */
   for (const name of ["pwa.js", "shared/analytics.js"]) assert.match(files.get(name), /\|dummy\)/, name);
   assert.match(files.get("index.html"), / · Dummy<!-- end catalog:tags -->/);
   assert.doesNotMatch(files.get(".oxlintrc.json"), /dummy/, "a new subject's folder is linted");

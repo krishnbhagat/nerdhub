@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Progress sync (users, pdsa, mad1, mlf, java) and bug reports in /firestore.rules, against the Firestore emulator:
+/* Progress sync (users, pdsa, mad1, mlf, java, and progress/{uid}/exams/{exam}) and bug reports in /firestore.rules, against the Firestore emulator:
  * every collection x actor x payload, and the per-account daily report limit (report_limits).
  * Founding Pass rules are covered by founding_rules_test.js. Both run with:  cd tools/rules-test && npm ci && npm test            */
 "use strict";
@@ -7,7 +7,7 @@ const fs = require("fs"), path = require("path"), { createRequire } = require("m
 const DEPS = process.env.NH_RULES_DEPS || path.resolve(__dirname, "../tools/rules-test");
 const req = createRequire(path.join(DEPS, "x.js"));
 const { initializeTestEnvironment, assertSucceeds, assertFails } = req("@firebase/rules-unit-testing");
-const { doc, getDoc, getDocs, collection, setDoc, deleteDoc, writeBatch, runTransaction } = req("firebase/firestore");
+const { doc, getDoc, getDocs, collection, collectionGroup, setDoc, deleteDoc, writeBatch, runTransaction } = req("firebase/firestore");
 const RULES = path.resolve(process.env.NH_RULES || path.join(__dirname, "../firestore.rules"));   /* NH_RULES=docs/firestore.rules.stage1 tests stage 1 */
 const OWNER = "krishnbhagat01@gmail.com", LIMIT = 20;
 
@@ -63,6 +63,34 @@ const truthy = (ok, got) => Promise.resolve(ok ? 1 : Promise.reject(new Error(JS
       await check("users: no epoch allowed", setDoc(doc(B, c, "B"), (() => { const x = body("b@gmail.com"); delete x.epoch; return x; })()));
     }
     else await check(c + ": epoch key denied", setDoc(doc(B, c, "B"), body("b@gmail.com", { epoch: 3 })), "deny");
+  }
+
+  /* ===== one exam page's progress: every catalog exam, and one nobody has made yet ===== */
+  await env.clearFirestore();
+  {
+    const A = as("a", "a@gmail.com"), B = as("b", "b@gmail.com"), at = (db, uid, id) => doc(db, "progress", uid, "exams", id);
+    const body = more => Object.assign({ state: "{}", updatedAt: Date.now(), email: "a@gmail.com" }, more || {});
+    const ids = require("../catalog.json").subjects.flatMap(s => Object.keys(s.exams).map(e => s.id + "-" + e)).concat("new-subject-2-q2");
+    for (const id of ids) await check("exam " + id + ": own create", setDoc(at(A, "a", id), body()));
+    const id = ids[0];
+    await check("exam: own read", getDoc(at(A, "a", id)));
+    await check("exam: own update", setDoc(at(A, "a", id), body({ state: "{\"ans\":{}}" })));
+    await check("exam: signed-out read denied", getDoc(at(anon, "a", id)), "deny");
+    await check("exam: signed-out write denied", setDoc(at(anon, "a", id), body()), "deny");
+    await check("exam: unverified write denied", setDoc(at(as("u", "a@gmail.com", false), "u", id), body()), "deny");
+    await check("exam: someone else's read denied", getDoc(at(B, "a", id)), "deny");
+    await check("exam: someone else's write denied", setDoc(at(B, "a", id), body({ email: "b@gmail.com" })), "deny");
+    await check("exam: someone else's delete denied", deleteDoc(at(B, "a", id)), "deny");
+    await check("exam: listing everybody's denied", getDocs(collectionGroup(B, "exams")), "deny");
+    for (const bad of ["mlf", "mlf-oppe", "MLF-et", "x".repeat(40) + "-et", "a.b-et"]) await check("exam: id " + bad.slice(0, 12) + " denied", setDoc(at(A, "a", bad), body()), "deny");
+    await check("exam: extra key denied", setDoc(at(A, "a", id), body({ epoch: 1 })), "deny");
+    await check("exam: someone else's email denied", setDoc(at(A, "a", id), body({ email: OWNER })), "deny");
+    await check("exam: state of 900000 chars denied", setDoc(at(A, "a", id), body({ state: "x".repeat(900000) })), "deny");
+    await check("exam: a document beside the exams denied", setDoc(doc(A, "progress", "a"), body()), "deny");
+    await check("exam: owner reads", getDoc(at(own, "a", id)));
+    await check("exam: owner lists everybody's", getDocs(collectionGroup(own, "exams")));
+    await check("exam: owner cannot overwrite", setDoc(at(own, "a", id), body({ email: OWNER })), "deny");
+    await check("exam: own delete", deleteDoc(at(A, "a", id)));
   }
 
   /* ===== reports and the daily limit ===== */
@@ -121,7 +149,8 @@ const truthy = (ok, got) => Promise.resolve(ok ? 1 : Promise.reject(new Error(JS
   await check("reports: student delete denied", deleteDoc(doc(S, "reports", "rep00001")), "deny");
   await check("reports: missing field denied", send(S, "s", "miss0001", (() => { const x = R(); delete x.note; return x; })()), "deny");
   await check("reports: extra field (email) denied", send(S, "s", "mail0001", R({ email: "s@ds.study.iitm.ac.in" })), "deny");
-  await check("reports: unknown subject denied", send(S, "s", "subj0001", R({ subject: "dbms" })), "deny");
+  await check("reports: a subject added later allowed", send(S, "s", "subj0001", R({ subject: "dbms" })));
+  for (const [i, subject] of ["", "MLT", "<img src=x>", "a".repeat(40), 7].entries()) await check("reports: subject " + JSON.stringify(subject).slice(0, 14) + " denied", send(S, "s", "subj001" + i, R({ subject })), "deny");
   await check("reports: unknown reason denied", send(S, "s", "reas0001", R({ reason: "<img src=x>" })), "deny");
   await check("reports: note of 1001 chars denied", send(S, "s", "note0001", R({ note: "x".repeat(1001) })), "deny");
   await check("reports: timestamp as a map denied", send(S, "s", "time0001", R({ timestamp: { a: 1 } })), "deny");

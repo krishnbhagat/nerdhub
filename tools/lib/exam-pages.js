@@ -54,7 +54,7 @@ ${sections.join("\n")}
 <script>window.APP = NHEngine.data.shared;</script>
 ${["js/data/manifest", "js/data/counts", "js/data/toc", "../../mlt/vendor/katex/katex.min",
     "../../mlt/vendor/katex/auto-render.min", "../../shared/present", "../../shared/writing",
-    "../../shared/solve", "../../engine/v1/boot"].map(s => script(s + ".js")).join("\n")}
+    "../../shared/solve", "../../engine/v1/boot", "../../mlt/js/firebase-config", "../../shared/sync-core", "../../shared/exam-sync"].map(s => script(s + ".js")).join("\n")}
 <script data-siblings="${esc(JSON.stringify(siblings))}" src="../../shared/exam-start.js"></script>
 <script data-exam-entry src="../../pwa.js"></script>
 </body></html>

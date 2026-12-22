@@ -5,7 +5,8 @@
  *  - signed in: reloads, navigation and tab returns write nothing; a burst of saves is one write; steady work is
  *    bounded; hiding the tab and signing out send what is waiting; "Reset all progress" stays reset
  *  - signing in from signed out, including a blocked Google window
- * Needs Google Chrome (or CHROME=/path). No npm packages. Usage: node tests/sync_writes_browser_test.js [site] */
+ *  - the exam pages of catalog.json that keep their own progress (shared/exam-sync.js), found by their entry script
+ * Needs Google Chrome (or CHROME=/path). No npm packages. Usage: node tests/sync_writes_browser_test.js [site, exam route such as mlf/et, or signed-out] */
 "use strict";
 const fs = require("fs"), os = require("os"), path = require("path"), http = require("http"), { spawn } = require("child_process");
 const REPO = path.resolve(__dirname, "..");
@@ -13,20 +14,20 @@ const CHROME = process.env.CHROME || ["/Applications/Google Chrome.app/Contents/
 const ONLY = process.argv[2];
 const SYNC = /^https:\/\/(www\.gstatic\.com\/firebasejs\/|apis\.google\.com\/|accounts\.google\.com\/|[\w-]+\.googleapis\.com\/|[\w-]+\.firebaseapp\.com\/)/;
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf", ".webmanifest": "application/manifest+json" };
-const TIMING = { quiet: 700, max: 2500, gap: 60000 };   /* the real ones are 20 s, 60 s and 60 s (sync_core_test.js) */
+const TIMING = { quiet: 700, max: 2500, gap: 60000 };   /* the real ones are 5 min, 5 min and 60 s (sync_core_test.js) */
 const AUTH_KEY = "firebase:authUser:test";
 
 /* the cloud, the call log and the signed-in user live in localStorage, so they last across reloads like the real ones */
 const FIREBASE = {
   "firebase-app.js": "export const initializeApp=()=>({}),getApps=()=>[],getApp=()=>({});",
-  "firebase-auth.js": `const K='${AUTH_KEY}',user=()=>localStorage.getItem(K)?{uid:'test-uid',email:'test@example.com',emailVerified:true}:null;let cb=()=>{};
+  "firebase-auth.js": `const K='${AUTH_KEY}',user=()=>localStorage.getItem(K)?{uid:'test-uid',email:'test@example.com',emailVerified:true}:null;const cbs=[],cb=u=>cbs.forEach(f=>f(u));
     export const getAuth=()=>({get currentUser(){return user()}});export class GoogleAuthProvider{setCustomParameters(){}}
-    export const onAuthStateChanged=(a,f)=>{cb=f;setTimeout(()=>f(user()),30)};
+    export const onAuthStateChanged=(a,f)=>{cbs.push(f);setTimeout(()=>f(user()),30)};
     export const signInWithPopup=async()=>{window.__popups=(window.__popups||0)+1;if(localStorage.getItem('__block'))throw Object.assign(new Error('blocked'),{code:'auth/popup-blocked'});localStorage.setItem(K,'{}');cb(user())};
     export const signOut=async()=>{localStorage.removeItem(K);cb(null)};`,
   "firebase-firestore.js": `const get=()=>JSON.parse(localStorage.getItem('__cloud')||'{}'),put=c=>localStorage.setItem('__cloud',JSON.stringify(c));
     const log=(op,k,v)=>{const l=JSON.parse(localStorage.getItem('__log')||'[]');l.push({op,k,v});localStorage.setItem('__log',JSON.stringify(l))};
-    export const getFirestore=()=>({}),doc=(d,...p)=>p.join('/'),collection=(d,p)=>p,serverTimestamp=()=>0,increment=()=>0,runTransaction=async()=>{};
+    export const getFirestore=()=>({}),doc=(d,...p)=>p.join('/'),collection=(d,p)=>p,serverTimestamp=()=>0,increment=()=>0,runTransaction=async(d,f)=>{const s=[];await f({get:async k=>getDoc(k),set:(k,v)=>s.push([k,v])});for(const[k,v]of s)await setDoc(k,v)};
     export const getDoc=async k=>{log('read',k);const c=get();return{exists:()=>k in c,data:()=>c[k]}};
     export const setDoc=async(k,v)=>{log('write',k,v.state);const c=get();c[k]=v;put(c)};
     export const deleteDoc=async k=>{if(localStorage.getItem('__nodelete'))throw new Error('unavailable');log('delete',k);const c=get();delete c[k];put(c)};`
@@ -146,7 +147,7 @@ const launch = () => new Promise((res, rej) => {
 
   /* ---------- signed out ---------- */
   for (const [label, opt] of [["desktop", {}], ["phone", { phone: true }], ["no databases()", { script: "window.__dbs=indexedDB.databases.bind(indexedDB);delete IDBFactory.prototype.databases;" }]]) {
-    if (ONLY) break;
+    if (ONLY && ONLY !== "signed-out") break;
     where = "signed out, " + label;
     const t = await profile(opt);
     await t.go("/", "!!document.querySelector('.fp-pill')"); await sleep(1500);
@@ -298,6 +299,52 @@ const launch = () => new Promise((res, rej) => {
     ok(t.dialogs.filter(d => d.startsWith("Sign in with")).length === 1, "asked for consent again after a blocked window");
     await t.until("/test/.test(document.querySelector('#sync-chip,#btn-sync').textContent)", "signed in");
     await sleep(500);
+    await t.close();
+  }
+
+  /* ---------- exam pages ---------- */
+  for (const subject of require("../catalog.json").subjects) for (const [exam, e] of Object.entries(subject.exams)) {
+    const route = e.route || subject.id + "/" + exam, page = path.join(REPO, route, "index.html");
+    if ((ONLY && ONLY !== route) || !fs.existsSync(page) || !fs.readFileSync(page, "utf8").includes("exam-start.js")) continue;
+    const url = "/" + route + "/", key = "progress/test-uid/exams/" + subject.id + "-" + exam, ready = "!!window.nhApp&&!!window.nhApp.account&&!!document.querySelector('#nh-main .nh-page')";
+    const t = await profile(), settle = () => sleep(TIMING.max + 400);
+    const act = k => `(nhApp.store.update(function(s){s.read['zz:${k}']=1}),true)`, has = (s, k) => !!(s && s.read && s.read["zz:" + k]);
+    const cloud = async () => { const d = JSON.parse(await t.ev("localStorage.getItem('__cloud')||'{}'"))[key]; return d ? JSON.parse(d.state) : null; };
+    const writes = async () => (await t.log("write")).length;
+    const open = async () => { await t.go(url, ready); await t.until("JSON.parse(localStorage.getItem('__log')||'[]').some(function(x){return x.op==='read'})", "the cloud copy was read"); await sleep(300); };
+
+    where = route + " signed out";
+    await t.go(url, ready); await sleep(500);
+    ok(t.sync.length === 0, "requested " + t.sync[0]);
+    ok(await t.ev("nhApp.account.label()") === "Sign in to sync", "no sign-in button");
+
+    where = route + " signed in";
+    await t.ev(`localStorage.setItem('${AUTH_KEY}','{}'),true`); await open(); await settle();
+    ok(await writes() === 0, "wrote for a student with no progress");
+    for (let i = 0; i < 20; i++) await t.ev(act("b" + i));
+    ok(await writes() === 0, "wrote in the middle of a burst");
+    await settle();
+    ok(await writes() === 1 && has(await cloud(), "b0") && has(await cloud(), "b19"), "20 rapid actions should be 1 write of all of them, got " + await writes());
+    await t.clear(); await open(); await settle();
+    ok(await writes() === 0 && (await t.log("read")).length === 1, "a reload should read once and write nothing");
+
+    where = route + " hidden";
+    await t.ev(act("hidden")); await t.ev(hideShow(true)); await sleep(150);
+    ok(await writes() === 1 && has(await cloud(), "hidden"), "hiding the tab did not send the waiting change at once");
+    await t.ev(hideShow(false)); await settle();
+    ok(await writes() === 1, "the same change was sent twice");
+
+    where = route + " another device";
+    await t.ev(`(function(){var c=JSON.parse(localStorage.getItem('__cloud')),s=JSON.parse(c['${key}'].state);s.read['zz:elsewhere']=1;c['${key}'].state=JSON.stringify(s);localStorage.setItem('__cloud',JSON.stringify(c));return true})()`);
+    await t.clear(); await t.ev(comeBack); await t.ev(hideShow(false)); await settle();
+    ok(has(await t.ev("nhApp.store.get()"), "elsewhere"), "the other device's progress was not taken");
+    ok(await writes() === 0, "taking another device's progress wrote it straight back");
+
+    where = route + " sign out";
+    await t.ev(act("last")); await t.ev("(nhApp.account.signOut(),true)");
+    await t.until("[].some.call(document.querySelectorAll('dialog button,[role=dialog] button'),function(b){if(b.textContent.trim()!=='Sign out')return false;b.click();return true})", "the sign-out question");
+    await t.until("!nhApp.account.signedIn()", "signed out");
+    ok(has(await cloud(), "last"), "signing out lost the waiting change");
     await t.close();
   }
 
