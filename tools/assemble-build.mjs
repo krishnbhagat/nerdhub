@@ -129,16 +129,7 @@ function assertSafeOutDir(outDir) {
   }
 }
 
-const ROOT_FILES = ["index.html", "404.html", "dashboard.css", "dashboard.js", "search.js", "study.css", "pwa.js", "sw.js", "manifest.webmanifest", "privacy.html", "favicon.ico", "robots.txt", "sitemap.xml", "_headers"];
-const ROOT_DIRS = ["assets/", "engine/", "shared/", "guide/", "icons/", "oppe/", "mlt/", "mlf/", "pdsa/", "java/", "mad1/"];
-const DENY = [
-  [/(^|\/)tests\//, "tests"],
-  [/^pdsa\/tools\//, "dev tools"],
-  [/\.py$/, "python"],
-  [/(^|\/)\.[^/]+$/, "dotfiles"],
-  [/\.md$/, "markdown"],
-];
-const KEEP = [/\/vendor\/(?:[^/]+\/)?LICENSE\.md$/];
+const { leftOut, isStudyPage, withStudyTools } = require("./lib/publish.js");
 
 function walkAll(dir, base = dir, out = []) {
   for (const d of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -154,27 +145,17 @@ function walkAll(dir, base = dir, out = []) {
   return out;
 }
 
-function shouldCopy(rel) {
-  const allowed = ROOT_FILES.includes(rel) || ROOT_DIRS.some((d) => rel.startsWith(d));
-  if (!allowed) return false;
-  if (KEEP.some((re) => re.test(rel))) return true;
-  return !DENY.some(([re]) => re.test(rel));
-}
-
-const withStudyTools = (html) => html.includes("/shared/writing.js") ? html
-  : html.replace("</head>", '<script defer src="/shared/writing.js"></script>\n</head>');
-
 function copyTreeBase() {
   assertSafeOutDir(OUT);
   fs.rmSync(OUT, { recursive: true, force: true });
   fs.mkdirSync(OUT, { recursive: true });
   let copied = 0;
   for (const rel of walkAll(REPO)) {
-    if (!shouldCopy(rel)) continue;
+    if (leftOut(rel)) continue;
     const src = path.join(REPO, rel);
     const dst = path.join(OUT, rel);
     fs.mkdirSync(path.dirname(dst), { recursive: true });
-    if (rel.includes("/study/") && rel.endsWith(".html")) {
+    if (isStudyPage(rel)) {
       fs.writeFileSync(dst, withStudyTools(fs.readFileSync(src, "utf8")));
     } else {
       fs.copyFileSync(src, dst);
@@ -234,79 +215,22 @@ function resolvePacksDir() {
   throw new Error("Hybrid mode requires NERDHUB_PACKS_DIR or NERDHUB_PACKS_REPO + NERDHUB_PACKS_TOKEN.");
 }
 
-function injectTopicPyqsPdsa(filePath, pyqs) {
-  const raw = fs.readFileSync(filePath, "utf8");
-  const nl = raw.indexOf("\n");
-  const firstLine = nl >= 0 ? raw.slice(0, nl) : raw;
-  const rest = nl >= 0 ? raw.slice(nl) : "";
-  const m = firstLine.match(/^PDSA\.topics\["([^"]+)"\]=(.+);$/);
-  if (!m) throw new Error("Unexpected PDSA topic format: " + filePath);
-  const obj = JSON.parse(m[2]);
-  obj.pyqs = pyqs;
-  fs.writeFileSync(filePath, `PDSA.topics[${JSON.stringify(m[1])}]=${JSON.stringify(obj)};${rest}`);
-}
-
-function injectTopicPyqsMlt(filePath, pyqs) {
-  const raw = fs.readFileSync(filePath, "utf8");
-  const m = raw.match(/^window\.TOPICS=window\.TOPICS\|\|\{\};window\.TOPICS\["([^"]+)"\]=(.+);\s*$/);
-  if (!m) throw new Error("Unexpected MLT Q2 topic format: " + filePath);
-  const obj = JSON.parse(m[2]);
-  obj.pyqs = pyqs;
-  fs.writeFileSync(filePath, `window.TOPICS=window.TOPICS||{};window.TOPICS[${JSON.stringify(m[1])}]=${JSON.stringify(obj)};\n`);
-}
-
-function restoreManifestPacks(manifestPath, packsMap) {
-  const raw = fs.readFileSync(manifestPath, "utf8");
-  const m = raw.match(/^([\s\S]*?APP\.manifest\s*=\s*)(\{[\s\S]*?\n\})(;[\s\S]*)$/);
-  if (!m) throw new Error("Unexpected v1 manifest format: " + manifestPath);
-  const obj = JSON.parse(m[2]);
-  for (const t of obj.topics || []) {
-    if (t && t.id && packsMap[t.id]) t.packs = packsMap[t.id];
-  }
-  fs.writeFileSync(manifestPath, `${m[1]}${JSON.stringify(obj, null, 1)}${m[3]}`);
-}
-
 function overlayPacks(packsDir) {
   const manifest = JSON.parse(fs.readFileSync(path.join(packsDir, "manifest.json"), "utf8"));
   let pyqCopied = 0, imgCopied = 0, studyCopied = 0;
-
-  const copyPackEntry = (packRel, destRel) => {
-    const src = safeJoin(packsDir, packRel);
-    const dst = safeJoin(OUT, destRel);
+  const put = (rel, data) => {
+    const dst = safeJoin(OUT, rel);
     fs.mkdirSync(path.dirname(dst), { recursive: true });
-    if (destRel.includes("/study/") && destRel.endsWith(".html")) {
-      fs.writeFileSync(dst, withStudyTools(fs.readFileSync(src, "utf8")));
-    } else {
-      fs.copyFileSync(src, dst);
-    }
+    fs.writeFileSync(dst, data);
   };
-
-  for (const entry of manifest.pyqFiles || []) { copyPackEntry(entry.pack, entry.dest); pyqCopied++; }
-  for (const entry of manifest.extraPrivateJs || []) { copyPackEntry(entry.pack, entry.dest); pyqCopied++; }
-  for (const entry of manifest.backtestFiles || []) { copyPackEntry(entry.pack, entry.dest); }
-  for (const entry of manifest.countsFiles || []) { copyPackEntry(entry.pack, entry.dest); }
-  for (const entry of manifest.manifestPacksFiles || []) {
-    const packsMap = JSON.parse(fs.readFileSync(safeJoin(packsDir, entry.pack), "utf8"));
-    restoreManifestPacks(safeJoin(OUT, entry.dest), packsMap);
+  // tools/lib/tree.js knows where each private file goes, and adds question lists and pack lists as data
+  const tree = require("./lib/tree.js").openTree(OUT, packsDir);
+  for (const [rel, make] of tree.overlay) {
+    put(rel, make());
+    if (/\/img\/[^/]+$/.test(rel)) imgCopied++;
+    else if (rel.endsWith(".js")) pyqCopied++;
   }
-  for (const entry of manifest.pdsaOverlays || []) {
-    const pyqs = JSON.parse(fs.readFileSync(safeJoin(packsDir, entry.pack), "utf8"));
-    injectTopicPyqsPdsa(safeJoin(OUT, entry.dest), pyqs);
-  }
-  for (const entry of manifest.mltOverlays || []) {
-    const pyqs = JSON.parse(fs.readFileSync(safeJoin(packsDir, entry.pack), "utf8"));
-    injectTopicPyqsMlt(safeJoin(OUT, entry.dest), pyqs);
-  }
-  const imgDir = safeJoin(packsDir, manifest.mlfEtImages?.dir || "packs/mlf/et/img");
-  if (fs.existsSync(imgDir)) {
-    const dstImgDir = path.join(OUT, "mlf/et/img");
-    fs.mkdirSync(dstImgDir, { recursive: true });
-    for (const f of fs.readdirSync(imgDir)) {
-      if (!f.endsWith(".png")) continue;
-      fs.copyFileSync(path.join(imgDir, f), path.join(dstImgDir, f));
-      imgCopied++;
-    }
-  }
+  const copyPackEntry = (packRel, destRel) => put(destRel, withStudyTools(fs.readFileSync(safeJoin(packsDir, packRel), "utf8")));
   for (const entry of manifest.studyPyqPages || []) { copyPackEntry(entry.pack, entry.dest); studyCopied++; }
   for (const entry of manifest.studyIndexOriginals || []) { copyPackEntry(entry.pack, entry.dest); studyCopied++; }
 
@@ -335,7 +259,7 @@ function main() {
     const { dir, cleanup } = resolvePacksDir();
     try {
       const stats = overlayPacks(dir);
-      console.log(`assemble-build [hybrid]: overlaid ${stats.pyqCopied} PYQ/extra files, ${stats.imgCopied} exam PNGs, ${stats.studyCopied} study pages (+${stats.sitemapAdded} sitemap URLs)`);
+      console.log(`assemble-build [hybrid]: overlaid ${stats.pyqCopied} question and data files, ${stats.imgCopied} exam pictures, ${stats.studyCopied} study pages (+${stats.sitemapAdded} sitemap URLs)`);
       const full = require("./lib/tree.js").openTree(OUT);
       for (const [file, html] of require("./lib/exam-pages.js").studyPages(require("./lib/catalog.js").exams, full, false)) {
         fs.writeFileSync(path.join(OUT, file), withStudyTools(html));

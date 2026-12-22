@@ -9,10 +9,13 @@
   "use strict";
 
   /* ---------- config ---------- */
-  var SUBJECTS = [   /* add a new subject here AND in subjects() in firestore.rules */
-    { key: "mad1", label: "MAD 1" }, { key: "mlt", label: "MLT" }, { key: "mlf", label: "MLF" },
-    { key: "pdsa", label: "PDSA" }, { key: "java", label: "Java" }
-  ];
+  var SUBJECTS = [/* catalog:subjects */
+    { key: "pdsa", label: "PDSA" },
+    { key: "mlt", label: "MLT" },
+    { key: "mad1", label: "MAD 1" },
+    { key: "mlf", label: "MLF" },
+    { key: "java", label: "Java" }
+  /* end catalog:subjects */];   /* from catalog.json, with the list in firestore.rules: node tools/entries.js write */
   var MAX = 25, GOAL = 3, DAYS = 30;
   var CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";   /* 31 symbols, no I L O 0 1 */
   var CODE_RE = /^[A-HJ-KM-NP-Z2-9]{8}$/;
@@ -67,7 +70,7 @@
   function identify(u, extra) { if (window.nhIdentify) window.nhIdentify(u && u.uid, u && Object.assign({ email: u.email }, extra)); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function pathSub() {
-    var m = location.pathname.match(/^\/([a-z0-9-]+)\//);   /* the folder name is the subject key, so SUBJECTS is the only list to edit */
+    var m = location.pathname.match(/^\/([a-z0-9-]+)\//);   /* the folder name is the subject key, so catalog.json is the only list to edit */
     if (m && validSub(m[1])) return m[1];
     return /^\/pdsa-quiz-2\//.test(location.pathname) ? "pdsa" : "";
   }
@@ -109,7 +112,7 @@
     Array.prototype.forEach.call(document.querySelectorAll("a[href]"), function (a) {
       if (a.getAttribute("href").charAt(0) === "#") return;   /* a jump within this page must not reload it */
       var u = new URL(a.href);
-      if (u.origin !== location.origin || !/^\/(?:(?:pdsa|mlt|mlf|mad1|java|oppe|guide)\/.*)?$/.test(u.pathname) || u.searchParams.get("inv")) return;
+      if (u.origin !== location.origin || !/* catalog:pages */ /^\/(?:(?:pdsa|mlt|mad1|mlf|java|oppe|guide)\/.*)?$/ /* end catalog:pages */.test(u.pathname) || u.searchParams.get("inv")) return;
       u.searchParams.set("inv", c);
       if (validSub(s)) u.searchParams.set("sub", s);
       a.setAttribute("href", u.pathname + u.search + u.hash);

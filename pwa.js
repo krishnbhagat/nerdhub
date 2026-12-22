@@ -4,9 +4,9 @@
 (function () {
   "use strict";
 
-  var subject = (location.pathname.match(/^\/(pdsa|mlt|mlf|mad1|java)\//) || [])[1];
-  /* End term shares the sync document, but its hashes belong to a different entry page. */
-  if (location.pathname.startsWith("/mlt/endterm/")) subject = "mlt/endterm";
+  var subject = (location.pathname.match(/* catalog:subjects */ /^\/(pdsa|mlt|mad1|mlf|java)\// /* end catalog:subjects */) || [])[1];
+  /* These share their subject's sync document, but their hashes belong to a different entry page. */
+  /* catalog:own-pages */ ["mlt/endterm"] /* end catalog:own-pages */.forEach(function (dir) { if (location.pathname.startsWith("/" + dir + "/")) subject = dir; });
   // A standalone exam must never overwrite the legacy Resume destination.
   if (document.querySelector("script[data-exam-entry]")) subject = location.pathname.split("/").slice(1, 3).join("/");
   function note() {

@@ -69,7 +69,7 @@ function run(argv) {
   const names = rest.filter((a) => !a.startsWith('--'));
   const banks = names.length ? names.map((n) => BANKS[n]) : Object.values(BANKS);
   if ((update && cmd !== 'build') || rest.some(a => a.startsWith('--') && !['--update', '--quiet'].includes(a)) || !['check', 'build', 'emit'].includes(cmd) || banks.some((b) => !b)) {
-    console.error('usage: node tools/banks/cli.js <check|build|emit> [bank] [--update] [--quiet] or init SUBJECT EXAM SHORT TITLE  (banks: ' + Object.keys(BANKS).join(', ') + ')');
+    console.error('usage: node tools/banks/cli.js <check|build|emit> [bank] [--update] [--quiet] or init SUBJECT EXAM [SHORT TITLE LEVEL]  (banks: ' + Object.keys(BANKS).join(', ') + ')');
     return 2;
   }
   let code = 0;

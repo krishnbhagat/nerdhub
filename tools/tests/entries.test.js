@@ -28,7 +28,8 @@ for (const split of [false, true]) test("isolated exam, sibling term and program
   };
   // Use the real public allow-list, then add only the authoring tools to this private copy.
   execFileSync(process.execPath, ["tools/build-public.js"], { cwd: root, env: { ...process.env, NERDHUB_PACKS_DIR: "", BUILD_PUBLIC_OUT: dir } });
-  for (const name of ["banks", "lib", "entries.js", "build-search.js", "lab.json", "oppe"]) {
+  for (const f of ["catalog.json", ".oxlintrc.json", "firestore.rules"]) fs.copyFileSync(path.join(root, f), file(f));
+  for (const name of ["banks", "lib", "entries.js", "build-search.js", "oppe"]) {
     const from = path.join(root, "tools", name);
     if (fs.existsSync(from)) fs.cpSync(from, file("tools/" + name), { recursive: true });
   }
@@ -40,18 +41,26 @@ for (const split of [false, true]) test("isolated exam, sibling term and program
   const bank = (...args) => run("tools/banks/cli.js", ...args);
   const entries = cmd => run("tools/entries.js", cmd);
   const mini = "tools/banks/fixtures/mini/";
-  for (const [subject, exam, short, title] of [["samplecourse", "et", "Sample", "Sample course"], ["samplecourse", "q1", "Sample", "Sample course"]]) {
+  for (const [subject, exam, ...names] of [["samplecourse", "et", "Sample", "Sample course", "degree"], ["samplecourse", "q1"]]) {
     const id = subject + "-" + exam;
+    if (exam === "q1") {   // declared ahead of its data: checks pass, nothing links to it, and init needs no names
+      const data = JSON.parse(read("catalog.json"));
+      data.subjects.find(s => s.id === subject).exams.q1 = { tier: "B", status: "planned" };
+      write("catalog.json", data);
+      entries("write");
+      assert.equal(entries("check"), "");
+      assert.ok(!read("index.html").includes("/samplecourse/q1/") && !read("sitemap.xml").includes("/samplecourse/q1/"));
+    }
     write(id + ".md", read(mini + "bank.md"));
     const keys = JSON.parse(read(mini + "sidecar.json"));
     write(id + ".keys.json", keys);
     // A source pair init cannot accept leaves nothing behind, so the next try starts clean.
     write(id + ".keys.json", keys.slice(1));
-    assert.throws(() => bank("init", subject, exam, short, title), /no sidecar entry/);
+    assert.throws(() => bank("init", subject, exam, ...names), /no sidecar entry/);
     assert.ok(!fs.existsSync(file("tools/banks/" + id)) && !fs.existsSync(hidden("tools/banks/" + id)) && !fs.existsSync(hidden(subject + "/" + exam)));
     write(id + ".keys.json", keys);
     // One command: pinned, emitted, registered, with the hand-written files waiting.
-    bank("init", subject, exam, short, title);
+    bank("init", subject, exam, ...names);
     assert.equal(bank("check", id, "--quiet"), "");
     assert.equal(entries("check"), "");
     const out = subject + "/" + exam + "/";
@@ -62,7 +71,7 @@ for (const split of [false, true]) test("isolated exam, sibling term and program
     assert.deepEqual(Object.keys(APP.cheat), JSON.parse(read("tools/banks/" + id + "/site.json")).topics.map(t => t.id));
     assert.deepEqual(APP.backtest, { exam, latest: "13 Sep 2026", items: [] });
     assert.ok(JSON.parse(readHidden("tools/banks/" + id + "/dropped.json")).items.every(i => i.reason));
-    assert.throws(() => bank("init", subject, exam, short, title), /already exists/);
+    assert.throws(() => bank("init", subject, exam, ...names), /already exists/);
     for (const [bad, message] of [
       [[...keys, keys[0]], /DUPLICATE_ID/],
       [keys.map(k => k.id === "1002" ? { ...k, answer_indices: [9] } : k), /BAD_ANSWER/],

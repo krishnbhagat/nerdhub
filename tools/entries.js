@@ -7,12 +7,15 @@ const { spawnSync } = require("node:child_process");
 const root = path.resolve(__dirname, "..");
 const read = file => fs.readFileSync(path.join(root, file), "utf8");
 const { esc, marker, page, studyPages } = require("./lib/exam-pages");
+const { generate } = require("./lib/generated");
+const { sitemap } = require("./lib/sitemap");
 
 const SKIP_DIRS = new Set(["tools", "tests", "node_modules", "dist", "public", "docs"]);
+const NOT_SUBJECTS = new Set(require("./lib/catalog").SHARED_DIRS);
 
 /* The hub: the exam links on each subject's card, and a plain card for a subject or OPPE course that has no designed one yet. */
 function hub(html, destinations, oppes) {
-  const start = "<!-- catalog cards -->", end = "<!-- end catalog cards -->";
+  const start = "<!-- catalog:cards -->", end = "<!-- end catalog:cards -->";
   if (!html.includes(start) || !html.includes(end)) throw Error("index.html: missing catalog card markers");
   const chips = list => list.length === 1 && list[0].legacy ? '<span class="card__exam">' + esc(list[0].label) + "</span>"
     : list.map(e => '<a class="card__exam" href="/' + e.dir + '/" aria-label="' + esc(e.short + " " + e.label) + '">' + esc(e.label) + "</a>").join("");
@@ -24,7 +27,6 @@ function hub(html, destinations, oppes) {
     const head = new RegExp('(<div class="card__head"><h2 id="w-' + subject + '"[^>]*><a href="/' + subject + '/">([^<]*)</a></h2>)(?:<(span|a) class="card__exam"[^>]*>[^<]*</\\3>)*');
     const m = head.exec(html);
     if (m) {
-      for (const e of list) e.short ||= m[2];
       html = html.replace(head, (_, open) => open + chips(list));
     } else {
       const e = list[0];
@@ -37,29 +39,31 @@ function hub(html, destinations, oppes) {
   return html.slice(0, html.indexOf(start) + start.length) + plain.map(c => "\n        " + c).join("") + html.slice(html.indexOf(end));
 }
 
-function serviceWorker(source, pages) {
+function serviceWorker(old, source, pages) {
   const urls = pages.map(p => "/" + p);
   if (pages.some(p => p.endsWith("/study/"))) urls.push("/study.css", "/shared/exam-start.js");
   const block = urls.length ? "/* catalog */\nPRECACHE.push(" + urls.map(u => JSON.stringify(u)).join(",\n  ") + ");\n/* end catalog */\n" : "";
   const next = source.replace(/\/\* catalog \*\/[\s\S]*?\/\* end catalog \*\/\n/, "")
     .replace(/var PRECACHE = \[[\s\S]*?\];\n/, part => part + block);
   if (block && !next.includes(block)) throw Error("Missing PRECACHE in sw.js");
-  return next === source ? source : next.replace(/nerdhub-v(\d+)/, (_, n) => "nerdhub-v" + (+n + 1));
+  return next === old ? old : next.replace(/nerdhub-v(\d+)/, (_, n) => "nerdhub-v" + (+n + 1));
 }
 
 function run(write) {
-  const { exams, oppes, legacy, pages, sitemap } = require("./lib/catalog");
+  const catalog = require("./lib/catalog");
+  const { exams, oppes, legacy, pages, ready } = catalog;
   const search = require("./build-search");
   const publicTree = require("./lib/tree").openTree(root);
   const cli = path.join(__dirname, "banks/cli.js");
   const result = spawnSync(process.execPath, [cli, "check", "--quiet"], { encoding: "utf8" });
   if (result.status !== 0) throw Error((result.stdout + result.stderr).trim() || "Bank validation failed");
-  const registered = new Set([...exams, ...oppes].map(e => e.dir));
+  const registered = new Set([...ready, ...oppes].map(e => e.dir));
   for (const parent of fs.readdirSync(root, { withFileTypes: true })) {
     if (!parent.isDirectory() || SKIP_DIRS.has(parent.name)) continue;
-    const subdirs = parent.name === "oppe" ? fs.readdirSync(path.join(root, "oppe")) : ["q1", "q2", "et"];
+    const subdirs = parent.name === "oppe" ? fs.readdirSync(path.join(root, "oppe")) : [".", ...Object.keys(catalog.labels)];
     for (const sub of subdirs) {
-      const dir = parent.name + "/" + sub;
+      const dir = sub === "." ? parent.name : parent.name + "/" + sub;
+      if (sub === "." && NOT_SUBJECTS.has(parent.name)) continue;
       if (!registered.has(dir) && fs.existsSync(path.join(root, dir, "index.html"))) {
         throw Error(dir + ": missing catalog registration");
       }
@@ -71,8 +75,8 @@ function run(write) {
     if (!read(file).trim()) throw Error(file + ": empty OPPE landing page");
   }
   // The pilot and legacy shell own their HTML. Only regenerate the script metadata.
-  const destinations = exams.concat(legacy.map(subject => ({ subject, dir: subject, exam: "q2", label: "Quiz 2", legacy: true })));
-  const order = ["q1", "q2", "et"];
+  const destinations = exams.concat(legacy);
+  const order = Object.keys(catalog.labels);
   destinations.sort((a, b) => order.indexOf(a.exam) - order.indexOf(b.exam));
   const targets = new Set();
   for (const e of destinations) {
@@ -112,9 +116,10 @@ function run(write) {
   const index = search.build(publicTree, true);
   if (new Set(index.map(r => r[4])).size !== index.length) throw Error("Duplicate search route");
   outputs.set("search-index.json", search.serialize(index));
-  outputs.set("index.html", hub(read("index.html"), destinations, oppes));
-  outputs.set("sitemap.xml", sitemap(read("sitemap.xml")));
-  outputs.set("sw.js", serviceWorker(read("sw.js"), pages));
+  for (const [file, text] of generate(catalog, read)) outputs.set(file, text);
+  outputs.set("index.html", hub(outputs.get("index.html"), destinations, oppes));
+  outputs.set("sitemap.xml", sitemap(read("sitemap.xml"), pages));
+  outputs.set("sw.js", serviceWorker(read("sw.js"), outputs.get("sw.js"), pages));
   const changed = [];
   for (const [file, text] of outputs) {
     const old = fs.existsSync(path.join(root, file)) ? read(file) : null;

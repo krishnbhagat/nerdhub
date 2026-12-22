@@ -4,7 +4,7 @@
  *
  *  - Opens by itself once: a first visit to any subject, with no #deep-link, in a browser that is not automated.
  *  - Otherwise it waits behind the "? Guide" button in the top bar. ?guide=1 always opens it.
- *  - It documents only what the site has. Words that differ between subjects live in SUBJECTS below;
+ *  - It documents only what the site has. Words that differ between subjects come from "guide" in catalog.json;
  *    nerdhub/tests/subject_guide_test.js checks them against each site's real screen.
  *  - Founding Pass rules are summarised from founding-pass.js: change both together. */
 (function () {
@@ -12,13 +12,13 @@
   if (window.NH_GUIDE) return;
 
   var SEEN = "nh_subject_guide_seen_v1";
-  var SUBJECTS = {
+  var SUBJECTS = {/* catalog:subjects */
     pdsa: { name: "PDSA", topic1: "#topic-divide-conquer", practice: "Practice", mock: "Mock exam", mit: true },
+    mlt: { name: "MLT", topic1: "#t-linear-regression", practice: "Practice next", mock: "Mock test", resumes: true, sideMenu: true },
     mad1: { name: "MAD 1", topic1: "#topic/web-arch", practice: "Practice next", mock: "Mock exam", mit: true },
     mlf: { name: "MLF", topic1: "#topic/eigen-diagonalization", practice: "Practice next", mock: "Mock exam", mit: true },
-    mlt: { name: "MLT", topic1: "#t-linear-regression", practice: "Practice next", mock: "Mock test", resumes: true, sideMenu: true },
     java: { name: "Java", topic1: "#topic/oop-dispatch", practice: "Practice next", mock: "Mock exam" }
-  };
+  /* end catalog:subjects */};
 
   var script = document.currentScript;
   var id = script && script.getAttribute("data-subject");

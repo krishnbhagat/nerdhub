@@ -34,7 +34,7 @@
       || !/^phc_[A-Za-z0-9]+$/.test(KEY) || store(OFF)) { window.nhTrack = window.nhIdentify = noop; return; }
 
   var path = location.pathname;
-  var subject = (path.match(/^\/(pdsa|mlt|mlf|mad1|java)\//) || [])[1] || null;
+  var subject = (path.match(/* catalog:subjects */ /^\/(pdsa|mlt|mad1|mlf|java)\// /* end catalog:subjects */) || [])[1] || null;
   var surface = /^\/[^/]+\/study\//.test(path) ? "notes" : subject ? "app" : (path === "/" || path === "/index.html" || /^\/(guide|oppe)(\/|$)/.test(path)) ? "hub" : "home";
   var ph = null, waiting = [];
 

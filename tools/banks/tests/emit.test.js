@@ -128,7 +128,7 @@ function topicOf(text) {
 }
 const formula = { tex: '$a^2 + b^2 = c^2$', means: 'The long side of a right triangle' };
 /** emit the mini fixture; `remember` goes on its first topic, `worked` is solutions by question id */
-function emitMini({ remember, worked, course, refreshers, raw } = {}) {
+function emitMini({ remember, worked, course, refreshers, raw, reservedPaper } = {}) {
   const input = fixture();
   const built = buildMini(input);
   const site = {
@@ -139,10 +139,21 @@ function emitMini({ remember, worked, course, refreshers, raw } = {}) {
   if (course) Object.assign(site.topics[0], course);
   if (refreshers) site.refreshers = refreshers;
   const solutions = worked ? { schema: 1, bank: BANK.id, solutions: Object.fromEntries(Object.entries(worked).map(([id, s]) => [id, { steps: ['a step'], checkedBy: 'by hand', ...s }])) } : null;
-  const files = emitSite({ bank: BANK, built, sidecarRows: input.sidecarRows, site, solutions });
+  const files = emitSite({ bank: { ...BANK, reservedPaper }, built, sidecarRows: input.sidecarRows, site, solutions });
   if (raw) return files;
   return site.topics.map((t) => topicOf(files[`topic-${t.id}.js`]));
 }
+
+test('the newest paper is reserved by its date, unless catalog.json names another', () => {
+  const reserved = (options) => {
+    const APP = {};
+    vm.runInNewContext(emitMini({ raw: true, ...options })['counts.js'], { APP });
+    return APP.counts.exams.et.reservedPaper;
+  };
+  assert.equal(reserved(), '13 Sep 2026');
+  assert.equal(reserved({ reservedPaper: '06 May 2026' }), '06 May 2026');
+  assert.throws(() => reserved({ reservedPaper: '1 Jan 1999' }), /reserves "1 Jan 1999" .* not one of its papers/);
+});
 
 test('a topic with no formulas and no solved question carries sections only', () => {
   for (const t of emitMini()) assert.deepEqual(Object.keys(t).sort(), ['id', 'sections'], t.id);

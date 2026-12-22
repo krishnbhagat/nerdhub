@@ -13,18 +13,7 @@ const FIGURE = /^\\\[Image Description:\s*(.*?)\s*\\\]$/;
 
 // A concept name is shown where nothing typesets maths (the course rail, charts, the printed sheet), so the little TeX some pattern
 // names carry is written in Unicode. The id still comes from the name as the bank has it: students' saved progress points at it.
-const TEX_LETTERS = { alpha: 'α', xi: 'ξ', phi: 'φ' };
-const TEX_SUBSCRIPTS = { i: 'ᵢ', t: 'ₜ' };
-function plainName(name) {
-  return name.replace(/\$([^$]*)\$/g, (_, tex) => {
-    const out = tex
-      .replace(/\\([a-zA-Z]+)/g, (all, word) => TEX_LETTERS[word] || all)
-      .replace(/_([a-z])/g, (all, c) => TEX_SUBSCRIPTS[c] || all)
-      .replace(/\^\*/g, '∗');
-    if (/[\\_^{}]/.test(out)) throw new Error(`pattern name "${name}": add its maths to plainName() in lib/emit.js`);
-    return out;
-  });
-}
+const { plainName } = require('./plain-math');
 
 /** "Explicit Feature Map $\phi(x)$ Extraction" -> "explicit-feature-map-extraction" (math dropped, at most `max` characters, cut at a word) */
 function slugify(title, max = 48) {
@@ -183,8 +172,9 @@ function emitSite({ bank, built, sidecarRows, site, solutions }) {
   // chronological: oldest paper first, then the paper's own question numbers
   const ordered = m.questions.slice().sort((a, b) => a.paperDate.localeCompare(b.paperDate) || blockOf.get(a.id).ordinal - blockOf.get(b.id).ordinal);
   const papers = [...new Set(ordered.map((q) => q.paper))];
-  // Match the runtime's exam-wide reservation, even for topics missing the newest sitting.
-  const reserved = papers.length > 1 ? papers[papers.length - 1] : null;
+  // Match the runtime's exam-wide reservation, even for topics missing the newest sitting. catalog.json may name another paper.
+  if (bank.reservedPaper && (papers.length < 2 || !papers.includes(bank.reservedPaper))) throw new Error(`catalog.json reserves "${bank.reservedPaper}" for ${bank.id}, which is not one of its papers`);
+  const reserved = bank.reservedPaper || (papers.length > 1 ? papers[papers.length - 1] : null);
   const files = {};
   const toc = {};
   const countTopics = {};
@@ -215,7 +205,9 @@ function emitSite({ bank, built, sidecarRows, site, solutions }) {
       let cid = conceptIds.get(q.pattern);
       if (!cid) {
         cid = slugify(q.pattern);
-        if (concepts[cid]) throw new Error(`${t.id}: two patterns share the id ${cid}`);
+        // Names that differ only in their maths get it spelled out in the second id. Papers come oldest first, so a new paper never renames an id.
+        if (concepts[cid]) cid = slugify(q.pattern.replace(/[$\\]+/g, ' '), 64);
+        if (concepts[cid]) throw new Error(`${t.id}: two patterns share the id ${cid}: rename one in the bank`);
         conceptIds.set(q.pattern, cid);
         concepts[cid] = { name: plainName(q.pattern), sub, marks: { [exam]: 0 } };
       }
@@ -288,4 +280,4 @@ const emitRecord = (bankFp, files, solutionsText, site) => ({
   siteFp: sha256(JSON.stringify(site)),
 });
 
-module.exports = { emitSite, emitRecord, slugify, splitFigure };
+module.exports = { emitSite, emitRecord, plainName, slugify, splitFigure };

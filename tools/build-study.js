@@ -198,13 +198,10 @@ pre{overflow-x:auto;background:var(--soft);border-radius:8px;padding:12px;font-s
 img,svg{max-width:100%;height:auto}ul.cards{list-style:none;padding:0;margin:0}ul.cards li{border-top:1px solid var(--line);padding:12px 0}footer{color:var(--mute);font-size:.78rem;padding-top:40px;padding-bottom:96px}
 .fp-wrap.fp-float{bottom:calc(14px + env(safe-area-inset-bottom,0px))}`;
 
-const SITES = [
-  { dir: "mlf", short: "MLF", course: "Machine Learning Foundations", load: () => engineSite("mlf"), practice: "#practice", mock: "#mock" },
-  { dir: "mlt", short: "MLT", course: "Machine Learning Techniques", load: mltSite, practice: "#practice", mock: "#mock" },
-  { dir: "mad1", short: "MAD 1", course: "Modern Application Development I", load: () => engineSite("mad1"), practice: "#practice", mock: "#mock" },
-  { dir: "pdsa", short: "PDSA", course: "Programming, Data Structures and Algorithms using Python", load: pdsaSite, practice: "#practice", mock: "#mock" },
-  { dir: "java", short: "Java", course: "Programming Concepts using Java", load: () => engineSite("java"), practice: "#practice", mock: "#mock" },
-];
+/* the older sites keep their data in three shapes; the exams made by the bank pipeline get their guide from tools/lib/exam-pages.js */
+const LOADERS = { pdsa: pdsaSite, mlt: mltSite };
+const { legacy, ready } = require("./lib/catalog");
+const SITES = legacy.map(e => ({ dir: e.dir, short: e.short, course: e.title, load: LOADERS[e.dir] || (() => engineSite(e.dir)), practice: "#practice", mock: "#mock" }));
 const urls = [];
 function page(site, slug, o) {
   const depth = slug ? 3 : 2, up = "../".repeat(depth - 1); /* up to <site>/ */
@@ -316,7 +313,7 @@ ${weeks.length ? "<h2>Weeks</h2><ul>" + weeks.map(w => '<li><a href="week-' + w.
 }
 if (javaOnly) return;
 fs.writeFileSync(path.join(ROOT, "study.css"), CSS + "\n");
-const base = ["/", "/", "/pdsa/", "/mlt/", "/mlt/endterm/", "/mad1/", "/mlf/", "/java/", "/guide/", "/oppe/"].map(p => HOST + p);
+const base = ["/", ...ready.map(e => "/" + e.dir + "/"), "/guide/", "/oppe/"].map(p => HOST + p);
 /* lastmod: today for a page with uncommitted changes, otherwise the date of its last commit */
 const git = (...a) => require("child_process").execFileSync("git", a, { cwd: ROOT, encoding: "utf8" }).trim();
 const now = new Date(), today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, "0")).join("-");

@@ -201,7 +201,7 @@ function checkSwTypes(files, dir, errors) {
 /* ---------- reserved newest papers ---------- */
 const STUDY = /(^|\/)study\/.*\.html$/;
 /** every exam directory whose reserved ids must be kept off the study pages */
-const examDirs = () => ["mlt", "mlf", "pdsa", "java", "mad1", ...require("./catalog").exams.map(e => e.dir)];
+const examDirs = () => require("./catalog").ready.map(e => e.dir);
 /** required: a full (hybrid) build, where an exam whose reserved paper cannot be read is itself an error */
 function checkReserved(files, dir, errors, required) {
   const pages = [...files].filter(f => STUDY.test(f)).map(f => [f, fs.readFileSync(path.join(dir, f), "utf8")]);

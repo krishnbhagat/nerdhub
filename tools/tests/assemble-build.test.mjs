@@ -262,7 +262,7 @@ test("remote clone succeeds via insteadOf redirect, validates manifest.json, and
       NERDHUB_PACKS_TOKEN: "ghp_local_mock_token",
     });
     assert.equal(r.status, 1);
-    assert.match(r.stdout, /assemble-build \[hybrid\]: overlaid 0 PYQ\/extra files/);
+    assert.match(r.stdout, /assemble-build \[hybrid\]: overlaid 0 question and data files/);
     assert.match(r.stderr, /need two papers for unseen protection/);
 
     const rMissing = runBuild({

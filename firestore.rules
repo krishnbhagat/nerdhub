@@ -67,7 +67,7 @@ service cloud.firestore {
     function validReport(d) {
       return d.keys().hasAll(['subject', 'itemId', 'route', 'timestamp', 'reason', 'note'])
         && d.keys().hasOnly(['subject', 'itemId', 'route', 'timestamp', 'reason', 'note', 'engineVersion', 'rid'])
-        && d.subject in ['mlt', 'mlf', 'mad1', 'java', 'pdsa']
+        && d.subject in /* catalog:report-subjects */ ['pdsa', 'mlt', 'mad1', 'mlf', 'java'] /* end catalog:report-subjects */
         && d.reason in ['Wrong Answer', 'Typo / Wording', 'Math / Typo', 'Visualizer Glitch', 'Other']
         && d.itemId is string && d.itemId.size() <= 200
         && d.route is string && d.route.size() <= 300
@@ -105,14 +105,14 @@ service cloud.firestore {
 
     // ===== Founding Pass =====
     // Student-to-student invites. Nothing here gates any content. No email, name or roll number is stored.
-    // Only verified IITM Google accounts can hold or earn passes. The subject list below must match
-    // SUBJECTS in nerdhub/shared/founding-pass.js (add a new subject in both places).
+    // Only verified IITM Google accounts can hold or earn passes. The subject lists come from
+    // catalog.json, like SUBJECTS in shared/founding-pass.js (node tools/entries.js write), and need a rules deploy to take effect.
     function iitm() {
       return request.auth != null && request.auth.token.email_verified == true
         && request.auth.token.email is string
         && request.auth.token.email.lower().matches('[^@]+@(ds\\.|es\\.)?study\\.iitm\\.ac\\.in');
     }
-    function subjects() { return ['mad1', 'mlt', 'mlf', 'pdsa', 'java']; }
+    function subjects() { return /* catalog:pass-subjects */ ['pdsa', 'mlt', 'mad1', 'mlf', 'java'] /* end catalog:pass-subjects */; }
     // UTC calendar month, the same "YYYY-MM" the page writes
     function monthKey() {
       return string(request.time.year()) + '-' + (request.time.month() < 10 ? '0' : '') + string(request.time.month());

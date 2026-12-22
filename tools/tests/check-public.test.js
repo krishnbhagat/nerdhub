@@ -172,7 +172,7 @@ function throwawayRepo(over) {
     "sitemap.xml": "<urlset><url><loc>https://nerdhub.tech/</loc></url><url><loc>https://nerdhub.tech/mlt/</loc></url></urlset>",
     "_headers": "/*\n  X-Frame-Options: DENY\n"
   }, over));
-  for (const f of ["tools/build-public.js", "tools/lib/check-public.js"]) {
+  for (const f of ["tools/build-public.js", "tools/lib/check-public.js", "tools/lib/publish.js", "tools/lib/catalog.js", "catalog.json"]) {
     fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true });
     fs.copyFileSync(path.join(REPO, f), path.join(dir, f));
   }

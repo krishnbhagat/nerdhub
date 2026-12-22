@@ -6,7 +6,7 @@
  * Local check:                node tools/build-public.js && python3 -m http.server -d public 8000
  * Gate only:                  node tools/build-public.js --scratch     (a temp folder, removed afterwards; public/ is not touched)
  *
- * A new top-level file or folder that should be public must be added to ROOT_FILES or ROOT_DIRS below.
+ * A new top-level file or folder that should be public is listed in tools/lib/publish.js; a subject's folder comes from catalog.json.
  *
  * After copying, tools/lib/check-public.js looks over public/ (broken internal links, the service worker's PRECACHE list, sitemap.xml,
  * _headers against the AI providers). A problem exits 1, so Cloudflare fails the deploy and keeps serving the last good one.
@@ -27,17 +27,7 @@ if (args.includes("--scratch")) {
   process.on("exit", () => fs.rmSync(tmp, { recursive: true, force: true }));
   OUT = path.join(tmp, "public");
 }
-const ROOT_FILES = ["index.html", "404.html", "dashboard.css", "dashboard.js", "search.js", "search-index.json", "study.css", "pwa.js", "sw.js", "manifest.webmanifest", "privacy.html", "favicon.ico", "robots.txt", "sitemap.xml", "_headers"];
-const ROOT_DIRS = ["assets/", "engine/", "shared/", "guide/", "icons/", "oppe/", "mlt/", "mlf/", "pdsa/", "java/", "mad1/"];
-/* never published, even inside an allowed folder */
-const DENY = [
-  [/(^|\/)tests\//, "tests"],
-  [/^pdsa\/tools\//, "dev tools"],
-  [/\.py$/, "python"],
-  [/(^|\/)\.[^/]+$/, "dotfiles"],
-  [/\.md$/, "markdown"]
-];
-const KEEP = [/\/vendor\/(?:[^/]+\/)?LICENSE\.md$/];   /* third-party licences travel with the vendored code */
+const { leftOut, isStudyPage, withStudyTools } = require("./lib/publish.js");
 
 function tracked() {
   try {
@@ -55,14 +45,6 @@ function tracked() {
   }
 }
 
-function decide(p) {
-  const allowed = ROOT_FILES.includes(p) || ROOT_DIRS.some(d => p.startsWith(d));
-  if (!allowed) return "not in the allow-list";
-  if (KEEP.some(re => re.test(p))) return null;
-  const hit = DENY.find(([re]) => re.test(p));
-  return hit ? hit[1] : null;
-}
-
 /* Only the default build directory is disposable. A misspelled scratch path must
  * never recursively remove a checkout, home directory or previous export. */
 if (process.env.BUILD_PUBLIC_OUT && !args.length) {
@@ -76,18 +58,13 @@ if (process.env.BUILD_PUBLIC_OUT && !args.length) {
 const skipped = {};
 let copied = 0;
 for (const p of tracked()) {
-  const why = decide(p);
+  const why = leftOut(p);
   if (why) { skipped[why] = (skipped[why] || 0) + 1; continue; }
   const src = path.join(REPO, p);
   if (!fs.existsSync(src)) continue;   /* deleted in the working tree */
   fs.mkdirSync(path.dirname(path.join(OUT, p)), { recursive: true });
-  // The static study guides have no common script entry point. Add the
-  // same tools at packaging time without rewriting generated course content.
-  if (p.includes("/study/") && p.endsWith(".html")) {
-    const html = fs.readFileSync(src, "utf8");
-    const tools = '<script defer src="/shared/writing.js"></script>';
-    fs.writeFileSync(path.join(OUT, p), html.includes("/shared/writing.js") ? html : html.replace("</head>", tools + "\n</head>"));
-  } else fs.copyFileSync(src, path.join(OUT, p));
+  if (isStudyPage(p)) fs.writeFileSync(path.join(OUT, p), withStudyTools(fs.readFileSync(src, "utf8")));
+  else fs.copyFileSync(src, path.join(OUT, p));
   copied++;
 }
 for (const must of ["index.html", "sw.js", "shared/ai/llmClient.js"]) {

@@ -13,16 +13,9 @@ const ROOT = rootIdx >= 0 && args[rootIdx + 1] ? path.resolve(args[rootIdx + 1])
 const { paperTime } = require("../engine/v1/core/select.js");
 const { packsDir } = require("./lib/packs");
 const { openTree } = require("./lib/tree");
-const { exams, oppes } = require("./lib/catalog");
+const { ready, exams, oppes, exam: findExam } = require("./lib/catalog");
 const v1 = new Set(exams.map(e => e.dir));
-const courses = {
-  ...Object.fromEntries(exams.map(e => [e.dir, [e.short + " " + (e.pilot ? "Endterm" : e.label), e.title]])),
-  mlt: ["MLT Quiz 2", "Machine Learning Techniques"],
-  mlf: ["MLF", "Machine Learning Foundations"],
-  pdsa: ["PDSA", "Programming, Data Structures and Algorithms"],
-  java: ["Java", "Programming Concepts using Java"],
-  mad1: ["MAD 1", "Modern Application Development I"]
-};
+const courses = Object.fromEntries(ready.map(e => [e.dir, [e.searchName, e.title]]));
 
 /* what the pages load: a finished build is complete; this repository needs the packs beside it */
 let opened;
@@ -80,8 +73,9 @@ function load(dir, tree = siteTree(), noPyqs = publicOnly) {
       papers.set(date, q.paper);
     }
     if (papers.size < 2) throw Error(dir + ": need two papers for unseen protection");
-    const newest = Math.max(...questions.map(q => paperTime(q.date)));
-    if (!Number.isFinite(newest)) throw new Error("Missing paper date");
+    const chosen = findExam(dir).reservedPaper;
+    if (chosen && ![...papers.values()].includes(chosen)) throw Error(dir + ": catalog.json reserves " + chosen + ", which is not one of its papers");
+    const newest = chosen ? paperTime(chosen) : Math.max(...papers.keys());
     hidden = questions.filter(q => paperTime(q.date) === newest).map(q => q.id);
   } else {
     run(data + "backtest.js");

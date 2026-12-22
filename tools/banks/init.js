@@ -4,7 +4,9 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { describe, labels } = require('./banks');
+const { describe } = require('./banks');
+const catalog = require('../lib/catalog');
+const { formatCatalog } = require('../lib/generated');
 const { loadSources, sourcesDir } = require('./lib/io');
 const { buildBank } = require('./lib/build');
 const { dataOf } = require('./lib/check-emit');
@@ -35,9 +37,29 @@ APP.backtest = ${JSON.stringify({ exam, latest, items: [] })};
   };
 }
 
-function init(subject, exam, short, title) {
-  const bank = describe(subject, exam);
-  if (!short || !title) throw Error('init SUBJECT EXAM SHORT "Course title"');
+/** catalog.json with this exam ready in it. An exam that is already there as "planned" needs no names. */
+function register([subject, exam, short, title, level]) {
+  const raw = JSON.parse(fs.readFileSync(catalog.FILE, 'utf8')), id = subject + '-' + exam, usage = 'init SUBJECT EXAM [SHORT "Course title" LEVEL]';
+  if (!subject || !exam) throw Error(usage);
+  let s = raw.subjects.find(x => x.id === subject);
+  if (!s) {
+    if (!short || !title || !level) throw Error(usage + ': ' + subject + ' is new, so it needs all five');
+    raw.subjects.push(s = { id: subject, short, title, level, exams: {} });
+  }
+  for (const [what, got, want] of [['short', short, s.short], ['title', title, s.title], ['level', level, s.level]]) {
+    if (got && got !== want) throw Error(id + ': catalog.json has the ' + what + ' ' + JSON.stringify(want));
+  }
+  const entry = s.exams[exam] || (s.exams[exam] = { tier: 'A' });
+  if (s.exams[exam].status === undefined && catalog.exam(id)) throw Error(id + ' already exists; init never overwrites a bank');
+  delete entry.status;
+  const parsed = catalog.parseCatalog(raw).all.find(e => e.id === id);
+  if (parsed.legacy) throw Error(id + ' is a legacy site; init makes v1 exams');
+  return { entry: parsed, text: formatCatalog(raw) + '\n' };
+}
+
+function init(...args) {
+  const { entry, text: catalogText } = register(args);
+  const { subject, exam, short, title } = entry, bank = describe(entry);
   if (fs.existsSync(bank.publicDir) || fs.existsSync(bank.dir)) throw Error(bank.id + ' already exists; init never overwrites a bank');
   const src = loadSources(bank, sourcesDir());
   if (!src) throw Error('Set NERDHUB_BANKS with ' + bank.bankFile + ' and ' + bank.sidecarFile);
@@ -57,7 +79,7 @@ function init(subject, exam, short, title) {
     out: bank.route + '/js/data',
     manifest: { slug: subject, subject: title, short, dataVersion: 1, defaultExam: exam,
       hubUrl: '../../', fullCourse: false, officialKeys: true, coming: ['proof', 'cheat'] },
-    exams: { [exam]: { label: labels[exam], status: 'ready', weeks: [] } },
+    exams: { [exam]: { label: entry.label, status: 'ready', weeks: [] } },
     topics: manifest.topics.map(({ title: name }, i) => ({
       bankTitle: name, id: exam + '-t' + (i + 1), name, short: name, why: '', sections: []
     }))
@@ -68,7 +90,9 @@ function init(subject, exam, short, title) {
   const target = dataOf(site.out, bank.dir === bank.publicDir ? null : packs);
   const pageOf = data => path.resolve(data, '..', '..');
   const made = [bank.publicDir, bank.dir, pageOf(target.outDir), target.privateDir && pageOf(target.privateDir)].filter(d => d && !fs.existsSync(d));
+  const catalogBefore = fs.readFileSync(catalog.FILE, 'utf8');
   try {
+    fs.writeFileSync(catalog.FILE, catalogText);
     for (const [key, data] of Object.entries({ decisions, dropped, site })) {
       const dir = key === 'site' ? bank.publicDir : bank.dir;
       fs.mkdirSync(dir, { recursive: true });
@@ -77,7 +101,7 @@ function init(subject, exam, short, title) {
     run('banks/cli.js', 'build', bank.id, '--update', '--quiet');
     run('banks/cli.js', 'emit', bank.id, '--quiet');
     const newest = manifest.questions.reduce((a, q) => (q.paperDate > a.paperDate ? q : a));
-    for (const [file, text] of Object.entries(handFiles(short + ' ' + labels[exam], exam, site.topics, newest.paper))) {
+    for (const [file, text] of Object.entries(handFiles(short + ' ' + entry.label, exam, site.topics, newest.paper))) {
       if (!target.exists(file)) fs.writeFileSync(target.path(file), text);
       const stub = path.join(target.outDir, file);
       if (isPrivate(file) && !fs.existsSync(stub)) fs.writeFileSync(stub, STUBS[file]);
@@ -85,6 +109,7 @@ function init(subject, exam, short, title) {
     if (target.privateDir) syncManifest(packs);
   } catch (err) {
     // A half-made bank fails "check" for every bank, so take back what this run created.
+    fs.writeFileSync(catalog.FILE, catalogBefore);
     for (const dir of made) {
       fs.rmSync(dir, { recursive: true, force: true });
       const parent = path.dirname(dir);

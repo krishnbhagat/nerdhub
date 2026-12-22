@@ -12,15 +12,15 @@
 (function () {
   "use strict";
 
-  /* total = past questions on each site; tests/hub_pwa_test.js checks these against the data files */
-  var SUBJECTS = [
+  /* from catalog.json (node tools/entries.js write). total = past questions on each site; tests/hub_pwa_test.js checks these against the data files */
+  var SUBJECTS = [/* catalog:subjects */
     { slug: "pdsa", name: "PDSA", total: 159 },
     { slug: "mlt", name: "MLT", total: 161 },
-    { slug: "mlt/endterm", store: "mlt", name: "MLT End term", total: 189 },
+    { slug: "mlt/endterm", store: "mlt", exam: "et", name: "MLT End term", total: 189 },
     { slug: "mad1", name: "MAD 1", total: 160 },
     { slug: "mlf", name: "MLF", total: 140 },
     { slug: "java", name: "Java", total: 135 }
-  ];
+  /* end catalog:subjects */];
 
   function obj(v) { return v && typeof v === "object" ? v : {}; }
   function num(v) { return typeof v === "number" && isFinite(v) && v > 0 ? v : 0; }
@@ -78,7 +78,7 @@
         Object.keys(ans).forEach(function (k) {
           var a = ans[k];
           if (!a || typeof a !== "object") return;
-          if (sub.store === "mlt" && !k.startsWith("et:")) return;
+          if (sub.exam && !k.startsWith(sub.exam + ":")) return;   /* exams of one subject share a store */
           var isPyq = sub.slug === "pdsa" ? /^\d{9,}$/.test(k) : a.pyq === true || /^(q1|q2|et):/.test(k);
           if (isPyq) answer(!!a.ok, !!a.unscored, a.t); else answerAt = Math.max(answerAt, num(a.t));
         });

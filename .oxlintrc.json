@@ -1,16 +1,18 @@
 {
   "$schema": "./tools/lint/node_modules/oxlint/configuration_schema.json",
-  "env": { "browser": true, "node": true, "es2022": true },
+  "env": {
+    "browser": true,
+    "node": true,
+    "es2022": true
+  },
   "ignorePatterns": [
     "**/node_modules/**",
     "**/vendor/**",
-
     "java/**",
     "mad1/**",
     "mlf/**",
     "mlt/**",
     "pdsa/**",
-
     "shared/analytics.js",
     "shared/founding-pass.js",
     "shared/pyq-filters.js",
