@@ -79,11 +79,12 @@
   const stats = list => '<ul class="nh-stats">' + list.map(x => "<li><b>" + esc(x[0]) + "</b><span>" + esc(x[1]) + "</span></li>").join("") + "</ul>";
 
   /** manifest.topics[].relatedLessons: [{title, url, from?}], lessons on another page of the site worth reading before this topic's
-   * questions. Only a relative address is linked: nothing from data can send a student off the site or run a script. */
-  function learnFirst(m, keepPlace) {
+   * questions. A topic that teaches here offers them as basics; one that does not sends the student there first. Only a relative address is linked: nothing from data can send a student off the site or run a script. */
+  function learnFirst(m, keepPlace, taught) {
+    const say = taught ? "Need the basics?" : "Learn this first";
     const list = [].concat((m && m.relatedLessons) || []).filter(l => l && l.title && /^\.\.?\//.test(String(l.url)));
     if (!list.length) return "";
-    return '<nav class="nh-learn" aria-label="Learn this first"><span class="nh-micro">Learn this first</span><ul>'
+    return '<nav class="nh-learn" aria-label="' + say + '"><span class="nh-micro">' + say + "</span><ul>"
       + list.map(l => '<li><a' + (keepPlace ? ' target="_blank" rel="noopener"' : "") + ' href="' + esc(l.url) + '">' + R.inline(l.title) + (l.from ? " <small>" + esc(l.from) + "</small>" : "") + "</a></li>").join("") + "</ul></nav>";
   }
 

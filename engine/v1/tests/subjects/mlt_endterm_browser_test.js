@@ -593,7 +593,8 @@ const MATHS = `(function(){var m=document.getElementById('nh-main'),raw='',n;
     ok(await until(`!!document.querySelector('#nh-main .nh-sol-side svg')`, "the figure is drawn", 100), "figure at " + width);
     const at = await ev(`(function(){var a=document.querySelector('#nh-main .nh-sol-main').getBoundingClientRect(),b=document.querySelector('#nh-main .nh-sol-side').getBoundingClientRect();return {beside:b.left>=a.right-1,under:b.top>=a.bottom-1||b.bottom<=a.top+1}})()`);
     ok(width > 700 ? at.beside : at.under && !at.beside, "figure placed wrongly at " + width + ": " + JSON.stringify(at));
-    ok(await ev(OVERFLOW) <= 0, "scrolls sideways at " + width);
+    const over = await ev(OVERFLOW);
+    ok(over <= 0, "scrolls sideways at " + width + (over > 0 ? " by " + over + "px: " + (await ev(WIDE)).join(", ") : ""));
     await shot("solution-" + width);
   }
 
@@ -723,8 +724,12 @@ const MATHS = `(function(){var m=document.getElementById('nh-main'),raw='',n;
   where = "studying";
   await view(360, true);
   await open("?at=2026-12-10T10:00:00%2B05:30");
+  /* every topic here teaches now, so the page of a topic that only has questions is made by taking the lessons out */
+  const KEPT = `nhApp.ensureTopic('et-regression').then(function(t){window.__kept={};['story','mindmap','connect','prereqs','sections'].forEach(function(k){window.__kept[k]=t[k];delete t[k]});return Object.keys(t).length>0})`;
+  ok(await ev(KEPT), "a topic without lessons to look at");
   await go("#topic/et-regression");
   ok(await ev(`!!document.querySelector('#nh-main [data-q-wrap]')&&document.querySelector('#nh-main [data-q-wrap] .nh-q').getBoundingClientRect().top<innerHeight`), "a topic opens on its questions, the first one on the first screen");
+  ok(await ev(`nhApp.ensureTopic('et-regression').then(function(t){Object.assign(t,window.__kept);return t.sections.length>0})`), "the lessons are back");
   const SECOND = `document.querySelectorAll('#nh-main [data-q-wrap]')[1]`;
   await go("#topic/et-regression/pyqs");
   await ev(`(function(){var c=${SECOND},b,n=0;while((b=c.querySelector('[data-act=hint]'))&&n++<5)b.click();c.querySelector('[data-act=show]').click();return true})()`);

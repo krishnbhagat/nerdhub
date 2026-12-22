@@ -40,7 +40,7 @@
       .concat(only && !hasRevise(t) ? [] : [{ href: app.href("topic.revise", { id: m.id }), label: "Revise", current: tab === "revise" }]);
     const at = S.examTopics(app.manifest, ctx.exam).findIndex(x => x.id === m.id);
     const title = '<div class="nh-th">' + (at >= 0 ? '<span class="nh-tile" aria-hidden="true">' + (at + 1) + "</span>" : "") + "<div>" + U.head(m.name, (t && t.tagline) || m.why) + "</div></div>";
-    return '<div class="nh-thead ' + U.hueClass(app.manifest, m.id) + '" data-tab="' + tab + '"' + (first ? ' data-first="1"' : "") + '><p class="nh-crumbs"><a href="' + esc(app.href("home")) + '">Course</a> / ' + esc(m.short || m.name) + "</p>" + title + ringHtml(p) + (tab === "lessons" || tab === "pyqs" ? U.learnFirst(m) : "") + U.scopePill(app, ctx.exam) + (tabs.length > 1 ? U.tabs(tabs, "Topic sections") : "") + "</div>";
+    return '<div class="nh-thead ' + U.hueClass(app.manifest, m.id) + '" data-tab="' + tab + '"' + (first ? ' data-first="1"' : "") + '><p class="nh-crumbs"><a href="' + esc(app.href("home")) + '">Course</a> / ' + esc(m.short || m.name) + "</p>" + title + ringHtml(p) + (tab === "lessons" || tab === "pyqs" ? U.learnFirst(m, false, !!(t && t.sections && t.sections.length)) : "") + U.scopePill(app, ctx.exam) + (tabs.length > 1 ? U.tabs(tabs, "Topic sections") : "") + "</div>";
   }
   const notBuilt = (ctx, m) => '<p class="nh-crumbs"><a href="' + esc(ctx.app.href("home")) + '">Course</a> / ' + esc(m.name) + "</p>" + U.head(m.name) + U.notice("This topic is coming soon. " + (m.why ? m.why : "")) + '<p><a class="nh-btn" href="' + esc(ctx.app.href("home")) + '">Back to the course</a></p>';
 

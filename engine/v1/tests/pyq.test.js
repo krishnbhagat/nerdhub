@@ -155,6 +155,7 @@ test("learn this first: relative addresses from the manifest, escaped; anything 
   const h = U.learnFirst({ relatedLessons: [{ title: "Basics <b>", url: "../#t-basics", from: "Quiz 2" }, { title: "Bad", url: "javascript:alert(1)" }, { title: "Away", url: "https://example.com/" }, { title: "Sly", url: "//example.com/" }, null] });
   assert.ok(h.includes('href="../#t-basics"') && h.includes("Basics &lt;b&gt;") && h.includes("<small>Quiz 2</small>"));
   assert.ok(!/javascript:|example\.com/.test(h));
+  assert.ok(h.includes("Learn this first") && U.learnFirst({ relatedLessons: [{ title: "Basics", url: "../#t-basics" }] }, false, true).includes("Need the basics?"), "a topic that teaches here does not send the student away first");
   assert.equal(U.learnFirst({}), "");
   assert.equal(U.learnFirst({ relatedLessons: [{ title: "x", url: "/abs" }] }), "");
 });
