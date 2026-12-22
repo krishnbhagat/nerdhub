@@ -54,7 +54,6 @@ function buildManifest(dir, prev = {}) {
   const images = new Map();
   for (const rel of files) {
     const at = /^(.*)\/js\/data\/(.*)$/.exec(rel), overlay = /^(pdsa|mlt)\/pyqs-overlay\/(.*)\.json$/.exec(rel), img = /^(.*\/img)\/([^/]+)$/.exec(rel);
-    if (rel.startsWith("study-pyq/")) continue;   /* 35 unused copies of generated pages; the build writes every page itself */
     if (overlay) {
       const [, site, id] = overlay;
       out[site + "Overlays"].push({ id, ...entry(rel, site === "pdsa" ? "pdsa/js/data/topic-" + id + ".js" : "mlt/topics/" + id + ".js") });

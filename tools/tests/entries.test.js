@@ -21,7 +21,7 @@ for (const split of [false, true]) test("isolated exam, sibling term and program
   const hidden = name => (!split ? file(name) : path.join(packs, name.startsWith("tools/banks/") ? name.replace("tools/banks/", "bank-sidecars/") : "packs/" + name));
   const readHidden = name => fs.readFileSync(hidden(name), "utf8");
   // the four real exams stay in the copy, so their private halves have to be there too
-  if (split) fs.cpSync(realPacks, packs, { recursive: true, mode: fs.constants.COPYFILE_FICLONE, filter: f => !/^(\.git|study-pyq|private-tests)(\/|$)/.test(path.relative(realPacks, f).replace(/^packs\//, "")) });
+  if (split) fs.cpSync(realPacks, packs, { recursive: true, mode: fs.constants.COPYFILE_FICLONE, filter: f => !/^(\.git|private-tests)(\/|$)/.test(path.relative(realPacks, f).replace(/^packs\//, "")) });
   const write = (name, data) => {
     fs.mkdirSync(path.dirname(file(name)), { recursive: true });
     fs.writeFileSync(file(name), typeof data === "string" ? data : JSON.stringify(data));
