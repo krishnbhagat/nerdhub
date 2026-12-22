@@ -151,9 +151,10 @@ table, time, .nh-timer, .katex .mtable { font-variant-numeric: tabular-nums; }
 /* ---------- depth ----------
  * At night the page is black and what lies on it is a neutral grey box with a hairline: a card, then a lighter part of a card. On paper it is
  * white with a soft shadow. Nothing glows. Pages and components write no shadow or gradient of their own; they ask for one of the recipes below. */
-:root { --nh-spec: rgb(255 255 255 / .9); --nh-hair: rgb(74 54 28 / .10); --nh-hair-2: rgb(74 54 28 / .24); --nh-drop: rgb(74 54 28 / .13); --nh-deep: rgb(74 54 28 / .30); --nh-cut-ink: rgb(74 54 28 / .12); --nh-figure: brightness(.62) saturate(2.1); }
-:root[data-theme="dark"] { --nh-spec: transparent; --nh-hair: var(--nh-line); --nh-hair-2: var(--nh-line-2); --nh-drop: transparent; --nh-deep: transparent; --nh-cut-ink: transparent; --nh-figure: brightness(1.2) saturate(1.7); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --nh-spec: transparent; --nh-hair: var(--nh-line); --nh-hair-2: var(--nh-line-2); --nh-drop: transparent; --nh-deep: transparent; --nh-cut-ink: transparent; --nh-figure: brightness(1.2) saturate(1.7); } }
+/* a sheet is a big container (a question, a formula card, a video list); a part is a box lying on one. At night a sheet is the page's own black inside a hairline */
+:root { --nh-sheet: var(--nh-card); --nh-part: var(--nh-panel); --nh-tile-fill: 100%; --nh-tile-ink: var(--nh-canvas); --nh-spec: rgb(255 255 255 / .9); --nh-hair: rgb(74 54 28 / .10); --nh-hair-2: rgb(74 54 28 / .24); --nh-drop: rgb(74 54 28 / .13); --nh-deep: rgb(74 54 28 / .30); --nh-cut-ink: rgb(74 54 28 / .12); --nh-figure: brightness(.62) saturate(2.1); }
+:root[data-theme="dark"] { --nh-sheet: var(--nh-canvas); --nh-part: var(--nh-card); --nh-spec: transparent; --nh-hair: var(--nh-line); --nh-hair-2: var(--nh-line-2); --nh-drop: transparent; --nh-deep: transparent; --nh-cut-ink: transparent; --nh-figure: brightness(1.2) saturate(1.7); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --nh-sheet: var(--nh-canvas); --nh-part: var(--nh-card); --nh-spec: transparent; --nh-hair: var(--nh-line); --nh-hair-2: var(--nh-line-2); --nh-drop: transparent; --nh-deep: transparent; --nh-cut-ink: transparent; --nh-figure: brightness(1.2) saturate(1.7); } }
 :root {
   --nh-accent-soft: color-mix(in srgb, var(--nh-accent) 14%, var(--nh-card));
   --nh-accent-line: color-mix(in srgb, var(--nh-accent) 45%, var(--nh-line));

@@ -115,6 +115,14 @@ test("a topic's colour is only asked for by a topic", () => {
   assert.deepEqual(uses("assets/css/subjects.css"), [":root"]);
   for (const f of ["study.css", "dashboard.css", "assets/css/base.css", "assets/css/nerdhub.css"]) assert.deepEqual(uses(f), [], f);
 });
+test("a big container is a sheet: black inside a hairline at night, never a slab of grey", () => {
+  assert.equal((css.match(/--nh-sheet: var\(--nh-canvas\); --nh-part: var\(--nh-card\)/g) || []).length, 2, "both copies of the dark set");
+  assert.match(css, /:root \{ --nh-sheet: var\(--nh-card\); --nh-part: var\(--nh-panel\)/);
+  const sheets = f => [...read(f).matchAll(/([^{}]+)\{ background: var\(--nh-sheet\)/g)].map(m => m[1]).join(" ");
+  for (const c of ["nh-q", "nh-bc", "nh-rb-topic", "nh-stage", "nh-bp"]) assert.match(sheets("engine/v1/theme/surfaces.css"), new RegExp("\\." + c + "\\b"), c);
+  for (const c of ["qcard", "cs-card", "vids", "atlas"]) assert.match(sheets("assets/css/subjects.css"), new RegExp("\\." + c + "\\b"), c);
+  assert.ok(!/\.vlist\b/.test(sheets("assets/css/subjects.css")), "KaTeX builds its matrices from .vlist");
+});
 test("a wash at night is 6 to 10% of its colour over the card", () => {
   for (const k of ["good", "bad", "trap", "rule-c", "formula", "example", "pattern"]) {
     const c = T.parseColor(dark[k]), base = T.parseColor(dark.card), w = T.parseColor(dark[(k === "rule-c" ? "rule" : k) + "-wash"]), i = c.indexOf(Math.max(...c)), share = (w[i] - base[i]) / (c[i] - base[i]);

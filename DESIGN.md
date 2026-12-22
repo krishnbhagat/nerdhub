@@ -1,6 +1,6 @@
 # Design system: grey boxes on true black, and colour with a job
 
-At night a page is black, and what belongs together lies in a neutral grey box on it, so the eye finds the parts of a page before it reads a word. Colour is kept for what means something: what to press, what is a formula,
+At night a page is black. Small things that belong together lie in a neutral grey box on it, and big ones inside a thin line, so the eye finds the parts of a page before it reads a word. Colour is kept for what means something: what to press, what is a formula,
 what is a trap. In the light theme the same page is ivory paper with soft shadows. Nothing glows in either.
 
 `assets/css/tokens.css` sets every value named here and is the only file that may. `tests/design_tokens.test.js` holds the numbers.
@@ -9,13 +9,15 @@ what is a trap. In the light theme the same page is ivory paper with soft shadow
 
 Neutral, with no hue (OKLCH chroma under 0.008). Each step is seen without its hairline, and the test measures it. In the light theme they are warm paper, with chroma under 0.012.
 
-A box inside a box is one step lighter: every direct part of a card, a question or a panel gets `--nh-panel` where it asks for `--nh-card` (one rule in `surfaces.css`), so nothing has to choose. Two deep is the limit.
+**Grey is for small things.** A topic card, an answer, a button, a note. A big container (a question, a formula card, a video list, a stepper, a topic on the revision board) is a **sheet**: `--nh-sheet`, which at night is the page's own black inside a hairline, and what lies on it is `--nh-part`. A slab of grey the size of the screen separates nothing and makes the page heavy. A question starts with a strip that says which paper it is from, in its topic's colour, or in grey in mixed practice and tests, where the topic is part of what is asked.
+
+A small box inside a box is one step lighter: every direct part of a card, a question or a panel gets `--nh-panel` where it asks for `--nh-card` (one rule in `surfaces.css`), so nothing has to choose. Two deep is the limit.
 
 | Token | Dark | Light | Holds |
 |---|---|---|---|
 | `--nh-canvas` | `#000000` | L 96.8 | the page, its bars, the rail |
 | `--nh-well` | `#0b0b0d` | L 93.7 | what is cut into a card: code, formulas, inputs, tab tracks, figure plates |
-| `--nh-card` | `#151518` | L 99.4 | a card, a menu, a dialog |
+| `--nh-card` | `#151518` | L 99.4 | a small card, a menu, a dialog |
 | `--nh-panel` | `#1e1e22` | L 95.3 | a part of a card: an answer row, a worked box |
 | `--nh-hover` | `#28282c` | L 92.8 | small controls only: a chip, a letter tile, a track, a menu row under the pointer. Never a card |
 | `--nh-line`, `--nh-line-2` | `#2b2b30`, `#48484f` | | the hairline, and the same under the pointer |

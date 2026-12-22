@@ -76,7 +76,13 @@ html:root :is(.tcard, .trow > a, .col.home .tc) { overflow: hidden; }
 html:root .tcard-top { margin: -10px -12px 4px; }
 /* a box inside a box is one step lighter than it, as in the engine */
 html:root .pgroup { border-color: transparent; background: none; }   /* a list of questions is no box: each question is one */
-html:root :is(.qcard, .cs-card, .orient-more, .wi, .atlas, .vids-list, .vlist, .nhv) > * { --nh-card: var(--nh-panel); --card: var(--nh-panel); --surface: var(--nh-panel); }
+html:root .orient-more > * { --nh-card: var(--nh-panel); --card: var(--nh-panel); --surface: var(--nh-panel); }
+/* a big container is a sheet: at night black inside a hairline, never a slab of grey. What lies on it is the grey */
+html:root :is(.qcard, .cs-card, .vids, .nhv, .bigpic, .atlas, .hmap, .ex, .stepper, .vs, .wi, .ct, .invariant, .player, .inshort, .vs-canvas) { background: var(--nh-sheet); }
+html:root :is(.qcard, .cs-card, .vids, .nhv, .bigpic, .atlas, .hmap, .ex, .stepper, .vs, .wi, .ct, .invariant, .player, .inshort) > * { --nh-card: var(--nh-part); --card: var(--nh-part); --surface: var(--nh-part); }
+html:root .qcard > .qh { border-bottom: 0; background: color-mix(in srgb, var(--tc, var(--nh-ink-2)) 13%, var(--nh-part)); }
+html:root .cb { background: var(--nh-well); }
+html:root .vlist > .vcard { background: var(--nh-part); }   /* KaTeX has a .vlist of its own: never style that name alone */
 html:root .field { background: var(--nh-well); }
 html:root :is(.vid-trap, .vtrap, .nhv-miss) { border-left-color: var(--nh-trap); }
 html:root .home .trow .th-row { margin: -14px -16px 4px; }
@@ -123,8 +129,8 @@ html:root .exseg :is(button, a).on, html:root #app-top .exseg a.on { border-radi
 html:root .exseg button.on small { color: inherit; }
 
 /* an answer: chosen, then right or wrong by its left edge */
-html:root .opt { border-color: transparent; border-radius: var(--nh-radius-sm); background: var(--nh-panel); box-shadow: var(--nh-row); transition: box-shadow .12s ease, background-color .12s ease; }
-html:root .opt:hover:not(.locked, .sel) { background: var(--nh-panel); box-shadow: var(--nh-row-on); }
+html:root .opt { border-color: transparent; border-radius: var(--nh-radius-sm); background: var(--nh-part); box-shadow: var(--nh-row); transition: box-shadow .12s ease, background-color .12s ease; }
+html:root .opt:hover:not(.locked, .sel) { background: var(--nh-part); box-shadow: var(--nh-row-on); }
 html:root .opt.sel { background: var(--nh-accent-soft); box-shadow: var(--nh-pick); }
 html:root .opt.sel .k2 { background: var(--nh-solid), var(--nh-fill); border-color: transparent; color: var(--nh-fill-ink); }
 html:root .opt:is(.right, .xp-key) { background: var(--nh-good-wash); box-shadow: var(--nh-emit); }
