@@ -82,7 +82,7 @@ APP.manifest={
    }
   },
   "et": {
-   "label": "End Term",
+   "label": "End term",
    "status": "planned",
    "weeks": [
     1,

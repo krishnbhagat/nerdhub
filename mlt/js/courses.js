@@ -91,7 +91,7 @@
       '<section class="videos-cta" aria-label="Videos"><a class="btn ni-play" href="#videos">Watch videos</a><p>Watch Just Enough: short Hinglish or English clips for every topic.</p></section>' +
       '<div class="courses">' +
       '<a class="course" href="#home"><div class="cn">Quiz 2</div><div><p class="ct">Weeks 5 to 8: regression to cross-validation</p><p class="cd">' + q2topics + ' topics: linear regression, ridge and lasso, kernel regression, k-NN, decision trees, Naive Bayes, cross-validation and legacy material.</p></div><div class="cp"><b>' + q2.pqD + ' / ' + q2.pqT + '</b>PYQs solved' + bar(pct(q2.pqD, q2.pqT)) + q2.secD + ' of ' + q2.secT + ' sections read</div></a>' +
-      '<a class="course" href="#endterm"><div class="cn">End-term</div><div><p class="ct">Whole-course revision</p><p class="cd">One path through the course: adaptive practice, a mixed mock test, the cheatsheet and your mistakes.</p></div><div class="cp"><b>' + q2.pqD + ' / ' + q2.pqT + '</b>PYQs solved across the course' + bar(pct(q2.pqD, q2.pqT)) + '</div></a>' +
+      '<a class="course" href="#endterm"><div class="cn">End term</div><div><p class="ct">Whole-course revision</p><p class="cd">One path through the course: adaptive practice, a mixed mock test, the cheatsheet and your mistakes.</p></div><div class="cp"><b>' + q2.pqD + ' / ' + q2.pqT + '</b>PYQs solved across the course' + bar(pct(q2.pqD, q2.pqT)) + '</div></a>' +
       '</div>' +
       '<h2 class="hh">Tools</h2><p class="hsub">These cover every topic.</p><div class="tools">' +
       '<a class="tool" href="#panic"><b>24h Panic Mode</b><span>The night-before sheet: top topics, formulas, traps and the latest papers.</span></a>' +
@@ -107,7 +107,7 @@
   /* ---------- End-term plan ---------- */
   function viewEndterm() {
     $('#side').innerHTML = tabsHTML('endterm'); tabs('endterm');
-    setMain('<div class="col wide"><div class="hero"><div class="eyebrow">End-term</div><h1>Whole-course revision</h1><p class="lead">End term past papers have their own page. The tools below it work on all the Quiz 2 topics together.</p></div>' +
+    setMain('<div class="col wide"><div class="hero"><div class="eyebrow">End term</div><h1>Whole-course revision</h1><p class="lead">End term past papers have their own page. The tools below it work on all the Quiz 2 topics together.</p></div>' +
       '<a class="tcard" href="endterm/"><b>End term past papers →</b><small>189 past questions with official answers and worked solutions.</small></a>' +
       '<a class="tcard" href="#practice"><b>1. Practice next (adaptive)</b><small>Ranks every idea by marks you are expected to lose, from your own answers.</small></a>' +
       '<a class="tcard" href="#mock"><b>2. Full-course timed mock</b><small>Random past-paper questions from all topics, with a timer, marks and a topic-wise result.</small></a>' +

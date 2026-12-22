@@ -121,7 +121,7 @@ A.paperTopicTable=function(ex,T){
   var short=A.paperShort;
   return '<h3 class="h3">Which topics appeared in which paper (marks)</h3><div class="tw heat"><table><thead><tr><th>Topic</th>'+P.map(function(p){return "<th>"+esc(short(p))+"</th>"}).join("")+"<th>Papers</th></tr></thead><tbody>"
     +rows.map(function(r){return '<tr><td><a href="#topic/'+r.m.id+'">'+esc(r.m.short)+"</a></td>"+r.cells.map(function(c){return '<td style="--h:'+(c?(0.12+0.7*c/mx).toFixed(2):0)+'">'+(c?A.fmt(c):"")+"</td>"}).join("")+"<td>"+r.cells.filter(function(c){return c}).length+"/"+P.length+"</td></tr>"}).join("")
-    +'</tbody></table></div><p class="sub">Darker cell, more marks from that topic in that paper. A topic that shows up in most papers is a safe investment.</p>';
+    +'</tbody></table></div><p class="sub">Stronger colour, more marks from that topic in that paper. A topic that shows up in most papers is a safe investment.</p>';
 };
 A.topIdeas=function(ex,T,n){
   var all=[];T.filter(A.isReady).forEach(function(m){var cm=A.conceptMarks(m.id,ex);Object.keys(cm).forEach(function(k){var sec=A.sectionsOf(m.id).find(function(s){return (s.concepts||[]).indexOf(k)>=0});all.push({m:m,name:A.conceptName(m.id,k),mk:cm[k].marks,n:cm[k].n,href:"#topic/"+m.id+(sec?"/lesson/"+sec.id:"")})})});

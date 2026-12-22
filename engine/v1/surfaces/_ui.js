@@ -58,7 +58,7 @@
     pinned: "M7 4h10v16l-5-4-5 4z", glossary: "M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12M9 8h6", go: "M5 12h14M13 6l6 6-6 6", search: "M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM16 16l4 4"
   };
   const icon = n => ICONS[n] ? '<svg class="nh-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + ICONS[n] + '"/></svg>' : "";
-  const hueClass = (manifest, id) => "nh-hue-" + (Math.max(0, (manifest.topics || []).findIndex(t => t.id === id)) % 8 + 1);
+  const hueClass = (manifest, id) => "nh-topic-" + (Math.max(0, (manifest.topics || []).findIndex(t => t.id === id)) % 8 + 1);
   /** a small circular progress ring; the number is always written beside it */
   function ring(pct) {
     const C = 2 * Math.PI * 15, p = Math.max(0, Math.min(100, +pct || 0));
@@ -95,13 +95,13 @@
     const sections = app.data.sectionsOf(m.id), built = S.isReady(m);
     const p = built ? S.topicProgress(state, m.id, { toc: app.data.toc, counts: app.data.counts, exam }) : null;
     const mins = sections.reduce((a, s) => a + (s.mins || 0), 0);
-    const facts = built ? [sections.length ? R.plural(sections.length, "lesson") : "", R.plural(c.pyqs || 0, "past question"), R.plural(c.marks || 0, "mark"), mins ? "about " + mins + " min" : ""].filter(Boolean).join(" · ") : "Coming soon";
+    const facts = built ? [sections.length ? R.plural(sections.length, "lesson") : "", R.plural(c.pyqs || 0, "PYQ"), R.plural(c.marks || 0, "mark"), mins ? "about " + mins + " min" : ""].filter(Boolean).map(x => '<span class="nh-nb">' + esc(x) + "</span>").join(" ") : "Coming soon";
     const title = built ? '<a href="' + esc(topicHref(app, m.id)) + '">' + esc(m.name) + "</a>" : esc(m.name);
     const here = S.examTopics(app.manifest, exam).findIndex(t => t.id === m.id);
     const num = (here >= 0 ? here : (app.manifest.topics || []).findIndex(t => t.id === m.id)) + 1;
     return '<li class="nh-card nh-tc ' + hueClass(app.manifest, m.id) + '" data-topic="' + esc(m.id) + '"' + (built ? "" : ' data-soon="true"') + ">"
       + '<div class="nh-tc-top"><span class="nh-micro">Topic <b class="nh-rise" style="--lit:' + (built ? p.pct : 0) + '%">' + num + "</b></span></div><h3>" + title + "</h3><p>" + R.inline(m.why || "") + "</p>"
-      + (built ? '<div class="nh-facts nh-tc-foot"><span>' + esc(facts) + "</span><b>" + p.pct + "% ready</b></div>" : '<div class="nh-facts nh-tc-foot">' + esc(facts) + "</div>") + "</li>";
+      + (built ? '<div class="nh-facts nh-tc-foot"><span>' + facts + "</span><b" + (p.pct ? "" : ' data-zero="1"') + ">" + p.pct + "% ready</b></div>" : '<div class="nh-facts nh-tc-foot">' + facts + "</div>") + "</li>";
   }
 
   /* ---------- questions on a page ---------- */

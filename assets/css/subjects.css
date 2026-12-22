@@ -31,8 +31,8 @@
   --stack: var(--nh-accent); --stack-soft: var(--nh-accent-soft); --on-stack: var(--nh-accent-ink); --edge-stack: color-mix(in srgb, var(--nh-accent) 40%, var(--nh-line));
   --heap: var(--nh-hue-3); --heap-soft: color-mix(in srgb, var(--nh-hue-3) 12%, var(--nh-card)); --on-heap: var(--nh-accent-ink); --edge-heap: color-mix(in srgb, var(--nh-hue-3) 40%, var(--nh-line));
 
-  /* one hue per topic */
-  --t1: var(--nh-hue-1); --t2: var(--nh-hue-6); --t3: var(--nh-hue-2); --t4: var(--nh-hue-4); --t5: var(--nh-hue-5); --t6: var(--nh-hue-7); --t7: var(--nh-hue-3); --t8: var(--nh-hue-8);
+  /* one colour per topic: where you are, never what a box means */
+  --t1: var(--nh-topic-1); --t2: var(--nh-topic-2); --t3: var(--nh-topic-3); --t4: var(--nh-topic-4); --t5: var(--nh-topic-5); --t6: var(--nh-topic-6); --t7: var(--nh-topic-7); --t8: var(--nh-topic-8);
 
   /* type and shape */
   --serif: var(--nh-font-read); --sans: var(--nh-font-ui); --ui: var(--nh-font-ui); --display: var(--nh-font-ui); --mono: var(--nh-font-mono);
@@ -61,16 +61,26 @@ html:root a:is(.box, .tcard, .card, .tk):hover { transform: translateY(-2px); bo
 html:root :is(.mapcard, .route, .mring, .t-ready) { --in: var(--nh-example); --in-soft: var(--nh-example-wash); --out: var(--nh-accent); --out-soft: var(--nh-accent-soft); --wait: var(--nh-accent); --wait-soft: var(--nh-accent-soft); }
 html:root :is(.mapcard, .tool) { border-color: transparent; box-shadow: var(--nh-shadow); }
 /* the inked edge, as in the engine: the first 44px of a card's top line say what it is for */
-html:root :where(.mk-quick a, .qstrip a, .trow > a, .col.home .tc, .tcard) { --edge: var(--nh-rule-c); }
+html:root :where(.mk-quick a, .qstrip a) { --edge: var(--nh-rule-c); }
 html:root :is(.mk-quick a, .qstrip a, .trow > a, .col.home .tc, .tcard) { position: relative; border: 0; background: var(--nh-card); box-shadow: var(--nh-shadow); }
 html:root :is(.mk-quick a, .qstrip a, .trow > a, .col.home .tc, .tcard):hover { box-shadow: var(--nh-lift); }
-html:root :is(.mk-quick a, .qstrip a, .trow > a, .col.home .tc, .tcard)::before { content: ""; position: absolute; top: 0; left: 16px; width: 44px; height: 2px; background: var(--edge); }
+/* a topic's own colour says where you are: on its badge, its ring or slots and the line under its open tab. Its card has no inked edge */
+html:root :is(.trow > a, .col.home .tc, .tcard)::before { content: none; }
+html:root :is(.tcard, .trow, .t-head, .tc) .tmark { border-color: var(--tc); background: color-mix(in srgb, var(--tc) 12%, var(--nh-card)); color: var(--tc); }
+html:root :is(.mring, .t-ready) .fg { stroke: var(--tc); }
+html:root .mring .tr { stroke: color-mix(in srgb, var(--tc) 32%, var(--nh-card)); }
+html:root .slots i { border-color: color-mix(in srgb, var(--tc) 60%, var(--nh-card)); }
+html:root :is(.slots, .tsegs) i.on { border-color: var(--tc); background: var(--tc); }
+html:root .trow .tnode { border: 1.5px solid var(--tc); background: color-mix(in srgb, var(--tc) 12%, var(--nh-card)); color: var(--tc); }
+html:root .trow.visited .tnode { background: var(--tc); color: var(--nh-accent-ink); }
+html:root .trow .segs i.on { background: var(--tc); }
+html:root .topic .ttabs { border-bottom: 1px solid var(--nh-line); }
+html:root .topic .ttabs a.on { border-bottom-color: var(--tc); background: none; box-shadow: inset 0 -2px 0 var(--tc); color: var(--nh-ink); }
+html:root :is(.mk-quick a, .qstrip a)::before { content: ""; position: absolute; top: 0; left: 16px; width: 44px; height: 2px; background: var(--edge); }
 html:root :is(.mk-quick, .qstrip) :is(.mk-q-panic, .qs-panic, .panic-cta a) { --edge: var(--nh-trap); }
 html:root :is(.mk-quick, .qstrip) :is(.mk-q-pins, .qs-pins) { --edge: var(--nh-formula); }
 html:root .qstrip a :is(.ico, .ni-star) { color: var(--edge); }
-html:root :is(.trow, .tcard, .tc) { --tc: var(--nh-rule-c) !important; }
 html:root #app-top { background: var(--nh-canvas); }
-html:root #app-top [style*="--tc"] { --tc: var(--nh-example) !important; }
 html:root .tb-l.on { border-bottom-color: transparent; border-radius: 0; background: none; box-shadow: inset 0 -2px 0 var(--nh-accent); }
 html:root :is(.home-videos, .hh-vid) { color: var(--nh-rule-c); }
 html:root .vids { border: 0; box-shadow: var(--nh-shadow); }

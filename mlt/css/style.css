@@ -4,7 +4,7 @@ html[data-large=true]{--fs:21px}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:70px}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--serif);font-size:var(--fs);line-height:1.65}
-.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:var(--surface);padding:6px 10px;z-index:99}
+.skip{position:absolute;left:-999px;padding:6px 10px}.skip:focus{left:8px;top:8px;background:var(--surface);z-index:99}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 a{color:var(--accent)}

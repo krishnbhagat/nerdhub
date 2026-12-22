@@ -42,10 +42,11 @@ function superTabs(root,page){
 var LOGO='<svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 9L24 9M8 9L16 23M24 9L16 23" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="9" r="4.2" fill="var(--visited)"/><circle cx="24" cy="9" r="4.2" fill="var(--visited)"/><circle cx="16" cy="23" r="4.2" fill="var(--frontier)"/></svg>';
 function link(n,cls){return '<a href="#'+n[0]+'" data-n="'+n[0]+'" class="'+(cls||"")+'" title="'+esc(n[1]+(n[3]?": "+n[3]:""))+'">'+ico(n[2])+'<span class="lt"><b>'+n[1]+(n[0]==="mistakes"?' <em class="mc"></em>':n[0]==="pinned"?' <em class="mk-count"></em>':"")+"</b>"+(n[3]?"<small>"+n[3]+"</small>":"")+"</span></a>"}
 function ring(pct,state){var r=8,C=2*Math.PI*r;return '<svg class="mring '+state+'" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="'+r+'" class="tr"/>'+(pct?'<circle cx="11" cy="11" r="'+r+'" class="fg" stroke-dasharray="'+(C*pct/100).toFixed(1)+" "+C.toFixed(1)+'" transform="rotate(-90 11 11)"/>':"")+"</svg>"}
+P.topicColor=function(id){var i=P.manifest.topics.map(function(m){return m.id}).indexOf(id);return i<0?"var(--accent)":"var(--t"+(i%8+1)+")"};
 function railTopics(){
   var box=$("#rtopics");if(!box||!P.topicStats)return;var cur=document.body.dataset.page==="topic"?P.curTopic:null;
   box.innerHTML=P.manifest.topics.map(function(m,i){var st=P.topicStats(m),state=P.stateOf?P.stateOf(st):"unvisited";
-    return '<a href="#topic-'+m.id+'" class="'+(m.id===cur?"on":"")+'" title="'+esc(m.name)+": "+st.pct+'% done">'+ring(st.pct,state)+'<span class="lt"><b>'+(i+1)+". "+esc(m.short)+"</b></span><i>"+st.pct+"%</i></a>"}).join("");
+    return '<a href="#topic-'+m.id+'" class="'+(m.id===cur?"on":"")+'" style="--tc:'+P.topicColor(m.id)+'" title="'+esc(m.name)+": "+st.pct+'% done">'+ring(st.pct,state)+'<span class="lt"><b>'+(i+1)+". "+esc(m.short)+"</b></span><i>"+st.pct+"%</i></a>"}).join("");
 }
 function started(){var S=P.load();return !!(Object.keys(S.read).length||Object.keys(S.ans).length)}
 function updContinue(){var nx=P.nextStep?P.nextStep():null;if(!nx)return;var lab=nx.kind==="lesson"?nx.m.short+", lesson "+nx.no+": "+nx.sec.title:nx.kind==="pyqs"?nx.m.short+" PYQs":nx.kind==="test"?nx.m.short+" topic test":"Mock exam",verb=started()?"Continue":"Start learning";

@@ -31,7 +31,9 @@
   /** the exams a student can open: ready or in progress. Planned ones are listed too, but flagged, so a switcher never has a dead link. */
   function examList(manifest) {
     const ex = obj(manifest && manifest.exams);
-    return Object.keys(ex).map(k => ({ key: k, label: ex[k].label || k, status: ex[k].status || "planned", open: ex[k].status === "ready" || ex[k].status === "in-progress", examDate: ex[k].examDate || "" }));
+    /* in the order a term meets them, however the page listed them; any other exam follows */
+    const at = k => (["q1", "q2", "et"].indexOf(k) + 4) % 4;
+    return Object.keys(ex).sort((a, b) => at(a) - at(b)).map(k => ({ key: k, label: ex[k].label || k, status: ex[k].status || "planned", open: ex[k].status === "ready" || ex[k].status === "in-progress", examDate: ex[k].examDate || "" }));
   }
   /** the topics an exam covers: those with a week inside the exam's weeks ("all" is every topic). An exam with no weeks listed (a
    * course with no week map) covers the topics that have a question pack for it. */

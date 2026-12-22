@@ -55,7 +55,7 @@ test("an entry page asks for four scripts, in an order that works", t => {
   assert.deepEqual(first.entries, ["mlf/et/index.html"]);
   const srcs = [...page.matchAll(/<script[^>]*src="([^"]+)"/g)].map(m => m[1]);
   assert.match(srcs.join(" "), /^\S+katex\.min\.js \.\.\/\.\.\/assets\/app\/engine\.[0-9a-f]{12}\.js \.\.\/\.\.\/assets\/app\/mlf-et\.[0-9a-f]{12}\.js \.\.\/\.\.\/pwa\.js$/);
-  assert.match(page, /<script data-siblings="[^"]+" src="[^"]*mlf-et\./, "the start script still finds its list of exams");
+  assert.match(page, /<script data-siblings="[^"]+" data-mark="&lt;svg [^"]+" src="[^"]*mlf-et\./, "the start script still finds its list of exams and the subject's mark");
   assert.equal(page.match(/rel="stylesheet"/g).length, 2);
   for (const s of srcs.filter(s => s.includes("assets/app"))) assert.ok(fs.existsSync(path.join(out, "mlf/et", s)), s);
   const css = fs.readFileSync(path.join(out, "assets/app", Object.keys(first.files).find(f => f.endsWith(".css"))), "utf8");

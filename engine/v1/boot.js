@@ -26,7 +26,7 @@
 (function (root) {
   "use strict";
   const NH = root.NHEngine = root.NHEngine || {};
-  const VERSION = "1.29.0";   /* bumped on every engine change (M-2.1 rule 4) */
+  const VERSION = "1.30.0";   /* bumped on every engine change (M-2.1 rule 4) */
   const SELF = typeof document !== "undefined" && document.currentScript ? document.currentScript.src : "";
   const CORE = ["adapt", "merge", "quiz", "router", "store", "bank", "render", "select", "data", "plugins", "theme", "exam", "momentum", "pacing", "session", "share", "reading", "sheet", "report"];
   /* a route name -> the surface that draws it; the files each surface needs, in the order they must load */

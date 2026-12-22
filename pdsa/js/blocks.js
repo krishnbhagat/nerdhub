@@ -210,7 +210,8 @@ function solHTML(q){
   h+=sec("Other valid methods",s.other&&prose(s.other));
   h+=sec("Trap and recognition rule",(s.trap||s.rule)&&prose([s.trap&&"**Trap:** "+s.trap,s.rule&&"**Recognition rule:** "+s.rule].filter(Boolean).join("\n\n")));
   if(s.transfer)h+=transferHTML(s.transfer);
-  h+='<p style="font-size:.8rem;color:var(--mute)">Key source: '+tg(q.tag||"SRC")+"</p></div>";
+  if(q.tag)h+='<p style="font-size:.8rem;color:var(--mute)">Key source: '+tg(q.tag)+"</p>";
+  h+="</div>";
   return h;
 }
 /* a paragraph that holds only a formula is set apart and centred */

@@ -38,7 +38,7 @@ APP.manifest={
   q2:{label:"Quiz 2",status:"ready",weeks:[1,2,3,4,5,6,7,8],newWeeks:[5,6,7,8],examDate:"",
       papers:["2022 July","2023 Aug","2023 Dec","2024 Mar 24","2024 Aug 04","2025 Mar 16","2025 Aug 03","2026 Apr 06","2026 Jul 16"],
       expected:{pyqs:135,marks:700,papers:9}},
-  et:{label:"End Term",status:"planned",weeks:[1,2,3,4,5,6,7,8,9,10,11,12],newWeeks:[9,10,11,12],examDate:"",papers:[],expected:{pyqs:0,marks:0,papers:0}}
+  et:{label:"End term",status:"planned",weeks:[1,2,3,4,5,6,7,8,9,10,11,12],newWeeks:[9,10,11,12],examDate:"",papers:[],expected:{pyqs:0,marks:0,papers:0}}
  },
  weeks:[
   week(1,"Java basics, memory, OOP ideas","How a program is organised in memory and what an object is.",["java-core"],["Say what lives on the stack and what lives on the heap"]),

@@ -55,7 +55,7 @@ window.HOMEX = function (host, X) {
   }
   /* the short version on #home: two pictures and a way to the rest */
   if (X.mode === 'mini') {
-    host.innerHTML = '<section class="hx"><h2>Marks by topic</h2>' + bars(topicList.map(k => [k, byTopic[k].m, byTopic[k].m + ' marks (' + pct(byTopic[k].m) + '%), ' + byTopic[k].n + ' Qs']), byTopic[topicList[0]].m) + '<h2>Topics × paper (marks)</h2>' + heat() + '<p class="notice">Darker cell, more marks from that topic in that paper. It shows what was asked before, not what will be asked.</p><p><a class="btn sec hx-more" href="#analysis">View full PYQ analysis →</a></p></section>';
+    host.innerHTML = '<section class="hx"><h2>Marks by topic</h2>' + bars(topicList.map(k => [k, byTopic[k].m, byTopic[k].m + ' marks (' + pct(byTopic[k].m) + '%), ' + byTopic[k].n + ' Qs']), byTopic[topicList[0]].m) + '<h2>Topics × paper (marks)</h2>' + heat() + '<p class="notice">Stronger colour, more marks from that topic in that paper. It shows what was asked before, not what will be asked.</p><p><a class="btn sec hx-more" href="#analysis">View full PYQ analysis →</a></p></section>';
     return;
   }
   let h = '<section class="hx"><h2>The numbers</h2><p class="notice">Computed from the ' + n + ' past-year questions on this site (' + total + ' marks, ' + exams.length + ' papers). Marks are the marks printed in the question papers; sub-questions of a case study are counted separately. This shows what was asked before, not what will be asked.</p>';
@@ -64,7 +64,7 @@ window.HOMEX = function (host, X) {
   h += '<p><b>Reading it:</b> the top three topics (' + top3.map(esc).join(', ') + ') hold ' + top3m + ' of ' + total + ' marks, which is ' + pct(top3m) + '%.</p>';
   h += '<h3>Question types</h3>' + bars(Object.keys(byType).sort((a, b) => byType[b].m - byType[a].m).map(k => [k, byType[k].m, byType[k].m + ' marks, ' + byType[k].n + ' Qs']), Math.max.apply(null, Object.keys(byType).map(k => byType[k].m)));
   h += '<h3>Marks per paper in this bank</h3>' + bars(exams.map(e => [e, byEx[e].m, byEx[e].m + ' marks, ' + byEx[e].n + ' Qs']), Math.max.apply(null, exams.map(e => byEx[e].m))) + '<p class="notice">Papers differ because only the questions of these topics are counted, and some papers carry only part of the syllabus.</p>';
-  h += '<h3>Which topics appeared in which paper (marks)</h3>' + heat() + '<p class="notice">Darker cell means more marks from that topic in that paper. A topic that shows up in most papers is a safe investment.</p>';
+  h += '<h3>Which topics appeared in which paper (marks)</h3>' + heat() + '<p class="notice">Stronger colour means more marks from that topic in that paper. A topic that shows up in most papers is a safe investment.</p>';
   h += '<h3>Ten highest-mark ideas</h3><ol>' + topConcepts.map(k => '<li>' + esc(k) + ' <small>(' + cg[k].m + ' marks, ' + cg[k].n + ' Qs)</small></li>').join('') + '</ol></section>';
 
   if (X.mode === 'analysis') { host.innerHTML = h + wh + ph; X.renderMath(host); return; }

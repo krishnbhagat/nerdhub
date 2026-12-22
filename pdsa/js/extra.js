@@ -57,7 +57,7 @@ P.quickBar=function(art){
 };
 
 /* exam switcher, as on the MLF site: Quiz 2 is built; the other exams say they will be updated */
-var EXAMS=[["q1","Quiz 1"],["q2","Quiz 2"],["et","End-term"]];
+var EXAMS=[["q1","Quiz 1"],["q2","Quiz 2"],["et","End term"]];
 P.pages.exam=function(root){
   var id=(location.hash.split("-")[1]||""),name=(EXAMS.filter(function(e){return e[0]===id})[0]||["","This exam"])[1];
   var p=wrap(root,name,"PDSA");

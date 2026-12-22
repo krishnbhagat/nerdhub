@@ -2,7 +2,7 @@
 window.GUIDE = window.GUIDE || {};
 
 window.GUIDE['decision-trees'] = {
-  icon: '🌳', color: 'var(--nh-hue-5)',
+  icon: '🌳', color: 'var(--nh-topic-5)',
   one: "A decision tree is a game of <b>twenty questions</b> that the computer plays against your data: at every step it picks the yes/no question that sorts the labels best, and it keeps asking until each group is (almost) one label.",
   story: [
     { h: "The problem", t: "We must predict a <b>class label</b> (yes/no, spam/not spam) from features. Until now labels were numbers, so we used squared error. Now labels are categories, so we simply <b>count mistakes</b> (0-1 loss)." },
@@ -120,7 +120,7 @@ window.GUIDE['decision-trees'] = {
 };
 
 window.GUIDE['knn'] = {
-  icon: '🏘️', color: 'var(--nh-hue-4)',
+  icon: '🏘️', color: 'var(--nh-topic-4)',
   one: "k-NN predicts by <b>asking the neighbours</b>: to label a new point, find the $k$ training points closest to it and let them vote (or average their values).",
   story: [
     { h: "The problem", t: "We have labelled points and a new point with no label. We want a prediction without first fitting a formula." },
@@ -221,7 +221,7 @@ window.GUIDE['knn'] = {
 };
 
 window.GUIDE['cross-validation'] = {
-  icon: '🔁', color: 'var(--nh-hue-7)',
+  icon: '🔁', color: 'var(--nh-topic-7)',
   one: "Cross-validation answers one question: <b>how well will this model do on data it has never seen?</b> We hide part of the data, train on the rest, and measure on the hidden part.",
   story: [
     { h: "The problem", t: "Training error is a bad judge: a model can memorise the training points and still fail on new ones. We need an honest estimate of future performance, and a fair way to choose hyperparameters such as $\\lambda$, $k$ or depth." },

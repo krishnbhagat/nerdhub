@@ -5,7 +5,7 @@ html body .co.formula{--k:var(--k-for)}html body .co.tip,html body .co.remember{
 html body .co.analogy,html body .co.extra{--k:var(--k-ana)}html body .co.example{--k:var(--k-ex)}html body .co.notice{--k:var(--k-note)}
 html body .co>.ic{background:var(--surface);color:var(--k)}html body .co .ti{color:var(--k)}html body .co .bd{color:var(--ink)}
 /* long topic names shorten instead of running into the percentage; numbers stay readable in dark mode */
-#app-top .rtopics a .lt{min-width:0;flex:1}#app-top .rtopics a .lt b{display:block;overflow:hidden;text-overflow:ellipsis}#app-top .rtopics a>i{flex:none}
+#app-top .rtopics a .lt{min-width:0;flex:1}#app-top .rtopics a .lt b{display:block}#app-top .rtopics a>i{flex:none}
 html[data-theme=dark] .route li.visited .rn{color:var(--paper)}
 html[data-theme=dark] .wh>span{color:var(--paper)}
 .diag{border:1px solid var(--line2);border-radius:12px;padding:10px 14px;margin:14px 0;background:var(--surface)}
@@ -171,7 +171,7 @@ body[data-page=home] .xpbtn,body[data-page=videos] .xpbtn{display:none!important
 .tk:hover{border-color:var(--visited)}.tk .ico{color:var(--visited);grid-row:span 2;margin-top:2px}
 .tk b{font:650 .92rem/1.35 var(--sans)}.tk span{font:400 .82rem/1.45 var(--sans);color:var(--mute)}
 .heat table{width:100%;font-size:.85rem}.heat th,.heat td{text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
-.heat td{background:color-mix(in srgb,var(--visited) calc(var(--h,0)*100%),var(--surface))}
+.heat td{background:color-mix(in srgb,var(--visited) calc(var(--h,0)*46%),var(--surface))}
 .heat th:first-child,.heat td:first-child{position:sticky;left:0;z-index:1;text-align:left}
 .heat td:first-child{background:var(--surface)}.heat td:first-child a{color:var(--ink);text-decoration:none;font-weight:600}
 .more-link{margin:14px 0 0}

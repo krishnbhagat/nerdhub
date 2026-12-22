@@ -6,7 +6,7 @@ const fs = require("node:fs"), path = require("node:path");
 const { spawnSync } = require("node:child_process");
 const root = path.resolve(__dirname, "..");
 const read = file => fs.readFileSync(path.join(root, file), "utf8");
-const { esc, marker, page } = require("./lib/exam-pages");
+const { esc, marker, markAttr, page } = require("./lib/exam-pages");
 const { generate } = require("./lib/generated");
 const { sitemap, sitemapPaths } = require("./lib/sitemap");
 
@@ -19,7 +19,7 @@ function hub(html, destinations, oppes) {
   if (!html.includes(start) || !html.includes(end)) throw Error("index.html: missing catalog card markers");
   const chips = list => list.length === 1 && list[0].legacy ? '<span class="card__exam">' + esc(list[0].label) + "</span>"
     : list.map(e => '<a class="card__exam" href="/' + e.dir + '/" aria-label="' + esc(e.short + " " + e.label) + '">' + esc(e.label) + "</a>").join("");
-  const order = ["q2", "et", "q1"], bySubject = new Map();
+  const order = ["q1", "q2", "et"], bySubject = new Map();
   for (const e of destinations) bySubject.set(e.subject, [...(bySubject.get(e.subject) || []), e]);
   const plain = [];
   for (const [subject, list] of bySubject) {
@@ -91,8 +91,8 @@ function run(write) {
       // Other legacy sites still own their switchers until they adopt a catalog adapter.
       if (e.legacy && !html.includes('src="js/courses.js"') && !html.includes("data-siblings=")) continue;
       const src = e.pilot ? "js/start.js" : "js/courses.js";
-      const tag = '<script data-siblings="' + esc(JSON.stringify(siblings)) + '" src="' + src + '"></script>';
-      const updated = html.replace(/<script(?: data-siblings="[^"]*")? src="([^"]+)"><\/script>/g,
+      const tag = '<script data-siblings="' + esc(JSON.stringify(siblings)) + '"' + (e.pilot ? markAttr(e) : "") + ' src="' + src + '"></script>';
+      const updated = html.replace(/<script(?: data-siblings="[^"]*")?(?: data-mark="[^"]*")? src="([^"]+)"><\/script>/g,
         (original, path) => path === src ? tag : original);
       if (!updated.includes(tag) || !fs.existsSync(path.join(root, prefix, src))) throw Error(file + ": missing sibling adapter");
       outputs.set(file, updated);

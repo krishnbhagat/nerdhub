@@ -89,6 +89,22 @@ for (const [name, set, ok] of [["light", light, okLight], ["dark", dark, okDark]
     for (const other of ROLES) if (other !== k) assert.ok(apart(k, other) >= 0.065, k + " is too close to " + other + ": " + apart(k, other).toFixed(3));
   }
 });
+/* where you are: eight colours for topics, on a numeral, a ring and the line under an open tab. None may be taken for what a box means */
+const TOPICS = [1, 2, 3, 4, 5, 6, 7, 8].map(i => "topic-" + i);
+for (const [name, set, ok] of [["light", light, okLight], ["dark", dark, okDark]]) test(name + ": a topic's colour reads on every surface, and is none of the roles and no other topic's", () => {
+  const lab = k => { const [l, c, h] = lch(ok[k]), r = h * Math.PI / 180; return [l, c * Math.cos(r), c * Math.sin(r)]; };
+  const apart = (a, b) => Math.hypot(...lab(a).map((v, i) => v - lab(b)[i]));
+  for (const k of TOPICS) {
+    for (const bg of T.SURFACES) assert.ok(T.contrast(set[k], set[bg]) >= 4.5, k + " on " + bg);
+    for (const other of [...ROLES, "good", "bad", "ink-2", "muted", ...TOPICS]) if (other !== k) assert.ok(apart(k, other) >= 0.065, k + " is too close to " + other + ": " + apart(k, other).toFixed(3));
+  }
+});
+test("a topic's colour is only asked for by a topic", () => {
+  const uses = f => [...read(f).replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{[^{}]*var\(--nh-topic-[^{}]*\}/g)].map(m => m[1].trim());
+  for (const sel of uses("engine/v1/theme/surfaces.css")) assert.match(sel, /^\.nh-topic-[1-8]$/);
+  assert.deepEqual(uses("assets/css/subjects.css"), [":root"]);
+  for (const f of ["study.css", "dashboard.css", "assets/css/base.css", "assets/css/nerdhub.css"]) assert.deepEqual(uses(f), [], f);
+});
 test("a wash at night is 6 to 10% of its colour over the card", () => {
   for (const k of ["good", "bad", "trap", "rule-c", "formula", "example", "pattern"]) {
     const c = T.parseColor(dark[k]), base = T.parseColor(dark.card), w = T.parseColor(dark[(k === "rule-c" ? "rule" : k) + "-wash"]), i = c.indexOf(Math.max(...c)), share = (w[i] - base[i]) / (c[i] - base[i]);

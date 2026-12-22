@@ -624,7 +624,7 @@ body.quick .lesson .co.analogy,body.quick .lesson .co.extra,body.quick .lesson .
 .tk:hover{border-color:var(--accent)}
 .tk .ico{color:var(--accent);margin-bottom:4px}
 .tk b{font:650 .98rem var(--sans)}.tk span{font:400 .86rem/1.45 var(--sans);color:var(--muted)}
-.heat td{text-align:center;font-variant-numeric:tabular-nums;background:color-mix(in srgb,var(--wait) calc(var(--h,0)*100%),transparent)}
+.heat td{text-align:center;font-variant-numeric:tabular-nums;background:color-mix(in srgb,var(--wait) calc(var(--h,0)*46%),transparent)}
 .heat td:first-child{text-align:left;white-space:nowrap}
 .heat td:first-child a{color:var(--ink);text-decoration:none}
 .guide .steps li{margin:.55em 0}

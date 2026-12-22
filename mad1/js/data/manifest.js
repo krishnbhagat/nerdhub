@@ -24,7 +24,7 @@ APP.manifest={
   q2:{label:"Quiz 2",status:"ready",weeks:[1,2,3,4,5,6,7,8],newWeeks:[5,6,7,8],examDate:"",
       papers:["July 2022","Aug 2023","Dec 2023","24 Mar 2024","04 Aug 2024","01 Dec 2024","16 Mar 2025","03 Aug 2025","06 Apr 2026","14 Aug 2026"],
       expected:{pyqs:160,marks:500,papers:10}},
-  et:{label:"End Term",status:"planned",weeks:[1,2,3,4,5,6,7,8,9,10,11,12],newWeeks:[],examDate:"",papers:[],expected:{pyqs:0,marks:0,papers:0}}
+  et:{label:"End term",status:"planned",weeks:[1,2,3,4,5,6,7,8,9,10,11,12],newWeeks:[],examDate:"",papers:[],expected:{pyqs:0,marks:0,papers:0}}
  },
  weeks:[
   {num: 1, title: "Web Fundamentals", goal: "How an app is built from parts, how the web carries a request, and what makes a site fast.", lectures: ["What is an App?", "Components of an App", "Client-Server and Peer-to-Peer Architecture", "Software Architectures", "Introduction to the Web", "How does the Web work?", "Simple Web Server", "What is a Protocol?", "Performance of a Website"], topicIds: ["web-arch", "sys-perf"], outcomes: ["Follow one HTTP request from browser to server and back", "Work out latency and server capacity"]},

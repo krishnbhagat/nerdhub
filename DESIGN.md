@@ -34,7 +34,12 @@ Hairlines go around containers: a card, a row, a well, a field, a button that st
 
 ## Colour
 
-One meaning, one colour, the same in every subject and on every `/study/` page.
+Colour answers three questions, each in its own place. Never let one answer another's.
+
+1. **What is this box?** Its role: a trap, a formula, an example. One meaning, one colour, the same in every subject and on every `/study/` page.
+2. **Where am I?** The topic: `--nh-topic-1` to `-8`, on the topic's numeral or badge, its ring or slots, and the line under its open tab. Nowhere else: not on a card's
+   edge, a button, a heading or a wash. The test keeps all eight apart from every role and from each other. They repeat after the eighth topic, so the number or tag is always there too.
+3. **Whose page is this?** The subject: its jewel on the logo tile, its own mark, words and drawings. Never a tint over the page.
 
 | Role | Token | Dark | Used for |
 |---|---|---|---|
@@ -43,7 +48,7 @@ One meaning, one colour, the same in every subject and on every `/study/` page.
 | Formulas | `--nh-formula` | `#f6c343` | formula cards, the rule to remember, the cheat sheet |
 | Patterns and hints | `--nh-pattern` | `#ab8cff` | what papers ask, hints, how to spot it |
 | Traps | `--nh-trap` | `#ff9646` | the usual mistake, 24h Panic |
-| Examples and mastery | `--nh-example` | `#2dd4bf` | worked examples, and every progress bar, ring and numeral |
+| Examples and mastery | `--nh-example` | `#2dd4bf` | worked examples, and progress over a whole exam: bars, the ruler, the topic map |
 | Verdicts | `--nh-good`, `--nh-bad` | `#35d87c`, `#ff6259` | right, wrong and errors only, always with a mark and words |
 
 - Cobalt as words or as a thin line is always `--nh-accent`; the deeper `--nh-fill` is only ever the body of a button.
@@ -75,7 +80,8 @@ upright, which saves a 50 KB font. Capitals are for small labels.
    does the same.
 3. **The proof thread**: a worked method hangs on one line and closes with ∎.
 4. **The inked edge**: the first 44px of a card's top line, 2px high, in the colour of its role. You know a trap from a formula before you read a word.
-5. **The filling numeral**: a topic's number is an outline that fills with teal from the foot as the topic is learnt. The share stands beside it in words.
+   Topic cards have none: an edge that is the same on every card says nothing.
+5. **The filling numeral**: a topic's number is an outline in the topic's colour that fills from the foot as the topic is learnt. The share stands beside it in words.
 
 There are five. A sixth has to replace one.
 
@@ -99,7 +105,9 @@ formula, table or number strip inside its own box.
 
 - A headlight, spotlight, aura, haze, blurred glass or dot grid, on a page, a header or a plate.
 - A grey or blue-slate card, or a surface dyed in any colour but the faint wash of a callout.
-- A subject's own colour inside the subject, beyond the logo tile. One colour for a whole subject, or colour with no meaning.
+- A subject's own colour as a tint inside the subject, beyond the logo tile. One colour for a whole subject, or colour with no meaning.
+- Topic colour on anything but a numeral, a badge, a ring, slots or an open tab.
+- A thick coloured stripe down one side of a box, or the same stripe on every item of a list.
 - Red or green for anything but wrong and right.
 - An outline around a tag, a chip or a tab.
 - Stripes, barcodes or a many-coloured strip as decoration.

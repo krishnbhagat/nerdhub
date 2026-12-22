@@ -86,7 +86,7 @@ A.paperTopicTable=function(ex,T){
   live.forEach(function(x){P.forEach(function(p){mx=Math.max(mx,x.c.papers[p]||0)})});
   return '<h3 class="h3">Topics × paper heatmap (marks)</h3><div class="tw heat"><table><thead><tr><th>Topic</th>'+P.map(function(p){return "<th>"+esc(shortPaper(p))+"</th>"}).join("")+"<th>Papers</th></tr></thead><tbody>"
     +live.map(function(x){var cells=P.map(function(p){return x.c.papers[p]||0});return '<tr><td><a href="#topic/'+x.m.id+'">'+esc(x.m.short)+"</a></td>"+cells.map(function(c){return '<td style="--h:'+(c?(0.12+0.7*c/mx).toFixed(2):0)+'">'+(c?A.fmt(c):"")+"</td>"}).join("")+"<td>"+cells.filter(Boolean).length+"/"+P.length+"</td></tr>"}).join("")
-    +'</tbody></table></div><p class="sub">Darker cell, more marks from that topic in that paper.</p>';
+    +'</tbody></table></div><p class="sub">Stronger colour, more marks from that topic in that paper.</p>';
 };
 A.pyqAnalysis=function(ex,T){
   var C=A.countsFor(ex);if(!C.pyqs)return "";
@@ -177,10 +177,10 @@ A.studyGuides=function(){return copy("studyGuides","")};
 function topicCard(m,i,ex,S){
   var st=A.topicStats(m,ex),state=A.stateOf(m,st),ready=A.isReady(m);
   var segs=ready?A.sectionsOf(m.id).map(function(s){return '<i class="'+(S.read[m.id+":"+s.id]?"on":"")+'"></i>'}).join(""):"";
-  return '<li class="tcard '+state+'"><a class="tcard-main" href="#topic/'+m.id+'"><span class="tcard-top"><span class="tmark">'+esc(m.mark||"")+'</span><span class="tcard-pct">'+(state==="visited"?"✓ ":"")+(ready?st.pct+"%":"coming soon")+"</span></span><b>"+(i+1)+". "+esc(m.name)+'</b><span class="tcard-why">'+A.inline(m.why)+"</span>"
+  return '<li class="tcard '+state+'" style="--tc:'+A.topicColor(m.id)+'"><a class="tcard-main" href="#topic/'+m.id+'"><span class="tcard-top"><span class="tmark">'+esc(m.mark||"")+'</span><span class="tcard-pct">'+(state==="visited"?"✓ ":"")+(ready?st.pct+"%":"coming soon")+"</span></span><b>"+(i+1)+". "+esc(m.name)+'</b><span class="tcard-why">'+A.inline(m.why)+"</span>"
     +(ready?'<span class="tsegs" role="img" aria-label="'+st.read+" of "+st.secs+' lessons read">'+segs+"</span>":"")
     +'<span class="tcard-nums"><span><b>'+st.solved+"/"+st.pyqs+"</b> PYQs</span><span><b>"+A.fmt(st.marks)+"</b> marks</span><span>weeks "+esc(m.weeks.join(", "))+"</span></span></a>"
-    +'<span class="tcard-acts"><a class="btn sm" href="#topic/'+m.id+'">Open topic</a>'+(ready?'<a class="btn sm ghost" href="#topic/'+m.id+'/pyqs">Practice PYQs</a>':"")+"</span></li>";
+    +'<span class="tcard-acts"><a class="btn sm ghost" href="#topic/'+m.id+'">Open topic</a>'+(ready?'<a class="btn sm ghost" href="#topic/'+m.id+'/pyqs">Practice PYQs</a>':"")+"</span></li>";
 }
 /* #home, in this order and nothing after it: header and quick strip, topic graph, topic cards, toolkit, marks preview */
 A.pages.home=function(root){

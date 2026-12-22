@@ -79,7 +79,7 @@
     container.innerHTML =
       '<section class="nh-transfer" aria-label="Import or export local progress" style="margin:1.5rem 0;padding:1rem;border:1px solid var(--line,#2a3340);border-radius:10px;background:var(--card,rgba(255,255,255,0.03));">' +
       '<h2 style="margin:0 0 .35rem;font-size:1rem;">Move your progress (local JSON)</h2>' +
-      '<p style="margin:0 0 .75rem;font-size:.9rem;opacity:.85;">Studying signed out? Export your saved answers, MLT/PDSA progress, and OPPE drafts to JSON, or import a file from another device or domain. BYO AI keys and sign-in tokens are excluded for security. Signed-in learners sync automatically via Google sign-in.</p>' +
+      '<p style="margin:0 0 .75rem;max-width:70ch;font-size:.9rem;text-wrap:pretty;opacity:.85;">Studying signed out? Export your saved answers, MLT/PDSA progress, and OPPE drafts to JSON, or import a file from another device or domain. BYO AI keys and sign-in tokens are excluded for security. Signed-in learners sync automatically via Google sign-in.</p>' +
       '<div style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;">' +
       '<button type="button" data-nh-export class="nh-btn">Export progress</button>' +
       '<label class="nh-btn" style="cursor:pointer;">Import JSON<input type="file" accept="application/json,.json" data-nh-import hidden></label>' +

@@ -10,8 +10,9 @@
   function onAnswer(uid, r) {
     if (r.pyq && !r.unscored && window.nhTrack) window.nhTrack("pyq_answered", { topic: r.topic, qid: uid.slice(uid.indexOf(":") + 1), is_correct: !!r.ok });
   }
+  var mark = document.currentScript.dataset.mark || undefined;
   APP.manifest.exams = Object.assign(JSON.parse(document.currentScript.dataset.siblings || "{}"), APP.manifest.exams);
-  NHEngine.start({ protectLatest: true, reportEmail: "support@nerdhub.tech", manifest: APP.manifest, theme: { fonts: fonts }, onAnswer: onAnswer }).then(function (app) {
+  NHEngine.start({ protectLatest: true, reportEmail: "support@nerdhub.tech", manifest: APP.manifest, theme: { fonts: fonts, logo: mark }, onAnswer: onAnswer }).then(function (app) {
     window.nhApp = app;
     if (window.MLTEndtermSync) window.MLTEndtermSync.start(app, window);
     document.documentElement.setAttribute("data-ready", "1");

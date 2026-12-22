@@ -2,7 +2,7 @@
 window.GUIDE = window.GUIDE || {};
 
 window.GUIDE['linear-regression'] = {
-  icon: '📈', color: 'var(--nh-hue-1)',
+  icon: '📈', color: 'var(--nh-topic-1)',
   one: "Linear regression draws the <b>best straight line</b> (or flat plane) through your data, where 'best' means the smallest total squared error. The same answer can be reached by calculus, geometry, gradient descent or probability.",
   story: [
     { h: "The problem", t: "Predict a <b>number</b> (a price, a temperature) from features. The data points do not lie exactly on any line because of noise, so we need a rule for choosing the 'best' line." },
@@ -111,7 +111,7 @@ window.GUIDE['linear-regression'] = {
 };
 
 window.GUIDE['ridge-lasso-map'] = {
-  icon: '🧲', color: 'var(--nh-hue-2)',
+  icon: '🧲', color: 'var(--nh-topic-2)',
   one: "Regularisation adds a <b>price on large weights</b> so a model cannot chase noise. Ridge charges for the squared size, Lasso for the absolute size, and MAP shows both are just 'least squares plus a prior belief about $w$'.",
   story: [
     { h: "The problem", t: "Plain least squares can behave badly: with few points, many features or noisy labels it produces <b>huge weights</b> that follow the noise and predict poorly on new data." },
@@ -205,7 +205,7 @@ window.GUIDE['ridge-lasso-map'] = {
 };
 
 window.GUIDE['kernel-regression'] = {
-  icon: '🌀', color: 'var(--nh-hue-3)',
+  icon: '🌀', color: 'var(--nh-topic-3)',
   one: "Kernel regression lets a <b>linear</b> method fit <b>curved</b> data by working with similarities between points, without ever building the huge feature vectors.",
   story: [
     { h: "The problem", t: "A straight line cannot fit curved data. We could describe each point with extra features $\\phi(x)$ (squares, products, ...), but the list of features explodes quickly." },
@@ -297,7 +297,7 @@ window.GUIDE['kernel-regression'] = {
 };
 
 window.GUIDE['naive-bayes'] = {
-  icon: '🎲', color: 'var(--nh-hue-6)',
+  icon: '🎲', color: 'var(--nh-topic-6)',
   one: "Naive Bayes classifies by asking <b>which class most likely produced these features</b>, using Bayes' rule plus one simplifying ('naive') assumption that makes the model cheap to learn.",
   story: [
     { h: "The problem", t: "Predict a class $y$ from features $x$, for example spam from the words in an email." },

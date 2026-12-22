@@ -67,7 +67,7 @@ function heatmap(b){
   function short(p){var d=p.match(/^(?:\d+ )?([A-Za-z]{3})[a-z]* (\d{4})$/);return d?d[1]+" "+d[2]:p}
   return '<h3 class="h3">Topics × paper (marks)</h3><div class="tw heat" tabindex="0" role="region" aria-label="Marks of each topic in each paper"><table><thead><tr><th>Topic</th>'+papers.map(function(p){return "<th>"+esc(short(p))+"</th>"}).join("")+"<th>Papers</th></tr></thead><tbody>"
     +rows.map(function(r){return '<tr><td><a href="#topic-'+r.m.id+'">'+esc(r.m.short)+"</a></td>"+r.c.map(function(v){return '<td style="--h:'+(v?(0.1+0.45*v/max).toFixed(2):0)+'">'+(v||"–")+"</td>"}).join("")+"<td>"+r.c.filter(Boolean).length+"/"+papers.length+"</td></tr>"}).join("")
-    +'</tbody></table></div><p class="sub">Darker cell, more marks from that topic in that paper. A topic that shows up in most papers is a safe investment.</p>';
+    +'</tbody></table></div><p class="sub">Stronger colour, more marks from that topic in that paper. A topic that shows up in most papers is a safe investment.</p>';
 }
 function countdown(S,left){
   var d=S.prefs.exam,set='<label for="h-exam"><b>Exam date</b><small>Set it to get a countdown and a daily target</small></label><input type="date" id="h-exam" class="field">';
@@ -132,7 +132,7 @@ P.pages.home=function(root){
    +"</div>";
   var cards=$("#home-cards",root);
   T.forEach(function(m,i){
-    var st=P.topicStats(m),t=P.topics[m.id],state=stateOf(st),li=el("li","trow "+state);
+    var st=P.topicStats(m),t=P.topics[m.id],state=stateOf(st),li=el("li","trow "+state);li.style.setProperty("--tc",P.topicColor(m.id));
     var segs=t?t.sections.map(function(sec){return '<i class="'+(S.read[m.id+":"+sec.id]?"on":"")+'"></i>'}).join(""):"";
     li.innerHTML='<a href="#topic-'+m.id+'"><span class="th-row"><span class="tnode">'+(i+1)+'</span><span class="tpct">'+st.pct+'% ready</span></span><span class="tmain"><b>'+esc(m.name)+'</b><span class="twhy">'+esc(m.why)+'</span></span><span class="segs" role="img" aria-label="'+st.read+" of "+st.secs+' lessons read">'+segs+'</span><span class="tnums"><span><b>'+st.solved+"/"+st.pyqs+'</b> PYQs</span><span><b>'+st.marks+'</b> marks</span></span></a>';
     cards.appendChild(li);
@@ -264,6 +264,7 @@ P.pages.topic=function(root,id,sub,arg){
   var firstUnread=secs.findIndex(function(x){return !S.read[id+":"+x.id]});
   var tabs=[["overview","Overview",base,null],["learn","Lessons",base+"/"+secs[cur>=0?cur:Math.max(0,firstUnread)].id,secs.length],["teacher","Teacher mode",base+"/teacher",null],["pyqs","PYQs",base+"/pyqs",t.pyqs.length],["rr","Remember & Revise",base+"/remember",null]];
   wrap.className="topic view-"+view+(view==="overview"?"":" slim");
+  wrap.style.setProperty("--tc",P.topicColor(id));
   var head=el("header","t-head");
   var words=0;secs.forEach(function(x){words+=JSON.stringify(x.blocks).replace(/<[^>]+>|\\[a-z]+|[{}\[\]":,]/g," ").split(/\s+/).length*0.55});
   var mins=Math.round(words/170+t.pyqs.length*4+t.test.length*1.5),dur=(mins>=60?Math.floor(mins/60)+" h ":"")+(mins%60)+" min";

@@ -82,6 +82,7 @@ mark { background: var(--nh-highlight); color: var(--nh-ink); padding: 0 .1em; }
 .nh-iconbtn:hover { background: var(--nh-tint); }
 .nh-top > .nh-brand { display: inline-flex; flex: none; align-items: center; gap: 8px; min-width: 0; min-height: 40px; margin-right: 6px; color: var(--nh-ink); font-weight: 700; text-decoration: none; white-space: nowrap; }
 .nh-brand-name { max-width: 12ch; overflow: hidden; text-overflow: ellipsis; }
+.nh-mark { display: block; flex: none; width: 28px; height: 28px; }
 .nh-logo { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 10px; background: var(--nh-accent); color: var(--nh-paper); font-weight: 800; }
 .nh-brand svg { width: 26px; height: 26px; flex: none; }
 .nh-nav { display: flex; align-items: center; gap: 2px; }
@@ -360,7 +361,10 @@ html[data-quick="on"] .nh-deep, html[data-quick="on"] .nh-co-analogy, html[data-
 .nh-timer { font: 700 var(--nh-t4) var(--nh-font-mono); white-space: nowrap; }
 .nh-paper-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1em; }
 .nh-card-flash { min-height: 180px; justify-content: center; text-align: center; padding: 28px 18px; }
-.nh-card-flash .nh-prose { margin: 0 auto; font-family: var(--nh-font-read); font-size: var(--nh-t4); }
+.nh-card-flash .nh-prose { margin: 0 auto; }
+.nh-card-flash > .nh-prose, .nh-card-flash > .nh-prose p { color: var(--nh-ink); font: 500 var(--nh-t5)/1.4 var(--nh-font-read); text-wrap: balance; }   /* the question is the loudest thing here */
+.nh-card-flash > hr ~ .nh-prose, .nh-card-flash > hr ~ .nh-prose p { font-size: var(--nh-t4); }
+.nh-card-flash + .nh-row { margin-top: 14px; }
 /* predict first: the prompt and a way to commit a guess, then the reveal */
 .nh-predict { border-left: 4px solid var(--nh-rule-2); }
 .nh-predict h4 { margin-top: 0; }
@@ -606,9 +610,17 @@ html[data-focus="on"] .nh-focus-exit { display: inline-flex; align-items: center
 .nh-hue-6 { --hue: var(--nh-hue-6, var(--nh-syn-kw)); }
 .nh-hue-7 { --hue: var(--nh-hue-7, var(--nh-warn)); }
 .nh-hue-8 { --hue: var(--nh-hue-8, var(--nh-syn-fn)); }
+/* where you are: a topic's own colour, on its numeral, its ring and the line under its open tab, and nowhere else */
+.nh-topic-1 { --hue: var(--nh-topic-1, var(--nh-hue-1, var(--nh-accent-2))); }
+.nh-topic-2 { --hue: var(--nh-topic-2, var(--nh-hue-2, var(--nh-syn-ty))); }
+.nh-topic-3 { --hue: var(--nh-topic-3, var(--nh-hue-3, var(--nh-syn-str))); }
+.nh-topic-4 { --hue: var(--nh-topic-4, var(--nh-hue-4, var(--nh-syn-num))); }
+.nh-topic-5 { --hue: var(--nh-topic-5, var(--nh-hue-5, var(--nh-good))); }
+.nh-topic-6 { --hue: var(--nh-topic-6, var(--nh-hue-6, var(--nh-syn-kw))); }
+.nh-topic-7 { --hue: var(--nh-topic-7, var(--nh-hue-7, var(--nh-warn))); }
+.nh-topic-8 { --hue: var(--nh-topic-8, var(--nh-hue-8, var(--nh-syn-fn))); }
 .nh-pring { width: 20px; height: 20px; flex: none; }
 .nh-pring circle { fill: none; stroke-width: 4; }
-.nh-pring-t { stroke: color-mix(in srgb, var(--nh-ink) 13%, var(--nh-card)); }
 .nh-pring-f { stroke: var(--hue, var(--nh-accent)); stroke-linecap: round; }
 
 .nh-meta { max-width: none; }
@@ -1898,7 +1910,7 @@ i:empty { font-style: normal; }   /* bars and swatches: an empty italic box woul
 .nh-seg > * { border-radius: var(--r-sm); }
 .nh-seg a:hover { color: var(--nh-ink); }
 .nh-seg a[aria-current="true"] { border-color: transparent; background: var(--nh-on); box-shadow: none; color: var(--nh-ink); }
-.nh-pring-t { stroke: var(--nh-line-2); }
+.nh-pring-t { stroke: color-mix(in srgb, var(--hue, var(--nh-ink)) 34%, var(--nh-card)); }
 
 /* controls. The way on is solid cobalt; the rest are quiet, and all of them sink a pixel when pressed */
 .nh-btn, .nh-chip, .nh-pin, .nh-q-link, .nh-conf label, .nh-qmap button, .nh-top > .nh-cta, .nh-day { transition: transform .12s var(--nh-ease), box-shadow .12s ease, background-color .12s ease, color .12s ease; }
@@ -1927,6 +1939,7 @@ i:empty { font-style: normal; }   /* bars and swatches: an empty italic box woul
 .nh-tabs a > span { white-space: pre; }   /* its words start with a space */
 .nh-tabs a[aria-current="page"] { color: var(--nh-ink); font-weight: 650; }
 .nh-tabs a[aria-current="page"]::after { bottom: 0; }
+.nh-thead .nh-tabs a[aria-current="page"]::after { background: var(--hue, var(--nh-level)); }
 .nh-meter, .nh-pace-bar, .nh-qprog-bar { border: 0; background: var(--nh-hover); box-shadow: none; }
 .nh-qprog-bar { height: 4px; }
 .nh-qprog-bar i, .nh-meter i, .nh-pace-bar i { background: var(--nh-example, var(--nh-accent)); }
@@ -1964,6 +1977,11 @@ details.nh-fold[open] > summary { border-bottom-color: var(--nh-line); }
 .nh-tc .nh-micro { color: var(--nh-muted); font-family: var(--nh-font-mono); letter-spacing: .02em; }
 .nh-tc h3 a::after { content: ""; position: absolute; inset: 0; }   /* the whole card opens the topic */
 .nh-tc-foot { border-top-color: var(--nh-line); }
+.nh-tc-foot b { white-space: nowrap; }
+.nh-tc-foot b[data-zero] { color: var(--nh-muted); font-weight: 500; }   /* nothing done yet is no headline */
+.nh-nb { white-space: nowrap; }
+.nh-tc-foot .nh-nb:not(:last-child) { margin-right: 8px; }
+:is(.nh-tc p, .nh-sub, .nh-prose p, .nh-co p) { text-wrap: pretty; }   /* no word alone on the last line */
 .nh-kit a { grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; }
 .nh-kit .nh-ic { grid-row: 1 / span 2; width: 20px; height: 20px; margin-top: 2px; color: var(--edge); }
 .nh-mb-track { background: var(--nh-hover); box-shadow: none; }
@@ -1971,7 +1989,7 @@ details.nh-fold[open] > summary { border-bottom-color: var(--nh-line); }
 .nh-num { border: 0; border-radius: var(--r-sm); background: var(--nh-hover); box-shadow: var(--nh-pick-off); font-family: var(--nh-font-mono); font-weight: 700; }
 .nh-roadmap .nh-num { background: var(--nh-rule-wash, var(--nh-hover)); color: var(--nh-rule-c, var(--nh-ink)); }
 /* a topic's numeral: an outline that fills from the foot as the topic is learnt (--lit). The share is always written beside it */
-.nh-rise { background: var(--nh-rise) 0 100% / 100% var(--lit, 0%) no-repeat; -webkit-background-clip: text; background-clip: text; -webkit-text-stroke: 1px var(--nh-muted); color: transparent; font: 700 var(--nh-t7)/1 var(--nh-font-mono); letter-spacing: 0; }
+.nh-rise { background: var(--nh-rise) 0 100% / 100% var(--lit, 0%) no-repeat; -webkit-background-clip: text; background-clip: text; -webkit-text-stroke: 1px var(--hue, var(--nh-muted)); color: transparent; font: 700 var(--nh-t7)/1 var(--nh-font-mono); letter-spacing: 0; }
 .nh-tc .nh-micro { display: flex; align-items: center; gap: 8px; }
 @media print { .nh-rise { background: none; color: inherit; -webkit-text-stroke: 0; } }
 .nh-th > .nh-num.nh-rise { width: auto; height: auto; margin-top: 2px; border-radius: 0; }
@@ -2113,7 +2131,7 @@ details.nh-fold[open] > summary { border-bottom-color: var(--nh-line); }
 
 /* roles: what a card is for. data-role comes from home.js */
 .nh-act { --edge: var(--c); }
-.nh-kit a, .nh-tc, [data-role="learn"] { --edge: var(--nh-rule-c, var(--nh-accent)); }
+.nh-kit a, [data-role="learn"] { --edge: var(--nh-rule-c, var(--nh-accent)); }
 .nh-kit [data-role="act"] { --edge: var(--nh-accent); }
 .nh-bc, .nh-kit [data-role="formula"] { --edge: var(--nh-formula, var(--nh-accent)); }
 .nh-patterns .nh-card, .nh-q .nh-hint, .nh-kit [data-role="pattern"] { --edge: var(--nh-pattern, var(--nh-accent)); }
@@ -2124,14 +2142,14 @@ details.nh-fold[open] > summary { border-bottom-color: var(--nh-line); }
 .nh-q .nh-hint { background: var(--nh-pattern-wash, var(--nh-panel)); }
 .nh-learn a { background: var(--nh-rule-wash, var(--nh-accent-soft)); }
 .nh-sol h5 { color: var(--nh-rule-c, var(--nh-accent)); }
-.nh-pring-f, .nh-map-p { stroke: var(--nh-example, var(--nh-accent)); }
+.nh-map-p { stroke: var(--nh-example, var(--nh-accent)); }
 .nh-map-n { --hue: var(--nh-rule-c, var(--nh-accent)); }
 .nh-heat .nh-h1 { background: color-mix(in srgb, var(--nh-pattern, var(--nh-accent)) 13%, var(--nh-card)); }
 .nh-heat .nh-h2 { background: color-mix(in srgb, var(--nh-pattern, var(--nh-accent)) 32%, var(--nh-card)); }
 .nh-heat .nh-h3 { background: var(--nh-pattern, var(--nh-accent)); color: var(--nh-accent-ink); }
 .nh-proofbar [data-cat="twist"], .nh-proofkey [data-cat="twist"] { --cat: color-mix(in srgb, var(--nh-pattern, var(--nh-accent)) 62%, var(--nh-card)); }
 .nh-act, .nh-tc, .nh-kit a, .nh-bc, .nh-patterns .nh-card, .nh-q .nh-hint, .nh-bc-ex, .nh-bc-note, .nh-live[data-kind="ex"], .nh-co, .nh-slip, .nh-q .nh-verdict[data-v], .nh-final { position: relative; }
-:is(.nh-act, .nh-tc, .nh-kit a, .nh-bc, .nh-patterns .nh-card, .nh-q .nh-hint, .nh-bc-ex, .nh-bc-note, .nh-live[data-kind="ex"], .nh-co, .nh-slip, .nh-q .nh-verdict[data-v], .nh-final)::before { content: ""; position: absolute; top: 0; left: 18px; width: 44px; height: 2px; background: var(--edge); }
+:is(.nh-act, .nh-kit a, .nh-bc, .nh-patterns .nh-card, .nh-q .nh-hint, .nh-bc-ex, .nh-bc-note, .nh-live[data-kind="ex"], .nh-co, .nh-slip, .nh-q .nh-verdict[data-v], .nh-final)::before { content: ""; position: absolute; top: 0; left: 18px; width: 44px; height: 2px; background: var(--edge); }
 
 /* nothing here yet */
 .nh-empty { border: 1px dashed var(--nh-line-2, var(--nh-rule)); border-radius: var(--r); background: none; box-shadow: none; }
