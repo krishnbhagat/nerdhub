@@ -538,8 +538,11 @@ APP.manifest = {
  "teacher": {
   "file": "js/data/teacher.js",
   "topics": [
+   "et-regression",
+   "et-naive-bayes",
    "et-linear-classifiers",
    "et-svm",
+   "et-trees-knn",
    "et-ensembles",
    "et-neural-nets"
   ]
