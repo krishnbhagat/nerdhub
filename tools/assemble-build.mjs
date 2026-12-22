@@ -10,6 +10,7 @@
  *   NERDHUB_PACKS_REPO=owner/nerdhub-packs NERDHUB_PACKS_TOKEN=<pat> node tools/assemble-build.mjs --mode hybrid
  *
  * Optional env vars:
+ *   NERDHUB_MODE           Override mode ('oss' or 'hybrid')
  *   NERDHUB_PACKS_BRANCH   Branch to clone (default: main)
  *   NERDHUB_BUILD_OUT      Output directory (default: dist/)
  */
@@ -27,7 +28,12 @@ const OUT = process.env.NERDHUB_BUILD_OUT ? path.resolve(process.env.NERDHUB_BUI
 
 const args = process.argv.slice(2);
 const modeIdx = args.indexOf("--mode");
-const requestedMode = modeIdx >= 0 ? args[modeIdx + 1] : null;
+const cliMode = modeIdx >= 0 ? args[modeIdx + 1] : null;
+const envMode = (process.env.NERDHUB_MODE || "").trim();
+const requestedMode = cliMode !== null ? cliMode : (envMode || null);
+const cfPages = (process.env.CF_PAGES || "").trim();
+const cfPagesBranch = (process.env.CF_PAGES_BRANCH || "").trim();
+const isCfProduction = cfPagesBranch === "main";
 const rawLocal = (process.env.NERDHUB_PACKS_DIR || "").trim();
 const rawRepo = (process.env.NERDHUB_PACKS_REPO || "").trim();
 const rawToken = (process.env.NERDHUB_PACKS_TOKEN || "").trim();
@@ -35,15 +41,32 @@ const hasLocalPacks = Boolean(rawLocal);
 const hasAnyRemoteVar = Boolean(rawRepo || rawToken);
 const hasRemotePacks = Boolean(rawRepo && rawToken);
 
+console.log(
+  `assemble-build env: CF_PAGES=${cfPages || "(unset)"} CF_PAGES_BRANCH=${cfPagesBranch || "(unset)"} hasPacksDir=${hasLocalPacks} hasPacksRepo=${Boolean(rawRepo)} hasPacksToken=${Boolean(rawToken)} modeRequested=${requestedMode ?? "auto"}`
+);
+
 if (requestedMode !== null && requestedMode !== "oss" && requestedMode !== "hybrid") {
-  console.error("assemble-build: --mode must be 'oss' or 'hybrid'");
+  const source = cliMode !== null ? "--mode" : "NERDHUB_MODE";
+  console.error(`assemble-build: ${source} must be 'oss' or 'hybrid'`);
   process.exit(2);
+}
+
+// Refuse explicit OSS mode on Cloudflare Production so main can never deploy 0 PYQs silently.
+if (isCfProduction && requestedMode === "oss") {
+  console.error("assemble-build: refusing 'oss' mode on Cloudflare Production branch 'main'. Configure packs env vars and use 'hybrid' (or auto mode).");
+  process.exit(1);
 }
 
 // Fail fast on partial remote config in auto-mode so production never silently ships a 0-PYQ build.
 if (!requestedMode && !hasLocalPacks && hasAnyRemoteVar && !hasRemotePacks) {
   const missing = rawRepo ? "NERDHUB_PACKS_TOKEN" : "NERDHUB_PACKS_REPO";
   console.error(`assemble-build: partial remote packs config — ${missing} is missing.`);
+  process.exit(1);
+}
+
+// Fail loud on Cloudflare Production when packs env vars are absent/empty instead of downgrading to OSS.
+if (isCfProduction && !requestedMode && !hasLocalPacks && !hasRemotePacks) {
+  console.error("assemble-build: Cloudflare Production branch 'main' requires NERDHUB_PACKS_DIR or both NERDHUB_PACKS_REPO and NERDHUB_PACKS_TOKEN (refusing silent OSS fallback).");
   process.exit(1);
 }
 

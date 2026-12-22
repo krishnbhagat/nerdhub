@@ -17,6 +17,9 @@ function runBuild(env = {}, args = []) {
   delete cleanEnv.NERDHUB_PACKS_TOKEN;
   delete cleanEnv.NERDHUB_PACKS_BRANCH;
   delete cleanEnv.NERDHUB_BUILD_OUT;
+  delete cleanEnv.NERDHUB_MODE;
+  delete cleanEnv.CF_PAGES;
+  delete cleanEnv.CF_PAGES_BRANCH;
   return spawnSync(process.execPath, [SCRIPT, ...args], {
     cwd: REPO,
     env: { ...cleanEnv, ...env },
@@ -130,12 +133,99 @@ test("auto mode with no packs env vars falls back cleanly to Standalone OSS buil
   try {
     const r = runBuild({ NERDHUB_BUILD_OUT: out });
     assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.match(
+      r.stdout,
+      /assemble-build env: CF_PAGES=\(unset\) CF_PAGES_BRANCH=\(unset\) hasPacksDir=false hasPacksRepo=false hasPacksToken=false modeRequested=auto/
+    );
     assert.match(r.stdout, /assemble-build \[oss\]/);
     assert.match(r.stdout, /\(0 PYQ\)/);
     assert.match(r.stdout, /deploy gate ok/);
     assert.ok(!fs.existsSync(path.join(out, "firestore.rules")));
     assert.ok(!fs.existsSync(path.join(out, "package.json")));
     assert.ok(!fs.existsSync(path.join(out, "tools")));
+  } finally {
+    fs.rmSync(out, { recursive: true, force: true });
+  }
+});
+
+test("Cloudflare Production branch 'main' fails loud when packs vars are missing, empty, partial, or explicit oss", () => {
+  const token = "ghp_PROD_SECRET_MUST_NOT_LEAK_999";
+
+  const rMissing = runBuild({ CF_PAGES: "1", CF_PAGES_BRANCH: "main" });
+  assert.equal(rMissing.status, 1);
+  assert.match(
+    rMissing.stdout,
+    /assemble-build env: CF_PAGES=1 CF_PAGES_BRANCH=main hasPacksDir=false hasPacksRepo=false hasPacksToken=false modeRequested=auto/
+  );
+  assert.match(rMissing.stderr, /Cloudflare Production branch 'main' requires/);
+
+  const rWhitespace = runBuild({
+    CF_PAGES: "1",
+    CF_PAGES_BRANCH: "main",
+    NERDHUB_PACKS_REPO: "   ",
+    NERDHUB_PACKS_TOKEN: "   ",
+  });
+  assert.equal(rWhitespace.status, 1);
+  assert.match(rWhitespace.stdout, /hasPacksRepo=false hasPacksToken=false/);
+  assert.match(rWhitespace.stderr, /Cloudflare Production branch 'main' requires/);
+
+  const rPartial = runBuild({
+    CF_PAGES: "1",
+    CF_PAGES_BRANCH: "main",
+    NERDHUB_PACKS_REPO: "owner/nerdhub-packs",
+  });
+  assert.equal(rPartial.status, 1);
+  assert.match(rPartial.stdout, /hasPacksRepo=true hasPacksToken=false/);
+  assert.match(rPartial.stderr, /NERDHUB_PACKS_TOKEN is missing/);
+
+  const rPartialToken = runBuild({
+    CF_PAGES: "1",
+    CF_PAGES_BRANCH: "main",
+    NERDHUB_PACKS_TOKEN: token,
+  });
+  assert.equal(rPartialToken.status, 1);
+  assert.match(rPartialToken.stdout, /hasPacksRepo=false hasPacksToken=true/);
+  assert.ok(!rPartialToken.stdout.includes(token) && !rPartialToken.stderr.includes(token));
+  assert.ok(!rPartialToken.stdout.includes(String(token.length)));
+
+  const rExplicitOss = runBuild({ CF_PAGES: "1", CF_PAGES_BRANCH: "main" }, ["--mode", "oss"]);
+  assert.equal(rExplicitOss.status, 1);
+  assert.match(rExplicitOss.stderr, /refusing 'oss' mode on Cloudflare Production branch 'main'/);
+});
+
+test("NERDHUB_MODE=hybrid fails loud when packs vars are missing or partial, and invalid NERDHUB_MODE exits 2", () => {
+  const token = "ghp_MODE_SECRET_MUST_NOT_LEAK_777";
+  const rMissing = runBuild({ NERDHUB_MODE: "hybrid" });
+  assert.equal(rMissing.status, 1);
+  assert.match(rMissing.stdout, /modeRequested=hybrid/);
+  assert.match(rMissing.stderr, /hybrid mode requires NERDHUB_PACKS_DIR or NERDHUB_PACKS_REPO \+ NERDHUB_PACKS_TOKEN/);
+
+  const rPartial = runBuild({ NERDHUB_MODE: "hybrid", NERDHUB_PACKS_TOKEN: token });
+  assert.equal(rPartial.status, 1);
+  assert.match(rPartial.stderr, /hybrid mode requires NERDHUB_PACKS_REPO/);
+  assert.ok(!rPartial.stdout.includes(token) && !rPartial.stderr.includes(token));
+
+  const rBad = runBuild({ NERDHUB_MODE: "bogus" });
+  assert.equal(rBad.status, 2);
+  assert.match(rBad.stderr, /NERDHUB_MODE must be 'oss' or 'hybrid'/);
+});
+
+test("non-main Cloudflare preview branch falls back cleanly to Standalone OSS mode", () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), "nh-ab-preview-"));
+  try {
+    const r = runBuild({
+      NERDHUB_BUILD_OUT: out,
+      CF_PAGES: "1",
+      CF_PAGES_BRANCH: "feat/pr-preview",
+    });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.match(
+      r.stdout,
+      /assemble-build env: CF_PAGES=1 CF_PAGES_BRANCH=feat\/pr-preview hasPacksDir=false hasPacksRepo=false hasPacksToken=false modeRequested=auto/
+    );
+    assert.match(r.stdout, /assemble-build \[oss\]/);
+    assert.match(r.stdout, /\(0 PYQ\)/);
+    assert.match(r.stdout, /deploy gate ok/);
   } finally {
     fs.rmSync(out, { recursive: true, force: true });
   }
