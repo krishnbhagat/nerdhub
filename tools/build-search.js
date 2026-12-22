@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-/* Regenerate search-index.json.
+/* Regenerate the search index: search-index.json, the small list the hub loads when search opens (every course, topic and pattern name),
+ * and assets/search/<course>.json, one file per course with its topics, lessons, boards and past questions, loaded as somebody searches.
  *   node tools/build-search.js --public-only                (0 PYQ rows: the index kept in this repository)
  *   node tools/build-search.js --root dist                  (a finished build, enforces newest-paper lock)
  */
@@ -93,10 +94,12 @@ const clean = value => String(value || "")
   .replace(/<\/?[a-z][^>]*>|https?:\/\/\S+|\[ADDED\]/gi, " ")
   .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/[$*`\\{}]/g, "").replace(/\s+/g, " ").trim();
 
-function build(tree = siteTree(), noPyqs = publicOnly) {
+/** every row of the index @param {object} [tree] @param {boolean|function(string): boolean} [without] leave the past questions out, everywhere or per course */
+function build(tree = siteTree(), without = publicOnly) {
   const index = [];
+  index.patterns = new Map();   /* a topic's address -> the pattern names of the questions listed under it */
   for (const [dir, [name, full]] of Object.entries(courses)) {
-    const { rows, reserved } = load(dir, tree, noPyqs);
+    const noPyqs = typeof without === "function" ? without(dir) : without, { rows, reserved } = load(dir, tree, noPyqs);
     const add = (kind, title, detail, hash) => index.push([name, kind, clean(title), clean(detail), dir + "/" + hash]);
     add("Subject", full, name, "");
     for (const { m, t, qs, board } of rows) {
@@ -115,6 +118,8 @@ function build(tree = siteTree(), noPyqs = publicOnly) {
       board.forEach((b, i) => add("Board", b.title || b.t || b.ask || b.plain, topic + " " + (b.plain || ""),
         (dir === "mlt" ? "#teach-" + m.id + "/" : base + "/teacher/") + (i + 1)));
       if (!noPyqs) {
+        const seen = new Set(qs.filter(q => q.pattern && !reserved.has(String(q.id))).map(q => clean(q.pattern)));
+        if (seen.size) index.patterns.set(dir + "/" + base, [...seen]);
         for (const q of qs) {
           if (reserved.has(String(q.id))) continue;
           const url = dir === "mlt"
@@ -133,12 +138,40 @@ function build(tree = siteTree(), noPyqs = publicOnly) {
   return index;
 }
 
-const serialize = index => "[\n" + index.map(row => JSON.stringify(row)).join(",\n") + "\n]\n";
-if (require.main === module) {
-  const index = build();
-  const outPath = path.join(ROOT, "search-index.json");
-  fs.writeFileSync(outPath, serialize(index));
-  const pyqCount = index.filter(r => r[1] === "PYQ").length;
-  console.log(`${index.length} search entries (${pyqCount} PYQ) -> ${outPath}`);
+const ROUTER = "search-index.json", SHARDS = "assets/search/";
+const lines = list => "[\n" + list.map(row => JSON.stringify(row)).join(",\n") + "\n]\n";
+/**
+ * The files the site serves. One line of the router is one course:
+ *   [name, title, detail, address, size of its file in bytes (0: no file), [[topic, address after the course's, [pattern, ...]], ...]]
+ * and one line of a course's file is [kind, title, detail, address after the course's].
+ * @param {string[][]} index from build() @returns {Map<string, string>} path -> text
+ */
+function files(index) {
+  const out = new Map(), router = [];
+  const dirOf = Object.fromEntries(Object.entries(courses).map(([dir, [name]]) => [name, dir]));
+  for (const [name, kind, title, detail, url] of index) {
+    if (kind !== "Subject") continue;
+    const dir = dirOf[name];
+    if (!dir) { router.push([name, title, detail, url, 0, []]); continue; }
+    const own = index.filter(r => r[0] === name && r[1] !== "Subject"), at = r => r[4].slice(dir.length + 1);
+    const text = lines(own.map(r => [r[1], r[2], r[3], at(r)]));
+    out.set(shard(url), text);
+    router.push([name, title, detail, url, Buffer.byteLength(text), own.filter(r => r[1] === "Topic").map(r => [r[2], at(r), index.patterns?.get(r[4]) || []])]);
+  }
+  return out.set(ROUTER, lines(router));
 }
-module.exports = { courses, load, build, serialize };
+const shard = url => SHARDS + url.replace(/\/$/, "").replaceAll("/", "-") + ".json";
+/** the whole index again from the files, for the checks @param {function(string): string} read */
+const expand = read => JSON.parse(read(ROUTER)).flatMap(([name, title, detail, url, size]) => [[name, "Subject", title, detail, url],
+  ...(size ? JSON.parse(read(shard(url))).map(([kind, t, d, at]) => [name, kind, t, d, url + at]) : [])]);
+
+if (require.main === module) {
+  const index = build(), made = files(index);
+  for (const [file, text] of made) {
+    fs.mkdirSync(path.dirname(path.join(ROOT, file)), { recursive: true });
+    fs.writeFileSync(path.join(ROOT, file), text);
+  }
+  const pyqCount = index.filter(r => r[1] === "PYQ").length;
+  console.log(`${index.length} search entries (${pyqCount} PYQ) -> ${ROUTER} (${Math.round(Buffer.byteLength(made.get(ROUTER)) / 1024)} KB) and ${made.size - 1} course files in ${path.join(ROOT, SHARDS)}`);
+}
+module.exports = { courses, load, build, files, expand, ROUTER, SHARDS };

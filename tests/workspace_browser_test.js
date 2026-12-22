@@ -181,15 +181,13 @@ class CDP {
       ok(await ev(`!!$ws('a[href="/${base}"]') && fitsWS()`), "hub discovery");
       await ev('clickWS(".hub-find")');
       await until('$ws(".hub-search li a")', "index loaded");
-      ok(await ev(`(() => {
-        const field=$ws(".hub-search input");field.value="sample 1002";field.dispatchEvent(new Event("input"));
-        return !!$ws('.hub-search a[href="/${base}#pyq/${exam}:1002"]');
-      })()`), "search exact link");
+      await ev(`(() => { const field=$ws(".hub-search input");field.value="sample 1002";field.dispatchEvent(new Event("input"));return true; })()`);
+      await until(`!!$ws('.hub-search a[href="/${base}#pyq/${exam}:1002"]')`, "search exact link");
       await visit(base + "study/", "main section");
       ok(await ev("fitsWS()"), "study layout");
       await visit(base, "html[data-ready]");
       ok(await ev(`fitsWS() && nhApp.exam()==="${exam}" && nhApp.offlineUrls().some(u=>u.includes("pyqs/${exam}/${exam}-t1.js"))`), "home and offline pack");
-      ok(await ev(`!!$ws('a[href="/samplecourse/${exam === "et" ? "q1" : "et"}/"]')`), "sibling exam link");
+      ok(await ev(`[...document.querySelectorAll("a[href]")].some(a=>a.pathname==="/samplecourse/${exam === "et" ? "q1" : "et"}/")`), "sibling exam link");
       await visit(base + "#pyq/" + exam + ":1002", ".nh-opt");
       ok(await ev('fitsWS() && document.body.innerText.includes("Pick one")'), "question link");
       await visit(base + "#class/" + exam + "-t1", "[data-choices] input");
@@ -202,7 +200,7 @@ class CDP {
         await ev(`$ws("[data-pack]").value="${kind}";$ws("[data-class=print]").onclick()`);
         ok(await ev(`sheet.length>0 && sheet.includes("Official answer")===${kind==="teacher"} && !sheet.includes("13 Sep 2026")`), kind + " print");
       }
-      await visit(solveUrl.split("/")[1], ".nh-solve[open]");
+      await visit(solveUrl.replace(/^https?:\/\/[^\/]+\//, ""), ".nh-solve[open]");
       await overlay("sample-"+width);
       await visit(base + "#class/" + exam + "-t2", ".nh-class");
       ok(await ev('!$ws("[data-choices] input")'), "reserved topic unavailable");
@@ -274,12 +272,12 @@ class CDP {
           await send("Emulation.setEmulatedMedia", { media: "" });
           await ev('$ws(".nh-print-pack").remove()');
         }
-        await visit(url.split("/")[1], ".nh-solve[open]");
+        await visit(url.replace(/^https?:\/\/[^\/]+\//, ""), ".nh-solve[open]");
         await setTheme();
         ok(await ev('$ws(".ns-page h2").innerText.includes("street") && fitsWS()'), "shared lesson in Solve");
         await ev('solve("next")');
         ok(await ev('$ws(".ns-page").innerText.includes("18 Dec 2025") && fitsWS()'), "shared question order");
-        await visit(present.split("/")[1], ".nh-solve[open]");
+        await visit(present.replace(/^https?:\/\/[^\/]+\//, ""), ".nh-solve[open]");
         await setTheme();
         ok(await ev('watchWS();solve("next");$ws(".ns-page").innerText.includes("18 Dec 2025") && cleanWS() && fitsWS()'), "old class link opens in Solve");
         const forged = await ev('NHEngine.share.encodeText(JSON.stringify(["solve","et:6406532297857"]))');
@@ -301,6 +299,9 @@ class CDP {
           return [...document.querySelectorAll(".hub-search li a")].map(a=>a.getAttribute("href"));
         }`);
         ok(await ev('document.activeElement===$ws(".hub-search input") && fitsWS()'), "search focus and width");
+        ok(await ev('performance.getEntriesByType("resource").every(e=>!e.name.includes("/assets/search/"))'), "opening search loads no course file");
+        ok(await ev('queryWS("mlt").includes("/mlt/")'), "a course is found before its file arrives");
+        await until('!/Searching/.test($ws(".hub-search p").textContent) && performance.getEntriesByType("resource").some(e=>e.name.endsWith("/assets/search/mlt-endterm.json"))', "course files loaded");
         for (const [term, target] of [["java board constructors","java/#topic/oop-dispatch/teacher/1"],["mlt lesson street","mlt/endterm/#topic/et-svm/lesson/width"],["mlf","mlf/"],["pdsa","pdsa/"],["mad 1","mad1/"],["mlt quiz 2","mlt/"],["6406531862049","mlt/endterm/#pyq/et:6406531862049"]]) {
           ok(await ev(`queryWS("${term}").includes("/${target}")`), "search " + term);
         }

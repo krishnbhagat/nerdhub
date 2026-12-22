@@ -60,7 +60,7 @@ The tier is the aim. A gap is reported and does not block. A tab with nothing in
 
 ## Generated files: never edit by hand
 
-`*/study/**`, `study.css`, anything between `catalog:` marks, `sitemap.xml`, `search-index.json`, `emitted.json`, the packs `manifest.json`, and
+`*/study/**`, `study.css`, anything between `catalog:` marks, `sitemap.xml`, `search-index.json`, `assets/search/**`, `emitted.json`, the packs `manifest.json`, and
 `<route>/js/data/` of v1 exams except `cheat-data.js` and `backtest.js`. Change the template, the data or the tool, then regenerate. Study page
 templates and CSS are in `tools/build-study.js` (older subjects, guide) and `tools/lib/exam-pages.js` (v1 exams). The build writes the full pages, so
 one template change reaches every production page.

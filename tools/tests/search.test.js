@@ -1,13 +1,17 @@
 "use strict";
 const test = require("node:test"), assert = require("node:assert/strict");
-const { build, courses, load } = require("../build-search.js");
+const fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
+const { build, courses, load, files, expand } = require("../build-search.js");
 const { packsDir } = require("../lib/packs");
-const committed = require("../../search-index.json");
+const read = f => fs.readFileSync(path.join(__dirname, "../..", f), "utf8");
+const committed = expand(read);
 const noPacks = { skip: !packsDir() && "NERDHUB_PACKS_DIR is not here" };
 
 test("the hub ships the current public catalogue", () => {
   const index = committed;
-  assert.deepEqual(index, build(undefined, true), "Run node tools/build-search.js --public-only");
+  const fresh = build(undefined, true);
+  for (const [file, text] of files(fresh)) assert.equal(read(file), text, file + ": run node tools/entries.js write");
+  assert.deepEqual(index, [...fresh], "Run node tools/build-search.js --public-only");
   assert.ok(!index.some(row => row[1] === "PYQ"), "no past question belongs in the public index");
   assert.equal(new Set(index.map(row => row[4])).size, index.length);
   for (const [, , title, , url] of index) {

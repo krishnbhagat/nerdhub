@@ -107,7 +107,7 @@ function run(write) {
   }
   const index = search.build(publicTree, true);
   if (new Set(index.map(r => r[4])).size !== index.length) throw Error("Duplicate search route");
-  outputs.set("search-index.json", search.serialize(index));
+  for (const [file, text] of search.files(index)) outputs.set(file, text);
   for (const [file, text] of generate(catalog, read)) outputs.set(file, text);
   outputs.set("index.html", hub(outputs.get("index.html"), destinations, oppes));
   const current = file => (fs.existsSync(path.join(root, file)) ? read(file) : null);
@@ -126,7 +126,8 @@ function run(write) {
   const stale = legacy.concat(exams).flatMap(e => {
     const dir = path.join(root, e.dir, "study");
     return fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => e.dir + "/study/" + d.name + "/index.html") : [];
-  }).filter(f => fs.existsSync(path.join(root, f)) && !outputs.has(f));
+  }).concat(fs.existsSync(path.join(root, search.SHARDS)) ? fs.readdirSync(path.join(root, search.SHARDS)).map(f => search.SHARDS + f) : [])
+    .filter(f => fs.existsSync(path.join(root, f)) && !outputs.has(f));
   if (stale.length) throw Error("These pages are no longer generated; delete them: " + stale.join(", "));
   for (const file of changed) {
     const dest = path.join(root, file);

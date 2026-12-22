@@ -94,7 +94,7 @@ for (const split of [false, true]) test("isolated exam, sibling term and program
   write("tools/oppe/samplecode.json", { short: "SampleCode", title: "Programming", detail: "Code practice" });
   entries("write");
   assert.equal(entries("check"), "");
-  const hub = read("index.html"), index = JSON.parse(read("search-index.json"));
+  const hub = read("index.html"), index = require(file("tools/build-search.js")).expand(read);
   for (const route of ["samplecourse/et/", "samplecourse/q1/", "oppe/samplecode/"]) {
     assert.ok(hub.includes('href="/' + route + '"'));
     assert.ok(read("sitemap.xml").includes("/" + route + "</loc>"));
@@ -118,9 +118,12 @@ for (const split of [false, true]) test("isolated exam, sibling term and program
   }
   const result = check(dir);
   assert.deepEqual(result.errors, []);
-  if (process.env.NH_ENTRY_BROWSER === "1") {
+  if (process.env.NH_ENTRY_BROWSER === "1" && !split) {   /* a split site is only whole once it is built */
     const harness = "tests/workspace_browser_test.js";
     write(harness, fs.readFileSync(path.join(root, harness), "utf8"));
+    /* the hub as a finished build has it: the older questions are in its search files */
+    const { build, files } = require(file("tools/build-search.js"));
+    for (const [f, text] of files(build(require(file("tools/lib/tree.js")).openTree(dir), d => !d.startsWith("samplecourse/")))) write(f, text);
     execFileSync(process.execPath, [file(harness), "--entries"],
       { stdio: "inherit", timeout: 90000 });
   }
