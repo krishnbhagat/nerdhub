@@ -1,0 +1,89 @@
+# NerdHub operating manual
+
+Read this before touching anything. It is written for coding agents: work start to finish on your own, prove it with the gate, commit, report.
+`AGENTS.md` is a link to this file.
+
+## Repositories
+
+| Folder | Holds | Rule |
+|---|---|---|
+| `~/dev/nerdhub-oss` (this one, public) | engine, tools, pages, original lessons, the public half of every exam | never put a past question, key, solution, exam picture or bank file here |
+| `~/dev/nerdhub-packs` (private) | `packs/` (question packs, counts, proof data, pictures), `bank-sidecars/` (pins, decisions, solutions, lesson topics), `private-tests/`, `manifest.json` | mostly written by the tools; its own `CLAUDE.md` says what is edited by hand |
+| `~/dev/nerdhub-sources` (private) | question banks and keys (`banks/`), papers, PDFs | read only, unless the task is about the sources |
+| `~/dev/krishnbhagat.dev` | another site | **never touch it** |
+
+`tools/lib/packs.js` finds the private half: `NERDHUB_PACKS_DIR`, else `../nerdhub-packs`. `NERDHUB_PACKS_DIR=` (empty) means public files only.
+CI also runs that way. `NERDHUB_BANKS` moves the sources folder (default `~/dev/nerdhub-sources/banks`).
+
+## How to work
+
+1. Inspect: `git status` in both repositories, then the code and tests around the change.
+2. Implement the whole thing. No TODOs, no half-finished parts, no questions between steps. Stop only for a destructive choice the task does not settle, or a blocker outside your reach.
+3. Run `npm run gate`. Fix the cause of every FAIL and run it again until it says `GATE PASS`. Never weaken a check, skip a test or edit a generated file to get there.
+4. Commit each finished piece on its own, in each repository it touches, as `Krishn Bhagat`:
+   `git -c user.name="Krishn Bhagat" -c user.email=krishnbhagat01@gmail.com commit`. No co-author trailers, no "generated with" lines, no mention of an AI tool.
+5. **Never push to a remote** unless the current request says to. When both repositories changed, this one goes first, then the packs.
+6. Report briefly: commits, the gate table, anything surprising. Say what was not checked.
+
+Keep commands short: run independent ones side by side, and give anything that may hang a time limit.
+
+## Commands
+
+| Command | Does |
+|---|---|
+| `npm run gate` | syntax, lint, tests, bank and entry checks, full and public builds, links, sitemap, 404 and worker guards, reserved-question search. About a minute. Leaves the full build in `dist/` |
+| `node tools/ship.mjs <exam>` | one exam: validate, emit, tier check, study pages, search, sitemap, gate. Safe to repeat; never commits |
+| `node tools/entries.js write` | rewrite everything generated here from `catalog.json` and the site data (`check` only compares) |
+| `node tools/banks/cli.js build` / `emit` / `check` `<exam>` | one step of the bank pipeline; `build --update` re-pins a reviewed source change |
+| `node tools/banks/cli.js init SUBJECT EXAM [SHORT "Title" LEVEL]` | start an exam from `<subject>-<exam>.md` and `<subject>-<exam>.keys.json`; also registers it |
+| `sh tools/verify-nerdhub.sh [--exam <id>]`, or a subject, or `hub` | the slow suites the gate leaves out: real Chrome and Python. Run the matching one after changing pages or the engine |
+
+## `catalog.json`
+
+The only list of subjects and exams. Never add a subject name to a script, page or rules file: add it here and run `node tools/entries.js write`,
+which fills the `catalog:` blocks in `dashboard.js`, `pwa.js`, `sw.js`, `index.html`, `shared/*.js`, `firestore.rules` and the guide, and rewrites `.oxlintrc.json`.
+
+- Subject: `id`, `short`, `title`, `level` (`foundation`, `programming`, `data-science`, `degree`), `exams` (`q1`, `q2`, `et`).
+- Exam: `tier` is required. `route` defaults to `<subject>/<exam>`. `"status": "planned"` declares it with no page and no links.
+- The reserved paper is the newest by date. `"reservedPaper": "<paper label>"` names another one.
+- `firestore.rules` changes only take effect after a separate rules deploy, which is the owner's to do.
+
+| Tier | Has |
+|---|---|
+| A | past questions, keys, pattern statistics |
+| B | A + a checked solution for every question students see + a compact cheat sheet |
+| C | B + lessons and interactive figures in every topic |
+
+The tier is the aim. A gap is reported and does not block. A tab with nothing in it fails the gate unless `manifest.coming` in `site.json` lists it
+(`"cheat"`, `"proof"`), which makes the page say "coming". Take the name out when the content is in.
+
+## Generated files: never edit by hand
+
+`*/study/**`, `study.css`, anything between `catalog:` marks, `sitemap.xml`, `search-index.json`, `emitted.json`, the packs `manifest.json`, and
+`<route>/js/data/` of v1 exams except `cheat-data.js` and `backtest.js`. Change the template, the data or the tool, then regenerate. Study page
+templates and CSS are in `tools/build-study.js` (older subjects, guide) and `tools/lib/exam-pages.js` (v1 exams). The build writes the full pages, so
+one template change reaches every production page.
+
+## Reserved paper: zero leaks
+
+The newest paper of each exam is kept unseen for the mock test. Its questions, numbers, options, code and close rewrites must not appear in lessons,
+examples, cheat sheets, Teacher boards, hints, study pages or search. Make fresh examples and check them against that paper. The gate searches for ids
+and exact text; it cannot see a paraphrase, so you must.
+
+## Authoring
+
+- **Solutions** (`solutions.json`): `steps` and `checkedBy` are required. Add `hint`, `idea`, `whyWrong` (letters in the bank's order), and always `trap` (the usual mistake) and `rule` (what to remember): they become the revision notes. Recompute every answer yourself; put a disagreement with the official key in `keyNote`, never change the key.
+- **Teacher `contrast`**: `{"head": ["A", "B"], "rows": [["criterion", "for A", "for B"]]}`. Every row has exactly three parts.
+- **`trace` and `handTrace`** cells and answers are printed as written: plain text and Unicode, no TeX.
+- **`predict`, `yourMove`, quizzes**: vary which choice is right; all-first-choice fails the check. Give a reason for each choice.
+- Topic, section and question ids are saved in students' progress: never rename one.
+- Blocks, fields and examples: `tools/banks/README.md`. Look there before inventing a widget.
+
+## Figures: inline SVG only
+
+- No new PNG, JPG or other raster, ever. Redraw it as SVG, or use a `plane`, `player`, `flow` or `interactive` block.
+- `viewBox` width 320 or 640. Under 4 KB. `role="img"` and an `aria-label` that says what the picture shows.
+- Colour only through theme tokens (`var(--nh-accent)`, `currentColor`), so it works in dark mode. No hex colours.
+- No `<style>`, `<image>`, `<script>`, links or event handlers.
+- Code refuses only scripts, links and event handlers, and some older MLT figures break the size and colour rules. Follow every rule for anything new.
+- Never read exam pictures in bulk. Work from the bank's text and image descriptions; open a single picture only when the text is not enough.
