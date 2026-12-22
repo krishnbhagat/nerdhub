@@ -140,13 +140,14 @@ function siteChecks() {
   };
 }
 function tiers() {
-  const { checkTier } = require("./lib/tiers.js"), tree = openTree(ROOT, packs), bad = [], gaps = [];
+  const { checkTier } = require("./lib/tiers.js"), tree = openTree(ROOT, packs), bad = [], gaps = [], seen = [];
   for (const e of catalog.exams) {
     const r = checkTier(e, tree);
     bad.push(...r.errors.map(x => e.id + ": " + x));
     if (r.gaps.length) gaps.push(e.id + " (aims for " + e.tier + "): " + r.gaps.join("; "));
+    seen.push(e.id + " " + r.pictures);
   }
-  return { ...problems(bad, catalog.exams.length + " exams, no empty tabs" + (gaps.length ? ", " + gaps.length + " with gaps" : "")), notes: gaps };
+  return { ...problems(bad, catalog.exams.length + " exams, no empty tabs" + (gaps.length ? ", " + gaps.length + " with gaps" : "") + "; own pictures: " + seen.join(", ")), notes: gaps };
 }
 
 /* the older subjects' own checks, run in one merged copy of the site. Tests that drive a browser are in tools/verify-nerdhub.sh. */

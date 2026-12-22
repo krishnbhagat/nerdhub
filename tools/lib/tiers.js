@@ -5,6 +5,9 @@
  *   B  A, plus a worked solution for every question students see, and the cheat sheet
  *   C  B, plus lessons in every topic
  *
+ * It also counts what can be seen moving: questions whose solution has a picture or a stepper of its own, and topics whose lessons have none.
+ * That is a fact to read, not a gap: an idea that does not move needs no picture (PRODUCT.md).
+ *
  * The tier in catalog.json is the aim. An unfinished part is a gap, which never blocks: the page says "coming" for it, or hides it.
  * What blocks is an empty shell: a tab the page offers with nothing behind it. `coming` in site.json is how a tab is marked unfinished. */
 const vm = require("node:vm");
@@ -25,7 +28,12 @@ function readExam(entry, tree) {
 const filled = x => (typeof x === "string" ? x.trim() !== "" : typeof x === "number" ? true : !!x && typeof x === "object" && Object.values(x).some(filled));
 const some = (n, what, names) => n + " " + what + (n === 1 ? "" : "s") + (names ? " (" + names.join(", ") + ")" : "");
 
-/** @returns {{errors: string[], gaps: string[], facts: string}} */
+/** a lesson block a student can step through, drag or watch */
+const moves = b => !!b && ((b.t === "player" && (b.frames || []).length > 1) || (b.t === "trace" && (b.rows || []).length > 1) || (b.t === "fig" && !!b.interactive));
+/** a question whose solution shows something of its own */
+const pictured = q => !!q.sol && [q.sol.visual, q.sol.figure].some(filled);
+
+/** @returns {{errors: string[], gaps: string[], facts: string, still: string[], pictures: string}} still: the topics with lessons and nothing that moves */
 function checkTier(entry, tree) {
   const { APP, topics, packs } = readExam(entry, tree);
   const m = APP.manifest, coming = new Set(m.coming || []), errors = [], gaps = [];
@@ -56,7 +64,11 @@ function checkTier(entry, tree) {
     else if (coming.has("cheat")) gaps.push("a cheat sheet is written but still marked coming in site.json");
   }
   if (entry.tier === "C" && unread.length) gaps.push(some(unread.length, "topic", unread) + " without lessons");
-  return { errors, gaps, facts: all.length + " questions, " + (shown.length - unsolved) + "/" + shown.length + " solved, " + (m.topics.length - unread.length) + "/" + m.topics.length + " topics with lessons" };
+  const visuals = [].concat(APP.visuals || []);
+  const still = [...m.topics].filter(t => (topics[t.id]?.sections || []).length && !visuals.some(v => v.topic === t.id)
+    && !topics[t.id].sections.some(s => [].concat(s.core || [], s.deep || []).some(moves))).map(t => t.id);
+  const pictures = shown.filter(pictured).length + "/" + shown.length;
+  return { errors, gaps, still, pictures, facts: all.length + " questions, " + (shown.length - unsolved) + "/" + shown.length + " solved, " + (m.topics.length - unread.length) + "/" + m.topics.length + " topics with lessons, " + pictures + " solutions with a picture of their own" };
 }
 
 module.exports = { checkTier, NAMES };

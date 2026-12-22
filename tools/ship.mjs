@@ -55,6 +55,7 @@ if (entry.legacy) {
   console.log(tier.facts);
   gaps = tier.gaps;
   for (const g of gaps) console.log("gap: " + g);
+  if (tier.still.length) console.log("nothing to step through in the lessons of: " + tier.still.join(", "));
   if (tier.errors.length) { for (const e of tier.errors) console.error("FAIL " + e); stop("a tab of " + entry.id + " would be empty"); }
 }
 head("4 study pages, homepage, search, sitemap");

@@ -35,6 +35,14 @@ test("tiers B and C report what is unfinished without failing", () => {
   assert.deepEqual([full.errors, full.gaps], [[], []]);
 });
 
+test("what can be seen moving is counted, and never a gap", () => {
+  const fig = { visual: { t: "player", frames: [{}] } }, words = [{ core: [{ t: "p", text: "x" }] }], live = [{ core: [], deep: [{ t: "trace", rows: [["1"], ["2"]] }] }];
+  const r = exam({ tier: "C", coming: [], cheat: { t: 1 }, proof: [1], sections: words, pyqs: [q("1", { sol: fig }), q("2", { sol: { steps: ["s"], visual: [] } })] });
+  assert.deepEqual([r.errors, r.gaps, r.still, r.pictures], [[], [], ["t"], "1/2"]);
+  assert.deepEqual(exam({ sections: live }).still, []);
+  assert.deepEqual(exam().still, [], "a topic with no lessons yet is already reported as that");
+});
+
 test("a tab that is offered must have something in it, at every tier", () => {
   assert.equal(exam({ coming: ["proof"], cheat: { t: { cards: [] } } }).errors.length, 1, "an entry per topic with nothing in it is empty too");
   for (const tier of "ABC") assert.equal(exam({ tier, coming: [] }).errors.length, 2, "cheat sheet and proof");
