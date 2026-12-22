@@ -5,6 +5,8 @@
 const { validate: checkInteractive } = require('../../../engine/v1/surfaces/_interactive.js');
 const LETTERS = 'ABCDEFGH';
 const TEXT = ['idea', 'method', 'verify', 'trap', 'rule'];
+/* the page shuffles the choices, so a letter written in a text would point at the wrong one */
+const NAMES_A_LETTER = /\b[Oo]ptions?\s+\*{0,2}\(?[A-H]\b(?!['’])|\([A-H] (?:is )?(?:true|false)\)/;
 const KNOWN = new Set(['hint', 'steps', 'whyWrong', 'figure', 'visual', 'keyNote', 'checkedBy', 'stemFigure', 'optionFigures', ...TEXT]);
 
 const isText = (v) => typeof v === 'string' && v.trim() !== '';
@@ -57,6 +59,10 @@ function readSolutions(data, bankId, blocks, keys) {
     if (!block) fail('there is no graded question with this id');
     for (const k of Object.keys(s)) if (!KNOWN.has(k)) fail(`unknown field "${k}"`);
     if (!Array.isArray(s.steps) || !s.steps.length || !s.steps.every(isStep)) fail('"steps" must be a list of at least one step: a text, or {"text", "uses"}');
+    for (const field of ['hint', 'steps', 'whyWrong', 'keyNote', ...TEXT]) {
+      const named = NAMES_A_LETTER.exec(JSON.stringify(s[field]) || '');
+      if (named) fail(`"${field}" says "${named[0]}": the choices are shuffled on the page, so say what the choice states`);
+    }
     if (!isText(s.checkedBy)) fail('"checkedBy" must say how the answer was verified');
     const sol = {};
     for (const k of TEXT) {
