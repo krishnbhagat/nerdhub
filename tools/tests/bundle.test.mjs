@@ -25,7 +25,9 @@ test("stripping leaves strings, templates and regular expressions alone", () => 
   same("var x = 1\nvar y = 2 /* ends\n the line */ var z = 3; x + y + z");
   assert.equal(stripJs("  // only this\n  a;  // and this\n\n\n    b;\n"), "a;\nb;\n");
   assert.throws(() => stripJs("var a = 'open", "x.js"), /x\.js: a string does not end/);
-  assert.equal(stripCss('/* a */\n  b { content: "/* c */"; }\n\n'), 'b { content: "/* c */"; }\n');
+  assert.equal(stripCss('/* a */\n  b { content: "/* c */"; }\n\n'), 'b{content:"/* c */"}\n');
+  /* only spaces that mean nothing go: not one in a string, before a colon, or around + and - */
+  assert.equal(stripCss('a :hover, a > b { width: calc(1px + 2px); content: " ; } "; background: url(x; y), none; }'), 'a :hover,a > b{width:calc(1px + 2px);content:" ; } ";background:url(x; y),none}\n');
 });
 
 test("every engine script strips once and for all, and stays a script", () => {

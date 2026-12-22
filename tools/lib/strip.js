@@ -1,7 +1,7 @@
 "use strict";
-/* Takes comments, indentation and blank lines out of our own scripts and styles for the published bundle. It renames nothing and joins no
- * lines, so an error still names the right function and automatic semicolons cannot change. Strings, template text and regular
- * expressions are copied exactly. */
+/* Takes comments, indentation and blank lines out of our own scripts and styles for the published bundle, and idle spaces out of the
+ * styles. It renames nothing and joins no lines, so an error still names the right function and automatic semicolons cannot change.
+ * Strings, template text and regular expressions are copied exactly. */
 const vm = require("node:vm");
 
 /* after one of these words a slash starts a regular expression; after any other word, number or closing bracket it divides */
@@ -60,7 +60,10 @@ function stripJs(src, name) {
   return out.trim() + "\n";
 }
 
-/** @param {string} src @returns {string} */
-const stripCss = src => src.replace(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|\/\*[\s\S]*?\*\//g, (_, s) => s || "").replace(/^[ \t]+|[ \t]+$/gm, "").replace(/\n{2,}/g, "\n").trim() + "\n";
+/** Strings and url(...) are copied exactly. The spaces that go stand beside a brace, a semicolon or a comma, or after a colon, where they
+ * mean nothing; a space before a colon or around + - and > stays, since it can. Line breaks stay too.
+ * @param {string} src @returns {string} */
+const stripCss = src => src.split(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\*[\s\S]*?\*\/|url\([^"')]*\))/).map((part, i) => (i % 2 ? (part.startsWith("/*") ? "" : part) : part
+  .replace(/[ \t]*([{};,])[ \t]*/g, "$1").replace(/:[ \t]+/g, ":").replace(/;\s*\}/g, "}"))).join("").replace(/^[ \t]+|[ \t]+$/gm, "").replace(/\n{2,}/g, "\n").trim() + "\n";
 
 module.exports = { stripJs, stripCss };
