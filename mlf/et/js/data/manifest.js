@@ -9,8 +9,7 @@ APP.manifest = {
  "fullCourse": false,
  "officialKeys": true,
  "coming": [
-  "proof",
-  "cheat"
+  "proof"
  ],
  "exams": {
   "et": {

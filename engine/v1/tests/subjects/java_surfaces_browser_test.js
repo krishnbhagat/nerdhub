@@ -99,7 +99,7 @@ const BUDGET = `(function(){var sizes={},cols={};
   return {sizes:Object.keys(sizes),cols:Object.keys(cols)}})()`;
 /* --nh-accent is for the primary button, links, the current nav item and progress fills; nothing structural wears it */
 const ACCENT = `(function(){var p=document.createElement('i');p.style.color='var(--nh-accent)';document.body.appendChild(p);var acc=getComputedStyle(p).color;p.remove();
-  var ok='.nh-btn-primary,.nh-btn-quiet,.nh-meter,[aria-current="page"],[aria-current="true"],a,.nh-q-stem,.nh-q-parent,.nh-co-def,.nh-co-formula,.nh-opt,.nh-sol h5,.nh-gl',bad=[],sides=['Top','Right','Bottom','Left'];   /* the last three: reading craft (the chosen choice, section labels, glossary underlines) */
+  var ok='.nh-btn-primary,.nh-qnav [data-qnav-to="submit"],.nh-btn-quiet,.nh-meter,[aria-current="page"],[aria-current="true"],a,.nh-q-stem,.nh-q-parent,.nh-co-def,.nh-co-formula,.nh-opt,.nh-sol h5,.nh-gl',bad=[],sides=['Top','Right','Bottom','Left'];   /* the last three: reading craft (the chosen choice, section labels, glossary underlines) */
   [].forEach.call(document.querySelectorAll('#nh-root *'),function(el){
     if(el.closest('svg,.katex,[hidden]'))return;var s=getComputedStyle(el),what=[];
     if(s.backgroundColor===acc)what.push('background');
@@ -821,7 +821,7 @@ const VISIBLE_MQ = `[].filter.call(document.querySelectorAll('.nh-mq'),function(
     await ev(`(function(){var q=app.findQuestion(${JSON.stringify(msq)}),h=document.createElement('article');h.id='ux-msq';document.getElementById('nh-main').appendChild(h);
       window.__before=Object.keys(app.store.get().ans).length;NHEngine.ui.mountQuestion(app,h,q,{mode:'pyq'});return true})()`);
     await ev(`(document.querySelector('#ux-msq .nh-opt input').click(),document.querySelector('#ux-msq button[type=submit]').click(),true)`);
-    ok(await ev(`document.querySelector('#ux-msq .nh-verdict').textContent.trim()==='You picked only 1 option \u2014 press Submit again to confirm'`), "multiple-select with one option asks for a second Submit");
+    ok(await ev(`document.querySelector('#ux-msq .nh-verdict').textContent.replace(/^\\u21bb\\s*/,'').trim()==='You picked only 1 option \u2014 press Submit again to confirm'`), "multiple-select with one option asks for a second Submit");
     ok(await ev(`Object.keys(app.store.get().ans).length===window.__before`), "the first Submit saved nothing");
     await ev(`(document.querySelector('#ux-msq button[type=submit]').click(),true)`);
     ok(await ev(`!!document.querySelector('#ux-msq .nh-verdict[data-v=correct],#ux-msq .nh-verdict[data-v=incorrect],#ux-msq .nh-verdict[data-v=partial]')&&Object.keys(app.store.get().ans).length===window.__before+1`), "the second Submit grades and saves it");

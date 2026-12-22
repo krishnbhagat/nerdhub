@@ -1,5 +1,7 @@
 /* The / Continue bar and card progress: reads the progress each study site already keeps in this browser.
- * It only reads. Nothing is written, sent or fetched.
+ * It only reads that. What it keeps of its own, in this browser only: the courses pinned to My term, and which courses are showing.
+ *
+ *   nerdhub:hub:v1        {term: ["pdsa", ...], show: "term" | "all" | a level}
  *
  *   PDSA          pdsa-q2-v1            {ans{id:{ok,t}}, pins{}, prefs.last}   a past question has an all-digit id
  *   MLT           mltq2.v1              {topics{t:{read,q,pyq{id:{status,when}}}}, pins{}, events[], mocks[]}
@@ -220,8 +222,56 @@
     p.prompt();
   });
 
+  /* ---------- which courses show: my term, all, or one level ---------- */
+  var MOST = 4, HUB = "nerdhub:hub:v1";
+  var levels = document.querySelector(".hub-levels"), cards = [].slice.call(document.querySelectorAll("#subjects .card[data-subject]"));
+  function choices() {
+    var v = obj(read(HUB)), here = cards.map(function (c) { return c.dataset.subject; });
+    return { term: (Array.isArray(v.term) ? v.term : []).filter(function (s, i, all) { return here.indexOf(s) >= 0 && all.indexOf(s) === i; }).slice(0, MOST), show: typeof v.show === "string" ? v.show : "" };
+  }
+  function keep(v) { try { localStorage.setItem(HUB, JSON.stringify(v)); } catch { /* the choice lasts until the page is left */ } drawLevels(v); }
+  function drawLevels(v, note) {
+    var tabs = [].slice.call(levels.children), tab = tabs.filter(function (b) { return b.dataset.show === v.show; })[0], show = tab ? v.show : "";
+    if (!show || (show === "term" && !v.term.length)) show = v.term.length ? "term" : "all";
+    tabs.forEach(function (b) {
+      if (b.dataset.show === "term") b.hidden = !v.term.length;
+      b.setAttribute("aria-pressed", String(b.dataset.show === show));
+    });
+    var shown = 0;
+    cards.forEach(function (c) {
+      var pinned = v.term.indexOf(c.dataset.subject) >= 0, pin = c.querySelector(".card__pin");
+      c.hidden = !(show === "all" || (show === "term" ? pinned : c.dataset.level === show));
+      if (!c.hidden) shown++;
+      pin.setAttribute("aria-pressed", String(pinned));
+      pin.textContent = pinned ? "In my term" : "Add to my term";
+    });
+    [].forEach.call(document.querySelectorAll("#subjects .card:not([data-subject])"), function (c) { c.hidden = show !== "all"; });
+    levels.nextElementSibling.textContent = note || (shown ? "" : "No " + tabs.filter(function (b) { return b.dataset.show === show; })[0].textContent + " courses here yet.");
+  }
+  if (levels) {
+    cards.forEach(function (c) {
+      var pin = el("button", "card__pin"), name = c.querySelector("h2").textContent;
+      pin.type = "button"; pin.setAttribute("aria-label", name + " in my term");
+      c.querySelector(".card__head h2").after(pin);
+      pin.addEventListener("click", function () {
+        var v = choices(), at = v.term.indexOf(c.dataset.subject);
+        if (at < 0 && v.term.length >= MOST) return drawLevels(v, "My term holds " + MOST + " courses. Take one out first.");
+        if (at < 0) v.term.push(c.dataset.subject); else v.term.splice(at, 1);
+        if (!v.show) v.show = "all";   /* pinning does not make the other courses vanish under the finger */
+        keep(v);
+      });
+    });
+    levels.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-show]");
+      if (b) { var v = choices(); v.show = b.dataset.show; keep(v); }
+    });
+    var first = choices();
+    if (/^#w-/.test(location.hash)) first.show = "all";   /* a link to one course's card */
+    drawLevels(first);
+  }
+
   render();
   /* coming back from a study site, or progress changed in another tab */
   window.addEventListener("pageshow", function (e) { if (e.persisted) render(); });
-  window.addEventListener("storage", render);
+  window.addEventListener("storage", function () { render(); if (levels) drawLevels(choices()); });
 })();

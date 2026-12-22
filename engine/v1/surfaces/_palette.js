@@ -79,7 +79,7 @@
     const wrap = doc.createElement("div");
     wrap.className = "nh-modal nh-cmdk";
     wrap.innerHTML = '<div class="nh-modal-box" role="dialog" aria-modal="true" aria-label="Search" tabindex="-1"><div class="nh-cmdk-top"><input class="nh-input" type="search" aria-label="Search rules, formulas and past questions" placeholder="Words from a question" autocomplete="off" spellcheck="false">'
-      + '<button type="button" class="nh-btn nh-btn-sm" data-pk="close">Close</button></div><p class="nh-small nh-muted" data-r="n" role="status">Loading…</p><a class="nh-small" href="' + esc(app.manifest.hubUrl || "../") + '#search">Search all subjects</a><div class="nh-cmdk-out" data-r="out"></div></div>';
+      + '<button type="button" class="nh-btn nh-btn-sm" data-pk="close">Close</button></div><p class="nh-small nh-muted" data-r="n" role="status">Loading…</p><a class="nh-small nh-cmdk-all" href="' + esc(app.manifest.hubUrl || "../") + '#search">Search all subjects</a><div class="nh-cmdk-out" data-r="out"></div></div>';
     app.root.appendChild(wrap);
     U.setInert(app, true);
     const box = wrap.firstChild, input = box.querySelector("input"), out = box.querySelector('[data-r="out"]'), note = box.querySelector('[data-r="n"]');

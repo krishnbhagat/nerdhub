@@ -26,7 +26,7 @@
 (function (root) {
   "use strict";
   const NH = root.NHEngine = root.NHEngine || {};
-  const VERSION = "1.28.2";   /* bumped on every engine change (M-2.1 rule 4) */
+  const VERSION = "1.29.0";   /* bumped on every engine change (M-2.1 rule 4) */
   const SELF = typeof document !== "undefined" && document.currentScript ? document.currentScript.src : "";
   const CORE = ["adapt", "merge", "quiz", "router", "store", "bank", "render", "select", "data", "plugins", "theme", "exam", "momentum", "pacing", "session", "share", "reading", "sheet", "report"];
   /* a route name -> the surface that draws it; the files each surface needs, in the order they must load */
@@ -340,14 +340,26 @@
       + '<div class="nh-row"><button type="button" class="nh-btn nh-btn-sm" data-read="focus:toggle" aria-pressed="false">Focus mode</button><span class="nh-small nh-muted">Hides the menus and leaves the reading column. Press Escape to bring them back.</span></div></div>'
       + '<div class="nh-bar" id="nh-bar" hidden></div><p class="nh-offline" id="nh-offline" role="status" hidden>You are offline. Pages you have already opened still work, and your progress is saved on this device.</p>'
       + '<button type="button" class="nh-focus-exit" data-tool="focus-off">Exit focus</button>'
-      + '<div class="nh-menu" id="nh-menu" hidden>' + filterNav(MORE, hasQuestionPacks).map(n => '<a href="' + esc(app.href(n[0])) + '" data-nav="' + n[0] + '">' + n[1] + (n[0] === "mistakes" ? ' <span class="nh-count" data-r="mis2" hidden></span>' : "") + "</a>").join("")
-      + '<button type="button" data-open="guide">? Guide</button><button type="button" data-open="reading">Reading options</button><button type="button" data-open="theme">Light or dark</button><a href="' + esc(manifest.hubUrl || "../") + '">All subjects</a></div>'
+      + '<div class="nh-menu" id="nh-menu" hidden><div class="nh-menu-nav">' + filterNav(BOTTOM, hasQuestionPacks).map(n => navLink(n)).join("") + "</div>" + filterNav(MORE, hasQuestionPacks).map(n => '<a href="' + esc(app.href(n[0])) + '" data-nav="' + n[0] + '">' + n[1] + (n[0] === "mistakes" ? ' <span class="nh-count" data-r="mis2" hidden></span>' : "") + "</a>").join("")
+      + '<button type="button" data-open="guide">? Guide</button><button type="button" data-open="reading">Reading options</button><button type="button" data-open="theme">Light or dark</button>' + (win.NHWriting ? '<button type="button" data-write="draw">Draw on the page</button><button type="button" data-write="focus">Focus on the question</button>' : "") + '<a href="' + esc(manifest.hubUrl || "../") + '">All subjects</a></div>'
       + '<div class="nh-scrim" data-drawer-close hidden></div>'
       + '<div class="nh-shell"><aside class="nh-rail" id="nh-rail" aria-label="Exams, topics and lessons" tabindex="-1"><div class="nh-rail-body"></div><div class="nh-rail-end"><a class="nh-back" href="' + esc(manifest.hubUrl || "../") + '">All subjects</a><div data-dock="rail"></div></div></aside><main id="nh-main" class="nh-main" tabindex="-1" aria-live="off"></main></div><div class="nh-sr" id="nh-live" role="status"></div>'
       + '<footer class="nh-foot"><div data-dock="foot"></div><a href="/privacy.html">Privacy</a> · Unofficial study site</footer>'
       + '<p class="nh-toast" id="nh-toast" role="status" hidden></p>'
-      + '<nav class="nh-bottom" aria-label="Quick">' + filterNav(BOTTOM, hasQuestionPacks).map(n => navLink(n, icon(n[2]))).join("") + '<button type="button" data-menu aria-expanded="false" aria-controls="nh-menu">' + icon("more") + 'More <span class="nh-count" data-r="mis3" hidden></span></button></nav>';
+      + '<nav class="nh-bottom" aria-label="Quick">' + filterNav(BOTTOM, hasQuestionPacks).map(n => navLink(n, icon(n[2]))).join("") + '<button type="button" data-menu aria-expanded="false" aria-controls="nh-menu">' + icon("more") + 'More <span class="nh-count" data-r="mis3" hidden></span></button></nav>'
+      /* on a phone a page of questions swaps the bar above for this one: the only thing that stays on screen */
+      + '<div class="nh-qnav" role="group" aria-label="This question"><button type="button" data-qnav-to="prev">Previous</button><button type="button" data-qnav-to="submit">Submit</button><button type="button" data-qnav-to="next">Next</button><button type="button" data-menu aria-expanded="false" aria-controls="nh-menu" aria-label="More">' + icon("more") + "</button></div>";
     const main = mount.querySelector("#nh-main"), menu = mount.querySelector("#nh-menu");
+
+    /* the question bar of the open page: { prev, next, submit, state() -> { prev, next, submit: label or "" , done } } or null */
+    let qnav = null;
+    app.questionBar = api => { qnav = api || null; if (qnav) mount.setAttribute("data-qnav", "on"); else mount.removeAttribute("data-qnav"); app.paintQuestionBar(); };
+    app.paintQuestionBar = () => {
+      if (!qnav) return;
+      const s = qnav.state(), at = k => mount.querySelector('[data-qnav-to="' + k + '"]');
+      at("prev").disabled = !s.prev; at("next").disabled = !s.next;
+      at("submit").disabled = !s.submit; at("submit").textContent = s.submit || "Answered";
+    };
 
     function paintTools() {
       const large = mount.querySelector('[data-tool="large"]'), th = mount.querySelector('[data-tool="theme"]');
@@ -498,6 +510,10 @@
     mount.addEventListener("click", e => {
       const t = e.target, b = t.closest && t.closest("[data-menu]"), tool = t.closest && t.closest("[data-tool]");
       if (t.closest && t.closest('a[data-nav="search"]') && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); openSearch(); return; }
+      const step = t.closest && t.closest("[data-qnav-to]"), write = t.closest && t.closest("[data-write]");
+      if (step) { closeMenu(); if (qnav) { qnav[step.dataset.qnavTo](); app.paintQuestionBar(); } return; }
+      if (write) { closeMenu(); win.NHWriting[write.dataset.write](); return; }
+      mount.querySelectorAll(".nh-q-more[open]").forEach(m => { if (!m.contains(t)) m.open = false; });
       const cp = t.closest && t.closest("[data-copy]");
       if (cp) {
         const box = cp.closest(".nh-codebox"), pre = box && box.querySelector("pre"), lines = pre ? pre.querySelectorAll(".nh-l") : [];
@@ -601,7 +617,7 @@
       const no = ++routeNo;
       current = r;
       if (unmount) { try { unmount(); } catch { /* a page's cleanup must not block the next page */ } unmount = null; }
-      closeMenu(); closeGroups(); setDrawer(false); closePop(); app.chrome("");
+      closeMenu(); closeGroups(); setDrawer(false); closePop(); app.chrome(""); app.questionBar(null);
       if (r.name === "exam") app.setExam(r.params.exam);
       const name = OWNER[r.name] || "stub";
       main.setAttribute("aria-busy", "true");

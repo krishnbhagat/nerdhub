@@ -13,7 +13,8 @@ const req = createRequire(path.join(DEPS, "x.js"));
 const { initializeTestEnvironment, assertSucceeds, assertFails } = req("@firebase/rules-unit-testing");
 const F = req("firebase/firestore");
 const { doc, getDoc, getDocs, collection, setDoc, updateDoc, deleteDoc, writeBatch, runTransaction, serverTimestamp, Timestamp, increment } = F;
-const P = require("../shared/founding-pass.js");
+/* shared/ holds browser scripts under "type": "module", so require() gives an empty object: run the file and take what it exports */
+const P = (m => { require("vm").runInThisContext("(function(module){" + require("fs").readFileSync(require("path").join(__dirname, "../shared/founding-pass.js"), "utf8") + "\n})")(m); return m.exports; })({ exports: {} });
 const RULES = path.resolve(process.env.NH_RULES || path.join(__dirname, "../firestore.rules"));   /* NH_RULES=docs/firestore.rules.stage1 tests stage 1 */
 const rand = n => crypto.randomBytes(n);
 const OWNER = "krishnbhagat01@gmail.com";

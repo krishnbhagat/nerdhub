@@ -23,6 +23,11 @@ function makeWorkspace(packs) {
       fs.mkdirSync(path.dirname(path.join(dir, dest)), { recursive: true });
       fs.writeFileSync(path.join(dir, dest), data());
     }
+    /* the study pages kept in this repository leave the past questions out; a finished build has them, so the copy does too */
+    for (const [file, text] of require("../build-study.js").buildStudy(openTree(dir), false).files) {
+      fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+      fs.writeFileSync(path.join(dir, file), text);
+    }
     for (const f of walk(path.join(packs, "private-tests"))) copy(path.join(packs, "private-tests", f), path.join(dir, f));
     for (const f of walk(path.join(packs, "bank-sidecars"))) copy(path.join(packs, "bank-sidecars", f), path.join(dir, "tools/banks", f));
   }

@@ -41,33 +41,55 @@
           if (!N.length) return;
           const rows = S.conceptRows(app.manifest, app.data.toc, ctx.exam), card = root.querySelector('[data-r="card"]'), stage = root.querySelector('[data-r="stage"]'), after = root.querySelector('[data-r="after"]');
           const button = root.querySelector('[data-a="next"]'), closure = root.querySelector('[data-r="closure"]'), past = (app.searchable || app.discover || app.pyqsFor)(null, ctx.exam);
-          let last = [], queued = null;
-          const choose = () => S.pickPractice(app.store.get(), N, rows, app.now(), { exclude: last.slice(-1) });
-          function show() {
+          /* the questions of this visit, in the order they came, each with what was done to it, so Previous has somewhere to go */
+          const seen = [];
+          let at = -1, queued = null, ctl = null;
+          const choose = () => S.pickPractice(app.store.get(), N, rows, app.now(), { exclude: seen.slice(-1).map(x => x.key) });
+          function open(x) {
+            const [topic, concept] = x.key.split(":");
+            x.read = true;
+            card.innerHTML = '<article class="nh-q" data-q="0"></article>';
+            const finished = () => {
+              after.hidden = false;
+              /* chosen now, so the button can say what it leads to, and leads exactly there */
+              if (at === seen.length - 1 && !queued) queued = choose();
+              const n = at < seen.length - 1 ? seen[at + 1] : queued;
+              button.textContent = n ? M.priceText(M.price(n.q, past)) : "Next question";
+              closure.textContent = x.q.exam ? M.closure(x.q, past, app.store.get()) : "";
+              stage.innerHTML = '<p class="nh-small nh-muted">Concept: ' + esc(app.data.conceptName(topic, concept)) + " · stage: " + esc(A.LABELS[x.stage] || x.stage) + "</p>";
+              app.paintQuestionBar?.();
+            };
+            ctl = U.mountQuestion(app, card.firstChild, x.q, { mode: "practice", secondTry: true, state: x.state, onDone: finished });
+            x.state = ctl.state;
+            if (x.state && x.state.phase === "done") finished();
+          }
+          function show(i) {
+            at = i; ctl = null;
+            after.hidden = true; stage.innerHTML = "";
+            const x = seen[at], [topic, concept] = x.key.split(":"), c = app.data.topics[topic] && app.data.topics[topic].concepts && app.data.topics[topic].concepts[concept];
+            if (x.repair && !x.read && c && c.repair) {
+              card.innerHTML = '<aside class="nh-co nh-co-warn"><div class="nh-co-title">Three misses in a row on ' + esc(app.data.conceptName(topic, concept)) + '. Read this first</div><div class="nh-prose">' + R.rich(c.repair) + '</div></aside><button type="button" class="nh-btn nh-btn-primary" data-a="go">Show a question</button>';
+              card.querySelector('[data-a="go"]').addEventListener("click", () => { open(x); app.paintQuestionBar?.(); });
+            } else open(x);
+          }
+          function next() {
+            if (at < seen.length - 1) return show(at + 1);
             const pick = queued || choose();
             queued = null;
-            after.hidden = true; stage.innerHTML = "";
-            if (!pick) { card.innerHTML = U.notice("Nothing left to practise here."); return; }
-            last.push(pick.key);
-            const [topic, concept] = pick.key.split(":"), c = app.data.topics[topic] && app.data.topics[topic].concepts && app.data.topics[topic].concepts[concept];
-            const open = () => {
-              card.innerHTML = '<article class="nh-q" data-q="0"></article>';
-              U.mountQuestion(app, card.firstChild, pick.q, { mode: "practice", secondTry: true, onDone: () => {
-                after.hidden = false;
-                /* chosen now, so the button can say what it leads to, and leads exactly there */
-                queued = choose();
-                button.textContent = queued ? M.priceText(M.price(queued.q, past)) : "Next question";
-                closure.textContent = pick.q.exam ? M.closure(pick.q, past, app.store.get()) : "";
-                stage.innerHTML = '<p class="nh-small nh-muted">Concept: ' + esc(app.data.conceptName(topic, concept)) + " · stage: " + esc(A.LABELS[pick.stage] || pick.stage) + "</p>";
-              } });
-            };
-            if (pick.repair && c && c.repair) {
-              card.innerHTML = '<aside class="nh-co nh-co-warn"><div class="nh-co-title">Three misses in a row on ' + esc(app.data.conceptName(topic, concept)) + '. Read this first</div><div class="nh-prose">' + R.rich(c.repair) + '</div></aside><button type="button" class="nh-btn nh-btn-primary" data-a="go">Show a question</button>';
-              card.querySelector('[data-a="go"]').addEventListener("click", open);
-            } else open();
+            if (!pick) { after.hidden = true; stage.innerHTML = ""; card.innerHTML = U.notice("Nothing left to practise here."); ctl = null; return; }
+            seen.push(Object.assign({}, pick));
+            show(seen.length - 1);
           }
-          button.addEventListener("click", show);
-          show();
+          const move = go => { go(); app.win?.scrollTo(0, 0); };
+          button.addEventListener("click", next);
+          next();
+          if (app.questionBar) {
+            app.questionBar({
+              prev: () => move(() => show(at - 1)), next: () => move(next), submit: () => { if (ctl) ctl.submit(); },
+              state: () => ({ prev: at > 0, next: true, submit: ctl ? U.submitLabel(ctl.state) : "" })
+            });
+            card.addEventListener("click", () => app.paintQuestionBar());
+          }
         }
       };
     }

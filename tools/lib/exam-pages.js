@@ -25,7 +25,7 @@ ${marker}
       const topic = "../#topic/" + m.id;
       const lessons = (t.sections || []).map(s => `<li><a href="${topic}/lesson/${esc(s.id)}">${esc(s.title)}</a> ${esc(s.plain || "")}</li>`);
       const publicQs = qs.filter(q => !reserved.has(String(q.id))).map(q =>
-        `<li><a href="../#pyq/${esc(q.uid)}">${esc(q.paper)} · Q${q.qno}</a> ${esc(q.pattern)}</li>`);
+        `<li>${esc(q.paper)} · Q${q.qno}${q.marks ? " · " + q.marks + (+q.marks === 1 ? " mark" : " marks") : ""} · ${esc(q.pattern)} <a class="check" href="../#pyq/${esc(q.uid)}">Check answer</a></li>`);
       return `<section><h2><a href="${topic}">${esc(m.name)}</a></h2><p>${esc(m.why || "")}</p><ul>${[...lessons, ...publicQs].join("\n")}</ul></section>`;
     });
     return `${head}

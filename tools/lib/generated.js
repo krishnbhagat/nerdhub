@@ -41,7 +41,6 @@ function blocks(c) {
     ["sw.js", "folders", "/^\\/(?:" + c.rootDirs.join("|") + ")\\//"],
     ["firestore.rules", "report-subjects", "[" + quoted + "]"],
     ["firestore.rules", "pass-subjects", "[" + quoted + "]"],
-    ["index.html", "jumps", live.map(s => '<a href="#w-' + s.id + '">' + s.short + "</a>").join("")],
     ["index.html", "tags", live.map(s => s.short).join(" · ")]
   ];
 }

@@ -27,6 +27,8 @@
 :root {
   --nh-surface: var(--nh-paper);
   --nh-shadow: none;
+  --nh-pick: inset 0 0 0 2px var(--nh-accent);        /* a chosen answer: drawn inside, so nothing moves */
+  --nh-pick-off: inset 0 0 0 1px var(--nh-rule);
   --nh-lift: 0 6px 20px color-mix(in srgb, var(--nh-ink) 12%, transparent);
   --nh-scrim: color-mix(in srgb, var(--nh-ink) 40%, transparent);
   --nh-font-legible: "Atkinson Hyperlegible", Lexend, Verdana, "Trebuchet MS", system-ui, sans-serif;
@@ -110,6 +112,8 @@ mark { background: var(--nh-highlight); color: var(--nh-ink); padding: 0 .1em; }
 .nh-menu { position: fixed; top: var(--nh-top); right: 12px; z-index: 35; min-width: 230px; max-width: calc(100vw - 24px); max-height: calc(100vh - var(--nh-top) - var(--nh-bar) - 12px); overflow-y: auto; padding: 6px; background: var(--nh-card); border: 1px solid var(--nh-rule); border-radius: 12px; box-shadow: var(--nh-lift); display: grid; font-family: var(--nh-font-ui); }
 .nh-menu a, .nh-menu button { padding: 10px 12px; color: var(--nh-ink); text-decoration: none; border-radius: var(--r); display: flex; justify-content: space-between; gap: 12px; min-height: 44px; align-items: center; }
 .nh-menu a:hover, .nh-menu button:hover { background: var(--nh-tint); }
+.nh-menu-nav { display: none; }
+.nh-qnav { display: none; }
 
 /* the shell: one reading column beside the course rail (the exam switcher, the topics, the lessons of the open topic). The rail stays
  * on a wide screen and is a drawer on a narrower one. */
@@ -316,16 +320,14 @@ html[data-quick="on"] .nh-deep, html[data-quick="on"] .nh-co-analogy, html[data-
 .nh-figtext { padding: 8px 12px; border: 1px dashed var(--nh-rule-2); border-radius: var(--r); }
 .nh-q-parent { padding: 8px 12px; margin-bottom: 10px; border-left: 3px solid var(--nh-rule-2); background: var(--nh-tint); }
 .nh-opts { border: 0; padding: 0; margin: 12px 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
-.nh-opt { min-width: 0; width: 100%; text-align: left; background: none; display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; min-height: 44px; border: 1px solid var(--nh-rule-2); border-radius: var(--r); cursor: pointer; }
+.nh-opt { min-width: 0; width: 100%; text-align: left; background: none; display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; min-height: 52px; border: 0; box-shadow: var(--nh-pick-off); border-radius: var(--r); cursor: pointer; }
 .nh-opt:hover { background: var(--nh-tint); }
 .nh-opt input { margin-top: .25em; }
 .nh-opt-l { min-width: 1.4em; font-weight: 700; }
 .nh-opt-fig { display: block; margin-top: 6px; }
 .nh-opt-fig svg { display: block; width: 100%; max-width: 260px; height: auto; }
 .nh-opt-t { flex: 1; min-width: 0; font-family: var(--nh-font-read); }
-.nh-opt[data-picked="true"] { border-color: var(--nh-ink); background: var(--nh-tint); }
-.nh-opt[data-verdict="key"] { border-color: var(--nh-good); border-width: 2px; }
-.nh-opt[data-verdict="wrong"] { border-color: var(--nh-bad); border-width: 2px; }
+.nh-opt[data-picked="true"] { box-shadow: var(--nh-pick); }
 .nh-opt-flag { display: inline-block; margin-left: 6px; font: 700 var(--nh-t2) var(--nh-font-ui); }
 .nh-opt[data-verdict="key"] .nh-opt-flag { color: var(--nh-good); }
 .nh-opt[data-verdict="wrong"] .nh-opt-flag { color: var(--nh-bad); }
@@ -783,8 +785,6 @@ details.nh-vids { border: 1px solid var(--nh-edge); border-radius: var(--r); bac
 .nh-qmap button[hidden], .nh-qwrap[hidden] { display: none; }
 
 /* ---------- the question card: pin, passage, hints, the slip, the method beside its picture, a similar one ---------- */
-.nh-q-pin, .nh-q-link { margin-left: auto; }
-.nh-q-pin ~ .nh-q-link { margin-left: 0; }
 .nh-q-linkbox { margin-bottom: 10px; }
 .nh-q-linkbox input { width: 100%; min-height: 40px; padding: 0 10px; border: 1px solid var(--nh-rule); border-radius: var(--r); background: var(--nh-paper); color: var(--nh-ink); font: inherit; font-size: var(--nh-t2); }
 .nh-q .nh-q-parent::before { content: "Passage"; display: block; margin-bottom: 2px; color: var(--nh-muted); font: 700 var(--nh-t1) var(--nh-font-ui); letter-spacing: .08em; text-transform: uppercase; }
@@ -856,25 +856,55 @@ mark { padding: .06em .3em; border-radius: .6em .2em .5em .25em; background: lin
 .nh-table tbody tr:nth-child(even):not(.nh-hl) td { background: color-mix(in srgb, var(--nh-ink) 3%, var(--nh-card)); }
 
 /* the question card sits above the page, in dark too. It is a container, so what it does with spare width depends on its own */
-.nh-q { padding: 22px; border: 1px solid var(--nh-edge); border-radius: var(--r-lg); background: var(--nh-card); box-shadow: var(--nh-shadow); container: nh-card / inline-size; }
+.nh-q { padding: 22px; border: 0; border-radius: var(--r-lg); background: var(--nh-card); box-shadow: var(--nh-shadow); container: nh-card / inline-size; }
 .nh-q .nh-q { background: var(--nh-paper); box-shadow: none; }
-.nh-q-h { padding-bottom: 10px; border-bottom: 1px solid var(--nh-edge); }
-.nh-q-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; }
-.nh-q-when { color: var(--nh-ink); }
-.nh-q-pill { padding: 2px 11px; border-radius: 2em; background: var(--nh-tint); font-size: var(--nh-t1); }
+.nh-q-h { position: relative; flex-wrap: nowrap; min-height: 28px; margin-bottom: 8px; padding-right: 44px; }
+.nh-q-meta { min-width: 0; font-weight: 500; font-variant-numeric: tabular-nums; }
+.nh-q-meta i { font-style: normal; }
+.nh-q-when { color: var(--nh-ink-2, var(--nh-ink)); font-weight: 600; }
+.nh-opts-l { padding: 0; margin-bottom: 8px; color: var(--nh-muted); font: 500 var(--nh-t2) var(--nh-font-ui); }
+/* everything else about a question waits behind the three dots */
+.nh-q-more { position: absolute; top: -8px; right: -8px; font: 500 var(--nh-t2)/1.3 var(--nh-font-ui); }
+.nh-q-more > summary { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-sm); color: var(--nh-muted); padding-bottom: 10px; font-size: var(--nh-t5); line-height: 1; list-style: none; cursor: pointer; }
+.nh-q-more > summary::-webkit-details-marker { display: none; }
+.nh-q-more > summary:hover, .nh-q-more[open] > summary { background: var(--nh-hover); color: var(--nh-ink); }
+.nh-q-menu { position: absolute; top: 46px; right: 0; z-index: 12; display: grid; width: max-content; min-width: 220px; max-width: min(300px, 80vw); padding: 6px; border: 1px solid var(--nh-rule); border-radius: var(--r); background: var(--nh-card); box-shadow: var(--nh-lift); color: var(--nh-ink); }
+.nh-q-menu > :is(a, button) { display: flex; align-items: center; justify-content: flex-start; min-height: 44px; margin: 0; padding: 0 12px; border: 0; border-radius: var(--r-sm); color: var(--nh-ink); font: inherit; text-decoration: none; }
+.nh-q-menu > :is(a, button):hover, .nh-q-menu > .nh-pin[aria-pressed="true"] { background: var(--nh-hover); }
+.nh-q-menu > .nh-switch { padding-left: 56px; }
+.nh-q-menu > .nh-switch::before { left: 12px; }
+.nh-q-menu > .nh-switch::after { left: 15px; }
+.nh-q-facts { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; padding: 8px 12px 6px; border-top: 1px solid var(--nh-rule); }
+.nh-q-report:not([open]) { display: none; }   /* opened from the menu */
+
+/* a passage shared by several questions: whole the first time, then two lines; beside the question when the card is wide */
+.nh-ctx-p { margin-bottom: 14px; }
+.nh-ctx-p .nh-q-parent { max-width: none; margin-bottom: 0; }
+.nh-q .nh-q-parent[data-folded="true"] { max-height: calc(24px + 2lh); padding-bottom: 0; overflow: hidden; }
+.nh-q .nh-q-parent[data-folded="true"]::before { float: left; margin: 0 .6em 0 0; line-height: inherit; }
+.nh-ctx-b { min-height: 40px; color: var(--nh-accent); font: 500 var(--nh-t2) var(--nh-font-ui); }
+@container nh-card (min-width: 820px) {
+  .nh-ctx { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 28px; align-items: start; }
+  .nh-ctx-p { position: sticky; top: calc(var(--nh-top) + 56px); margin: 0; }
+  .nh-ctx-p .nh-q-parent, .nh-ctx-p .nh-q-parent[data-folded="true"] { max-height: calc(100vh - var(--nh-top) - 90px); padding-bottom: 12px; overflow: auto; }
+  .nh-ctx-p .nh-q-parent[data-folded="true"]::before { float: none; margin: 0 0 2px; }
+  .nh-ctx-b { display: none; }
+  .nh-ctx-q .nh-split[data-notes] { display: block; }
+}
 
 /* choices: a tinted tile each, a letter in a rounded square, and a fill and edge that say how it went */
-.nh-q .nh-opt { padding: 12px 14px; border: 2px solid transparent; border-radius: var(--r); background: var(--nh-tint); transition: background-color .12s ease, border-color .12s ease; }
-.nh-q .nh-opt:hover:not(:has(input:disabled)) { border-color: color-mix(in srgb, var(--nh-accent) 45%, var(--nh-card)); }
+.nh-q .nh-opt { background: var(--nh-tint); transition: background-color .12s ease; }
+.nh-q .nh-opt:hover:not(:has(input:disabled)) { background: var(--nh-hover); }
 .nh-q .nh-opt:has(input:disabled) { cursor: default; }
-.nh-q .nh-opt-l { display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: var(--nh-card); font-size: var(--nh-t2); line-height: 1; }
+.nh-q .nh-opt:has(input:focus-visible) { outline: 2px solid var(--nh-focus, var(--nh-accent)); outline-offset: 2px; }
+.nh-q .nh-opt-l { display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: var(--r-sm); background: var(--nh-card); font-size: var(--nh-t2); line-height: 1; }
 .nh-q .nh-opt input { margin-top: 5px; }
 .nh-q .nh-opt-t { padding-top: 1px; }
-.nh-q .nh-opt[data-picked="true"] { border-color: var(--nh-accent); background: var(--nh-accent-soft); }
+.nh-q .nh-opt[data-picked="true"] { background: var(--nh-accent-soft); }
 .nh-q .nh-opt[data-picked="true"] .nh-opt-l { background: var(--nh-accent); color: var(--nh-paper); }
-.nh-q .nh-opt[data-verdict="key"] { border-color: var(--nh-ok-line); background: var(--nh-ok-bg); }
+.nh-q .nh-opt[data-verdict="key"] { background: var(--nh-ok-bg); }
 .nh-q .nh-opt[data-verdict="key"] .nh-opt-l { background: var(--nh-ok-line); color: var(--nh-paper); }
-.nh-q .nh-opt[data-verdict="wrong"] { border-style: dashed; border-color: var(--nh-no-line); background: var(--nh-no-bg); }
+.nh-q .nh-opt[data-verdict="wrong"] { background: var(--nh-no-bg); }
 .nh-q .nh-opt[data-verdict="wrong"] .nh-opt-l { background: var(--nh-bad); color: var(--nh-paper); }
 .nh-q .nh-opt-flag { padding: 0 .6em; border-radius: 2em; background: var(--nh-card); }
 @keyframes nh-nudge { 25% { transform: translateX(-5px); } 60% { transform: translateX(4px); } }
@@ -1163,9 +1193,9 @@ details.nh-fold.nh-vids { border-radius: var(--r); background: var(--nh-card); b
   .nh-mind-b > li:nth-child(n)::before { right: 100%; left: auto; width: 14px; }
 }
 @media (max-width: 700px) {
-  .nh-thead[data-first] h1 { margin-bottom: .2em; font-size: var(--nh-t5); }
-  .nh-thead[data-first] .nh-sub { margin-bottom: .6em; font-size: var(--nh-t3); line-height: 1.5; }
-  .nh-thead[data-first] .nh-ring { margin-bottom: .6em; }
+  .nh-thead[data-first] h1 { margin-bottom: .2em; font-size: var(--nh-t4); line-height: 1.25; }
+  .nh-thead[data-first] .nh-sub { margin-bottom: .4em; font-size: var(--nh-t2); line-height: 1.4; }
+  .nh-thead[data-first] .nh-ring { margin-bottom: .4em; font-size: var(--nh-t2); line-height: 1.4; }
   .nh-thead[data-first] .nh-ring b { font-size: var(--nh-t4); }
   .nh-thead[data-first] .nh-chips { margin-bottom: .4em; }
   .nh-thead[data-first] .nh-chip { padding: 0 10px; }
@@ -1786,8 +1816,11 @@ html[data-focus="on"] .nh-lwrap { grid-template-columns: minmax(0, 1fr); }
 @media print { .nh-qimg { padding: 0 !important; filter: none !important; } }
 
 /* the button beside a question picture, and the full-size viewer it opens */
-.nh-zoom { display: inline-flex; align-items: center; min-height: 32px; margin: 4px 6px; padding: 0 12px; border: 1px solid var(--nh-rule); border-radius: 999px; background: var(--nh-card); color: var(--nh-ink); font: 600 var(--nh-t1) var(--nh-font-ui); vertical-align: middle; cursor: zoom-in; }
+.nh-zoom { display: inline-grid; place-items: center; width: 32px; height: 32px; margin: 0 2px; border-radius: var(--r-sm); color: var(--nh-muted); vertical-align: middle; cursor: zoom-in; }
+.nh-zoom:hover { background: var(--nh-hover); color: var(--nh-ink); }
+.nh-zoom svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 img.nh-qimg { cursor: zoom-in; }
+img.nh-qimg:has(+ .nh-zoom) { max-width: calc(100% - 40px); }   /* the button stays beside its picture */
 label img.nh-qimg, .nh-zoomview img.nh-qimg { cursor: auto; }
 .nh-zoomdlg { box-sizing: border-box; width: min(96vw, 1200px); max-width: none; max-height: 92vh; padding: 0; overflow: hidden; border: 1px solid var(--nh-rule); border-radius: var(--nh-radius, 16px); background: var(--nh-card); color: var(--nh-ink); }
 .nh-zoomdlg[open] { display: flex; flex-direction: column; }
@@ -1811,3 +1844,49 @@ label img.nh-qimg, .nh-zoomview img.nh-qimg { cursor: auto; }
 
 /* numbers that line up */
 .nh-pace, .nh-table, .nh-q-meta, .nh-clock, .nh-heatwrap, .katex .mtable { font-variant-numeric: tabular-nums; }
+
+/* ================= the reveal: verdict, why, steps, the trap, the rule =================
+ * said by a wash and a name, with no lines around them */
+.nh-sol .nh-co, .nh-sol .nh-co:is(.nh-co-def, .nh-co-warn, .nh-co-formula, .nh-co-ok) { border: 0; }
+.nh-sol .nh-co.nh-co-warn { background: var(--nh-trap-wash, var(--nh-no-bg)); }
+.nh-sol .nh-co.nh-co-formula { background: var(--nh-rule-wash, var(--nh-accent-soft)); }
+.nh-sol .nh-co-title { padding: 0; background: none; color: var(--nh-ink); }
+.nh-sol { border-top: 0; }
+.nh-final { border: 0; }
+
+/* ================= a phone: one bar, and the question on the first screen =================
+ * The top bar scrolls away with the page. A page of questions swaps the course's bar for Previous, Submit, Next and the menu. */
+@media (max-width: 720px) {
+  .nh-app, .nh-app[data-pace="on"] { --nh-top: 0px; --nh-bar: calc(56px + env(safe-area-inset-bottom, 0px)); }
+  .nh-top { position: relative; min-height: 52px; }
+  .nh-bottom, .nh-qnav { padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .nh-menu { max-height: calc(100vh - 80px); }
+  .nh-qprog { position: static; }
+  .nh-q { padding: 14px 14px 18px; }
+  .nh-app[data-qnav="on"] .nh-bottom { display: none; }
+  .nh-app[data-qnav="on"]:not([data-chrome="mock"]) .nh-qnav { position: fixed; right: 0; bottom: 0; left: 0; z-index: 20; display: grid; grid-template-columns: 1fr 1.3fr 1fr 48px; gap: 6px; align-items: center; height: var(--nh-bar); padding-inline: 8px; border-top: 1px solid var(--nh-rule); background: var(--nh-card); font: 600 var(--nh-t2)/1.2 var(--nh-font-ui); }
+  .nh-qnav button { display: grid; place-items: center; min-height: 44px; border-radius: var(--r-sm); color: var(--nh-ink); }
+  .nh-qnav button:disabled { color: var(--nh-muted); }
+  .nh-app[data-qnav="on"] .nh-qnav [data-qnav-to="submit"]:not(:disabled) { background: var(--nh-accent); color: var(--nh-paper); }
+  .nh-app[data-qnav="on"] .nh-menu-nav { display: block; border-bottom: 1px solid var(--nh-rule); }
+  .nh-app[data-qnav="on"] #nh-main > .nh-page > :not(.nh-similar) .nh-q:not(.nh-q .nh-q) [data-act="submit"] { display: none; }   /* the bar has it */
+  .nh-app[data-qnav="on"] .nh-top { min-height: 48px; padding-bottom: 4px; }
+  .nh-app[data-qnav="on"] :is(.nh-pace, .nh-sub, .nh-crumbs) { display: none; }
+  .nh-app[data-qnav="on"] .nh-main { padding-top: 8px; }
+  .nh-app[data-qnav="on"] .nh-page h1 { margin: 0 0 6px; font-size: var(--nh-t4); line-height: 1.3; }
+  .nh-app[data-qnav="on"] .nh-thead h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nh-app[data-qnav="on"] .nh-page > .nh-fold, .nh-app[data-qnav="on"] [data-pyq] > .nh-fold { margin: 0; border: 0; background: none; }
+  .nh-app[data-qnav="on"] .nh-page > .nh-fold:not([open]) > summary, .nh-app[data-qnav="on"] [data-pyq] > .nh-fold:not([open]) > summary { min-height: 40px; padding: 0; font-size: var(--nh-t2); }
+  .nh-app[data-qnav="on"] .nh-qprog { margin: 0; padding: 0; border: 0; }
+  .nh-app[data-qnav="on"] .nh-qmap { margin-bottom: 6px; }
+  .nh-app[data-qnav="on"] .nh-thead .nh-num { display: none; }
+  .nh-app[data-qnav="on"] .nh-thead .nh-tabs { margin-bottom: 6px; }
+  .nh-app[data-qnav="on"] .nh-qwrap, .nh-app[data-qnav="on"] .nh-q { scroll-margin-top: 8px; }
+  /* the mock keeps its clock; its four actions share one row */
+  .nh-mock-bar { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 6px 10px calc(6px + env(safe-area-inset-bottom, 0px)); }
+  .nh-bar-row { display: contents; }
+  .nh-bar-row .nh-btn { min-height: 44px; padding: 0 4px; border-radius: var(--r-sm); font-size: var(--nh-t1); line-height: 1.2; text-align: center; white-space: normal; }
+  .nh-bar-row [data-a="next"] { order: 1; }
+}
+
+.nh-cmdk-all { display: inline-flex; align-items: center; min-height: 32px; }

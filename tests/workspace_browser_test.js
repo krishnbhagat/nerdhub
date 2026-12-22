@@ -127,7 +127,10 @@ class CDP {
   async function overlay(name) {
     await ev(`window.ink=$ws("#nw canvas");
       window.tool=k=>clickWS("[data-nw="+k+"]");
-      window.posWS=()=>JSON.stringify(($ws(".ns-page")||$ws("main")||$ws("#main")).getBoundingClientRect());
+      window.posWS=()=>{   /* where the page's content stands on the page itself: focus may scroll to a question, never move it */
+        const e=$ws(".ns-page")||$ws("main")||$ws("#main"),r=e.getBoundingClientRect(),y=e.closest("dialog")?0:scrollY;
+        return JSON.stringify([r.x,r.width,r.height,Math.round(r.top+y)]);
+      };
       window.keyWS=(key,target=document.activeElement)=>target.dispatchEvent(new KeyboardEvent("keydown",{key,bubbles:true,cancelable:true}));
       window.hasInk=()=>ink.getContext("2d").getImageData(0,0,ink.width,ink.height).data.some(x=>x);
       window.boundsWS=posWS();watchWS();true`);
@@ -145,7 +148,7 @@ class CDP {
     ok(await ev(`fitsWS() && !ink.hidden && ink.width===Math.round(document.documentElement.clientWidth*devicePixelRatio) &&
       ink.height===Math.round(innerHeight*devicePixelRatio) && getComputedStyle(ink).pointerEvents==="auto" &&
       document.documentElement.classList.contains("nw-focus") && (!$ws(".nh-rail")||getComputedStyle($ws(".nh-rail")).visibility==="hidden") &&
-      posWS()===boundsWS && ink.nextElementSibling.nextElementSibling.children.length===4`),"focus and draw, no shift, four tools");
+      posWS()===boundsWS && $ws("[data-nw=erase]").parentElement.children.length===4`),"focus and draw, no shift, four tools");
     await stroke("#nw canvas", name.includes("360") ? "pen" : "mouse");
     ok(await ev("hasInk()"),"visible stroke");
     await ev('tool("erase")');
@@ -338,7 +341,8 @@ class CDP {
     if (width === 360) ok(await ev('clickWS(".vids summary");$ws(".vids").open'), "mobile clips can be opened");
     await visit("mlt/endterm/#topic/et-svm/lesson/width",".nh-lbody");
     await overlay("lesson-"+width);
-    if (width === 360) ok(await ev(`$ws(".nh-bottom").getBoundingClientRect().bottom <= $ws("#nw").getBoundingClientRect().top`), "tools have a row below lesson navigation");
+    if (width === 360) ok(await ev(`Math.round($ws(".nh-bottom").getBoundingClientRect().bottom)===innerHeight && ![...document.querySelectorAll("#nw div")].some(d=>d.getClientRects().length) &&
+      ["draw","focus"].every(w=>!!$ws('.nh-menu [data-write='+w+']'))`), "one bar on a phone: drawing and focus are in its menu");
     await visit(engine,start);
     const year = await ev(`(() => {
       const field = $ws("[data-f=year]");
@@ -369,7 +373,7 @@ class CDP {
         window.cardWS=$ws('.ns-page').firstElementChild;
         $ws(".ns-page").scrollTop=64;window.topWS=$ws(".ns-page").scrollTop;
         watchWS();true`);
-      if (width === 360) ok(await ev(`$ws(".ns-page").getBoundingClientRect().bottom <= $ws("#nw").getBoundingClientRect().top`), "tools outside Solve scroll area");
+      if (width === 360) ok(await ev(`(()=>{const b=$ws("[data-nw=draw]").getBoundingClientRect(),p=$ws(".ns-page").getBoundingClientRect();return b.width>=40&&b.bottom<=p.bottom+1&&!$ws("[data-nw=focus]").getClientRects().length})()`), "one pen button in Solve, clear of its Prev and Next");
       await overlay("solve-"+name);
       ok(await ev('cleanWS() && cardWS===$ws(".ns-page").firstElementChild && topWS===$ws(".ns-page").scrollTop'),"same Solve card and scroll");
       await ev('solve("exit");true');

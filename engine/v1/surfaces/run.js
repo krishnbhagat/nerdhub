@@ -72,7 +72,7 @@
       title, html: crumbs(app, name) + U.head(title, R.plural(qs.length, "question") + ", " + R.plural(marksOf(qs), "mark") + ".")
         + '<p class="nh-row"><a class="nh-btn nh-btn-sm" href="' + esc(app.href("topic.pyqs", { id })) + '">Every past question on this topic</a><a class="nh-btn nh-btn-sm" href="' + esc(app.href("paper", { paper: name })) + '">The whole paper</a></p>'
         + qs.map((_, i) => U.slot(i)).join(""),
-      mount: root => { U.mountAll(app, root, qs, { mode: "pyq" }); }
+      mount: root => { const ctls = U.mountAll(app, root, qs, { mode: "pyq" }); return U.questionBar(app, root, () => ctls); }
     };
   }
 

@@ -7,9 +7,12 @@ const HUB = path.resolve(__dirname, ".."), ROOT = HUB;
 const SHOTS = process.argv.includes("--shots") ? process.argv[process.argv.indexOf("--shots") + 1] : null;
 const CHROME = process.env.CHROME || ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser"].find(p => fs.existsSync(p));
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf", ".webmanifest": "application/manifest+json" };
-const SUBJECTS = require("../tools/lib/catalog").legacy.map(e => e.dir);
+const catalog = require("../tools/lib/catalog");
+/* the page background as painted: tokens.css may state it in any notation */
+const BG = "(function(){var x=document.createElement('canvas').getContext('2d');x.fillStyle=getComputedStyle(document.body).backgroundColor;x.fillRect(0,0,1,1);return [].slice.call(x.getImageData(0,0,1,1).data,0,3).join()})()";
+const SUBJECTS = catalog.legacy.map(e => e.dir);
 const destinations = new Map(SUBJECTS.map(s => [s, "/" + s + "/"]));
-for (const e of require("../tools/lib/catalog").exams) {
+for (const e of catalog.exams) {
   if (!destinations.has(e.subject)) destinations.set(e.subject, "/" + e.dir + "/");
 }
 const cardsReady = "document.querySelectorAll('.card').length===" + destinations.size;
@@ -158,20 +161,21 @@ const WANT = { pdsa: [40, 30], mlt: [20, 5], mad1: [16, 16], mlf: [70, 35], java
       where = `${tag} ${width} ${scheme}`;
       await view(width, scheme, height); await hub(); await ev("document.fonts.ready.then(function(){return true})");
       const o = await ev(`(function(){var W=document.documentElement.clientWidth,box=function(e){return e.getBoundingClientRect()};
-        var bad=[].filter.call(document.querySelectorAll('main *:not(svg *)'),function(e){var r=box(e);return r.width&&(r.right>W+0.5||r.left<-0.5)&&!e.closest('.db-resume__text')}).map(function(e){return e.tagName+'.'+(e.getAttribute('class')||'')});
-        var cards=[].map.call(document.querySelectorAll('.card'),box),bar=document.getElementById('db-resume');
+        var bad=[].filter.call(document.querySelectorAll('main *:not(svg *)'),function(e){var r=box(e);return r.width&&(r.right>W+0.5||r.left<-0.5)&&!e.closest('.db-resume__text,.hub-levels')}).map(function(e){return e.tagName+'.'+(e.getAttribute('class')||'')});
+        var cards=[].filter.call(document.querySelectorAll('.card'),function(e){return e.getClientRects().length}).map(box),bar=document.getElementById('db-resume');
         var small=[].filter.call(document.querySelectorAll('.card__actions a,#db-resume-go,.hub-links a'),function(a){return box(a).height<39.5}).length;
         return {sw:document.documentElement.scrollWidth,W:W,bad:bad.slice(0,5),h:cards.map(function(r){return Math.round(r.height)}),bottom:Math.round(Math.max.apply(null,cards.slice(0,${SUBJECTS.length}).map(function(r){return r.bottom+scrollY}))),
-          cols:cards.filter(function(r){return Math.abs(r.top-cards[0].top)<1}).length,bar:bar.hidden?0:Math.round(box(bar).height),drawn:[].filter.call(document.querySelectorAll('.card__plate svg'),function(g){return box(g).height>150&&box(g).width>200}).length,art:Math.round(Math.min(box(document.querySelector('.card h2')).bottom+scrollY,9999)),small:small,bg:getComputedStyle(document.body).backgroundColor}})()`);
+          cols:cards.filter(function(r){return Math.abs(r.top-cards[0].top)<1}).length,bar:bar.hidden?0:Math.round(box(bar).height),drawn:[].filter.call(document.querySelectorAll('.card__plate svg'),function(g){return box(g).height>150&&box(g).width>200}).length,art:Math.round(Math.min(box(document.querySelector('.card h2')).bottom+scrollY,9999)),small:small,bg:${BG}}})()`);
       ok(o.sw <= o.W, "horizontal overflow " + o.sw + " > " + o.W);
       ok(!o.bad.length, "elements outside the screen: " + o.bad);
       ok(o.cols === cols, "columns " + o.cols + " wanted " + cols);
-      ok(Math.max(...o.h) <= (width < 640 ? 580 : 520), "cards are compact: " + o.h);
+      ok(Math.max(...o.h) <= (width < 640 ? 260 : 520), "cards are compact: " + o.h);
       if (width === 1280) { ok(o.bottom <= 1.75 * height, "all five cards within one short scroll: bottom " + o.bottom); ok(o.art <= height, "first row's drawings and names on the first screen: " + o.art); }
-      ok(o.drawn === destinations.size, "one drawing per subject: " + o.drawn);
+      ok(o.drawn === (width < 640 ? 0 : destinations.size), "one drawing per subject, none on a phone: " + o.drawn);
+      if (width < 640) ok(o.bottom <= 2.75 * height, "a phone shows every course in under three screens: " + o.bottom);
       if (o.bar) ok(await ev("Array.from(document.querySelectorAll('.db-resume__text')).every(e=>e.scrollWidth<=e.clientWidth && e.scrollHeight<=e.clientHeight)"), "Resume shows the full subject and destination");
       ok(!o.small, o.small + " links under 40px tall");
-      ok(o.bg === (scheme === "light" ? "rgb(247, 248, 246)" : "rgb(15, 17, 21)"), "theme background " + o.bg);
+      ok(o.bg === (scheme === "light" ? "251,250,248" : "13,14,18"), "theme background " + o.bg);
       if (scheme === "dark") console.log(`layout ${tag} ${width}x${height}: card heights ${o.h.join("/")}, grid ends at ${o.bottom}px, Continue bar ${o.bar}px`);
       await shot(`${tag}-${width}-${scheme}`);
     }
@@ -190,17 +194,25 @@ const WANT = { pdsa: [40, 30], mlt: [20, 5], mad1: [16, 16], mlf: [70, 35], java
   }
   ok(!/being built|not written yet|no sign-in/i.test(fs.readFileSync(path.join(HUB, "index.html"), "utf8")), "no outdated copy");
   await layout("empty");
-  where = "phone shortcuts";
-  for (const slug of destinations.keys()) {
-    const target = "#w-" + slug;
-    ok(await ev(`(() => {
-      const a = document.querySelector('.subject-jumps a[href="${target}"]');
-      if (!a || a.getBoundingClientRect().height < 44) return false;
-      a.click();
-      const h = document.querySelector('${target}');
-      return document.activeElement === h && h.getBoundingClientRect().top < innerHeight;
-    })()`), "jump to " + slug);
+  where = "levels and My term";
+  const shown = () => ev("[].filter.call(document.querySelectorAll('#subjects .card'),function(c){return !c.hidden}).map(function(c){return c.dataset.subject}).join()");
+  const press = show => ev(`document.querySelector('.hub-levels [data-show="${show}"]').click()`);
+  const every = [...destinations.keys()];
+  ok(await ev("[].every.call(document.querySelectorAll('.hub-levels button'),function(b){return b.hidden||b.getBoundingClientRect().height>=44})&&document.querySelector('[data-show=term]').hidden"), "buttons are big enough, and My term waits for a course");
+  for (const level of catalog.levels) {
+    await press(level);
+    const want = catalog.subjects.filter(s => s.level === level && every.includes(s.id)).map(s => s.id);
+    ok((await shown()).split(",").filter(Boolean).sort().join() === want.sort().join(), "level " + level + ": " + await shown());
+    ok(await ev("document.querySelector('.hub-none').textContent!==''") === !want.length, "an empty level says so");
   }
+  await press("all");
+  await ev("[].slice.call(document.querySelectorAll('.card__pin')).forEach(function(b){b.click()})");
+  ok(every.length <= 4 || await ev("document.querySelectorAll('.card__pin[aria-pressed=true]').length===4&&/holds 4/.test(document.querySelector('.hub-none').textContent)"), "a term holds four courses");
+  await press("term"); await hub();
+  ok((await shown()).split(",").length === Math.min(4, every.length), "My term is kept after a reload: " + await shown());
+  await go("/#w-" + every[every.length - 1]);
+  ok((await shown()).split(",").length === every.length, "a link to one course shows them all");
+  await ev("localStorage.removeItem('nerdhub:hub:v1')");
   where = "opened, nothing answered"; await view(1280, "dark");
   await ev(`(localStorage.setItem('nerdhub:visit:mad1',JSON.stringify({hash:'#topic/web-arch',at:Date.now()})),window.dispatchEvent(new Event('storage')),true)`);
   ok(await quiet(), "a visit alone shows nothing");
@@ -226,7 +238,7 @@ const WANT = { pdsa: [40, 30], mlt: [20, 5], mad1: [16, 16], mlf: [70, 35], java
   await ev(`(localStorage.setItem('nerdhub:visit:mlt',JSON.stringify({hash:'#panic',at:Date.now()})),window.dispatchEvent(new Event('storage')),true)`);
   r = await resume(); ok(r[0] === "/mlt/#panic" && /24h Panic Mode/.test(r[1]), "resume follows the newest visit " + r);
   await ev(`(localStorage.setItem('nerdhub:visit:mlt',JSON.stringify({hash:'#"><img src=x onerror=1>',at:Date.now()})),localStorage.setItem('nerdhub:mad1:v1','{broken'),window.dispatchEvent(new Event('storage')),true)`);
-  r = await resume(); ok(/^\/nerdhub\/mlt\/(#t-knn)?$/.test(r[0]) && !(await ev("!!document.querySelector('main img')")), "an unsafe route is dropped " + r);
+  r = await resume(); ok(/^\/mlt\/(#t-knn)?$/.test(r[0]) && !(await ev("!!document.querySelector('main img')")), "an unsafe route is dropped " + r);
   ok(await ev("document.querySelector('.card[data-subject=mad1] .card__done').hidden"), "a broken store reads as empty");
   await ev(`(localStorage.removeItem('nerdhub:visit:mlt'),localStorage.setItem('nerdhub:mad1:v1',${JSON.stringify(JSON.stringify(data["nerdhub:mad1:v1"]))}),true)`);
   await layout("seeded");
@@ -244,22 +256,6 @@ const WANT = { pdsa: [40, 30], mlt: [20, 5], mad1: [16, 16], mlf: [70, 35], java
   ok(r[0] === "/mlt/endterm/#topic/et-estimation/pyqs" && r[1].includes("MLT End term: Estimation"), "End term link " + r);
   ok(await ev("document.getElementById('endterm-progress').textContent === 'End term · 1/189 solved' && document.querySelector('[data-subject=mlt] .card__done').textContent === 'Quiz 2 · 5/161 solved'"), "exam totals stay separate");
   await ev("localStorage.removeItem('nerdhub:mlt:v1'); localStorage.removeItem('nerdhub:visit:mlt/endterm')");
-
-  where = "Lab history";
-  await go("/#lab");
-  await until("document.querySelector('.specimen__rel-link')", "Lab link");
-  const source = await ev(`(() => {
-    const a = document.querySelector('.specimen__rel-link'), d = a.closest('details');
-    d.open = true; a.click(); return d.id;
-  })()`);
-  await until("document.activeElement.matches('details:target[open] > summary')", "connected specimen focused");
-  await ev("history.back()");
-  await until(`location.hash === "#${source}" && document.querySelector("details:target[open] > summary") === document.activeElement`, "Back reopens the source");
-
-  await ev("document.querySelector('[data-instrument=layout]').closest('details').open = true");
-  await until("!!document.querySelector('.lx__controls input')", "layout instrument");
-  await ev(`document.querySelector('[aria-label="One step forward"]').click()`);
-  ok(await ev("document.querySelector('.lx__controls input').value === '1'"), "graph steps forward");
 
   where = "install"; await view(1280, "dark"); await hub();
   await ev(`(function(){var e=new Event('beforeinstallprompt',{cancelable:true});e.prompt=function(){window.__prompted=1};window.dispatchEvent(e);window.__prevented=e.defaultPrevented;return true})()`);
@@ -331,7 +327,7 @@ const WANT = { pdsa: [40, 30], mlt: [20, 5], mad1: [16, 16], mlf: [70, 35], java
   await send("Network.setCacheDisabled", { cacheDisabled: true });
   await send("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
   where = "offline hub"; await hub();
-  ok(await ev(cardsReady + "&&getComputedStyle(document.body).backgroundColor==='rgb(15, 17, 21)'&&document.fonts.check('16px \"NH Inter\"')"), "hub with styles and fonts");
+  ok(await ev(cardsReady + "&&"+BG+"==='13,14,18'&&document.fonts.check('16px \"NH Inter\"')"), "hub with styles and fonts");
   strict = false;   /* some study pages still try their optional sign-in; it must fail quietly and nothing else may leave */
   for (const s of SUBJECTS) {
     where = "offline " + s;

@@ -28,9 +28,10 @@ function hub(html, destinations, oppes) {
     const m = head.exec(html);
     if (m) {
       html = html.replace(head, (_, open) => open + chips(list));
+      html = html.replace(new RegExp('data-subject="' + subject + '"(?: data-level="[^"]*")?'), 'data-subject="' + subject + '" data-level="' + list[0].level + '"');
     } else {
       const e = list[0];
-      plain.push('<li class="card" data-subject="' + subject + '"><div class="card__head"><h2 id="w-' + subject + '" tabindex="-1">' + esc(e.short) + "</h2>" + chips(list) +
+      plain.push('<li class="card" data-subject="' + subject + '" data-level="' + e.level + '"><div class="card__head"><h2 id="w-' + subject + '" tabindex="-1">' + esc(e.short) + "</h2>" + chips(list) +
         '</div><p class="card__line">' + esc(e.title) + "</p></li>");
     }
   }

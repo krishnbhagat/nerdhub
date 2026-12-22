@@ -57,7 +57,7 @@ function aggregateSites(bucket) {
 test("audit: the places that count topics[t].pyq are exactly the ones this gate runs; none count topics[t].q", () => {
   /* If this list changes, a counter was added or moved: audit it, add it to counters() below, then update the list. */
   assert.deepEqual(aggregateSites("pyq"), [
-    "mlt/js/courses.js:17", "mlt/js/engine.js:505", "mlt/js/home.js:46", "mlt/js/study.js:50", "dashboard.js:59"
+    "mlt/js/courses.js:17", "mlt/js/engine.js:505", "mlt/js/home.js:46", "mlt/js/study.js:50", "dashboard.js:61"
   ], "pyq aggregate sites changed");
   assert.deepEqual(aggregateSites("q"), [], "something now counts the keys of topics[t].q");
 });

@@ -320,12 +320,13 @@
       });
       w.appendChild(b);
     }
+    const ctls = [];
     list.forEach((q, i) => {
       const host = root.querySelector('[data-q="' + i + '"]');
       if (!host) return;
       let state = visit.cards.get(q.uid);
       if (!state) { state = surf("qcard").newState(); visit.cards.set(q.uid, state); }
-      U.mountQuestion(app, host, q, { mode: "pyq", state, onRecord: repaint, onPin: repaint, onDone: () => offerNext(i) });
+      ctls[i] = U.mountQuestion(app, host, q, { mode: "pyq", state, onRecord: repaint, onPin: repaint, onDone: () => offerNext(i) });
       if (state.phase === "done") offerNext(i);
     });
     const progress = root.querySelector(".nh-qprog");
@@ -369,7 +370,8 @@
       if (w) win.scrollTo(0, win.scrollY + w.getBoundingClientRect().top - was.off);
       win.addEventListener("scroll", onScroll, { passive: true });
     }, 0);
-    return () => { win.clearTimeout(back); win.clearTimeout(timer); win.removeEventListener("scroll", onScroll); };
+    const unbar = U.questionBar(app, root, () => ctls.filter((c, i) => c && !wraps[i].hidden && wraps[i].isConnected));
+    return () => { unbar(); win.clearTimeout(back); win.clearTimeout(timer); win.removeEventListener("scroll", onScroll); };
   }
 
   /* ---------- the topic test ---------- */
@@ -443,7 +445,7 @@
       const app = ctx.app, n = ctx.route.name, params = ctx.route.params;
       if (n === "classroom") return surf("classroom").render(ctx, { printQuestion, publicBlocks });
       if (n === "week") return { title: "Week " + params.n, html: week(ctx), mount: root => U.bindScope(root, app) };
-      if (n === "pyq") { const r = onePyq(ctx); return { title: "Past question", html: r.html, mount: root => { U.mountAll(app, root, r.qs, { mode: "pyq" }); } }; }
+      if (n === "pyq") { const r = onePyq(ctx); return { title: "Past question", html: r.html, mount: root => { const ctls = U.mountAll(app, root, r.qs, { mode: "pyq" }); return U.questionBar(app, root, () => ctls); } }; }
       const m = app.data.topicMeta(params.id);
       if (!m) return { title: "Topic not found", html: U.head("Topic not found") + U.notice("There is no topic called " + esc(params.id) + ".", "alert") + '<p><a class="nh-btn" href="' + esc(app.href("home")) + '">Back to the course</a></p>' };
       const t = app.data.topics[m.id];

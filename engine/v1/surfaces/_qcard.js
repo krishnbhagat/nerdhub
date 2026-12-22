@@ -40,7 +40,7 @@
   const R = dep("render"), Q = dep("quiz");
   const { esc, inline, rich, flow } = R;
   const CONF = ["Sure", "Unsure", "Guess"];
-  const ZOOM_BUTTON = '<button type="button" class="nh-zoom" aria-haspopup="dialog" aria-label="Enlarge picture">Enlarge</button>';
+  const ZOOM_BUTTON = '<button type="button" class="nh-zoom" aria-haspopup="dialog" title="Enlarge" aria-label="Enlarge picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button>';
   /* the picture at full size in a native dialog: it keeps focus inside and closes on Esc; a tap beside the panel closes it too */
   function enlarge(img, opener) {
     const doc = img.ownerDocument, win = doc.defaultView, dlg = doc.createElement("dialog");
@@ -73,6 +73,9 @@
   }
   const TYPE_NAME = { MCQ: "Choose one", MSQ: "Choose all that apply", NUM: "Number", SA: "Short answer", TF: "True or false", COMP: "Comprehension" };
   let serial = 0;
+
+  const FOLD = ["Fold the passage", "Show the whole passage"];
+  const isLong = parent => parent.text.length > 160 || String(parent.text).trim().split("\n").length > 2 || !!parent.figureNote;
 
   /** the hint ladder: the question's own hints, else the solution's clues, then its idea (M-2.3) */
   function hintsOf(q) {
@@ -155,7 +158,7 @@
   function optionsHtml(q, p, st, o, id) {
     const done = st.phase === "done", reveal = done || st.shown, keyPos = reveal ? p.keyLetters() : [];
     const anyNotes = reveal && p.options.some(opt => noteOf(q, opt.index)), inSlip = slips(q, p, st);
-    return '<fieldset class="nh-opts"><legend class="nh-sr">' + esc(TYPE_NAME[p.type] || "Choose") + "</legend>" + p.options.map((opt, pos) => {
+    return '<fieldset class="nh-opts"><legend class="' + (p.multi && !reveal ? "nh-opts-l" : "nh-sr") + '">' + esc(TYPE_NAME[p.type] || "Choose") + "</legend>" + p.options.map((opt, pos) => {
       const picked = st.picked.indexOf(pos) >= 0, isKey = keyPos.indexOf(opt.letter) >= 0;
       const verdict = reveal ? (isKey ? "key" : picked ? "wrong" : "") : "";
       const note = reveal ? noteOf(q, opt.index) : null;
@@ -305,29 +308,38 @@
     o = o || {};
     const p = Q.present(q, o.seed), id = "nhq" + (o.serial || 0), type = Q.qType(q), mock = o.mode === "mock" || o.mode === "test-open";
     const done = st.phase === "done", attempted = done || st.attempt > 1 || st.shown;
-    const pill = t => '<span class="nh-q-pill">' + t + "</span>";
-    const head = [q.paper ? '<b class="nh-q-when">' + esc(q.paper) + "</b>" : "", q.qno ? "<span>Question " + esc(q.qno) + "</span>" : "", q.marks != null ? pill(R.plural(+q.marks || 0, "mark")) : "", pill(esc(TYPE_NAME[type] || type)), attempted && q.concept && o.conceptName ? "<span>" + inline(o.conceptName) + "</span>" : ""]
-      .filter(Boolean).join(" ");
-    const badges = (q.tag ? R.badge(q.tag) : "") + (o.badges || []).map(b => '<span class="nh-badge" title="' + esc(b.title) + '">' + esc(b.label) + "</span>").join("");
+    /* one quiet line: "Dec 2023 · Q4 · 5 marks", then the idea once it has been answered */
+    const head = [q.paper ? '<b class="nh-q-when">' + esc(q.paper) + "</b>" : "", q.qno ? '<span aria-label="Question ' + esc(q.qno) + '">Q' + esc(q.qno) + "</span>" : "", q.marks != null ? "<span>" + R.plural(+q.marks || 0, "mark") + "</span>" : "", attempted && q.concept && o.conceptName ? "<span>" + inline(o.conceptName) + "</span>" : ""]
+      .filter(Boolean).join(' <i aria-hidden="true">·</i> ');
+    const plain = /^\[?SRC\]?$/.test(String(q.tag || "").trim());   /* where an ordinary question comes from waits in the menu; anything unusual is said on the line */
+    const badges = (q.tag && !plain ? R.badge(q.tag) : "") + (o.badges || []).map(b => '<span class="nh-badge" title="' + esc(b.title) + '">' + esc(b.label) + "</span>").join("");
     const hints = hintsOf(q), shown = hints.slice(0, st.hints);
     const pinned = !!(o.pinned && o.pinned());
     const pin = o.togglePin && !mock && !o.readonly ? '<button type="button" class="nh-pin nh-q-pin" data-act="pin" aria-pressed="' + pinned + '">' + (pinned ? "Pinned" : "Pin") + "</button>" : "";
     const review = o.lesson && !mock && !o.readonly ? '<a class="nh-q-link" target="_blank" rel="noopener" href="' + esc(o.lesson) + '">Review lesson (new tab)</a>' : "";
     const link = o.link && !mock && !o.readonly ? '<button type="button" class="nh-q-link" data-act="link">Copy link</button>' : "";
     const status = !mock && o.keyStatus ? keyBadge(q) : "";   /* a subject with official keys says so */
-    let h = o.bare ? "" : '<header class="nh-q-h"><span class="nh-q-meta">' + head + "</span>" + badges + status + pin + review + link + "</header>";
+    const usual = !!status && status.indexOf("nh-badge-flag") < 0, coverSwitch = canCover(q, st, o) && !o.cover.forced
+      ? '<button type="button" class="nh-switch" role="switch" aria-checked="' + !!o.cover.get() + '" data-act="cover">Cover the options</button>' : "";
+    const canReport = !o.bare && !mock && (q.uid || q.id != null);
+    const facts = (plain ? R.badge(q.tag) : "") + (usual ? status : "");
+    const menu = pin + link + review + coverSwitch + (canReport ? '<button type="button" data-act="report-open">Report a problem</button>' : "") + (facts ? '<p class="nh-q-facts">' + facts + "</p>" : "");
+    let h = o.bare ? "" : '<header class="nh-q-h"><span class="nh-q-meta">' + head + "</span>" + badges + (usual ? "" : status)
+      + (menu ? '<details class="nh-q-more nh-no-print"><summary aria-label="More for this question">\u2026</summary><div class="nh-q-menu">' + menu + "</div></details>" : "") + "</header>";
     const marks = done || st.shown ? { uses: usesOf(q) } : undefined;
     /* a picture that is drawn under the question replaces its description in words; the words stay in the data for print, packs and AI */
     const drawn = visualsOf(q, "stem").length > 0;
-    if (q.parent && q.parent.text) h += '<div class="nh-q-parent nh-prose">' + withFigure(q.parent.text, drawn ? null : q.parent.figureNote, q.parent.figureAfter, marks) + "</div>";
+    const passage = !!(q.parent && q.parent.text), folds = passage && isLong(q.parent);
+    /* a passage shared by several questions: read in full once, two lines and a way back to it after that; beside the question when there is room */
+    if (passage) h += '<div class="nh-ctx"><div class="nh-ctx-p"><div class="nh-q-parent nh-prose" data-folded="' + (folds && !!st.fold) + '">' + withFigure(q.parent.text, drawn ? null : q.parent.figureNote, q.parent.figureAfter, marks) + "</div>"
+      + (folds ? '<button type="button" class="nh-ctx-b nh-no-print" data-act="context" aria-expanded="' + !st.fold + '">' + FOLD[+!!st.fold] + "</button>" : "") + '</div><div class="nh-ctx-q">';
     h += '<div class="nh-q-stem nh-prose">' + withFigure(q.stem, drawn ? null : q.figureNote, q.figureAfter, marks) + "</div>";
     if (drawn) h += '<div class="nh-q-visual" data-visual="stem"></div>';
     h += '<div class="nh-split-main"><form class="nh-q-form" novalidate>';
     if (p.isText) h += '<label class="nh-field"><span>Your answer</span><input class="nh-input" type="text" name="' + id + '" value="' + esc(st.text) + '" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="' + (type === "NUM" ? "decimal" : "text") + '"' + (done || o.readonly ? " disabled" : "") + "></label>";
     else if (canCover(q, st, o)) {
       const on = isCovered(q, st, o);
-      h += (o.cover.forced ? "" : '<button type="button" class="nh-switch" role="switch" aria-checked="' + !!o.cover.get() + '" data-act="cover">Cover the options</button>')
-        + '<div class="nh-veil" data-covered="' + on + '">' + optionsHtml(q, p, st, o, id)
+      h += '<div class="nh-veil" data-covered="' + on + '">' + optionsHtml(q, p, st, o, id)
         + (on ? '<div class="nh-veil-card"><b>Work out your answer first.</b><button type="button" class="nh-btn" data-act="uncover">I have it. Show the options</button></div>' : "") + "</div>";
     } else h += optionsHtml(q, p, st, o, id);
     if (!done && !mock && !o.readonly) {
@@ -345,9 +357,9 @@
     const side = '<div class="nh-split-side"><div class="nh-q-result" aria-live="polite">' + verdict + "</div>" + slip + why + "</div>";
     /* the choices and what was wrong with them: two columns once answered, if the card is wide (theme/surfaces.css) */
     const start = h.indexOf('<div class="nh-split-main">');
-    h = h.slice(0, start) + '<div class="nh-split"' + (done && (verdict || slip) ? " data-notes" : "") + ">" + h.slice(start) + side + "</div>";
+    h = h.slice(0, start) + '<div class="nh-split"' + (done && (verdict || slip) ? " data-notes" : "") + ">" + h.slice(start) + side + "</div>" + (passage ? "</div></div>" : "");
     h += solHtml(q, st, o) + (mock || o.readonly ? "" : nextHtml(q, st, o));
-    if (!o.bare && !mock && (q.uid || q.id != null)) h += reportHtml(q, st, o);
+    if (canReport) h += reportHtml(q, st, o);
     return h;
   }
 
@@ -370,6 +382,12 @@
     o.serial = ++serial;
     const st = o.state || newState(), type = Q.qType(q), isText = type === "NUM" || type === "SA", mock = o.mode === "mock";
     host.classList.add("nh-q");
+    /* the passage was open on an earlier card of this visit: this one starts with it folded */
+    if (q.parent && q.parent.text && o.passages && st.fold == null) {
+      const key = (q.exam || o.exam || "") + "|" + (q.parent.id != null ? q.parent.id : q.parent.text);
+      st.fold = o.passages.has(key);
+      o.passages.add(key);
+    }
     host.dataset.uid = q.uid || q.id || "";
     let transferCtl = null;
     const present = () => Q.present(q, o.seed);
@@ -407,7 +425,9 @@
       host.querySelectorAll("img.nh-qimg").forEach(img => { if (!inner(img)) img.insertAdjacentHTML("afterend", ZOOM_BUTTON); });
     }
     function draw(focusResult) {
-      host.innerHTML = html(q, st, o);
+      /* in a long list a picture waits until its question is near the screen */
+      const late = host.closest && host.closest(".nh-qwrap");
+      host.innerHTML = late ? html(q, st, o).replace(/(<img class="nh-qimg"[^>]*)>/g, '$1 loading="lazy">') : html(q, st, o);
       addZoom();
       /* pictures first: the cards mounted below have their own */
       if (o.visuals) host.querySelectorAll("[data-visual]").forEach(el => {
@@ -469,6 +489,7 @@
           box.innerHTML = '<span>Copy this link yourself:</span><input type="text" readonly>';
           box.lastChild.value = o.link.url;
           button.closest(".nh-q-h").after(box);
+          button.closest("details").open = false;
         }
         box.lastChild.focus();
         box.lastChild.select();
@@ -513,6 +534,10 @@
         paintReport(true);
       });
     }
+    /* the … menu closes on Escape, and on a press anywhere outside it */
+    const menuOf = () => { const m = host.querySelector(":scope > .nh-q-h > .nh-q-more"); return m && m.open ? m : null; };
+    host.addEventListener("focusout", e => { const m = menuOf(); if (m && e.relatedTarget && !m.contains(e.relatedTarget)) m.open = false; });
+    host.addEventListener("keydown", e => { const m = e.key === "Escape" && menuOf(); if (m) { m.open = false; m.firstChild.focus(); e.stopPropagation(); } });
     host.addEventListener("submit", e => { e.preventDefault(); e.stopPropagation(); if (!mock && st.phase !== "done") submit(); });
     host.addEventListener("click", e => {
       const at = e.target && e.target.closest ? e.target : null;
@@ -545,6 +570,16 @@
         const k = o.tags.get() === b.dataset.tag ? "" : b.dataset.tag;
         o.tags.set(k);
         host.querySelectorAll('[data-act="tag"]').forEach(x => { if (!inner(x)) x.setAttribute("aria-pressed", String(x.dataset.tag === k)); });
+      }
+      else if (act === "context") {
+        st.fold = !st.fold;
+        host.querySelector(".nh-q-parent").dataset.folded = String(st.fold);
+        b.setAttribute("aria-expanded", String(!st.fold)); b.textContent = FOLD[+st.fold];
+      }
+      else if (act === "report-open") {
+        const box = host.querySelector(":scope > .nh-q-report"), more = b.closest("details");
+        if (more) more.open = false;
+        if (box) { box.open = true; const s = box.querySelector("summary"); s.focus({ preventScroll: true }); box.scrollIntoView({ block: "nearest" }); }
       }
       else if (act === "doubt" && o.doubt) o.doubt(Object.assign({ seed: o.seed }, answered(st)));
       else if (act === "link" && o.link) copyLink(b);
@@ -586,7 +621,7 @@
       doc.addEventListener("nh-cover", follow);
     }
     return {
-      state: st, response, redraw: () => draw(false), grade: () => Q.grade(q, response(), { attempt: 1 }),
+      state: st, q, host, submit: () => { if (!mock && st.phase !== "done") submit(); }, response, redraw: () => draw(false), grade: () => Q.grade(q, response(), { attempt: 1 }),
       transfer: () => transferCtl
     };
   }

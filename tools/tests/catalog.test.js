@@ -41,7 +41,7 @@ test("an exam added only to catalog.json is routed, published and listed with no
   assert.match(files.get("shared/founding-pass.js"), /key: "dummy", label: "Dummy"/);
   assert.equal(files.get("firestore.rules").match(/'dummy'/g).length, 2);
   for (const name of ["pwa.js", "shared/analytics.js"]) assert.match(files.get(name), /\|dummy\)/, name);
-  assert.match(files.get("index.html"), /href="#w-dummy">Dummy</);
+  assert.match(files.get("index.html"), / · Dummy<!-- end catalog:tags -->/);
   assert.doesNotMatch(files.get(".oxlintrc.json"), /dummy/, "a new subject's folder is linted");
 });
 
@@ -49,7 +49,7 @@ test("a planned exam is routed but nothing links to it", () => {
   const c = parse(x => x.subjects.push({ ...dummy, exams: { et: { tier: "A", status: "planned" } } }));
   assert.equal(c.all.find(e => e.id === "dummy-et").status, "planned");
   const full = { ...c, ready: c.all.filter(e => e.status === "ready"), exams: catalog.exams, rootDirs: [...catalog.rootDirs, "dummy"], subjectIds: c.subjects.map(s => s.id) };
-  assert.doesNotMatch(generate(full, read).get("index.html"), /w-dummy/);
+  assert.doesNotMatch(generate(full, read).get("index.html"), /dummy/i);
 });
 
 test("a mistake in catalog.json is named", () => {

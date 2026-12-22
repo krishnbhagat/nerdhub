@@ -6,8 +6,9 @@
  * Run it on its own: it drives one Chrome and does not mix with the other browser suites. */
 "use strict";
 const http = require("http"), fs = require("fs"), path = require("path"), os = require("os"), { spawn } = require("child_process");
-const HUB = path.resolve(__dirname, ".."), ROOT = path.resolve(HUB, "..");
-const P = require("../shared/founding-pass.js");
+const HUB = path.resolve(__dirname, ".."), ROOT = HUB;
+/* shared/ holds browser scripts under "type": "module", so require() gives an empty object: run the file and take what it exports */
+const P = (m => { require("vm").runInThisContext("(function(module){" + require("fs").readFileSync(require("path").join(__dirname, "../shared/founding-pass.js"), "utf8") + "\n})")(m); return m.exports; })({ exports: {} });
 const SHOTS = process.argv.includes("--shots") ? process.argv[process.argv.indexOf("--shots") + 1] : null;
 const CHROME = process.env.CHROME || ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser"].find(p => fs.existsSync(p));
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf", ".json": "application/json", ".webmanifest": "application/manifest+json" };

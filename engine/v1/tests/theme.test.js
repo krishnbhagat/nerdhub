@@ -34,7 +34,7 @@ test("the engine stylesheet sets no colour of its own: tokens only, one soft sha
   assert.ok(!/#[0-9a-fA-F]{3,8}\b/.test(css.replace(/url\([^)]*\)/g, "")), "a hex colour");
   assert.ok(!/\brgba?\(|\bhsla?\(/i.test(css), "an rgb/hsl colour");
   assert.ok(!/text-shadow|drop-shadow/.test(css), "a text or filter shadow");
-  for (const m of css.matchAll(/box-shadow:\s*([^;}]+)/g)) assert.match(m[1].trim(), /^(var\(--nh-(shadow|lift)\)|none)$/, "a shadow of its own: " + m[1]);
+  for (const m of css.matchAll(/box-shadow:\s*([^;}]+)/g)) assert.match(m[1].trim(), /^(var\(--nh-(shadow|lift|pick|pick-off)\)|none)$/, "a shadow of its own: " + m[1]);
   /* a gradient is allowed for two things: the highlighter stroke behind words, and the soft edge on an equation that scrolls sideways */
   const penned = [...css.matchAll(/([^{}]+)\{([^{}]*gradient\([^{}]*)\}/g)].map(m => ({ on: m[1].trim(), body: m[2] }));
   assert.deepEqual(penned.filter(r => !/(^|[\s)])mark$|\.nh-co-title$|\.nh-slip h4$|\.katex-display$/.test(r.on)).map(r => r.on), [], "a gradient that is not a highlighter stroke");

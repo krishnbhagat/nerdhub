@@ -44,7 +44,7 @@ function serve() {
       if (u === "/__sw.js") { rsp.writeHead(200, { "Content-Type": "text/javascript" }); return rsp.end(STUB_SW); }
       // Standalone exam shells also request absolute worker and icon paths.
       if (u.startsWith("/")) u = u.slice("/".length);
-      if (u.endsWith("/")) u += "index.html";
+      if (!u || u.endsWith("/")) u += "index.html";
       const assets = path.join(NERDHUB, "../assets");
       const root = u.startsWith("/shared/ai/") ? AI_FILES : u.startsWith("/assets/") ? assets : NERDHUB;
       const f = path.join(root, root === AI_FILES ? u.slice("/shared/ai/".length) : root === assets ? u.slice("/assets/".length) : u);

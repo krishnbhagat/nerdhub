@@ -198,8 +198,9 @@
               + '<div class="nh-mock-bar" role="group" aria-label="Question actions"><div class="nh-bar-row"><button type="button" class="nh-btn" data-a="prev">Previous</button><button type="button" class="nh-btn nh-btn-primary" data-a="next">Save and next</button></div>'
               + '<div class="nh-bar-row"><button type="button" class="nh-btn" data-a="flag" aria-pressed="false">Mark for review</button><button type="button" class="nh-btn" data-a="clear">Clear answer</button></div></div></div>'
               + paletteHtml() + "</div></div><div class=\"nh-scrim\" data-r=\"scrim\" hidden></div>";
+            const passages = new Set();   /* a new run shows each passage in full once */
             ctls = qs.map((q, i) => {
-              const sd = sess.seed + "|" + q.uid, ctl = U.mountQuestion(app, run.querySelector('[data-q="' + i + '"]'), q, { mode: "mock", record: false, bare: true, seed: sd, confidence: true });
+              const sd = sess.seed + "|" + q.uid, ctl = U.mountQuestion(app, run.querySelector('[data-q="' + i + '"]'), q, { mode: "mock", record: false, bare: true, seed: sd, confidence: true, passages });
               applyResponse(ctl, q, sd, sess.resp[q.uid]); ctl.state.conf = sess.conf[q.uid] || "none"; ctl.redraw();
               const el = run.querySelector('[data-q="' + i + '"]'), h = () => onAnswer(i);
               el.addEventListener("change", h); el.addEventListener("input", h);
@@ -293,8 +294,9 @@
               + '<p class="nh-small nh-muted">Times are kept on this device only. They are not part of your progress and are never synced.</p></section>'
               + '<div class="nh-chips" role="group" aria-label="Show"><button type="button" class="nh-chip" data-show="all" aria-pressed="true">All questions</button><button type="button" class="nh-chip" data-show="wrong" aria-pressed="false">Wrong (' + r.wrong + ')</button><button type="button" class="nh-chip" data-show="blank" aria-pressed="false">Not answered (' + (qs.length - r.answered) + ')</button><button type="button" class="nh-chip" data-show="slow" aria-pressed="false">Took too long (' + r.items.filter(it => (byUid[it.uid] || {}).tag === "over").length + ")</button></div>"
               + qs.map((q, i) => { const it = r.items[i], p = byUid[q.uid] || {}; return '<section class="nh-mq nh-mq-done" data-i="' + i + '" data-v="' + (it.ok === null ? "blank" : it.ok ? "right" : "wrong") + '" data-pace="' + (p.tag || "on") + '"><h2 class="nh-mq-h">' + esc(qHead(q, i, qs.length)) + (q.paper ? " · " + esc(q.paper) : "") + (it.ms ? " · " + esc(P.fmtMs(it.ms)) + (p.tag === "over" ? ", long" : "") : "") + (q.tag ? " " + R.badge(q.tag) : "") + '</h2><article class="nh-q" data-q="' + i + '"></article></section>'; }).join("") + "</div>";
+            const passages = new Set();
             ctls = qs.map((q, i) => {
-              const sd = sess.seed + "|" + q.uid, ctl = U.mountQuestion(app, run.querySelector('[data-q="' + i + '"]'), q, { mode: "mock", record: false, bare: true, seed: sd });
+              const sd = sess.seed + "|" + q.uid, ctl = U.mountQuestion(app, run.querySelector('[data-q="' + i + '"]'), q, { mode: "mock", record: false, bare: true, seed: sd, passages });
               applyResponse(ctl, q, sd, sess.resp[q.uid]);
               Object.assign(ctl.state, { phase: "done", res: r.items[i].res, tried: true, conf: r.items[i].conf });
               ctl.redraw();

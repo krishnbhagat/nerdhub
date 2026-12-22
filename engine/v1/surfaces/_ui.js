@@ -159,9 +159,45 @@
         if (app.answered) app.answered({ ok: !r.unscored && !!r.ok, wasWrong, wasRight, marks: r.pyq ? +q.marks || 0 : 0 });
         if (o.onRecord) o.onRecord(r);
       },
+      passages: o.passages || app.passages || (app.passages = new Set()),
       onDone: o.onDone
     });
   }
+  /**
+   * The phone's question bar over a list of cards: Previous and Next move between the cards showing now, Submit answers the one in hand
+   * (the last one touched while it is on screen, else the one across the upper part of the screen).
+   * @param {function(): {state: object, host: Element, submit: function(): void}[]} cards the controllers showing now, in order
+   * @returns {function(): void} takes the listeners away; the shell drops the bar itself when the page goes
+   */
+  function questionBar(app, root, cards) {
+    if (!app.questionBar || !cards().length) return () => {};
+    const win = app.win;
+    let touched = null, frame = 0;
+    const seen = el => { const r = el.getBoundingClientRect(); return r.bottom > 80 && r.top < win.innerHeight - 120; };
+    const at = list => {
+      const mine = list.findIndex(c => c.host === touched && seen(c.host));
+      if (mine >= 0) return mine;
+      const i = list.findIndex(c => c.host.getBoundingClientRect().bottom > win.innerHeight * .35);
+      return i < 0 ? list.length - 1 : i;
+    };
+    const go = by => {
+      const list = cards(), c = list[at(list) + by];
+      if (!c) return;
+      touched = c.host;
+      c.host.scrollIntoView({ block: "start" });
+      c.host.setAttribute("tabindex", "-1"); c.host.focus({ preventScroll: true });
+    };
+    const paint = () => { frame = 0; app.paintQuestionBar(); }, later = () => { if (!frame) frame = win.requestAnimationFrame(paint); };
+    const touch = e => { const c = cards().find(x => x.host.contains(e.target)); if (c) touched = c.host; later(); };
+    ["click", "change", "submit"].forEach(k => root.addEventListener(k, touch));
+    win.addEventListener("scroll", later, { passive: true });
+    app.questionBar({
+      prev: () => go(-1), next: () => go(1), submit: () => { const list = cards(), c = list[at(list)]; if (c) { touched = c.host; c.submit(); } },
+      state: () => { const list = cards(), i = at(list), c = list[i]; return { prev: i > 0, next: i < list.length - 1, submit: c ? submitLabel(c.state) : "" }; }
+    });
+    return () => { if (frame) win.cancelAnimationFrame(frame); win.removeEventListener("scroll", later); };
+  }
+  const submitLabel = st => (st.phase === "done" ? "" : st.phase === "retry" ? "Try again" : "Submit");
   /** mount every <article data-q="<i>"> under root with items[i] */
   function mountAll(app, root, items, o) {
     const out = [];
@@ -228,5 +264,5 @@
   }
   const fmtClock = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s % 60).padStart(2, "0"); };
 
-  return { notice, empty, link, head, tabs, examChips, examSeg, hueClass, ring, scopePill, bindScope, meter, stats, learnFirst, topicHref, topicCard, lessonFor, prep, mountQuestion, mountAll, slot, dialog, trap, setInert, fmtClock };
+  return { questionBar, submitLabel, notice, empty, link, head, tabs, examChips, examSeg, hueClass, ring, scopePill, bindScope, meter, stats, learnFirst, topicHref, topicCard, lessonFor, prep, mountQuestion, mountAll, slot, dialog, trap, setInert, fmtClock };
 });

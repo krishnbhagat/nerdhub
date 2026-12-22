@@ -284,10 +284,10 @@ ${more("notes")}` });
       description: clip((t.pyqs.length || "The") + " past year questions on " + t.name + " from IIT Madras BS " + C + " Quiz 2 papers, grouped by paper, with worked solutions on the practice page.", 158),
       body: `<p class="meta">${t.pyqs.length ? t.pyqs.length + " questions · " + m + " marks · " + byPaper.length + " papers. Try each one before checking." : "Every past question on this topic is from the newest paper, which is kept for the mock test. Read the notes, then try the mock."}</p>
 <p>${appLink("../../", t.app, "Solve them and check answers")}<a class="btn" href="../${t.id}-notes/">Read the notes first</a></p>
-${byPaper.map(([p, qs]) => "<h2>" + esc(p) + "</h2>" + qs.map(q => '<article class="q" id="q-' + esc(q.id) + '"><h3>Question' + (q.qno ? " " + esc(q.qno) : "") + ' <span class="meta">' + esc(q.type || "") + (q.marks ? " · " + esc(q.marks) + " marks" : "") + "</span></h3>" +
+${byPaper.map(([p, qs]) => "<h2>" + esc(p) + "</h2>" + qs.map(q => '<article class="q" id="q-' + esc(q.id) + '"><h3 class="qline">' + [esc(p), q.qno ? "Q" + esc(q.qno) : "", q.marks ? esc(q.marks) + (+q.marks === 1 ? " mark" : " marks") : ""].filter(Boolean).join(" · ") + "</h3>" +
         (q.parent ? '<section data-parent="' + esc(q.parent.id) + '"><strong>Shared passage</strong>' + md(q.parent.text) + '</section>' : "") + q.stem +
         (q.drawing || "") + (q.note ? '<p class="meta">' + inline(q.note) + "</p>" : "") +
-        (q.figure ? '<p class="meta">This question has a figure: open the interactive page.</p>' : "") + (q.options.length ? '<ol type="A">' + q.options.map(o => "<li>" + o + "</li>").join("") + "</ol>" : '<p class="meta">Type your answer on the interactive page.</p>') + appLink("../../", esc(q.link), "Solve this question") + "</article>").join("")).join("\n")}
+        (q.figure ? '<p class="meta">This question has a figure: open the interactive page.</p>' : "") + (q.options.length ? '<ol type="A">' + q.options.map(o => "<li>" + o + "</li>").join("") + "</ol>" : '<p class="meta">Type your answer on the interactive page.</p>') + appLink("../../", esc(q.link), "Check answer").replace('class="btn"', 'class="check"') + "</article>").join("")).join("\n")}
 <p>${appLink("../../", t.app, "Check your answers")}</p>
 ${more("pyq")}` });
   }

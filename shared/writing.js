@@ -20,8 +20,8 @@
     button("pen", "Pen", nib) +
     button("erase", "Eraser", "M10 20H7l-5-5L14 3l7 7-10 10h11M7 10l7 7") +
     button("clear", "Clear drawing", "M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7") +
-    button("scroll", "Scroll", "M12 2v20M7 7l5-5 5 5M7 17l5 5 5-5") + '</div>';
-  const canvas = layer.firstChild, tools = layer.lastChild;
+    button("scroll", "Scroll", "M12 2v20M7 7l5-5 5 5M7 17l5 5 5-5") + '</div><output hidden aria-label="Time in focus"></output>';
+  const canvas = layer.firstChild, tools = canvas.nextSibling.nextSibling, clock = layer.lastChild;
   const get = name => layer.querySelector('[data-nw="' + name + '"]');
   const colors = [["amber", "#ffb739"], ["cyan", "#47e3ff"], ["off-white", "#faf7ee"]];
   let color = 0, erase = false, scroll = false, ctx, pointer, last;
@@ -34,6 +34,16 @@
     get("pen").ariaLabel = get("pen").title = "Pen · " + colors[color][0] + " (tap again to change color)";
     get("scroll").ariaLabel = get("scroll").title = scroll ? "Lock for drawing" : "Scroll";
     canvas.classList.toggle("locked", !scroll);
+  }
+  /* the time spent in Focus, where there is no other clock: a mock has its own */
+  let since = 0, tick = 0;
+  function time() {
+    const on = root.classList.contains("nw-focus") && !document.querySelector("[role=timer]");
+    if (on && !since) { since = Date.now(); tick = setInterval(time, 1000); }
+    if (!on) { clearInterval(tick); since = 0; }
+    clock.hidden = !on;
+    const s = since ? Math.floor((Date.now() - since) / 1000) : 0;
+    clock.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
   }
   function resize() {
     if (!ctx || canvas.hidden) return;
@@ -50,11 +60,22 @@
     ctx.scale(ratio, ratio);
     ctx.lineJoin = ctx.lineCap = "round";
   }
+  /* focus hides what stood above the question, so a question below the middle of the screen moves up; leaving puts the page back */
+  let before = null;
+  function place(on) {
+    if (!on) { if (before != null) window.scrollTo(0, before); before = null; return; }
+    const card = [...document.querySelectorAll("main .nh-q")].find(q => q.getClientRects().length && q.getBoundingClientRect().bottom > 80);
+    if (!card || document.querySelector("dialog[open]") || card.getBoundingClientRect().top < innerHeight / 2) return;
+    before = window.scrollY;
+    window.scrollTo({ top: before + card.getBoundingClientRect().top - 140, behavior: "instant" });
+  }
   function act(name) {
     pointer = null;
     if (name === "focus") {
       if (root.dataset.focus === "on" && window.nhApp) window.nhApp.setReading({ focus: false });
       else root.classList.toggle("nw-focus");
+      place(root.classList.contains("nw-focus"));
+      time();
     }
     if (name === "draw") {
       tools.hidden = canvas.hidden = !canvas.hidden;
@@ -130,34 +151,25 @@
       box-shadow:0 2px 12px #0003,inset 0 0 0 1px #ffffff26 }
     #nw div:first-of-type { opacity:.76 }
     #nw div:first-of-type:is(:hover,:focus-within,:has([aria-pressed=true])) { opacity:1 }
-    #nw div:last-child { right:108px }
+    #nw div:last-of-type { right:108px }
     #nw button { display:grid; place-items:center; border:none; padding:0; margin:0; border-radius:50%;
       width:40px; height:40px; min-width:0; min-height:0; color:#eee; background:none; cursor:pointer }
     #nw button:is(:hover,[aria-pressed=true]) { background:#414753 }
     #nw button:focus-visible { outline:2px solid #47e3ff }
+    #nw output { position:absolute; top:calc(8px + env(safe-area-inset-top)); right:12px; padding:4px 12px; border-radius:6px; background:#191c23; color:#eee;
+      font:600 14px/1.5 Inter,system-ui,sans-serif; font-variant-numeric:tabular-nums }
     #nw svg { width:21px; height:21px; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; fill:none }
     html.nw-focus :is(main,.ns-page) :is(p,li,.nh-stem,.stem) { -webkit-text-stroke:.018em }
     @media(max-width:1000px) { body:has(.fp-float:not(.fp-hide)) #nw div { bottom:calc(132px + env(safe-area-inset-bottom)) } }
     body:has(.nh-mock[data-phase=run]) #nw div { bottom:calc(138px + env(safe-area-inset-bottom)) }
-    /* Give the tools a full-width row below mobile navigation. Solve owns
-       its scrollport, so the same row participates in the dialog layout. */
-    @media screen and (max-width:600px) {
-      html:has(body > #nw) { --nw-row:calc(48px + env(safe-area-inset-bottom)); scroll-padding-bottom:calc(var(--nw-row) + 72px) }
-      body:has(> #nw) :is(.mbar,.nh-bottom,.nh-mock-bar) { bottom:var(--nw-row) }
-      body:has(> #nw) .nh-deck-nav { bottom:calc(var(--nh-bar) + var(--nw-row)) }
-      body:has(> #nw) :is(.nh-toast,.nh-pop) { bottom:calc(var(--nw-row) + 12px) }
-      body:has(> #nw)::after { content:""; display:block; height:var(--nw-row); flex:none }
-      body > #nw, .nh-solve > #nw {
-        display:flex; align-items:center; justify-content:center; gap:6px;
-        inset:auto 0 0; background:#191c23; padding-bottom:env(safe-area-inset-bottom);
-        box-shadow:0 -1px #ffffff26; pointer-events:auto
-      }
-      .nh-solve > #nw { position:relative; flex:none }
-      #nw canvas { position:fixed }
-      #nw div, #nw div:last-child { position:relative; right:auto; bottom:auto!important; box-shadow:none }
-      #nw div:first-of-type { opacity:1 }
+    /* On a phone nothing extra stays on screen: the course's own More menu opens these (an engine page), or one small button does.
+       While drawing, the tools take the place of the bottom bar. */
+    @media screen and (max-width:720px) {
+      #nw div:first-of-type { bottom:calc(68px + env(safe-area-inset-bottom))!important }
+      #nw div:first-of-type:not(:has([aria-pressed=true])) [data-nw=focus] { display:none }
+      body:has(.nh-app:not([data-chrome=mock])) > #nw div:first-of-type:not(:has([aria-pressed=true])) { display:none }
+      #nw div:last-of-type:not([hidden]) { inset:auto 0 0; justify-content:center; gap:12px; border-radius:0; padding:8px 0 calc(8px + env(safe-area-inset-bottom)) }
     }
-    @media screen and (max-width:280px) { #nw button { width:32px } }
     body:has(.nh-modal,.nh-palette.is-open,[data-drawer-open]) #nw { display:none }
     @media print { #nw { display:none } }
   `;
@@ -165,5 +177,5 @@
   function attach(host) { host.append(layer); }
   attach(document.body);
   update();
-  window.NHWriting = { attach, focus: () => act("focus") };
+  window.NHWriting = { attach, focus: () => act("focus"), draw: () => act("draw") };
 })();

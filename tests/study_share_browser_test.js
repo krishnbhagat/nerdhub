@@ -7,7 +7,7 @@
  * Run it on its own: it drives one Chrome and does not mix with the other browser suites. */
 "use strict";
 const http = require("http"), fs = require("fs"), path = require("path"), os = require("os"), { spawn } = require("child_process");
-const HUB = path.resolve(__dirname, ".."), ROOT = path.resolve(HUB, "..");
+const HUB = path.resolve(__dirname, ".."), ROOT = HUB;
 const CHROME = process.env.CHROME || ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser"].find(p => fs.existsSync(p));
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf", ".json": "application/json", ".webmanifest": "application/manifest+json" };
 const SYNC = /^https:\/\/(www\.gstatic\.com\/firebasejs\/|[\w-]+\.googleapis\.com\/|[\w-]+\.firebaseapp\.com\/)/;
@@ -132,7 +132,7 @@ class CDP {
     const links = await ev(`[...document.querySelectorAll('a[href]')].map(a=>a.getAttribute('href'))`);
     const internal = links.filter(h => h.startsWith("/") && !h.includes("privacy"));
     ok(internal.length >= 5 && internal.every(h => h.includes("inv=" + CODE) && h.includes("sub=java")), "every nerdhub link carries the invite: " + internal.join(" "));
-    ok(internal.some(h => /^\/nerdhub\/\?/.test(h)) && internal.some(h => /^\/nerdhub\/java\/\?[^#]*#topic\/cloning$/.test(h)), "hub and app links, hash kept");
+    ok(internal.some(h => /^\/\?/.test(h)) && internal.some(h => /^\/java\/\?[^#]*#topic\/cloning$/.test(h)), "hub and app links, hash kept");
     ok(links.filter(h => /^(#|mailto:)|privacy/.test(h)).every(h => !h.includes("inv=")), "jumps within the page, mail and privacy untouched");
     /* what analytics.js does to such a link before it leaves the browser */
     const scrubSrc = fs.readFileSync(path.join(HUB, "shared/analytics.js"), "utf8").match(/var EMAIL = .*|function scrubText\(s\) \{[\s\S]*?\n  \}/g).join("\n");
