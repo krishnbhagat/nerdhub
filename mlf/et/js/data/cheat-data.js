@@ -427,8 +427,106 @@
       }
     ]
   };
-  A.cheat["et-bounds"] = { lookup: [], cards: [] };
-  A.cheat["et-distributions"] = { lookup: [], cards: [] };
+  A.cheat["et-bounds"] = {
+    lookup: [
+      [R`"Markov bound" or "at least a"`, R`E(X) / a (needs X ≥ 0); Exp mean = 1/λ.`, "", "markov"],
+      [R`"Chebyshev" or "WLLN sample size"`, R`Var(X)/k² outside; 1 − Var(X)/k² inside.`, "", "chebyshev"],
+      [R`"MLE" of Normal, Exp, Bernoulli`, R`μ̂ = x̄, λ̂ = 1/x̄, p̂ = k/n.`, "", "mle-core"],
+      [R`"0 < x ≤ θ" boundary MLE`, R`Enforce θ ≥ max(xᵢ) before maximizing.`, "", "mle-boundary"]
+    ],
+    cards: [
+      {
+        id: "markov", concept: ["markov-and-chebyshev-inequalities-the-weak-law"], tone: 1, title: "Markov's inequality",
+        spot: [R`Non-negative X with known mean E(X)`, R`"upper bound on P(X ≥ a)"`],
+        formula: R`\htmlClass{nh-i1}{P(X \ge a)} \le \frac{\htmlClass{nh-i2}{E(X)}}{\htmlClass{nh-i3}{a}}`,
+        parts: [[R`$P(X \ge a)$`, "Right-tail probability past a.", 1], [R`$E(X)$`, "Mean (1/λ for Exp, λ for Poisson).", 2], [R`$a$`, "Positive threshold.", 3]],
+        tiny: { ask: R`Non-negative $X$ with $E(X) = 16$. Bound $P(X \ge 20)$?`, answer: R`$16/20 = 0.8$.` },
+        trick: R`If asked for E(X) given bound b and threshold a, solve E(X) = a·b.`,
+        trap: R`Using rate λ instead of mean 1/λ for Exponential(λ).`,
+        drill: ["640653451666", "640653455065", "6406531231493", "6406531252044", "6406531861964", "6406532125846", "6406532128254"]
+      },
+      {
+        id: "chebyshev", concept: ["markov-and-chebyshev-inequalities-the-weak-law"], tone: 2, title: "Chebyshev & WLLN",
+        spot: [R`Mean μ and variance σ² (or std dev σ)`, R`"sample mean X̄" or "minimum sample size"`],
+        formula: R`\htmlClass{nh-i1}{P(|X - \mu| \ge k)} \le \frac{\htmlClass{nh-i2}{\operatorname{Var}(X)}}{\htmlClass{nh-i3}{k^2}}`,
+        parts: [[R`$P(|X - \mu| \ge k)$`, "Two-sided tail; subtract from 1 for inside.", 1], [R`$\operatorname{Var}(X)$`, "σ² (or σ²/n for sample mean X̄).", 2], [R`$k^2$`, "Squared deviation threshold.", 3]],
+        tiny: { ask: R`$\mu = 70, \sigma = 8$. Upper bound on $P(|X - 70| > 16)$?`, answer: R`$8^2/16^2 = 64/256 = 0.25$.` },
+        trick: R`For a proportion poll with tolerance ε and error δ, worst-case n ≥ 1/(4ε²δ).`,
+        trap: R`Forgetting to square σ or k, or using Var = μ instead of μ² for Exponential.`,
+        drill: ["640653566414", "640653609079", "640653695871", "640653902488", "640653903866", "6406531423262", "6406531852148"]
+      },
+      {
+        id: "mle-core", concept: ["maximum-likelihood-estimation"], tone: 3, title: "Smooth MLEs",
+        spot: [R`i.i.d. sample from Normal, Exp, or Bernoulli`, R`"Find the MLE"`],
+        formula: R`\htmlClass{nh-i1}{\hat{\mu}} = \bar{x},\quad \htmlClass{nh-i2}{\hat{\lambda}} = \frac{1}{\bar{x}},\quad \htmlClass{nh-i3}{\hat{p}} = \frac{k}{n}`,
+        parts: [[R`$\hat{\mu}$`, "Normal mean MLE = sample mean.", 1], [R`$\hat{\lambda}$`, "Exponential rate MLE = n / ∑xᵢ.", 2], [R`$\hat{p}$`, "Bernoulli MLE = successes / trials.", 3]],
+        tiny: { ask: R`Exp(λ) sample 3, 4, 2, 5, 6. Find $\hat{\lambda}$.`, answer: R`Mean $4$, so $\hat{\lambda} = 1/4 = 0.25$.` },
+        trick: R`By invariance, if P(X=1) = θ², solve p̂ = k/n then take θ̂ = √p̂.`,
+        trap: R`Reporting the sample mean x̄ instead of 1/x̄ for Exponential rate λ.`,
+        drill: ["640653359381", "640653451665", "640653455064", "640653695872", "640653697664", "640653815547", "6406531861966", "6406532125851"]
+      },
+      {
+        id: "mle-boundary", concept: ["maximum-likelihood-estimation"], tone: 4, title: "Boundary MLE",
+        spot: [R`Support depends on θ (e.g. 0 < x ≤ θ)`, R`Derivative of log-likelihood has no zero`],
+        formula: R`\htmlClass{nh-i1}{\hat{\theta}} = \max_{1 \le i \le n} \htmlClass{nh-i2}{x_i}`,
+        parts: [[R`$\hat{\theta}$`, "Smallest valid θ covering every observation.", 1], [R`$x_i$`, "Observed data points.", 2]],
+        tiny: { ask: R`Sample $\{1, 3, 6\}$ from $2x/\theta^2$ on $(0, \theta]$. MLE?`, answer: R`$L(\theta) \propto \theta^{-6}$ decreases for $\theta \ge 6$: $\hat{\theta} = 6$.` },
+        trick: R`Check that L(θ) is strictly decreasing for all θ ≥ max(xᵢ).`,
+        trap: R`Differentiating blindly instead of enforcing θ ≥ max(xᵢ).`,
+        drill: ["6406532128259"]
+      }
+    ]
+  };
+  A.cheat["et-distributions"] = {
+    lookup: [
+      [R`"f(x | y)" or "E(X | Y = y)"`, R`Fix y, restrict x to the slice, normalize to area 1.`, "", "conditional-pdf"],
+      [R`"P(X < Y)" for independent Exponentials`, R`λ₁ / (λ₁ + λ₂).`, "", "exp-race"],
+      [R`"Joint density of (U, V)"`, R`Invert map, multiply by |det J|, rewrite all bounds.`, "", "jacobian"],
+      [R`"Law of Y = AX" or "aᵀX"`, R`Mean Aμ, covariance AΣAᵀ; independent iff Cov = 0.`, "", "gaussian-map"]
+    ],
+    cards: [
+      {
+        id: "conditional-pdf", concept: ["joint-densities-marginals-conditional"], tone: 1, title: "Conditional PDF & slice",
+        spot: [R`Joint PDF on a triangle or rectangle`, R`"f(x | Y = y)" or "E(X | Y = y)"`],
+        formula: R`\htmlClass{nh-i1}{f_{X|Y}(x \mid y)} = \frac{\htmlClass{nh-i2}{f_{X,Y}(x, y)}}{\htmlClass{nh-i3}{f_Y(y)}}`,
+        parts: [[R`$f_{X|Y}(x \mid y)$`, "Density along the fixed-y slice.", 1], [R`$f_{X,Y}(x, y)$`, "Original joint density.", 2], [R`$f_Y(y)$`, "Integral of f(x, y) over the active x-slice.", 3]],
+        tiny: { ask: R`$f(x, y) \propto x^2y^2$ on $x, y \ge 0, x+y \le 1$. $E(X \mid Y = 1/2)$?`, answer: R`Slice $0 < x < 1/2$: $(3/4)(1/2) = 0.375$.` },
+        trick: R`Any overall constant in f(x, y) cancels out of the conditional density.`,
+        trap: R`Keeping the outer bound 0 < x < 1 instead of the triangle slice 0 < x < 1 − y.`,
+        drill: ["640653566411", "640653695869", "640653697661", "640653902490", "640653902491", "640653903868", "640653903869", "6406532125850"]
+      },
+      {
+        id: "exp-race", concept: ["joint-densities-marginals-conditional"], tone: 2, title: "Racing Exponentials",
+        spot: [R`f(x, y) = λ₁λ₂ exp(−λ₁x − λ₂y)`, R`"P(X < Y)"`],
+        formula: R`\htmlClass{nh-i1}{P(X < Y)} = \frac{\htmlClass{nh-i2}{\lambda_1}}{\htmlClass{nh-i2}{\lambda_1} + \htmlClass{nh-i3}{\lambda_2}}`,
+        parts: [[R`$P(X < Y)$`, "Chance X finishes before Y.", 1], [R`$\lambda_1$`, "Rate of X (coefficient of −x).", 2], [R`$\lambda_2$`, "Rate of Y (coefficient of −y).", 3]],
+        tiny: { ask: R`$X \sim \text{Exp}(1), Y \sim \text{Exp}(2)$ independent. $P(X < Y)$?`, answer: R`$1 / (1 + 2) = 1/3 \approx 0.33$.` },
+        trick: R`Larger rate means faster decay (smaller average wait), so higher chance of winning.`,
+        trap: R`Putting λ₂ on top instead of λ₁.`,
+        drill: ["6406532128258"]
+      },
+      {
+        id: "jacobian", concept: ["change-of-variables-support-jacobians"], tone: 3, title: "Jacobian change of variables",
+        spot: [R`New pair (U, V) built from (X, Y)`, R`"joint density of (U, V)"`],
+        formula: R`\htmlClass{nh-i1}{f_{U,V}(u,v)} = f_{X,Y}(x,y)\,\left|\det\htmlClass{nh-i2}{\frac{\partial(x,y)}{\partial(u,v)}}\right|`,
+        parts: [[R`$f_{U,V}(u,v)$`, "New density on transformed support.", 1], [R`$\partial(x,y)/\partial(u,v)$`, "Inverse Jacobian matrix.", 2]],
+        tiny: { ask: R`$U = X + Y, V = X - Y$. Value of $|\det J|$?`, answer: R`Forward det is $-2$, so inverse $|\det J| = 1/2$.` },
+        trick: R`Translate all four box bounds 0 ≤ x, y ≤ L into the diamond |v| ≤ u ≤ 2L − |v|.`,
+        trap: R`Forgetting the absolute value or leaving old variables x, y in the support.`,
+        drill: ["640653359383", "640653359384", "640653451667", "640653455066", "640653609515", "640653815544", "6406531040150", "6406531043341", "6406531231484"]
+      },
+      {
+        id: "gaussian-map", concept: ["gaussian-vectors-linear-transformations"], tone: 4, title: "Linear Gaussian transform",
+        spot: [R`X ~ N(μ, Σ) and Y = AX (or aᵀX)`, R`"distribution of" or "independent"`],
+        formula: R`\htmlClass{nh-i1}{AX} \sim \mathcal{N}\bigl(\htmlClass{nh-i2}{A\mu},\, \htmlClass{nh-i3}{A\Sigma A^\top}\bigr)`,
+        parts: [[R`$AX$`, "Still jointly Normal.", 1], [R`$A\mu$`, "Transformed mean vector.", 2], [R`$A\Sigma A^\top$`, "Sandwiched covariance (AAᵀ if Σ = I).", 3]],
+        tiny: { ask: R`Independent $X \sim N(0, 1), Y \sim N(1, 4)$. Law of $3X - 2Y$?`, answer: R`Mean $-2$, var $9(1) + 4(4) = 25$: $N(-2, 25)$.` },
+        trick: R`Jointly Gaussian linear combinations are independent iff a₁ᵀΣa₂ = 0.`,
+        trap: R`Subtracting variance in aX − bY, or dropping 2abΣ₁₂ cross-terms.`,
+        drill: ["640653566413", "640653609078", "640653695870", "640653697663", "640653902493", "640653903871", "6406531040148", "6406531040151", "6406531043339", "6406531043342", "6406531252037", "6406531423263", "6406531852154", "6406531852155", "6406531852156", "6406531861971", "6406531861972", "6406531861973"]
+      }
+    ]
+  };
   A.cheat["et-calculus"] = {
     "lookup": [
       [

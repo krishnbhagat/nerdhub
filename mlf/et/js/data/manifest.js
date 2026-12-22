@@ -48,7 +48,11 @@ APP.manifest = {
      "name": "1.1 Supervised, Unsupervised, and Rule-Based Learning"
     }
    ],
-   "packs": {}
+   "packs": {
+    "et": [
+     "et-learning.js"
+    ]
+   }
   },
   {
    "id": "et-supervised",
@@ -71,7 +75,11 @@ APP.manifest = {
      "name": "2.2 Least Squares Method (Linear & Polynomial Regression)"
     }
    ],
-   "packs": {}
+   "packs": {
+    "et": [
+     "et-supervised.js"
+    ]
+   }
   },
   {
    "id": "et-dimensionality",
@@ -86,7 +94,11 @@ APP.manifest = {
      "name": "3.1 Encoder-Decoder Models & Reconstruction Error"
     }
    ],
-   "packs": {}
+   "packs": {
+    "et": [
+     "et-dimensionality.js"
+    ]
+   }
   },
   {
    "id": "et-spaces",
@@ -105,7 +117,11 @@ APP.manifest = {
      "name": "4.2 Rank, Nullity & The Four Fundamental Subspaces"
     }
    ],
-   "packs": {}
+   "packs": {
+    "et": [
+     "et-spaces.js"
+    ]
+   }
   },
   {
    "id": "et-projections",
@@ -120,7 +136,11 @@ APP.manifest = {
      "name": "5.1 Projections onto Lines & Subspaces"
     }
    ],
-   "packs": {}
+   "packs": {
+    "et": [
+     "et-projections.js"
+    ]
+   }
   },
   {
    "id": "et-eigen",
@@ -151,7 +171,11 @@ APP.manifest = {
      "name": "6.5 Singular Value Decomposition (SVD) & Fundamental Subspaces"
     }
    ],
-   "packs": {}
+   "packs": {
+    "et": [
+     "et-eigen.js"
+    ]
+   }
   },
   {
    "id": "et-calculus",
@@ -170,7 +194,11 @@ APP.manifest = {
      "name": "7.1 Sequences & Limits"
     }
    ],
-   "packs": {}
+   "packs": {
+    "et": [
+     "et-calculus.js"
+    ]
+   }
   },
   {
    "id": "et-multivariable",
@@ -197,7 +225,11 @@ APP.manifest = {
      "name": "8.1 Gradients & Directional Derivatives"
     }
    ],
-   "packs": {}
+   "packs": {
+    "et": [
+     "et-multivariable.js"
+    ]
+   }
   },
   {
    "id": "et-pca",
@@ -220,7 +252,11 @@ APP.manifest = {
      "name": "9.2 Sample Mean, Covariance Matrix & Eigenvalues"
     }
    ],
-   "packs": {}
+   "packs": {
+    "et": [
+     "et-pca.js"
+    ]
+   }
   },
   {
    "id": "et-convexity",
@@ -255,7 +291,11 @@ APP.manifest = {
      "name": "10.1 Convex Sets & Convex Hulls"
     }
    ],
-   "packs": {}
+   "packs": {
+    "et": [
+     "et-convexity.js"
+    ]
+   }
   },
   {
    "id": "et-probability",
@@ -282,13 +322,17 @@ APP.manifest = {
      "name": "11.2 Bernoulli & Binomial Random Variables"
     }
    ],
-   "packs": {}
+   "packs": {
+    "et": [
+     "et-probability.js"
+    ]
+   }
   },
   {
    "id": "et-distributions",
    "name": "Joint Distributions & Transformations",
    "short": "Joint distributions",
-   "why": "",
+   "why": "Slice joint densities to get marginals and conditionals, carry both the Jacobian and the new support when changing variables, and transform Gaussian vectors directly with Aμ and AΣAᵀ.",
    "status": "ready",
    "weeks": [],
    "subs": [
@@ -305,13 +349,17 @@ APP.manifest = {
      "name": "12.3 Gaussian Vectors & Linear Transformations"
     }
    ],
-   "packs": {}
+   "packs": {
+    "et": [
+     "et-distributions.js"
+    ]
+   }
   },
   {
    "id": "et-bounds",
    "name": "Probability Bounds & Statistical Estimation",
    "short": "Bounds and estimation",
-   "why": "",
+   "why": "Bound rare events with only a mean (Markov) or a mean and variance (Chebyshev / WLLN), and estimate unknown parameters by maximizing log-likelihood—or checking the support boundary.",
    "status": "ready",
    "weeks": [],
    "subs": [
@@ -324,7 +372,11 @@ APP.manifest = {
      "name": "13.1 Markov and Chebyshev Inequalities & the Weak Law of Large Numbers"
     }
    ],
-   "packs": {}
+   "packs": {
+    "et": [
+     "et-bounds.js"
+    ]
+   }
   }
  ],
  "teacher": {
@@ -340,7 +392,9 @@ APP.manifest = {
    "et-multivariable",
    "et-pca",
    "et-convexity",
-   "et-probability"
+   "et-probability",
+   "et-distributions",
+   "et-bounds"
   ]
  }
 };
