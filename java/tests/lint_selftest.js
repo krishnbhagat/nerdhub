@@ -79,10 +79,10 @@ bad("release", "all built, still in progress", x => { x.A.manifest.topics.forEac
 const base = fs.mkdtempSync(path.join(os.tmpdir(), "site-lint-"));
 function site(damage) {
   const d = fs.mkdtempSync(path.join(base, "s-"));
-  ["index.html", "favicon.svg", "design-concept.md", "theme", "js", "vendor/fonts"].forEach(f => fs.cpSync(path.join(ROOT, f), path.join(d, f), { recursive: true, filter: s => !/\.DS_Store$/.test(s) }));
+  ["index.html", "favicon.svg", "design-concept.md", "theme", "js"].forEach(f => fs.cpSync(path.join(ROOT, f), path.join(d, f), { recursive: true, filter: s => !/\.DS_Store$/.test(s) }));
   spawnSync("git", ["init", "-q"], { cwd: d });
   const edit = (f, a, b) => { const s = fs.readFileSync(path.join(d, f), "utf8"); if (!s.includes(a)) throw new Error("selftest: no " + a + " in " + f); fs.writeFileSync(path.join(d, f), s.replace(a, b)) };
-  damage({ d, edit, add: (f, s) => fs.writeFileSync(path.join(d, f), s || ""), rm: f => fs.rmSync(path.join(d, f)) });
+  damage({ d, edit, add: (f, s) => { fs.mkdirSync(path.dirname(path.join(d, f)), { recursive: true }); fs.writeFileSync(path.join(d, f), s || ""); }, rm: f => fs.rmSync(path.join(d, f)) });
   return V.hygiene(d);
 }
 const ok = site(() => {});
@@ -94,10 +94,10 @@ css("colour", "colour literal in logic", x => x.edit("js/app.js", "var routeNo=0
 css("subject-word", "subject wording in logic", x => x.edit("js/app.js", "var routeNo=0;", 'var routeNo=0,w="Learn Java";'));
 css("missing-theme", "no favicon", x => x.rm("favicon.svg"));
 css("missing-theme", "no design concept", x => x.rm("design-concept.md"));
-css("fonts", "a fourth family", x => x.add("vendor/fonts/extra-latin-400-normal.woff2"));
+css("fonts", "a font file of its own", x => x.add("vendor/fonts/extra-latin-400-normal.woff2"));
 css("litter", "class file", x => x.add("js/Main.class"));
 css("litter", ".DS_Store not ignored", x => x.add(".DS_Store"));
-css("contrast", "pale muted text", x => x.edit("theme/tokens.css", "--muted:#62565F", "--muted:#B9AFB6"));
+css("contrast", "pale muted text", x => x.edit("theme/tokens.css", "--rail:264px", "--rail:264px;--muted:#B9AFB6"));
 
 /* the Python gates, on a damaged data dump */
 const dump = () => { const d = fresh(); const A = d.APP; return JSON.parse(JSON.stringify({ manifest: A.manifest, topics: A.topics, packs: A.packs, refreshers: A.refreshers, glossary: A.glossary })) };

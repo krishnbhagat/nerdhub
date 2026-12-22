@@ -137,7 +137,7 @@ class CDP {
   const GEO = `(function(){var W=document.documentElement.clientWidth,H=innerHeight,out={sw:document.documentElement.scrollWidth,W:W,items:[]};
     ['.fp-pill','.fp-share','.fp-card'].forEach(function(s){var e=document.querySelector(s);if(!e)return;var r=e.getBoundingClientRect();out.items.push({s:s,l:r.left,r:r.right,t:r.top,b:r.bottom,h:r.height,sw:e.scrollWidth,cw:e.clientWidth})});
     var c=document.querySelector('.fp-card');
-    if(c){var lum=function(css){var m=css.match(/[\\d.]+/g).map(Number),a=m.slice(0,3).map(function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*a[0]+.7152*a[1]+.0722*a[2]},
+    if(c){var cv=document.createElement("canvas").getContext("2d");var lum=function(css){cv.fillStyle=css;cv.fillRect(0,0,1,1);var a=[].slice.call(cv.getImageData(0,0,1,1).data,0,3).map(function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*a[0]+.7152*a[1]+.0722*a[2]},
       bg=lum(getComputedStyle(c).backgroundColor),fg=lum(getComputedStyle(c.querySelector('.fp-p')||c).color),hi=Math.max(bg,fg),lo=Math.min(bg,fg);out.contrast=(hi+.05)/(lo+.05)}
     out.W=W;out.H=H;out.float=!!document.querySelector('.fp-float');return out})()`;
   function geometry(g, what) {

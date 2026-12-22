@@ -1,16 +1,5 @@
-/* The MLT reading style on this site: MLT's fonts and colours with colour-coded boxes. Loaded after theme.css. */
-@font-face{font-family:"NH Plex";src:url(../vendor/fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"NH Plex";src:url(../vendor/fonts/ibm-plex-sans-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
-@font-face{font-family:"NH Plex";src:url(../vendor/fonts/ibm-plex-sans-latin-600-normal.woff2) format("woff2");font-weight:600 800;font-display:swap}
-@font-face{font-family:"NH Plex Mono";src:url(../vendor/fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2");font-weight:400 700;font-display:swap}
-@font-face{font-family:"NH Literata";src:url(../vendor/fonts/literata-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"NH Literata";src:url(../vendor/fonts/literata-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
-@font-face{font-family:"NH Literata";src:url(../vendor/fonts/literata-latin-600-normal.woff2) format("woff2");font-weight:600 800;font-display:swap}
-@font-face{font-family:"NH Literata";src:url(../vendor/fonts/literata-latin-600-italic.woff2) format("woff2");font-weight:600 800;font-style:italic;font-display:swap}
-
-:root{--paper:#FAFAF9;--surface:#FFFFFF;--sunk:#F4F4F5;--ink:#0F172A;--ink2:#273449;--mute:#4F5D73;--line:#E7E5E4;--line2:#CFCBC8;--k-def:#2563EB;--k-tip:#0E7490;--k-warn:#B91C1C;--k-ana:#7C3AED;--k-ex:#15803D;--k-for:#8A5C00;--k-note:#A34A08;--display:"NH Plex",system-ui,sans-serif;--sans:"NH Plex",system-ui,-apple-system,"Segoe UI",sans-serif;--serif:"NH Literata",Charter,Georgia,serif;--mono:"NH Plex Mono",ui-monospace,Menlo,monospace}
-[data-theme=dark]{--paper:#0B0D12;--surface:#12151C;--sunk:#1A1E27;--ink:#E5E7EB;--ink2:#CBD5E1;--mute:#9AA8BC;--line:#232833;--line2:#353C4B;--k-def:#7AA7FF;--k-tip:#5ED3E8;--k-warn:#F87171;--k-ana:#B79CFF;--k-ex:#4ADE80;--k-for:#F2D15C;--k-note:#F6AD3B;}
-.prose,.lead{font-family:var(--serif)}.prose{line-height:1.75}
+/* The reading style shared with the other sites: colour-coded boxes. Loaded after theme.css. */
+.lead{font-family:var(--serif)}
 html body .co{--k:var(--k-def);background:color-mix(in srgb,var(--k) 7%,var(--surface));border:1px solid color-mix(in srgb,var(--k) 30%,var(--line));border-left:5px solid var(--k);border-radius:12px;color:var(--ink)}
 html body .co.formula{--k:var(--k-for)}html body .co.tip,html body .co.remember{--k:var(--k-tip)}html body .co.warn{--k:var(--k-warn)}
 html body .co.analogy,html body .co.extra{--k:var(--k-ana)}html body .co.example{--k:var(--k-ex)}html body .co.notice{--k:var(--k-note)}
@@ -19,7 +8,6 @@ html body .co>.ic{background:var(--surface);color:var(--k)}html body .co .ti{col
 #app-top .rtopics a .lt{min-width:0;flex:1}#app-top .rtopics a .lt b{display:block;overflow:hidden;text-overflow:ellipsis}#app-top .rtopics a>i{flex:none}
 html[data-theme=dark] .route li.visited .rn{color:var(--paper)}
 html[data-theme=dark] .wh>span{color:var(--paper)}
-html:not([data-theme=dark]) .nu{color:#8a4500}
 .diag{border:1px solid var(--line2);border-radius:12px;padding:10px 14px;margin:14px 0;background:var(--surface)}
 .diag>summary{cursor:pointer;font-weight:600}.diag>summary small{color:var(--mute);font-weight:400;margin-left:6px}
 .route90{padding-left:1.6em}.route90 li{margin:10px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 14px}.route90 .h3{margin:0 0 4px}
@@ -28,7 +16,7 @@ body.quick .co.analogy,body.quick .co.extra,body.quick .co.notice,body.quick .wh
 .xpbtn{flex:none;white-space:nowrap;font:600 .85rem var(--sans);padding:8px 12px;border:1px solid var(--line2);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer}
 #app-top .xpbtn{width:100%;margin:6px 0}body.railmin #app-top .xpbtn{display:none}
 .xpbtn[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
-.cov{display:inline-block;min-width:1.9em;margin:2px;text-align:center;border:1px solid var(--line2);border-radius:6px;text-decoration:none}.cov.ok{color:#13713a}.cov.bad{color:#b91c1c}[data-theme=dark] .cov.ok{color:#4ade80}[data-theme=dark] .cov.bad{color:#f87171}
+.cov{display:inline-block;min-width:1.9em;margin:2px;text-align:center;border:1px solid var(--line2);border-radius:6px;text-decoration:none}.cov.ok{color:var(--ok)}.cov.bad{color:var(--bad)}
 @media (max-width:420px){.mtop .brand span{display:none}}
 #app-top .exseg{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:3px;margin:8px 0;background:var(--sunk);border-radius:9px}
 #app-top .exseg a{text-align:center;white-space:nowrap;text-decoration:none;font:500 .8rem var(--sans);padding:6px 2px;border-radius:7px;color:var(--mute)}
@@ -36,11 +24,11 @@ body.quick .co.analogy,body.quick .co.extra,body.quick .co.notice,body.quick .wh
 body.railmin #app-top .exseg{display:none}
 
 /* the MLF look: indigo accent and a top bar */
-:root{--visited:#4F46E5;--visited-soft:#EEEDFD;--ok:#13713A;--okbg:#E6F4EB;--unvisited:#A8A29E}
-[data-theme=dark]{--visited:#9798FA;--visited-soft:#1D1E3A;--ok:#4ADE80;--okbg:#12301F;--unvisited:#4B5263}
+
+
 .topbar{display:none}
 @media (min-width:1001px){
- :root{--top:60px}
+:root{--top:60px}
  .topbar{display:flex;align-items:center;gap:12px;position:fixed;inset:0 0 auto 0;height:var(--top);z-index:80;padding:0 18px 0 14px;background:var(--surface);border-bottom:2px solid var(--ink)}
  .topbar .brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink)}.topbar .brand .logo{width:30px;height:30px;flex:none}.topbar .brand b{font:700 1.05rem var(--sans);letter-spacing:.06em}
  .tb-sub{padding-left:10px;border-left:1px solid var(--line2);color:var(--mute);font-size:.88rem}
@@ -70,8 +58,8 @@ body.railmin #app-top .exseg{display:none}
 @media (max-width:520px){.hbars li{grid-template-columns:1fr auto}.hbars i{grid-column:1/-1;grid-row:2}}
 
 /* ---------- pins, reports, 24h Panic Mode and the verification badge ---------- */
-html body{--mk-ink:var(--ink);--mk-mute:var(--mute);--mk-card:var(--surface);--mk-line:var(--line2);--mk-accent:var(--visited);--mk-soft:var(--visited-soft);--mk-on:#FFFFFF;--mk-font:var(--sans)}
-html[data-theme=dark] body{--mk-on:#0F171B}
+html body{--mk-ink:var(--ink);--mk-mute:var(--mute);--mk-card:var(--surface);--mk-line:var(--line2);--mk-accent:var(--visited);--mk-soft:var(--visited-soft);--mk-on:var(--accent-ink);--mk-font:var(--sans)}
+html[data-theme=dark] body{--mk-on:var(--accent-ink)}
 .mk-acts{display:inline-flex;align-items:center;gap:6px}
 .mk-star,.mk-report,.mk-unpin,.mk-tab,.mk-btn,.pm-jb,.pm-paper{font-family:var(--mk-font);cursor:pointer;border-radius:8px;border:1px solid var(--mk-line);background:var(--mk-card);color:var(--mk-ink)}
 .mk-star{min-width:32px;min-height:32px;padding:0 6px;font-size:1.05rem;line-height:1}
@@ -308,7 +296,7 @@ html body .co.warn,html body .co.analogy{border-left-width:5px;border-radius:12p
 html body .co.warn .ti,html body .co.analogy .ti{display:flex;align-items:center;gap:8px;font:700 .74rem var(--sans);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px}
 html body .co.warn .ti::before,html body .co.analogy .ti::before{content:"";flex:none;width:8px;height:8px;border-radius:2px;background:currentColor}
 /* ---------- dark mode: calm slate layers under the indigo and gold ---------- */
-html[data-theme=dark]{--code:#0E1117;--codeink:#E2E8F0;--panel-head:#171B24}
+
 html[data-theme=dark] .mapcard{background-image:radial-gradient(var(--line) 1px,transparent 1.2px)}
 html[data-theme=dark] body{--mk-on:var(--paper)}
 html[data-theme=dark] .qh,html[data-theme=dark] .ex>.eh,html[data-theme=dark] .stepper .sh{background:var(--panel-head)}

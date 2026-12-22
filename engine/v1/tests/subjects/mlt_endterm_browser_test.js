@@ -374,7 +374,7 @@ const MATHS = `(function(){var m=document.getElementById('nh-main'),raw='',n;
   ok(await ev(`document.querySelectorAll('#nh-main .nh-heat thead th').length`) === 11, "nine public papers (the newest is reserved), plus the topic and the count");
   await ev(`(window.scrollTo(0,0),true)`);
   ok(await ev(`nhApp.fontErrors.length===0`), "bundled fonts are accepted");
-  ok(await ev(`Promise.all(['Figtree','IBM Plex Mono','Atkinson Hyperlegible'].map(function(f){return document.fonts.load('16px "'+f+'"')})).then(function(l){return l.every(function(x){return x.length>0})})`), "bundled fonts load, Atkinson Hyperlegible included");
+  ok(await ev(`Promise.all(['Source Serif 4','Inter','JetBrains Mono','Atkinson Hyperlegible'].map(function(f){return document.fonts.load('16px "'+f+'"')})).then(function(l){return l.every(function(x){return x.length>0})})`), "bundled fonts load, Atkinson Hyperlegible included");
 
   /* ======== formulas, traps and the cheat sheet, at phone width ======== */
   where = "revision notes";

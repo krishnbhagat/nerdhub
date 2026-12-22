@@ -202,7 +202,7 @@ row("banks check", async () => { const r = await sh(["tools/banks/cli.js", "chec
 row("service worker version", async () => { const r = await sh(["tools/guards/check-sw-version.js", "HEAD"]); return { ...r, detail: r.ok ? "ok" : "failed" }; });
 row("tests: tools", () => all(inDir("tools/tests", ".test.js").concat(inDir("tools/tests", ".test.mjs")).map(f => tests([f], { env })), passed));
 row("tests: banks", () => all([tests(inDir("tools/banks/tests", ".test.js"), { env })], passed));
-row("tests: shared, oppe", () => all([tests(inDir("shared/ai/tests", ".test.js").concat(inDir("oppe/tests", ".test.mjs")))], passed));
+row("tests: shared, oppe", () => all([tests(inDir("tests", ".test.js").concat(inDir("shared/ai/tests", ".test.js")).concat(inDir("oppe/tests", ".test.mjs")))], passed));
 row("tests: private", () => (packs ? all([tests(walk(path.join(packs, "private-tests")).filter(f => f.endsWith(".test.js")).map(f => path.join(packs, "private-tests", f)), { env })], passed) : skip(PRIVATE)));
 row("tests: engine", () => (packs ? engine() : skip(PRIVATE)));
 row("tests: older subjects", () => (packs ? subjects() : skip(PRIVATE)));

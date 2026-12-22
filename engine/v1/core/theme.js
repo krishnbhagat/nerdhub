@@ -5,7 +5,7 @@
  *   :root[data-theme="dark"]               the dark set (also under @media (prefers-color-scheme: dark) for :root:not([data-theme="light"]))
  *
  * Colours:  paper ink rule accent accent-2 highlight good bad warn, and six code tokens: syn-kw syn-str syn-num syn-com syn-fn syn-ty.
- * Others:   font-read font-ui font-mono (font stacks) and measure (the reading width, <= 70ch). radius is optional and defaults to 16px.
+ * Others:   font-read font-ui font-mono (font stacks) and measure (the reading width, <= 70ch). radius is optional and defaults to 12px.
  * The engine derives muted text and the tinted surfaces (tint, accent-soft) with color-mix(), so a subject supplies nothing else.
  * Optional, to tune the reading craft: hl-bg (the highlighter behind key words; highlight when left out) and hl-ink (the words on it),
  * hl-trap and hl-rule (the pink and blue pens behind a trap and a rule; hl-bg is the yellow one, for the idea),
@@ -17,8 +17,11 @@
  *
  * Gates check() applies, in BOTH sets:
  *   every text pair below reaches 4.5:1 (the six code tokens are checked on the code box, which is the tint);
- *   good and bad differ by at least 3:1 in luminance, so the pair survives colour blindness and a grey screen;
+ *   where the token set names its surfaces (SURFACES), every text, code and verdict token (TEXT) reaches 4.5:1 on each of them, and each
+ *   verdict on its own wash;
  *   the reading width is at most 70ch; radius, when given, is a length of at most 16px.
+ * Right and wrong are told apart by a mark and words, not by how bright their colours are: verdictErrors(html) checks that every
+ * verdict, flag and marked option in a piece of page carries both, so the pair works in grey, for a colour-blind reader and read aloud.
  * Bundled fonts: a subject may pass theme.fonts to NHEngine.start. fontFaceCss() turns them into @font-face rules and refuses anything
  * that is not a relative .woff2/.woff file (no remote fonts, no data: urls), so the page stays offline and fast.
  *
@@ -32,11 +35,15 @@
   const SYNTAX = ["syn-kw", "syn-str", "syn-num", "syn-com", "syn-fn", "syn-ty"];
   const COLOURS = ["paper", "ink", "rule", "accent", "accent-2", "highlight", "good", "bad", "warn"].concat(SYNTAX);
   const OTHERS = ["font-read", "font-ui", "font-mono", "measure"];
-  const DEFAULTS = { radius: "16px" };
+  const DEFAULTS = { radius: "12px" };
   const REQUIRED = COLOURS.concat(OTHERS);
   /* derived by the engine's own stylesheet from the required ones; check() takes them too when it is given them */
   const DERIVED = ["muted", "tint", "accent-soft"];
-  const MIN = 4.5, MIN_GAP = 3, MAX_TYPE_SIZES = 8, MAX_TEXT_COLOURS = 8;
+  /* the design system's five surfaces (assets/css/tokens.css) and every token that is set as text on them */
+  const SURFACES = ["well", "canvas", "panel", "card", "hover"];
+  const TEXT = ["ink", "ink-2", "muted", "accent", "good", "bad", "trap", "rule-c"].concat(SYNTAX);
+  const WASHES = [["good", "good-wash"], ["bad", "bad-wash"], ["trap", "trap-wash"], ["rule-c", "rule-wash"], ["accent", "rule-wash"], ["ink", "good-wash"], ["ink", "bad-wash"], ["ink", "trap-wash"], ["ink", "rule-wash"]];
+  const MIN = 4.5, MAX_TYPE_SIZES = 8, MAX_TEXT_COLOURS = 8;
   /* [text, background, what it is]: every pair the engine sets text on */
   const PAIRS = [
     ["ink", "paper", "body text"], ["muted", "paper", "secondary text"], ["ink", "tint", "text on a tinted surface"], ["muted", "tint", "secondary text on a tinted surface"],
@@ -58,7 +65,15 @@
     if (m) return [+m[1], +m[2], +m[3]];
     m = /^color\(\s*srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/.exec(s);
     if (m) return [+m[1] * 255, +m[2] * 255, +m[3] * 255];
+    m = /^oklch\(\s*([\d.]+)(%?)\s+([\d.]+)\s+([\d.]+)/.exec(s);
+    if (m) return oklch(m[2] ? +m[1] / 100 : +m[1], +m[3], +m[4] * Math.PI / 180);
     return null;
+  }
+  function oklch(L, C, h) {
+    const a = C * Math.cos(h), b = C * Math.sin(h), cube = x => x * x * x;
+    const l = cube(L + 0.3963377774 * a + 0.2158037573 * b), m = cube(L - 0.1055613458 * a - 0.0638541728 * b), s = cube(L - 0.0894841775 * a - 1.291485548 * b);
+    return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s]
+      .map(x => { x = Math.min(1, Math.max(0, x)); return 255 * (x <= 0.0031308 ? 12.92 * x : 1.055 * Math.pow(x, 1 / 2.4) - 0.055); });
   }
   const lin = c => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
   const lum = rgb => 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]);
@@ -70,14 +85,34 @@
     return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
   }
 
-  /** the WCAG contrast ratio of good against bad: the luminance gap that survives colour blindness (the pair is never judged by hue) */
-  const goodBadGap = t => contrast(t.good, t.bad);
+  /**
+   * Every place that says right or wrong must say it twice: a mark (.nh-mark, or a mark sign) and words. Looks at verdict lines
+   * (class nh-verdict), option statuses (class nh-opt-flag) and options with data-verdict.
+   * @param {string} html
+   * @returns {string[]} what is missing
+   */
+  function verdictErrors(html) {
+    const out = [], src = String(html == null ? "" : html);
+    const SIGN = /[\u2713\u2714\u2717\u2718\u25d0\u21bb\u2013\u25cb\u2691]/, words = t => t.replace(/<[^>]*>/g, " ").replace(/&[a-z]+;|&#\d+;/gi, " ").replace(SIGN, " ");
+    const inside = (from, tag) => {
+      const re = new RegExp("<(/?)" + tag + "\\b[^>]*>", "gi"); let depth = 1, m; re.lastIndex = from;
+      while ((m = re.exec(src))) { depth += m[1] ? -1 : 1; if (!depth) return src.slice(from, m.index); }
+      return src.slice(from);
+    };
+    for (const m of src.matchAll(/<([a-z0-9]+)\b([^>]*)>/gi)) {
+      const cls = (/\bclass="([^"]*)"/.exec(m[2]) || [])[1] || "", isLine = /\bnh-verdict\b/.test(cls), isFlag = /\bnh-opt-flag\b/.test(cls), option = /\bdata-verdict="[^"]+"/.test(m[2]);
+      if (!isLine && !isFlag && !option) continue;
+      const body = inside(m.index + m[0].length, m[1]), what = isLine ? "a verdict" : isFlag ? "an option's status" : "a marked option";
+      if (!SIGN.test(body)) out.push(what + " has no mark: " + words(body).trim().slice(0, 60));
+      if (!/[A-Za-z]{2}/.test(words(body))) out.push(what + " has no words");
+    }
+    return out;
+  }
 
   /**
    * Check one mode's tokens.
    * @param {Object<string, string>} tokens names without the --nh- prefix, values as the browser computes them
-   * @returns {string[]} what is wrong: a missing token, a colour that cannot be read, a reading width over 70ch, a pair under 4.5:1,
-   *   or good and bad closer than 3:1 in luminance
+   * @returns {string[]} what is wrong: a missing token, a colour that cannot be read, a reading width over 70ch, or a pair under 4.5:1
    */
   function check(tokens) {
     const t = tokens || {}, bad = [];
@@ -109,10 +144,13 @@
       const r = contrast(t[p[0]], t[p[1]]);
       if (!(r >= MIN)) bad.push(p[2] + ": --nh-" + p[0] + " on --nh-" + p[1] + " is " + (isNaN(r) ? "unreadable" : r.toFixed(2) + ":1") + ", needs " + MIN + ":1");
     });
-    if (t.good != null && t.bad != null) {
-      const g = goodBadGap(t);
-      if (!(g >= MIN_GAP)) bad.push("good and bad must differ by " + MIN_GAP + ":1 in luminance (so colour is never the only signal): --nh-good against --nh-bad is " + (isNaN(g) ? "unreadable" : g.toFixed(2) + ":1"));
-    }
+    const pair = (fg, bg) => {
+      if (!set(fg) || !set(bg)) return;
+      const r = contrast(t[fg], t[bg]);
+      if (!(r >= MIN)) bad.push("--nh-" + fg + " on --nh-" + bg + " is " + (isNaN(r) ? "unreadable" : r.toFixed(2) + ":1") + ", needs " + MIN + ":1");
+    };
+    SURFACES.forEach(bg => TEXT.forEach(fg => pair(fg, bg)));
+    WASHES.forEach(p => pair(p[0], p[1]));
     return bad;
   }
 
@@ -140,5 +178,5 @@
   /** the mode a student chose ("system", "light", "dark") as the data-theme attribute value, or null for system */
   const attrFor = mode => (mode === "light" || mode === "dark" ? mode : null);
 
-  return { REQUIRED, COLOURS, SYNTAX, OTHERS, DEFAULTS, DERIVED, PAIRS, MIN, MIN_GAP, MAX_TYPE_SIZES, MAX_TEXT_COLOURS, parseColor, contrast, goodBadGap, check, fontFaceCss, attrFor };
+  return { REQUIRED, COLOURS, SYNTAX, OTHERS, DEFAULTS, DERIVED, PAIRS, SURFACES, TEXT, WASHES, MIN, MAX_TYPE_SIZES, MAX_TEXT_COLOURS, parseColor, contrast, check, verdictErrors, fontFaceCss, attrFor };
 });

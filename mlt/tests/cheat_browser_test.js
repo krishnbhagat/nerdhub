@@ -49,7 +49,8 @@ function inspect() {
   /* a formula, example or table the reader has to drag sideways does not click at a glance */
   root.querySelectorAll(".cs-card .cs-tex, .cs-card .cs-tex .katex-display, .cs-card .cs-ex p, .cs-card .cs-ans, .cs-card .cs-scroll").forEach(e => { if (e.clientWidth && e.scrollWidth > e.clientWidth + 1) out.push("needs sideways drag by " + (e.scrollWidth - e.clientWidth) + "px in " + e.closest(".cs-card").id + ": " + e.className); });
   root.querySelectorAll(".cs table").forEach(t => { const p = t.parentElement.clientWidth; if (t.offsetWidth && t.closest(".cs-lookup,.cs-card") && t.offsetWidth < p - 4) out.push("table does not fill its box: " + t.offsetWidth + " of " + p); });
-  const rgb = s => { const m = s.match(/[\d.]+/g); if (!m) return null; const k = /^color\(srgb/.test(s) ? 255 : 1; return [m[0] * k, m[1] * k, m[2] * k, m[3] === undefined ? 1 : +m[3]]; };
+  const cv = document.createElement("canvas").getContext("2d", { willReadFrequently: true });   // any CSS colour, oklch() too
+  const rgb = s => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = s; cv.fillRect(0, 0, 1, 1); const d = cv.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
   const lum = c => { const f = x => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
   const bg = e => { const stack = []; for (; e; e = e.parentElement) { const c = rgb(getComputedStyle(e).backgroundColor); if (c && c[3] > 0) { stack.push(c); if (c[3] >= 1) break; } } return stack.reverse().reduce((u, c) => [0, 1, 2].map(i => u[i] * (1 - c[3]) + c[i] * c[3]), [255, 255, 255]); };
   const low = new Set();
@@ -66,7 +67,7 @@ function inspect() {
 (async () => {
   const srv = http.createServer((q, r) => {
     const u = decodeURIComponent(q.url.split("?")[0]);
-    let f = u.startsWith("/shared/") ? path.join(ROOT, "..", u) : path.join(ROOT, u); if (u === "/") f = path.join(ROOT, "index.html");
+    let f = u.startsWith("/shared/") || !fs.existsSync(path.join(ROOT, u)) ? path.join(ROOT, "..", u) : path.join(ROOT, u); if (u === "/") f = path.join(ROOT, "index.html");
     if (!f.startsWith(path.resolve(ROOT, "..")) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { problems.push(where + ": 404 " + u); r.writeHead(404); return r.end(); }
     r.writeHead(200, { "Content-Type": TYPES[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(r);
   });

@@ -1,35 +1,11 @@
-/* Theme: student notes in pen-blue ink with highlighter marks.
-   Loaded last; overrides style.css and courses.css. */
-@font-face{font-family:Literata;src:url(../vendor/fonts/literata-latin-400-normal.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:Literata;src:url(../vendor/fonts/literata-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
-@font-face{font-family:Literata;src:url(../vendor/fonts/literata-latin-600-normal.woff2) format("woff2");font-weight:600 700;font-style:normal;font-display:swap}
-@font-face{font-family:Literata;src:url(../vendor/fonts/literata-latin-600-italic.woff2) format("woff2");font-weight:600 700;font-style:italic;font-display:swap}
-@font-face{font-family:"IBM Plex Sans";src:url(../vendor/fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"IBM Plex Sans";src:url(../vendor/fonts/ibm-plex-sans-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
-@font-face{font-family:"IBM Plex Sans";src:url(../vendor/fonts/ibm-plex-sans-latin-600-normal.woff2) format("woff2");font-weight:600 700;font-display:swap}
-@font-face{font-family:"IBM Plex Mono";src:url(../vendor/fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+/* Notes with highlighter marks. Loaded after style.css and courses.css. Colours and typefaces come from assets/css. */
 
-:root{
-  --paper:#FCFCFA;--ink:#16202E;--graphite:#5B6472;--rule:#E3E6EA;--pen:#2346A0;--hl:#FFE066;
-  --hl-soft:rgba(255,224,102,.42);--pen-soft:rgba(35,70,160,.07);--right:#1F7A4D;--wrong:#B42318;
-  --bg:var(--paper);--surface:#fff;--muted:var(--graphite);--line:var(--rule);--accent:var(--pen);--accent-ink:#fff;
-  --def-bg:transparent;--def-bd:var(--pen);--for-bg:var(--hl-soft);--for-bd:#C9A400;
-  --ex-bg:#fff;--ex-bd:var(--rule);--warn-bg:rgba(180,35,24,.05);--warn-bd:var(--wrong);
-  --tip-bg:var(--pen-soft);--tip-bd:#5B7BC9;--bad-bg:rgba(180,35,24,.07);--bad-bd:var(--wrong);--good-bg:rgba(31,122,77,.08);--good-bd:var(--right);
-  --code:#F1F2F4;--shadow:none;
-  --serif:Literata,Charter,Georgia,serif;--sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;
-  --fs:18px;--r:10px;
-}
-html[data-theme=dark]{
-  --paper:#141A23;--ink:#E6E9EF;--graphite:#A3ABB8;--rule:#2A3340;--pen:#93B0FF;--hl:#E8C547;
-  --hl-soft:rgba(232,197,71,.16);--pen-soft:rgba(147,176,255,.08);--right:#5BC08A;--wrong:#F08A80;
-  --surface:#1A212C;--accent-ink:#10151D;--ex-bg:#1A212C;--for-bd:#E8C547;--code:#202834;
-  --warn-bg:rgba(240,138,128,.07);--bad-bg:rgba(240,138,128,.1);--good-bg:rgba(91,192,138,.1);
-}
+:root{--fs:18px;}
+
 html[data-large=true]{--fs:20px}
 
 body{font-family:var(--serif);font-size:var(--fs);line-height:1.72;background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased}
-::selection{background:var(--hl);color:#16202E}
+::selection{background:var(--hl);color:var(--ink)}
 a{color:var(--pen);text-underline-offset:.18em;text-decoration-thickness:1px}
 :focus-visible{outline:2px solid var(--pen);outline-offset:2px;border-radius:4px}
 code,.mono,kbd{font-family:var(--mono)}
@@ -150,8 +126,8 @@ input.num,select.tagsel,.filters select{background:var(--surface);border-color:v
 .stats div{border-color:var(--rule);background:var(--surface)}
 .stats b{font-weight:600;font-variant-numeric:tabular-nums}
 .hx h2,.cheat h2{border-bottom:1px solid var(--rule)}
-.heat .h1{background:rgba(35,70,160,.12)}.heat .h2{background:rgba(35,70,160,.3)}.heat .h3{background:rgba(35,70,160,.6);color:#fff}
-mark{background:var(--hl);color:#16202E}
+.heat .h1{background:color-mix(in srgb,var(--accent) 16%,transparent)}.heat .h2{background:color-mix(in srgb,var(--accent) 38%,transparent)}.heat .h3{background:var(--accent);color:var(--accent-ink)}
+mark{background:var(--hl);color:var(--ink)}
 
 /* ---------- home (hub) ---------- */
 .home{max-width:1000px;margin:0 auto}

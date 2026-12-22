@@ -191,20 +191,24 @@ function unreserved(dir, data, tree) {
 }
 
 /* ---------- pages ---------- */
-const CSS = `:root{--bg:#fafaf9;--ink:#1c2333;--mute:#667085;--line:#e7e5e4;--ac:#4f46e5;--soft:#f4f4f5}
-@media (prefers-color-scheme:dark){:root{--bg:#0b0d12;--ink:#dde1e8;--mute:#8b97aa;--line:#222834;--ac:#a5a6fa;--soft:#12151c}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif}
-header,main,footer{max-width:680px;margin:0 auto;padding:0 20px}header{padding-top:24px}
-nav{font-size:.82rem;color:var(--mute)}nav a{color:var(--mute)}a{color:var(--ac);text-decoration:underline;text-underline-offset:.18em}a:hover{text-decoration-thickness:2px}
-a:focus-visible,summary:focus-visible{outline:2px solid var(--ac);outline-offset:3px}section:target,.q:target{scroll-margin-top:1rem}
+const CSS = `:root{--card:var(--nh-card);--line2:var(--nh-line-2);--visited:var(--nh-accent);--unvisited:var(--nh-muted);--ink:var(--nh-ink);--ink2:var(--nh-ink-2);--frontier:var(--nh-hue-4);--error:var(--nh-bad);--sans:var(--nh-font-ui);--mono:var(--nh-font-mono)}
+*{box-sizing:border-box}html{font-size:var(--nh-size);-webkit-text-size-adjust:100%}body{margin:0;background:var(--nh-canvas);color:var(--nh-ink);font:400 1rem/var(--nh-leading) var(--nh-font-read);-webkit-font-smoothing:antialiased}
+header,main,footer{max-width:calc(var(--nh-measure) + 40px);margin:0 auto;padding:0 20px}header{padding-top:24px}
+nav{font:500 14px/1.5 var(--nh-font-ui);color:var(--nh-muted)}nav a{color:var(--nh-muted)}nav::before{content:"";display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:var(--nh-level)}
+a{color:var(--nh-accent);text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:1px}a:hover{text-decoration-thickness:2px}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--nh-focus);outline-offset:3px}section:target,.q:target{scroll-margin-top:1rem}
 main{overflow-wrap:anywhere}
-h1{font-size:1.4rem;font-weight:600;line-height:1.3;margin:22px 0 6px}h2{font-size:1.08rem;font-weight:600;margin:40px 0 8px}h3{font-size:1rem;font-weight:600;margin:24px 0 4px}h4{margin:18px 0 4px;font-size:.95rem;font-weight:600}
-.meta{color:var(--mute);font-size:.86rem}.btn{display:inline-block;padding:10px 0;margin:0 18px 0 0;font-size:.92rem}
-pre{overflow-x:auto;background:var(--soft);border-radius:8px;padding:12px;font-size:.82rem;line-height:1.55}code{font-family:ui-monospace,Menlo,monospace;font-size:.88em;overflow-wrap:anywhere}pre code{overflow-wrap:normal}
-.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.88rem}th,td{border-bottom:1px solid var(--line);padding:6px 10px 6px 0;text-align:left;vertical-align:top}th{font-weight:600}
-.co,.ex,.box{border-left:2px solid var(--line);padding:0 0 0 14px;margin:16px 0;overflow-x:auto}.q{border-top:1px solid var(--line);padding-top:4px;margin-top:20px;overflow-x:auto}.bt{font-weight:600}.katex-display{overflow-x:auto;overflow-y:hidden}
-.q figure{margin:1em 0}.figscroll{overflow:auto;--card:var(--bg);--line2:var(--line);--visited:var(--ac);--unvisited:var(--mute);--ink2:var(--ink)}.figscroll svg{min-width:var(--fig-min);width:100%}
-img,svg{max-width:100%;height:auto}ul.cards{list-style:none;padding:0;margin:0}ul.cards li{border-top:1px solid var(--line);padding:12px 0}footer{color:var(--mute);font-size:.78rem;padding-top:40px;padding-bottom:96px}
+h1,h2,h3,h4{font-family:var(--nh-font-ui);line-height:1.3}h1{font-size:28px;font-weight:650;margin:16px 0 8px}h2{font-size:22px;font-weight:650;margin:48px 0 8px}h3{font-size:18px;font-weight:600;margin:32px 0 4px}h4{margin:24px 0 4px;font-size:16px;font-weight:600}
+.meta{color:var(--nh-muted);font:400 14px/1.5 var(--nh-font-ui)}.btn{display:inline-block;padding:8px 0;margin:0 16px 0 0;font:500 16px/1.5 var(--nh-font-ui)}
+pre{overflow-x:auto;background:var(--nh-well);border-radius:6px;padding:12px 16px;font-size:14px;line-height:1.55}code{font-family:var(--nh-font-mono);font-size:.88em;overflow-wrap:anywhere}pre code{font-size:1em;overflow-wrap:normal}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font:400 15px/1.5 var(--nh-font-ui);font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid var(--nh-line);padding:8px 12px 8px 0;text-align:left;vertical-align:top}th{font-weight:600}
+mark{background:var(--nh-hl-bg);color:var(--nh-ink)}
+.co,.ex,.box{border-radius:12px;background:var(--nh-panel);padding:12px 16px;margin:16px 0;overflow-x:auto}.co.warn{background:var(--nh-trap-wash)}.co.remember,.co.formula{background:var(--nh-rule-wash)}:is(.co,.ex,.box)>:last-child{margin-bottom:0}
+.q{background:var(--nh-card);border-radius:12px;padding:16px 20px;margin:16px 0;overflow-x:auto}.q h3{margin:0 0 8px}.q ol[type=A]{padding-left:28px}.q ol[type=A]>li{margin:4px 0}.bt{font-weight:600}
+.qline{margin:0 0 8px;color:var(--nh-muted);font:500 14px/1.5 var(--nh-font-ui);font-variant-numeric:tabular-nums}.check{display:inline-flex;align-items:center;min-height:44px;font:600 16px/1.3 var(--nh-font-ui)}
+.katex{font-size:var(--nh-math)}.katex-display{overflow-x:auto;overflow-y:hidden}
+.q figure{margin:1em 0}.figscroll{overflow:auto}.figscroll svg{min-width:var(--fig-min);width:100%}
+img,svg{max-width:100%;height:auto}ul.cards{list-style:none;padding:0;margin:0}ul.cards li{border-top:1px solid var(--nh-line);padding:12px 0}footer{color:var(--nh-muted);font:400 14px/1.5 var(--nh-font-ui);padding-top:48px;padding-bottom:96px}
 .fp-wrap.fp-float{bottom:calc(14px + env(safe-area-inset-bottom,0px))}`;
 
 /** one page: {file, url, html} */
@@ -216,7 +220,7 @@ function page(site, slug, o) {
     { "@type": "LearningResource", name: o.h1, description: o.description, url, inLanguage: "en", isAccessibleForFree: true, learningResourceType: o.kind, about: site.course, educationalLevel: "Undergraduate" },
     { "@type": "BreadcrumbList", itemListElement: crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c[0], item: HOST + c[1] })) }] };
   return { file: rel + "index.html", html: `<!doctype html>
-<html lang="en">
+<html lang="en" data-level="${site.level}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -226,6 +230,7 @@ function page(site, slug, o) {
 <meta property="og:type" content="article"><meta property="og:title" content="${esc(o.title)}"><meta property="og:description" content="${esc(o.description)}"><meta property="og:url" content="${url}">
 <meta property="og:image" content="https://nerdhub.tech/assets/og/nerdhub.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="${up}vendor/katex/katex.min.css">
+<link rel="stylesheet" href="${"../".repeat(depth)}assets/css/tokens.css">
 <link rel="stylesheet" href="${"../".repeat(depth)}study.css">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>
 </head>
@@ -345,7 +350,7 @@ function buildStudy(tree, noPyqs) {
     const data = unreserved(e.dir, load(e.dir), tree);
     if (noPyqs) data.topics.forEach(t => { t.pyqs = []; });
     else if (!data.topics.some(t => t.pyqs.length)) throw new Error(e.dir + ": no past questions to show; are the packs complete?");
-    return { e, data, site: { dir: e.dir, short: e.short, course: e.title, practice: "#practice", mock: "#mock" } };
+    return { e, data, site: { dir: e.dir, short: e.short, course: e.title, level: e.level, practice: "#practice", mock: "#mock" } };
   });
   for (const { site, data } of sites) for (const p of sitePages(site, data, noPyqs)) files.set(p.file, p.html);
   for (const [file, html] of studyPages(exams, tree, noPyqs)) files.set(file, html);

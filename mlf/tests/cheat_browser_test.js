@@ -140,7 +140,7 @@ setTimeout(() => { console.error("cheat_browser_test: timed out"); process.exit(
     ok("print " + theme + " answers readable", await ev("getComputedStyle(document.querySelector('.cs-ans').firstElementChild).filter==='none'"));
     ok("print " + theme + " no sideways spill", await ev("document.documentElement.scrollWidth<=innerWidth"), await ev("document.documentElement.scrollWidth"));
     ok("print " + theme + " controls hidden", await ev("[].every.call(document.querySelectorAll('.cs .noprint'),function(e){return !e.getClientRects().length})"));
-    ok("print " + theme + " ink on white cards", await ev("(function(){var s=getComputedStyle(document.querySelector('.cs-card'));return s.backgroundColor==='rgb(255, 255, 255)'&&s.color==='rgb(17, 17, 17)'})()"), await ev("getComputedStyle(document.querySelector('.cs-card')).backgroundColor"));
+    ok("print " + theme + " ink on white cards", await ev("(function(){var s=getComputedStyle(document.querySelector('.cs-card'));return (function(e){var x=document.createElement('canvas').getContext('2d');x.fillStyle=getComputedStyle(e).backgroundColor;x.fillRect(0,0,1,1);return 'rgb('+[].slice.call(x.getImageData(0,0,1,1).data,0,3).join(', ')+')'})(document.querySelector('.cs-card'))==='rgb(255, 255, 255)'&&s.color==='rgb(17, 17, 17)'})()"), await ev("getComputedStyle(document.querySelector('.cs-card')).backgroundColor"));
     ok("print " + theme + " white paper", await ev("getComputedStyle(document.body).backgroundColor==='rgb(255, 255, 255)'"));
     if (SHOTS) {
       await shot("print-media-" + theme, 4000);

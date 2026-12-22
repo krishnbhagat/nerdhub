@@ -22,8 +22,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const serve = () => new Promise(res => {
   const srv = http.createServer((req, rsp) => {
-    const u = decodeURIComponent(req.url.split("?")[0]), f = (u.startsWith("/shared/") ? path.join(ROOT, "..", u) : path.join(ROOT, u === "/" ? "index.html" : u));
-    if ((!f.startsWith(ROOT) && !f.startsWith(path.join(ROOT, "..", "shared") + path.sep)) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { problems.push(where + ": 404 " + u); rsp.writeHead(404); return rsp.end(); }
+    const u = decodeURIComponent(req.url.split("?")[0]), f = (u.startsWith("/shared/") || !fs.existsSync(path.join(ROOT, u)) ? path.join(ROOT, "..", u) : path.join(ROOT, u === "/" ? "index.html" : u));
+    if ((!f.startsWith(ROOT) && !f.startsWith(path.join(ROOT, "..") + path.sep)) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { problems.push(where + ": 404 " + u); rsp.writeHead(404); return rsp.end(); }
     rsp.writeHead(200, { "Content-Type": TYPES[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(rsp);
   });
   srv.listen(0, "127.0.0.1", () => res(srv));
@@ -66,7 +66,8 @@ function inspect(id) {
   const marks = [...svg.querySelectorAll("circle.vz-f, rect.vz-f, circle.vz-hollow")].map(m => m.getBoundingClientRect());
   texts.filter(t => t.lab).forEach(t => marks.forEach(m => { const w = Math.min(t.r.right, m.right) - Math.max(t.r.left, m.left), h = Math.min(t.r.bottom, m.bottom) - Math.max(t.r.top, m.top); if (w > 3 && h > 4) out.push("label over a point: " + t.s); }));
   /* contrast of every text in the stage against what is painted behind it */
-  const rgb = s => { const m = s.match(/[\d.]+/g); if (!m) return null; const k = /^color\(srgb/.test(s) ? 255 : 1; return [m[0] * k, m[1] * k, m[2] * k, m[3] === undefined ? 1 : +m[3]]; };
+  const cv = document.createElement("canvas").getContext("2d", { willReadFrequently: true });   // any CSS colour, oklch() too
+  const rgb = s => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = s; cv.fillRect(0, 0, 1, 1); const d = cv.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
   const lum = c => { const f = x => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
   const bg = e => { for (; e; e = e.parentElement) { const c = rgb(getComputedStyle(e).backgroundColor); if (c && c[3] > 0.9) return c; } return [255, 255, 255, 1]; };
   [...v.querySelectorAll("*")].forEach(e => {

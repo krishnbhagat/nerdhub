@@ -272,7 +272,7 @@
           const b = mk('button', 'btn', 'Study 20 more'); b.addEventListener('click', start); if (queue.length) area.lastChild.appendChild(b); return;
         }
         const cd = queue[idx], t = topics.find(x => x.id === cd.topic), g = G()[cd.topic] || {};
-        const card = mk('div', 'fcard', '<div class="fc-top"><span class="fc-tag">' + esc(cd.tag) + '</span><span>' + esc(t ? t.title : '') + '</span><span>' + (idx + 1) + ' / ' + queue.length + '</span></div><div class="fc-f">' + cd.f + '</div><div class="fc-b" hidden>' + cd.b + '</div>', { id: 'fc-card', style: '--tc:' + (g.color || '#2563eb') });
+        const card = mk('div', 'fcard', '<div class="fc-top"><span class="fc-tag">' + esc(cd.tag) + '</span><span>' + esc(t ? t.title : '') + '</span><span>' + (idx + 1) + ' / ' + queue.length + '</span></div><div class="fc-f">' + cd.f + '</div><div class="fc-b" hidden>' + cd.b + '</div>', { id: 'fc-card', style: '--tc:' + (g.color || 'var(--nh-hue-1)') });
         const row = mk('div', 'fcrow'); const flip = mk('button', 'btn', 'Show answer (space)');
         const ag = mk('button', 'btn sec no', 'Again (←)'), ok = mk('button', 'btn yes', 'Got it (→)'); ag.hidden = ok.hidden = true;
         flip.addEventListener('click', () => { flipped = true; $('.fc-b', card).hidden = false; flip.hidden = true; ag.hidden = ok.hidden = false; math(card); });
@@ -337,7 +337,7 @@
   /* ---------- last-night sheets ---------- */
   function sheetHTML(t, full, bare) {
     const g = G()[t.id] || {}, e = g.end || {}, mv = D().moves[t.id] || [];
-    let h = '<article class="rv' + (bare ? ' bare' : '') + '" style="--tc:' + (g.color || '#2563eb') + '">' + (bare ? '' : '<h2><span>' + (g.icon || '') + '</span>' + esc(t.title) + '<small>' + ((window.COUNTS || {})[t.id] || {}).marks + ' PYQ marks · ' + (t.pyqs || []).length + ' questions</small></h2><p class="rv-one">' + (g.one || '') + '</p>');
+    let h = '<article class="rv' + (bare ? ' bare' : '') + '" style="--tc:' + (g.color || 'var(--nh-hue-1)') + '">' + (bare ? '' : '<h2><span>' + (g.icon || '') + '</span>' + esc(t.title) + '<small>' + ((window.COUNTS || {})[t.id] || {}).marks + ' PYQ marks · ' + (t.pyqs || []).length + ' questions</small></h2><p class="rv-one">' + (g.one || '') + '</p>');
     if (t.formulas && t.formulas.length) h += '<h3>Formulas</h3><div class="rv-f">' + t.formulas.map(f => '<div><b>' + clean(f.name) + '</b>$$' + f.tex + '$$' + (f.note ? '<small>' + clean(f.note) + '</small>' : '') + '</div>').join('') + '</div>';
     if (full && e.props) h += '<h3>Facts and properties</h3><table>' + e.props.map(r => '<tr><td><b>' + r[0] + '</b></td><td>' + r[1] + '</td></tr>').join('') + '</table>';
     if (mv.length) h += '<h3>Exam moves</h3><table><tr><th>If you see</th><th>Do this</th>' + (full ? '<th>Check</th>' : '') + '</tr>' + mv.map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td>' + (full ? '<td>' + r[3] + '</td>' : '') + '</tr>').join('') + '</table>';

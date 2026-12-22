@@ -74,7 +74,8 @@ function inspect(id, k) {
     if (e.clientWidth && e.scrollWidth > e.clientWidth + 1 && e.tagName !== "INPUT") out.push("content overflows: " + e.tagName + "." + e.className + " " + e.scrollWidth + ">" + e.clientWidth);
   });
   /* contrast of every visible piece of text */
-  const rgb = c => (c.match(/[\d.]+/g) || []).map(Number);
+  const cv = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+  const rgb = c => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); const d = cv.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
   const lum = c => { const v = c.slice(0, 3).map(x => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4) }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2] };
   const bgOf = e => { for (; e; e = e.parentElement) { const c = rgb(getComputedStyle(e).backgroundColor); if (c.length === 3 || c[3] > 0.99) return c; if (c[3] > 0) throw new Error("translucent background") } return [255, 255, 255] };
   const ratio = (a, c) => { const x = lum(a), y = lum(c); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) };
@@ -102,8 +103,8 @@ function leftovers(id) {
 (async () => {
   if (!CHROME) { console.error("No Chrome found; set CHROME=/path/to/chrome"); process.exit(2) }
   const srv = http.createServer((req, rsp) => {
-    const u = decodeURIComponent(req.url.split("?")[0]), f = (u.startsWith("/shared/") ? path.join(ROOT, "..", u) : path.join(ROOT, u === "/" ? "index.html" : u));
-    if ((!f.startsWith(ROOT) && !f.startsWith(path.join(ROOT, "..", "shared") + path.sep)) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { rsp.writeHead(404); return rsp.end() }
+    const u = decodeURIComponent(req.url.split("?")[0]), f = (u.startsWith("/shared/") || !fs.existsSync(path.join(ROOT, u)) ? path.join(ROOT, "..", u) : path.join(ROOT, u === "/" ? "index.html" : u));
+    if ((!f.startsWith(ROOT) && !f.startsWith(path.join(ROOT, "..") + path.sep)) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { rsp.writeHead(404); return rsp.end() }
     rsp.writeHead(200, { "Content-Type": TYPES[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(rsp);
   });
   await new Promise(r => srv.listen(0, "127.0.0.1", r));

@@ -3,18 +3,8 @@
   "use strict";
   const manifest = window.APP.manifest;
   const exams = { ...manifest.exams, ...JSON.parse(document.currentScript.dataset.siblings) };
-  const fonts = [
-    { family: "Figtree", src: "../../java/vendor/fonts/figtree-latin-wght-normal.woff2", weight: "300 900" },
-    { family: "IBM Plex Mono", src: "../../mlt/vendor/fonts/ibm-plex-mono-latin-400-normal.woff2", weight: "400" }
-  ];
-  for (const [family, dir, face, bold] of [
-    ["Literata", "mlt", "literata", 600], ["Atkinson Hyperlegible", "mlf", "atkinson-hyperlegible", 700]
-  ]) {
-    for (const weight of [400, bold]) for (const style of ["normal", "italic"]) {
-      const src = "../../" + dir + "/vendor/fonts/" + face + "-latin-" + weight + "-" + style + ".woff2";
-      fonts.push({ family, src, weight: weight === 400 ? "400 500" : "600 700", style });
-    }
-  }
+  /* the page's own three faces are in assets/css/tokens.css; this one is the reading option in Settings, fetched only when chosen */
+  const fonts = [["400", "normal", "400 500"], ["400", "italic", "400 500"], ["700", "normal", "600 700"]].map(f => ({ family: "Atkinson Hyperlegible", src: "../../assets/fonts/atkinson-hyperlegible-latin-" + f[0] + "-" + f[1] + ".woff2", weight: f[2], style: f[1] }));
   window.NHEngine.start({
     manifest: { ...manifest, exams, slug: manifest.slug + "-" + manifest.defaultExam },
     protectLatest: true, theme: { fonts },

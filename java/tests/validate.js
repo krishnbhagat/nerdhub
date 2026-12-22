@@ -389,12 +389,31 @@ const PAIRS = [
   [["stack"], ["stack-soft"]], [["heap"], ["heap-soft"]], [["ok"], ["ok-soft"]], [["muted"], ["stack-soft", "heap-soft"]],
   [["on-stack"], ["stack"]], [["on-heap"], ["heap"]], [["card"], ["err"]]
 ];
-function themeTokens(css) {
-  const grab = block => { const o = {}; (block || "").replace(/--([\w-]+)\s*:\s*(#[0-9a-fA-F]{6})\b/g, (_, k, v) => { o[k] = v }); return o };
-  const light = grab((css.match(/(?:^|\n):root\{([\s\S]*?)\}/) || [])[1]);
-  const dark = grab((css.match(/(?:^|\n):root\[data-theme="dark"\]\{([\s\S]*?)\}/) || [])[1]);
-  const media = grab((css.match(/prefers-color-scheme:\s*dark\)\{:root:not\(\[data-theme="light"\]\)\{([\s\S]*?)\}/) || [])[1]);
-  return { light, dark, media };
+/* colours come from the design system: assets/css/tokens.css has the values in a light and two dark sets, subjects.css says what this
+ * site's names mean. extra is the site's own theme file, which may override either. Each name is followed through to a hex value */
+const SHARED = path.resolve(__dirname, "../../assets/css");
+function themeTokens(extra) {
+  const css = ["tokens.css", "subjects.css"].map(f => fs.readFileSync(path.join(SHARED, f), "utf8")).concat(extra || "").join("\n")
+    .replace(/\/\*[\s\S]*?\*\//g, "").replace(/@supports[^{]*\{(?:[^{}]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}|[^{}]*\{[^{}]*\})*[^{}]*\}/g, "");
+  const raw = { light: {}, dark: {}, media: {} };
+  for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const sel = m[1].trim(), decl = [...m[2].matchAll(/--([\w-]+)\s*:\s*([^;]+)/g)].map(d => [d[1], d[2].trim()]);
+    const into = sel === ":root" ? ["light", "dark", "media"] : sel === ':root[data-theme="dark"]' ? ["dark"] : sel === ':root:not([data-theme="light"])' ? ["media"] : [];
+    into.forEach(k => decl.forEach(([n, x]) => { if (!(k !== "light" && sel === ":root" && raw[k]["!" + n])) raw[k][n] = x; if (sel !== ":root") raw[k]["!" + n] = 1; }));
+  }
+  const hex = c => "#" + c.map(x => Math.round(x).toString(16).padStart(2, "0")).join(""), rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const follow = (set, v, depth) => {
+    if (v == null || depth > 12) return null;
+    if (/^#[0-9a-f]{6}$/i.test(v)) return v;
+    if (/^#[0-9a-f]{3}$/i.test(v)) return "#" + [...v.slice(1)].map(c => c + c).join("");
+    let m = /^var\(--([\w-]+)\)$/.exec(v);
+    if (m) return follow(set, set[m[1]], depth + 1);
+    m = /^color-mix\(in srgb, *(var\(--[\w-]+\)) (\d+)%, *(var\(--[\w-]+\))\)$/.exec(v);
+    if (!m) return null;
+    const a = follow(set, m[1], depth + 1), b = follow(set, m[3], depth + 1), p = m[2] / 100;
+    return a && b && hex(rgb(a).map((x, i) => x * p + rgb(b)[i] * (1 - p)));
+  };
+  return Object.fromEntries(Object.entries(raw).map(([k, set]) => [k, Object.fromEntries(Object.keys(set).filter(n => n[0] !== "!").map(n => [n, follow(set, set[n], 0)]).filter(x => x[1]))]));
 }
 function hygiene(root) {
   const errs = [], E = (code, w, m) => errs.push("[" + code + "] " + w + ": " + m);
@@ -402,7 +421,7 @@ function hygiene(root) {
   ["favicon.svg", "design-concept.md", "index.html", "theme/tokens.css", "theme/components.css"].forEach(f => { if (!has(f)) E("missing-theme", f, "missing") });
   if (has("index.html")) {
     const html = read("index.html");
-    (html.match(/<link[^>]+rel="stylesheet"[^>]*>/g) || []).forEach(l => { const h = (l.match(/href="([^"]*)"/) || [])[1] || ""; if (!/^(theme\/(tokens|components)\.css|css\/cheat\.css|vendor\/katex\/katex\.min\.css)$/.test(h)) E("override-css", "index.html", "linked stylesheet outside this site's theme: " + h) });
+    (html.match(/<link[^>]+rel="stylesheet"[^>]*>/g) || []).forEach(l => { const h = (l.match(/href="([^"]*)"/) || [])[1] || ""; if (!/^(\.\.\/assets\/css\/(tokens|subjects)\.css|theme\/(tokens|components)\.css|css\/cheat\.css|vendor\/katex\/katex\.min\.css)$/.test(h)) E("override-css", "index.html", "linked stylesheet outside this site's theme: " + h) });
     if (/<(script|link)[^>]+(src|href)="(https?:)?\/\/(?!nerdhub\.tech)/.test(html)) E("external", "index.html", "a script or stylesheet comes from another host");
     if (!/rel="icon" href="favicon\.svg"/.test(html)) E("missing-theme", "index.html", "favicon.svg is not linked");
   }
@@ -415,13 +434,10 @@ function hygiene(root) {
     (css.match(/@font-face\s*\{[^}]*\}/g) || []).forEach(b => fams.add((b.match(/font-family\s*:\s*["']?([^;"']+)/) || [])[1]));
     if (f === "components.css" && /#[0-9a-fA-F]{3,8}\b(?![\w-])\s*[;}]/.test(css)) E("colour", "theme/" + f, "colour literal outside tokens.css");
   });
-  if (fams.size > 3) E("fonts", "theme", "more than 3 font families: " + [...fams].join(", "));
+  /* type: the three faces of the design system, never a font of its own */
+  if (fams.size) E("fonts", "theme", "a font face of its own: " + [...fams].join(", "));
   const fontDir = path.join(root, "vendor/fonts");
-  if (fs.existsSync(fontDir)) {
-    const files = fs.readdirSync(fontDir), names = new Set(files.filter(f => f.endsWith(".woff2")).map(f => f.replace(/-latin.*$/, "")));
-    if (names.size > 3) E("fonts", "vendor/fonts", "more than 3 font families: " + [...names].join(", "));
-    names.forEach(n => { if (!files.includes("LICENSE-" + n + ".txt")) E("fonts", "vendor/fonts", "no licence file for " + n) });
-  }
+  if (fs.existsSync(fontDir) && fs.readdirSync(fontDir).some(f => /\.woff2?$/.test(f))) E("fonts", "vendor/fonts", "a font file of its own; use assets/fonts");
   /* logic files hold no colours and no subject wording; wall.js is the unchanged shared copy (C-2.1), counts.js is generated data */
   const WORDS = /\b(Java|JDK|JVM|Flask|Jinja|SQLAlchemy|Python|MAD ?1|MLT|MLF|PDSA|Modern Application|Programming Concepts)\b/;
   (has("js") ? fs.readdirSync(path.join(root, "js")) : []).filter(f => f.endsWith(".js") && f !== "wall.js" && f !== "counts.js").forEach(f => {

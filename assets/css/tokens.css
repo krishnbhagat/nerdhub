@@ -1,60 +1,109 @@
-/* Design tokens for the landing pages (/ and /) only.
-   Every custom property is prefixed --nh- so it can never collide with the
-   unscoped variables inside /mlt/ and /pdsa/.
-   Do NOT link this file from those apps. */
+/* NerdHub design system v2: the one set of colours, type and measures, for every page of the site.
+ *
+ *   surfaces   well < canvas < panel < card < hover: a step of tone each, so a surface needs no outline
+ *   words      ink (reading), ink-2 (supporting), muted (labels), accent (links, the one primary action, focus)
+ *   verdicts   good, bad, trap, rule-c, each with a wash to sit on. Always with a mark and words: colour is never the only signal
+ *   code       syn-kw str num com fn ty
+ *   level      one tint per degree level, set by data-level on <html>. Only for the breadcrumb dot, the active nav marker and the
+ *              progress fill
+ *
+ * Every word, code and verdict colour reaches 4.5:1 on all five surfaces in both themes (tests/design_tokens.test.js checks this file).
+ * Custom properties do not fall back when a value is not understood, so the hex sets come first and the same colours in oklch follow
+ * behind @supports. The dark set is written twice on purpose: once for a reader who chose it, once for a dark system. */
+@font-face { font-family: "Source Serif 4"; src: url(../fonts/source-serif-4-latin-wght-normal.woff2) format("woff2"); font-weight: 200 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Source Serif 4"; src: url(../fonts/source-serif-4-latin-wght-italic.woff2) format("woff2"); font-weight: 200 900; font-style: italic; font-display: swap; }
+@font-face { font-family: "Inter"; src: url(../fonts/inter-latin-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url(../fonts/jetbrains-mono-latin-wght-normal.woff2) format("woff2"); font-weight: 100 800; font-style: normal; font-display: swap; }
+
 :root {
-  color-scheme: dark;
-
-  /* colour: same base as the existing pages, so the sign-in wall and admin feel continuous */
-  --nh-bg: #0f1115;
-  --nh-bg-deep: #0a0c10;
-  --nh-surface: #161a22;
-  --nh-surface-hi: #1c212b;
-  --nh-line: #2a2f3a;
-  --nh-line-soft: #1e232d;
-  --nh-text: #e8eaed;
-  --nh-text-dim: #9aa0a6;
-  --nh-text-faint: #7b828c;
-  --nh-accent: #7ee787;      /* existing green: links, primary actions */
-  --nh-accent-ink: #0f1115;  /* text on accent */
-  --nh-sun: #f2b84b;         /* warm gold, reserved for the homepage hero */
-  --nh-sun-soft: rgba(242, 184, 75, 0.16);
-  --nh-sun-wash: rgba(242, 184, 75, 0.05); /* faint fill inside the sun */
-  --nh-chalk: #c3c8cf;       /* things made: fragments, diagrams, notes */
-  --nh-annot: #b1b7bf;       /* secondary annotations: notes, labels, notebook */
-  --nh-annot-faint: #8f96a0; /* captions, triggers, dates: quieter, still readable */
-
-  /* type */
-  --nh-font-sans: "NH Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --nh-font-serif: "NH Source Serif", Georgia, "Times New Roman", serif;
-  --nh-font-mono: "NH JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-
-  --nh-text-xs: 0.78rem;
-  --nh-text-sm: 0.9rem;
-  --nh-text-base: 1rem;
-  --nh-text-lg: 1.2rem;
-  --nh-text-xl: clamp(1.4rem, 1.1rem + 1.2vw, 1.9rem);
-  --nh-text-display: clamp(2.6rem, 1.4rem + 5.5vw, 5.6rem);
-
-  /* space (4px base) */
-  --nh-space-1: 0.25rem;
-  --nh-space-2: 0.5rem;
-  --nh-space-3: 0.75rem;
-  --nh-space-4: 1rem;
-  --nh-space-5: 1.5rem;
-  --nh-space-6: 2rem;
-  --nh-space-7: 3rem;
-  --nh-space-8: 5rem;
-
-  /* shape and layout */
-  --nh-radius: 14px;
-  --nh-radius-sm: 9px;
-  --nh-width: 1080px;
-  --nh-width-narrow: 760px;
-  --nh-gutter: clamp(1.25rem, 4vw, 2.5rem);
-
-  /* motion */
-  --nh-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --nh-dur-fast: 140ms;
-  --nh-dur: 260ms;
+  color-scheme: light;
+  --nh-well: #f7f6f3; --nh-canvas: #fbfaf8; --nh-panel: #f4f3f0; --nh-card: #ffffff; --nh-hover: #eeede9;
+  --nh-line: #dfdeda; --nh-line-2: #b9b7b2; --nh-ink: #181b20; --nh-ink-2: #3f424a; --nh-muted: #5c606a; --nh-accent: #155aa7;
+  --nh-good: #156f41; --nh-bad: #a62b1f; --nh-trap: #845011; --nh-rule-c: #085b87;
+  --nh-good-wash: #e3f2e8; --nh-bad-wash: #fbe8e5; --nh-trap-wash: #faeed8; --nh-rule-wash: #e1eff8;
+  --nh-syn-kw: #4b2fc2; --nh-syn-str: #176040; --nh-syn-num: #854500; --nh-syn-com: #5c606a; --nh-syn-fn: #1b5275; --nh-syn-ty: #0f5f63;
+  --nh-hue-1: #1f5fb8; --nh-hue-2: #6d3fc4; --nh-hue-3: #0b6b62; --nh-hue-4: #a04009;
+  --nh-hue-5: #256b2f; --nh-hue-6: #a82566; --nh-hue-7: #775300; --nh-hue-8: #4b45c4;
+  --nh-lv-foundation: #1f8a5f; --nh-lv-programming: #2f7fd0; --nh-lv-data-science: #7e57c2; --nh-lv-degree: #a86a12;
 }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --nh-well: #08090c; --nh-canvas: #0d0e12; --nh-panel: #131519; --nh-card: #191c21; --nh-hover: #22252b;
+  --nh-line: #2d3037; --nh-line-2: #494d55; --nh-ink: #e6e8ec; --nh-ink-2: #babec4; --nh-muted: #979ba4; --nh-accent: #83bdf8;
+  --nh-good: #a1f4be; --nh-bad: #e7645e; --nh-trap: #edbf71; --nh-rule-c: #86c7ed;
+  --nh-good-wash: #1b2f23; --nh-bad-wash: #3b1e1e; --nh-trap-wash: #342816; --nh-rule-wash: #192938;
+  --nh-syn-kw: #bfaff2; --nh-syn-str: #9dd8a9; --nh-syn-num: #ecbf80; --nh-syn-com: #979ba4; --nh-syn-fn: #91d2ec; --nh-syn-ty: #90d6d5;
+  --nh-hue-1: #7eb6f5; --nh-hue-2: #b9a3f2; --nh-hue-3: #5fcfc0; --nh-hue-4: #f2a26b;
+  --nh-hue-5: #7fd196; --nh-hue-6: #ee94c1; --nh-hue-7: #e2c263; --nh-hue-8: #a3a8f7;
+  --nh-lv-foundation: #84d1af; --nh-lv-programming: #83bdf8; --nh-lv-data-science: #c1a9ee; --nh-lv-degree: #e8bc7d;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --nh-well: #08090c; --nh-canvas: #0d0e12; --nh-panel: #131519; --nh-card: #191c21; --nh-hover: #22252b;
+    --nh-line: #2d3037; --nh-line-2: #494d55; --nh-ink: #e6e8ec; --nh-ink-2: #babec4; --nh-muted: #979ba4; --nh-accent: #83bdf8;
+    --nh-good: #a1f4be; --nh-bad: #e7645e; --nh-trap: #edbf71; --nh-rule-c: #86c7ed;
+    --nh-good-wash: #1b2f23; --nh-bad-wash: #3b1e1e; --nh-trap-wash: #342816; --nh-rule-wash: #192938;
+    --nh-syn-kw: #bfaff2; --nh-syn-str: #9dd8a9; --nh-syn-num: #ecbf80; --nh-syn-com: #979ba4; --nh-syn-fn: #91d2ec; --nh-syn-ty: #90d6d5;
+    --nh-hue-1: #7eb6f5; --nh-hue-2: #b9a3f2; --nh-hue-3: #5fcfc0; --nh-hue-4: #f2a26b;
+    --nh-hue-5: #7fd196; --nh-hue-6: #ee94c1; --nh-hue-7: #e2c263; --nh-hue-8: #a3a8f7;
+    --nh-lv-foundation: #84d1af; --nh-lv-programming: #83bdf8; --nh-lv-data-science: #c1a9ee; --nh-lv-degree: #e8bc7d;
+  }
+}
+@supports (color: oklch(0 0 0)) {
+  :root {
+    --nh-well: oklch(0.9731 0.0041 91.4); --nh-canvas: oklch(0.9853 0.0029 84.6); --nh-panel: oklch(0.9641 0.0041 91.4); --nh-card: oklch(1.0000 0.0000 89.9); --nh-hover: oklch(0.9458 0.0054 95.1);
+    --nh-line: oklch(0.9003 0.0055 95.1); --nh-line-2: oklch(0.7796 0.0074 88.7); --nh-ink: oklch(0.2212 0.0108 260.7); --nh-ink-2: oklch(0.3793 0.0142 269.3); --nh-muted: oklch(0.4891 0.0167 268.3); --nh-accent: oklch(0.4705 0.1402 255.0);
+    --nh-good: oklch(0.4794 0.1098 155.1); --nh-bad: oklch(0.4821 0.1614 29.7); --nh-trap: oklch(0.4807 0.1004 64.8); --nh-rule-c: oklch(0.4498 0.1005 240.4);
+    --nh-good-wash: oklch(0.9472 0.0207 156.8); --nh-bad-wash: oklch(0.9454 0.0212 28.3); --nh-trap-wash: oklch(0.9528 0.0318 82.8); --nh-rule-wash: oklch(0.9443 0.0193 235.7);
+    --nh-syn-kw: oklch(0.4432 0.2124 282.1); --nh-syn-str: oklch(0.4362 0.0883 159.7); --nh-syn-num: oklch(0.4608 0.1111 57.3); --nh-syn-com: oklch(0.4891 0.0167 268.3); --nh-syn-fn: oklch(0.4201 0.0812 240.8); --nh-syn-ty: oklch(0.4433 0.0710 200.2);
+    --nh-hue-1: oklch(0.4964 0.1548 257.9); --nh-hue-2: oklch(0.4977 0.1955 294.0); --nh-hue-3: oklch(0.4758 0.0813 184.6); --nh-hue-4: oklch(0.4956 0.1403 43.7);
+    --nh-hue-5: oklch(0.4688 0.1161 146.0); --nh-hue-6: oklch(0.4965 0.1748 355.7); --nh-hue-7: oklch(0.4690 0.0972 79.6); --nh-hue-8: oklch(0.4767 0.1911 278.4);
+  }
+  :root[data-theme="dark"] {
+    --nh-well: oklch(0.1400 0.0069 269.7); --nh-canvas: oklch(0.1645 0.0086 274.3); --nh-panel: oklch(0.1954 0.0087 264.4); --nh-card: oklch(0.2255 0.0107 260.7); --nh-hover: oklch(0.2640 0.0120 264.3);
+    --nh-line: oklch(0.3091 0.0132 267.1); --nh-line-2: oklch(0.4195 0.0143 264.4); --nh-ink: oklch(0.9306 0.0058 264.5); --nh-ink-2: oklch(0.8002 0.0095 258.3); --nh-muted: oklch(0.6891 0.0139 266.7); --nh-accent: oklch(0.7812 0.1041 249.7);
+    --nh-good: oklch(0.8996 0.1103 155.0); --nh-bad: oklch(0.6650 0.1643 25.2); --nh-trap: oklch(0.8292 0.1098 79.6); --nh-rule-c: oklch(0.7998 0.0853 235.0);
+    --nh-good-wash: oklch(0.2839 0.0342 157.1); --nh-bad-wash: oklch(0.2747 0.0454 20.4); --nh-trap-wash: oklch(0.2856 0.0346 76.8); --nh-rule-wash: oklch(0.2741 0.0353 247.7);
+    --nh-syn-kw: oklch(0.7912 0.0951 295.1); --nh-syn-str: oklch(0.8293 0.0892 150.4); --nh-syn-num: oklch(0.8305 0.0954 75.2); --nh-syn-com: oklch(0.6891 0.0139 266.7); --nh-syn-fn: oklch(0.8291 0.0751 225.0); --nh-syn-ty: oklch(0.8296 0.0701 194.7);
+    --nh-hue-1: oklch(0.7622 0.1085 252.1); --nh-hue-2: oklch(0.7637 0.1132 296.4); --nh-hue-3: oklch(0.7852 0.1049 183.6); --nh-hue-4: oklch(0.7797 0.1187 54.6);
+    --nh-hue-5: oklch(0.7925 0.1166 152.0); --nh-hue-6: oklch(0.7717 0.1209 348.9); --nh-hue-7: oklch(0.8227 0.1201 91.0); --nh-hue-8: oklch(0.7580 0.1132 280.5);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --nh-well: oklch(0.1400 0.0069 269.7); --nh-canvas: oklch(0.1645 0.0086 274.3); --nh-panel: oklch(0.1954 0.0087 264.4); --nh-card: oklch(0.2255 0.0107 260.7); --nh-hover: oklch(0.2640 0.0120 264.3);
+      --nh-line: oklch(0.3091 0.0132 267.1); --nh-line-2: oklch(0.4195 0.0143 264.4); --nh-ink: oklch(0.9306 0.0058 264.5); --nh-ink-2: oklch(0.8002 0.0095 258.3); --nh-muted: oklch(0.6891 0.0139 266.7); --nh-accent: oklch(0.7812 0.1041 249.7);
+      --nh-good: oklch(0.8996 0.1103 155.0); --nh-bad: oklch(0.6650 0.1643 25.2); --nh-trap: oklch(0.8292 0.1098 79.6); --nh-rule-c: oklch(0.7998 0.0853 235.0);
+      --nh-good-wash: oklch(0.2839 0.0342 157.1); --nh-bad-wash: oklch(0.2747 0.0454 20.4); --nh-trap-wash: oklch(0.2856 0.0346 76.8); --nh-rule-wash: oklch(0.2741 0.0353 247.7);
+      --nh-syn-kw: oklch(0.7912 0.0951 295.1); --nh-syn-str: oklch(0.8293 0.0892 150.4); --nh-syn-num: oklch(0.8305 0.0954 75.2); --nh-syn-com: oklch(0.6891 0.0139 266.7); --nh-syn-fn: oklch(0.8291 0.0751 225.0); --nh-syn-ty: oklch(0.8296 0.0701 194.7);
+      --nh-hue-1: oklch(0.7622 0.1085 252.1); --nh-hue-2: oklch(0.7637 0.1132 296.4); --nh-hue-3: oklch(0.7852 0.1049 183.6); --nh-hue-4: oklch(0.7797 0.1187 54.6);
+      --nh-hue-5: oklch(0.7925 0.1166 152.0); --nh-hue-6: oklch(0.7717 0.1209 348.9); --nh-hue-7: oklch(0.8227 0.1201 91.0); --nh-hue-8: oklch(0.7580 0.1132 280.5);
+    }
+  }
+}
+
+:root {
+  /* type: a serif to read, a sans to act, a mono for code. 18/1.65 on a desktop, 17/1.6 on a phone, 66 characters a line */
+  --nh-font-read: "Source Serif 4", Charter, "Iowan Old Style", Georgia, serif;
+  --nh-font-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --nh-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --nh-size: 18px; --nh-leading: 1.65; --nh-measure: 66ch; --nh-math: 1.08em; --nh-wash: 12%;
+  --nh-radius: 12px; --nh-radius-sm: 6px;
+  --nh-focus: var(--nh-accent); --nh-accent-ink: var(--nh-canvas);
+  --nh-level: var(--nh-accent);
+
+  /* the names engine v1 reads (engine/v1/core/theme.js) */
+  --nh-paper: var(--nh-canvas); --nh-raised: var(--nh-card); --nh-rule: var(--nh-line); --nh-rule-2: var(--nh-line-2); --nh-edge: var(--nh-line);
+  --nh-tint: var(--nh-panel); --nh-accent-soft: var(--nh-rule-wash); --nh-accent-2: var(--nh-ink-2);
+  --nh-warn: var(--nh-trap); --nh-cue: var(--nh-trap); --nh-chart: var(--nh-trap); --nh-highlight: var(--nh-hl-bg); --nh-strong: var(--nh-ink);
+  --nh-hl-bg: color-mix(in srgb, var(--nh-trap) 24%, var(--nh-card)); --nh-hl-trap: var(--nh-bad-wash); --nh-hl-rule: var(--nh-rule-wash);
+  --nh-ok-wash: var(--nh-good-wash); --nh-no-wash: var(--nh-bad-wash); --nh-ok-edge: var(--nh-good); --nh-no-edge: var(--nh-bad);
+  --nh-idea-1: var(--nh-hue-1); --nh-idea-2: var(--nh-hue-2); --nh-idea-3: var(--nh-hue-3); --nh-idea-4: var(--nh-hue-4); --nh-idea-5: var(--nh-hue-6);
+}
+@media (max-width: 640px) { :root { --nh-size: 17px; --nh-leading: 1.6; } }
+[data-level="foundation"] { --nh-level: var(--nh-lv-foundation); }
+[data-level="programming"] { --nh-level: var(--nh-lv-programming); }
+[data-level="data-science"] { --nh-level: var(--nh-lv-data-science); }
+[data-level="degree"] { --nh-level: var(--nh-lv-degree); }
+/* numbers that line up: timers, marks, tables, matrices */
+table, time, .nh-timer, .katex .mtable { font-variant-numeric: tabular-nums; }

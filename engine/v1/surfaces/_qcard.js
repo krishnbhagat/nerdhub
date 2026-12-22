@@ -96,7 +96,8 @@
   /* what running an option does, as the data names it; an unknown name is shown in plain lower case */
   const OUTCOMES = { COMPILE_ERROR: "does not compile", RUN_OK: "runs", RUN_THROWS: "throws", NO_END: "never ends" };
   const outcomeText = o => (o == null || o === "" ? "" : OUTCOMES[o] || String(o).toLowerCase().replace(/_/g, " "));
-  const MARK = { ok: "\u2713", no: "\u2717" };
+  /* every verdict has a mark of its own shape, so none is told apart by colour alone */
+  const MARK = { ok: "\u2713", no: "\u2717", part: "\u25d0", again: "\u21bb", none: "\u2013" };
   const mark = k => '<span class="nh-mark" aria-hidden="true">' + MARK[k] + "</span>";
   const NUDGE_ONE = "You picked only 1 option \u2014 press Submit again to confirm";
   /** why the options a student picked tempted them, from the data's per-option notes: [] when the data has none or the answer was typed */
@@ -173,14 +174,14 @@
   function verdictHtml(q, st, o) {
     const r = st.res;
     if (r && r.verdict === "shown") return "";
-    if (!r || (st.phase === "answering" && !st.nudge)) return st.nudge ? '<p class="nh-verdict" data-v="retry" tabindex="-1" role="status">' + esc(st.nudge) + "</p>" : "";
-    if (r.verdict === "unscored") return '<div class="nh-verdict" data-v="unscored" tabindex="-1" role="status"><b>Not scored.</b> The key for this question is disputed or missing, so it is shown but not counted.</div>';
+    if (!r || (st.phase === "answering" && !st.nudge)) return st.nudge ? '<p class="nh-verdict" data-v="retry" tabindex="-1" role="status">' + mark("again") + esc(st.nudge) + "</p>" : "";
+    if (r.verdict === "unscored") return '<div class="nh-verdict" data-v="unscored" tabindex="-1" role="status"><b>' + mark("none") + 'Not scored.</b> The key for this question is disputed or missing, so it is shown but not counted.</div>';
     if (st.phase === "retry") {
       const p = Q.present(q, o.seed), chosen = (st.lastPick || []).map(i => p.options[i] && noteOf(q, p.options[i].index)).filter(Boolean);
       const why = chosen.map(n => n.why).filter(Boolean)[0], h = hintsOf(q)[0];
-      return '<div class="nh-verdict" data-v="retry" tabindex="-1" role="status"><b>Not quite.</b> ' + (why ? inline(why) : h ? "Hint: " + inline(h) : "Look again.") + " Try once more.</div>";
+      return '<div class="nh-verdict" data-v="retry" tabindex="-1" role="status"><b>' + mark("again") + 'Not quite.</b> ' + (why ? inline(why) : h ? "Hint: " + inline(h) : "Look again.") + " Try once more.</div>";
     }
-    const label = r.verdict === "correct" ? mark("ok") + (st.attempt > 1 ? "Correct on the second try." : "Correct.") : r.verdict === "partial" ? "Partly right: " + R.fmt(r.marks) + " of " + R.fmt(q.marks) + " marks." : mark("no") + "Not quite.";
+    const label = r.verdict === "correct" ? mark("ok") + (st.attempt > 1 ? "Correct on the second try." : "Correct.") : r.verdict === "partial" ? mark("part") + "Partly right: " + R.fmt(r.marks) + " of " + R.fmt(q.marks) + " marks." : mark("no") + "Not quite.";
     const keep = r.verdict === "correct" && st.attempt > 1 ? " It stays in your mistakes until you get it right first time." : "";
     const conf = (r.verdict === "correct" && st.conf !== "Sure" && st.conf !== "none") ? " Not yet secure: you were " + st.conf.toLowerCase() + "." : r.verdict === "incorrect" && st.conf === "Sure" ? " You were sure, so this is worth a second look." : "";
     const ans = q.type === "NUM" || q.type === "SA" ? " The answer is <code class=\"nh-icode\">" + esc(keyText(q)) + "</code>." : "";

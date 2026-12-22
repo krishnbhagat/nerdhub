@@ -42,10 +42,10 @@
   /* a made-up plug-in: the interface a subject uses to add a block type (core/plugins.js) */
   var harnessPlugin = { id: "harness", blocks: { harnessNote: function (b) { return '<p class="nh-notice">' + NHEngine.render.esc(b.text) + "</p>"; } } };
   /* bundled fonts through the theme contract: the subject's own font files, relative paths only (core/theme.js fontFaceCss) */
-  var F = JAVA + "vendor/fonts/";
+  var F = JAVA + "../assets/fonts/";
   var fonts = [
-    { family: "Figtree", src: F + "figtree-latin-wght-normal.woff2", weight: "300 900" },
-    { family: "Fira Mono", src: F + "fira-mono-latin-400-normal.woff2", weight: "400" }, { family: "Fira Mono", src: F + "fira-mono-latin-500-normal.woff2", weight: "500" }
+    { family: "Inter", src: F + "inter-latin-wght-normal.woff2", weight: "100 900" },
+    { family: "JetBrains Mono", src: F + "jetbrains-mono-latin-wght-normal.woff2", weight: "100 800" }
   ];
   /* ?state=new|mid-term|exam-eve|many-mistakes|offline: a canned student, so every surface can be looked at in a state a real student reaches.
      The clock starts at 2026-12-01 10:00 (local) and runs on; the exam date is set in memory only, from the state, when the state has one.

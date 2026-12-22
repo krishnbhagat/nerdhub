@@ -27,7 +27,7 @@
 <script>
   /* the live site's own interactive pictures, switched on here only (the live manifest is not changed) */
   APP.manifest.visuals = { file: "js/data/viz.js", global: "VIZ_DATA" };
-  var fonts = [{ family: "Figtree", src: SITE + "../java/vendor/fonts/figtree-latin-wght-normal.woff2", weight: "300 900" }];
+  var fonts = [{ family: "Inter", src: SITE + "../assets/fonts/inter-latin-wght-normal.woff2", weight: "100 900" }];
   NHEngine.start({ manifest: APP.manifest, siteBase: SITE, theme: { fonts: fonts } })
     .then(function (app) { window.app = app; document.documentElement.setAttribute("data-ready", "1"); })
     .catch(function (e) { document.documentElement.setAttribute("data-error", String(e && e.message)); });

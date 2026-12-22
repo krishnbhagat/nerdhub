@@ -1,14 +1,10 @@
 /* Starts the shared engine (nerdhub/engine/v1) for the MLT End term page, then hands it the sync adapter. */
 (function () {
   "use strict";
-  var F = "../vendor/fonts/", A = "../../mlf/vendor/fonts/", J = "../../java/vendor/fonts/";   /* Figtree and Atkinson Hyperlegible are already bundled with Java and MLF; Literata (the reading face) is Quiz 2's */
-  var fonts = [
-    { family: "Figtree", src: J + "figtree-latin-wght-normal.woff2", weight: "300 900" }, { family: "IBM Plex Mono", src: F + "ibm-plex-mono-latin-400-normal.woff2", weight: "400" },
-    { family: "Literata", src: F + "literata-latin-400-normal.woff2", weight: "400" }, { family: "Literata", src: F + "literata-latin-400-italic.woff2", weight: "400", style: "italic" },
-    { family: "Literata", src: F + "literata-latin-600-normal.woff2", weight: "600 700" }, { family: "Literata", src: F + "literata-latin-600-italic.woff2", weight: "600 700", style: "italic" },
-    { family: "Atkinson Hyperlegible", src: A + "atkinson-hyperlegible-latin-400-normal.woff2", weight: "400 500" }, { family: "Atkinson Hyperlegible", src: A + "atkinson-hyperlegible-latin-400-italic.woff2", weight: "400 500", style: "italic" },
-    { family: "Atkinson Hyperlegible", src: A + "atkinson-hyperlegible-latin-700-normal.woff2", weight: "600 700" }
-  ];
+  /* the page's own three faces are in assets/css/tokens.css; this one is the reading option in Settings, fetched only when chosen */
+  var fonts = [["400", "normal", "400 500"], ["400", "italic", "400 500"], ["700", "normal", "600 700"]].map(function (f) {
+    return { family: "Atkinson Hyperlegible", src: "../../assets/fonts/atkinson-hyperlegible-latin-" + f[0] + "-" + f[1] + ".woff2", weight: f[2], style: f[1] };
+  });
   /* The same event the other nerdhub pages send, with only what privacy.html lists (analytics.js adds the subject).
    * nhTrack comes from pwa.js and does nothing away from the live site. */
   function onAnswer(uid, r) {

@@ -23,8 +23,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const serve = root => new Promise(res => {
   const srv = http.createServer((req, rsp) => {
-    const u = decodeURIComponent(req.url.split("?")[0]), f = (u.startsWith("/shared/") ? path.join(root, "..", u) : path.join(root, u === "/" ? "index.html" : u));
-    if ((!f.startsWith(root) && !f.startsWith(path.join(root, "..", "shared") + path.sep)) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { problems.push(where + ": 404 " + u); rsp.writeHead(404); return rsp.end(); }
+    const u = decodeURIComponent(req.url.split("?")[0]), f = (u.startsWith("/shared/") || !fs.existsSync(path.join(root, u)) ? path.join(root, "..", u) : path.join(root, u === "/" ? "index.html" : u));
+    if ((!f.startsWith(root) && !f.startsWith(path.join(root, "..") + path.sep)) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { problems.push(where + ": 404 " + u); rsp.writeHead(404); return rsp.end(); }
     rsp.writeHead(200, { "Content-Type": TYPES[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(rsp);
   });
   srv.listen(0, "127.0.0.1", () => res(srv));

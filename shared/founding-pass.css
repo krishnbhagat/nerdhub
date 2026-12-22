@@ -1,26 +1,16 @@
-/* Founding Pass pill, Share button and dialog. Own variables (--fp-*), so it never touches a subject's or the hub's tokens.
-   Light by default, dark when the OS asks for it or when a subject sets data-theme="dark" (a subject's own choice wins). */
+/* Founding Pass pill, Share button and dialog. Own names (--fp-*) for the design system's colours (assets/css/tokens.css), so it never
+   touches a subject's or the hub's; the values after the commas are for a page that does not load the design system. */
 .fp-wrap, .fp-ov, .fp-toast {
-  --fp-bg: #ffffff; --fp-bg2: #f1f3ef; --fp-text: #181b20; --fp-dim: #4c535c; --fp-line: #d3d7ce;
-  --fp-accent: #14603a; --fp-ink: #ffffff; --fp-ok: #e6f3ea; --fp-err: #fbe9e7; --fp-err-t: #8a1f11; --fp-scrim: rgba(18, 20, 24, .5);
-  font: 500 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
-}
-@media (prefers-color-scheme: dark) {
-  html:not([data-theme="light"]) .fp-wrap, html:not([data-theme="light"]) .fp-ov, html:not([data-theme="light"]) .fp-toast {
-    --fp-bg: #161a22; --fp-bg2: #1c212b; --fp-text: #e8eaed; --fp-dim: #a9afb7; --fp-line: #2a2f3a;
-    --fp-accent: #7ee787; --fp-ink: #0f1115; --fp-ok: #17261c; --fp-err: #2d1a18; --fp-err-t: #ffb4a8; --fp-scrim: rgba(0, 0, 0, .6);
-  }
-}
-html[data-theme="dark"] .fp-wrap, html[data-theme="dark"] .fp-ov, html[data-theme="dark"] .fp-toast {
-  --fp-bg: #161a22; --fp-bg2: #1c212b; --fp-text: #e8eaed; --fp-dim: #a9afb7; --fp-line: #2a2f3a;
-  --fp-accent: #7ee787; --fp-ink: #0f1115; --fp-ok: #17261c; --fp-err: #2d1a18; --fp-err-t: #ffb4a8; --fp-scrim: rgba(0, 0, 0, .6);
+  --fp-bg: var(--nh-card, Canvas); --fp-bg2: var(--nh-hover, Canvas); --fp-text: var(--nh-ink, CanvasText); --fp-dim: var(--nh-ink-2, CanvasText); --fp-line: var(--nh-line, GrayText);
+  --fp-accent: var(--nh-accent, LinkText); --fp-ink: var(--nh-canvas, Canvas); --fp-ok: var(--nh-good-wash, Canvas); --fp-err: var(--nh-bad-wash, Canvas); --fp-err-t: var(--nh-bad, CanvasText); --fp-scrim: rgb(0 0 0 / .55);
+  font: 500 14px/1.4 var(--nh-font-ui, system-ui, sans-serif);
 }
 
 .fp-wrap { display: inline-flex; align-items: center; gap: 6px; box-sizing: border-box; }
 .fp-wrap *, .fp-ov *, .fp-ov { box-sizing: border-box; }
 .fp-pill, .fp-share {
   min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--fp-line); background: var(--fp-bg); color: var(--fp-text);
-  font: 600 13px/1 system-ui, -apple-system, "Segoe UI", sans-serif; cursor: pointer; white-space: nowrap;
+  font: 600 13px/1 var(--nh-font-ui, system-ui, sans-serif); cursor: pointer; white-space: nowrap;
 }
 .fp-pill { border-color: var(--fp-accent); }
 .fp-pill:hover, .fp-share:hover { background: var(--fp-bg2); }
@@ -44,10 +34,10 @@ html[data-theme="dark"] .fp-wrap, html[data-theme="dark"] .fp-ov, html[data-them
   padding: 20px 18px 18px; border-radius: 14px; border: 1px solid var(--fp-line); background: var(--fp-bg); color: var(--fp-text);
   box-shadow: 0 16px 48px rgba(0, 0, 0, .28); outline: none;
 }
-.fp-h { margin: 0 32px 10px 0; font: 700 18px/1.25 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--fp-text); }
+.fp-h { margin: 0 32px 10px 0; font: 700 18px/1.25 var(--nh-font-ui, system-ui, sans-serif); color: var(--fp-text); }
 .fp-x { position: absolute; top: 8px; right: 8px; width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent; color: var(--fp-dim); font-size: 24px; line-height: 1; cursor: pointer; }
 .fp-x:hover { background: var(--fp-bg2); }
-.fp-p { margin: 0 0 12px; font: 400 14px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--fp-text); }
+.fp-p { margin: 0 0 12px; font: 400 14px/1.55 var(--nh-font-ui, system-ui, sans-serif); color: var(--fp-text); }
 .fp-small { margin: 10px 0 0; font: 400 12.5px/1.5 system-ui, -apple-system, sans-serif; color: var(--fp-dim); }
 .fp-small a { color: var(--fp-accent); }
 .fp-note { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: var(--fp-bg2); font: 400 13.5px/1.5 system-ui, -apple-system, sans-serif; color: var(--fp-text); }
@@ -56,7 +46,7 @@ html[data-theme="dark"] .fp-wrap, html[data-theme="dark"] .fp-ov, html[data-them
 .fp-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
 .fp-btn {
   display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 0; cursor: pointer; text-decoration: none;
-  background: var(--fp-accent); color: var(--fp-ink); font: 600 14px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--fp-accent); color: var(--fp-ink); font: 600 14px/1 var(--nh-font-ui, system-ui, sans-serif);
 }
 .fp-btn--wa { background: transparent; color: var(--fp-text); border: 1px solid var(--fp-line); }
 .fp-btn--sm { min-height: 36px; padding: 0 10px; font-size: 12.5px; }

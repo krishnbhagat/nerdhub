@@ -1,34 +1,6 @@
-/* MAD 1 theme: "The Exchange". Tokens, fonts and base elements. See design-concept.md.
-   Request (what you send) = vermilion; response (what comes back, done) = teal; pending = amber. */
-@font-face{font-family:"Source Serif";src:url(../vendor/fonts/source-serif-4-latin-wght-normal.woff2) format("woff2");font-weight:200 900;font-display:swap}
-@font-face{font-family:"Source Serif";src:url(../vendor/fonts/source-serif-4-latin-wght-italic.woff2) format("woff2");font-weight:200 900;font-style:italic;font-display:swap}
-@font-face{font-family:"Inter";src:url(../vendor/fonts/inter-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
-@font-face{font-family:"JetBrains Mono";src:url(../vendor/fonts/jetbrains-mono-latin-wght-normal.woff2) format("woff2");font-weight:100 800;font-display:swap}
+/* MAD 1 theme: "The Exchange". Base elements and measures. Colours and typefaces come from assets/css (tokens.css, subjects.css). */
 
-:root{
- --paper:#FAFAF8;--card:#FFFFFF;--sunk:#F2F3F0;--ink:#1C2128;--ink2:#38404B;--muted:#5E6673;--rule:#E6E7E3;--rule2:#D2D5CF;
- --t1:#2F6FD6;--t2:#C2410C;--t3:#7C3AED;--t4:#0E7C66;--t5:#B42373;--t6:#A16207;--t7:#0369A1;--t8:#4D7C0F;
- --accent:#0B6B66;--accent-soft:#E3F3F0;--accent-ink:#FFFFFF;
- --req:#B4441F;--req-soft:#F8E6DE;--res:#0B6B66;--res-soft:#E3F3F0;--wait:#8A5C00;--wait-soft:#FBF0D6;
- --hl:#FCEFB4;--err:#B42318;--err-soft:#FCE9E7;--code:#F3F3F0;--codeink:#1C2128;
- --serif:"Source Serif",Georgia,"Times New Roman",serif;--sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
- --r:10px;--rail:272px;--read:72ch;
- /* names the engine's inline SVGs use */
- --bg:var(--paper);--surface:var(--card);--line:var(--rule);--line2:var(--rule2);--mute:var(--muted);--visited:var(--res);--visited-soft:var(--res-soft);
- --frontier:var(--wait);--frontier-soft:var(--wait-soft);--unvisited:var(--rule2);--error:var(--err);--error-soft:var(--err-soft);
- --ok:var(--res);--okbg:var(--res-soft);--bad:var(--err);--badbg:var(--err-soft);--warn:var(--wait);--warnbg:var(--wait-soft);--ac:var(--accent);--acbg:var(--accent-soft);
-}
-:root:not([data-theme="light"]){color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
- --paper:#0B0D12;--card:#12151C;--sunk:#191D26;--ink:#E5E7EB;--ink2:#C5CCD8;--muted:#94A3B8;--rule:#232833;--rule2:#343B49;
- --t1:#7AA8F5;--t2:#FB9A64;--t3:#B79BFA;--t4:#4FD1B3;--t5:#F486BE;--t6:#E7B54A;--t7:#5CC3F2;--t8:#A7D86B;
- --accent:#5ECFC3;--accent-soft:#16312E;--accent-ink:#0E1513;
- --req:#FF9070;--req-soft:#3A2019;--res:#5ECFC3;--res-soft:#16312E;--wait:#F2C14E;--wait-soft:#362B12;--hl:rgba(242,193,78,.22);--err:#FF8A80;--err-soft:#3D1E22;--code:#171B23;--codeink:#E5E7EB;color-scheme:dark}}
-:root[data-theme="dark"]{
- --paper:#0B0D12;--card:#12151C;--sunk:#191D26;--ink:#E5E7EB;--ink2:#C5CCD8;--muted:#94A3B8;--rule:#232833;--rule2:#343B49;
- --t1:#7AA8F5;--t2:#FB9A64;--t3:#B79BFA;--t4:#4FD1B3;--t5:#F486BE;--t6:#E7B54A;--t7:#5CC3F2;--t8:#A7D86B;
- --accent:#5ECFC3;--accent-soft:#16312E;--accent-ink:#0E1513;
- --req:#FF9070;--req-soft:#3A2019;--res:#5ECFC3;--res-soft:#16312E;--wait:#F2C14E;--wait-soft:#362B12;--hl:rgba(242,193,78,.22);--err:#FF8A80;--err-soft:#3D1E22;--code:#171B23;--codeink:#E5E7EB;color-scheme:dark}
+:root{--rail:272px;--read:var(--nh-measure);}
 
 *{box-sizing:border-box}
 html{font-size:16px;scroll-padding-top:72px;-webkit-text-size-adjust:100%}

@@ -108,7 +108,11 @@ function keys(e){
     else if(e.key==="Enter"&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button,a"))&&c._keys.submit()){e.preventDefault()}
   }
 }
-function setTheme(d){document.documentElement.setAttribute("data-theme",d?"dark":"light");$("#b-theme").setAttribute("aria-checked",d);P.load().prefs.dark=d;P.save()}
+/* prefs.dark was saved as false for everyone, chosen or not, so a choice is kept under a key of its own; without one the system decides */
+var THEME_KEY="pdsa.theme";
+function paintTheme(d){document.documentElement.setAttribute("data-theme",d?"dark":"light");$("#b-theme").setAttribute("aria-checked",d)}
+function setTheme(d){paintTheme(d);try{localStorage.setItem(THEME_KEY,d?"dark":"light")}catch(e){}P.load().prefs.dark=d;P.save()}
+function wantsDark(){var t=null;try{t=localStorage.getItem(THEME_KEY)}catch(e){}return t?t==="dark":!!P.load().prefs.dark||!!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)}
 function setLarge(on){document.documentElement.setAttribute("data-large",on?"on":"off");$("#b-large").setAttribute("aria-checked",on);P.load().prefs.large=on;P.save()}
 function setRail(min){document.body.classList.toggle("railmin",min);var b=$("#b-rail");if(b){b.setAttribute("aria-expanded",!min);b.setAttribute("aria-label",min?"Expand the menu":"Collapse the menu")}var S=P.load();S.prefs.railmin=min;P.save()}
 /* Expand all: opens every collapsed block, trace and question solution in the page, and keeps doing it as new content appears */
@@ -304,7 +308,7 @@ function initPop(){
 P.boot=function(){
   var S=P.load();if(S.prefs.railmin)document.body.classList.add("railmin");P.manifest.topics.forEach(function(m){m.accent='var(--visited)';if(P.topics[m.id])P.topics[m.id].accent='var(--visited)'});
   P.buildGlossary();P.buildIndex();buildTop();initPop();
-  setTheme(!!S.prefs.dark);setLarge(!!S.prefs.large);setTags(!!S.prefs.tags);setExpand(!!S.prefs.expandAll);
+  paintTheme(wantsDark());setLarge(!!S.prefs.large);setTags(!!S.prefs.tags);setExpand(!!S.prefs.expandAll);
   if(!P.storeOK)$("#main").insertAdjacentHTML("beforebegin",'<div style="background:var(--warnbg);color:var(--warn);text-align:center;padding:6px;font-size:.86rem">Browser storage is blocked here, so your progress lasts only for this session. Use Export on the home page.</div>');
   window.addEventListener("hashchange",P.route);P.route();
 };

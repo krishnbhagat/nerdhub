@@ -1,31 +1,6 @@
-/* MLF theme: "The Transformation Plane" on parchment. Emerald = input, plum = output, highlighter = the thing to notice. See design-concept.md. */
-@font-face{font-family:"Atkinson";src:url(../vendor/fonts/atkinson-hyperlegible-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
-@font-face{font-family:"Atkinson";src:url(../vendor/fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:"Atkinson";src:url(../vendor/fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
-@font-face{font-family:"JetBrains Mono";src:url(../vendor/fonts/jetbrains-mono-latin-400-normal.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:"JetBrains Mono";src:url(../vendor/fonts/jetbrains-mono-latin-600-normal.woff2) format("woff2");font-weight:600;font-style:normal;font-display:swap}
-@font-face{font-family:"Source Serif";src:url(../vendor/fonts/source-serif-4-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
-@font-face{font-family:"Source Serif";src:url(../vendor/fonts/source-serif-4-latin-400-normal.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:"Source Serif";src:url(../vendor/fonts/source-serif-4-latin-600-normal.woff2) format("woff2");font-weight:600;font-style:normal;font-display:swap}
-@font-face{font-family:"Source Serif";src:url(../vendor/fonts/source-serif-4-latin-700-normal.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
-:root{color-scheme:light;
- --paper:#FAF9F5;--card:#FFFFFF;--sunk:#F1EFE7;--ink:#10201B;--ink2:#24382F;--muted:#4B635B;--rule:#E3E0D5;--rule2:#C4BFAF;
- --in:#1B6B53;--in-soft:#E6F3EE;--out:#8A2D6B;--out-soft:#F7E7F1;--mark:#F4D06F;--markink:#10201B;--ok-c:#1D6B3F;--ok-soft:#E2F2E8;--err:#A62B1F;--err-soft:#FBE9E7;--code:#F1EFE7;--codeink:#10201B;
- --grid:rgba(27,107,83,.10);
- --t1:#1B6B53;--t2:#8A2D6B;--t3:#2B5C9E;--t4:#8A5200;--t5:#4F6B12;--t6:#6B3FA0;--t7:#9B3B2B;--t8:#1D6B3F;
- --serif:"Source Serif",Georgia,serif;--sans:"Atkinson",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
- --r:4px;--rail:268px;--read:70ch;--top:0px;
- --req:var(--out);--req-soft:var(--out-soft);--res:var(--in);--res-soft:var(--in-soft);--wait:var(--t4);--wait-soft:#FBF0D6;
- --accent:var(--in);--accent-soft:var(--in-soft);--accent-ink:var(--paper);
- --bg:var(--paper);--surface:var(--card);--line:var(--rule);--line2:var(--rule2);--mute:var(--muted);--visited:var(--in);--visited-soft:var(--in-soft);
- --frontier:var(--out);--frontier-soft:var(--out-soft);--unvisited:var(--rule2);--error:var(--err);--error-soft:var(--err-soft);
-}
-:root[data-theme="dark"]{color-scheme:dark;
- --paper:#0B0F11;--card:#13191C;--sunk:#1B2327;--ink:#E5ECEA;--ink2:#C4D0CD;--muted:#97A8A5;--rule:#232D31;--rule2:#37454A;
- --in:#5FD3A8;--in-soft:#12291F;--out:#F09AD0;--out-soft:#2B1D27;--mark:#D9B44A;--markink:#0B0F11;--ok-c:#6CCB8E;--ok-soft:#122519;--err:#F59288;--err-soft:#2C1B1B;--code:#1B2327;--codeink:#E5ECEA;
- --grid:rgba(95,211,168,.10);
- --wait-soft:#2A2312;
- --t1:#5FD3A8;--t2:#F09AD0;--t3:#93BBF2;--t4:#F2B866;--t5:#B7D66E;--t6:#C3A6F5;--t7:#F5A08C;--t8:#6CCB8E;}
+/* MLF theme: "The Transformation Plane" . Base elements and measures. Colours and typefaces come from assets/css (tokens.css, subjects.css). */
+:root{--rail:268px;--read:var(--nh-measure);--top:0px;}
+
 *{box-sizing:border-box}
 html{font-size:16px;scroll-padding-top:72px;-webkit-text-size-adjust:100%}
 html[data-large=on]{font-size:19px}

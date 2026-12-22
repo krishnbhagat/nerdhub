@@ -88,7 +88,7 @@
       finally { applying = false; }
       const mc = document.getElementById('mistake-count'); if (mc) mc.textContent = Store.s.mistakes.length || '';
       window.dispatchEvent(new CustomEvent('nh-pins'));
-      document.documentElement.setAttribute('data-theme', Store.s.theme === 'dark' ? 'dark' : 'light');
+      window.MLTQ.paintTheme();
     }
     async function push() {
       if (!user) return;

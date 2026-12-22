@@ -33,8 +33,8 @@ function serve() {
     const srv = http.createServer((req, rsp) => {
       const u = decodeURIComponent(req.url.split("?")[0]);
       requests.push(u);
-      const f = (u.startsWith("/shared/") ? path.join(ROOT, "..", u) : path.join(ROOT, u === "/" ? "index.html" : u));
-      if ((!f.startsWith(ROOT) && !f.startsWith(path.join(ROOT, "..", "shared") + path.sep)) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { rsp.writeHead(404); return rsp.end("not found"); }
+      const f = (u.startsWith("/shared/") || !fs.existsSync(path.join(ROOT, u)) ? path.join(ROOT, "..", u) : path.join(ROOT, u === "/" ? "index.html" : u));
+      if ((!f.startsWith(ROOT) && !f.startsWith(path.join(ROOT, "..") + path.sep)) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { rsp.writeHead(404); return rsp.end("not found"); }
       rsp.writeHead(200, { "Content-Type": TYPES[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(rsp);
     });
     srv.listen(0, "127.0.0.1", () => res(srv));
@@ -231,7 +231,7 @@ class CDP {
     check(await run(`return window.__sent.length===3&&${NS}.marks.pending().length===0`), "waiting reports were not flushed");
 
     /* ---------- 6. trust badge and layout, two widths, both themes ---------- */
-    const CONTRAST = `function rgb(s){var n=(s.match(/[\\d.]+/g)||[]).map(Number);if(/^color\\(srgb/.test(s))n=[n[0]*255,n[1]*255,n[2]*255,n[3]==null?1:n[3]];return {c:n.slice(0,3),a:n.length>3?n[3]:1}}
+    const CONTRAST = `var cv=document.createElement("canvas").getContext("2d",{willReadFrequently:true});function rgb(s){cv.clearRect(0,0,1,1);cv.fillStyle=s;cv.fillRect(0,0,1,1);var d=cv.getImageData(0,0,1,1).data;return {c:[d[0],d[1],d[2]],a:d[3]/255}}
       function lum(c){var v=c.map(function(x){x/=255;return x<=0.03928?x/12.92:Math.pow((x+0.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2]}
       function ratio(e){var fg=rgb(getComputedStyle(e).color).c,bg=null,x=e,op=1;while(x){var s=getComputedStyle(x);op*=+s.opacity;var b=rgb(s.backgroundColor);if(!bg&&b.a>0.9)bg=b.c;x=x.parentElement}
         if(!bg)bg=[255,255,255];fg=fg.map(function(v,i){return v*op+bg[i]*(1-op)});var a=lum(fg),b2=lum(bg);return (Math.max(a,b2)+.05)/(Math.min(a,b2)+.05)}`;

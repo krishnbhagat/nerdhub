@@ -1,10 +1,8 @@
-/* Subject Guide button and window. Own tokens (--ng-*), so no subject's colours are read or changed.
-   Every subject sets data-theme="light" or "dark" on <html>; the dark tokens follow that choice. */
+/* Subject Guide button and window. Own names (--ng-*) for the design system's colours (assets/css/tokens.css), so no subject's are changed. */
 .nh-guide-ov {
-  --ng-bg: #ffffff; --ng-soft: #f4f4f2; --ng-ink: #14171c; --ng-dim: #4b5360; --ng-line: #d8d8d3; --ng-scrim: rgba(16, 18, 22, .55);
+  --ng-bg: var(--nh-card); --ng-soft: var(--nh-panel); --ng-ink: var(--nh-ink); --ng-dim: var(--nh-ink-2); --ng-line: var(--nh-line); --ng-scrim: rgb(0 0 0 / .6);
   position: fixed; inset: 0; z-index: 2147481000; display: flex; align-items: center; justify-content: center; padding: 12px; background: var(--ng-scrim);
 }
-html[data-theme="dark"] .nh-guide-ov { --ng-bg: #14171d; --ng-soft: #1d2129; --ng-ink: #e9ebef; --ng-dim: #abb3c0; --ng-line: #323845; --ng-scrim: rgba(0, 0, 0, .66); }
 
 .nh-guide-ov *, .nh-guide-ov { box-sizing: border-box; }
 .nh-guide-box {

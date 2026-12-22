@@ -73,7 +73,8 @@ function inspect(print) {
         if (cx > x && cx < x + w && cy > y && cy < y + h && b.width > w - 4) out.push("svg label wider than its box: " + t.textContent); });
     });
   });
-  const rgb = s => { const m = s.match(/[\d.]+/g); if (!m) return null; const k = /^color\(srgb/.test(s) ? 255 : 1; return [m[0] * k, m[1] * k, m[2] * k, m[3] === undefined ? 1 : +m[3]]; };
+  const cv = document.createElement("canvas").getContext("2d", { willReadFrequently: true });   // any CSS colour, oklch() too
+  const rgb = s => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = s; cv.fillRect(0, 0, 1, 1); const d = cv.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
   const lum = c => { const f = x => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
   const bg = e => { const stack = []; for (; e; e = e.parentElement) { const c = rgb(getComputedStyle(e).backgroundColor); if (c && c[3] > 0) { stack.push(c); if (c[3] >= 1) break; } } return stack.reverse().reduce((u, c) => [0, 1, 2].map(i => u[i] * (1 - c[3]) + c[i] * c[3]), [255, 255, 255]); };
   const low = new Set();
@@ -92,7 +93,7 @@ function inspect(print) {
   if (typeof WebSocket === "undefined") { console.error("Needs Node 22+ (global WebSocket)"); process.exit(2); }
   const srv = http.createServer((q, r) => {
     const u = decodeURIComponent(q.url.split("?")[0]);
-    let f = u.startsWith("/shared/") ? path.join(ROOT, "..", u) : path.join(ROOT, u); if (u === "/") f = path.join(ROOT, "index.html");
+    let f = u.startsWith("/shared/") || !fs.existsSync(path.join(ROOT, u)) ? path.join(ROOT, "..", u) : path.join(ROOT, u); if (u === "/") f = path.join(ROOT, "index.html");
     if (!f.startsWith(path.resolve(ROOT, "..") + path.sep) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { problems.push(where + ": 404 " + u); r.writeHead(404); return r.end(); }
     r.writeHead(200, { "Content-Type": TYPES[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(r);
   });
@@ -194,7 +195,7 @@ function inspect(print) {
         await ev("document.querySelector('[data-all]').click(); document.querySelector('[data-hide]').click()");
         await send("Emulation.setEmulatedMedia", { media: "print" }, S); await sleep(400);
         ok(await ev("[...document.querySelectorAll('.cs-body')].every(b => getComputedStyle(b).display === 'grid' && getComputedStyle(b).gridTemplateColumns.split(' ').length === 2)"), "print is not a two-column grid");
-        ok(await ev("getComputedStyle(document.body).backgroundColor === 'rgb(255, 255, 255)' && getComputedStyle(document.querySelector('.cs-card')).backgroundColor === 'rgb(255, 255, 255)'"), "print is not on white");
+        ok(await ev("getComputedStyle(document.body).backgroundColor === 'rgb(255, 255, 255)' && (function(e){var x=document.createElement('canvas').getContext('2d');x.fillStyle=getComputedStyle(e).backgroundColor;x.fillRect(0,0,1,1);return 'rgb('+[].slice.call(x.getImageData(0,0,1,1).data,0,3).join(', ')+')'})(document.querySelector('.cs-card')) === 'rgb(255, 255, 255)'"), "print is not on white");
         ok(await ev("[...document.querySelectorAll('.cs-card')].every(e => e.offsetHeight > 0)"), "print must hold every card, even with topics closed on screen");
         ok(await ev("[...document.querySelectorAll('.cs-card')].every(e => getComputedStyle(e).breakInside === 'avoid')"), "a card may break across pages");
         ok(await ev("getComputedStyle(document.querySelector('.cs-ans>span')).filter === 'none'"), "answers blurred on paper");

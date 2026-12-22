@@ -210,7 +210,7 @@ P.arrSVG=function(a,opt){
 
 
 /* ---------- more drawers: bars, lines, timeline, scatter, array rows ---------- */
-var PAL=["var(--visited)","var(--frontier)","var(--ink2)","var(--error)","var(--unvisited)","#2B5FA6","#7B4BB0"];
+var PAL=["var(--visited)","var(--frontier)","var(--ink2)","var(--error)","var(--unvisited)","var(--nh-hue-1)","var(--nh-hue-2)"];
 P.PAL=PAL;
 function nice(v){var p=Math.pow(10,Math.floor(Math.log10(v||1))),f=v/p;return (f<=1?1:f<=2?2:f<=5?5:10)*p}
 P.barSVG=function(o){

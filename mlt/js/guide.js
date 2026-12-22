@@ -7,7 +7,7 @@
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const PAL = ['#2563eb', '#7c3aed', '#0d9488', '#ea580c', '#16a34a', '#db2777', '#ca8a04', '#0891b2'];
+  const PAL = ['var(--nh-hue-1)', 'var(--nh-hue-2)', 'var(--nh-hue-3)', 'var(--nh-hue-4)', 'var(--nh-hue-5)', 'var(--nh-hue-6)', 'var(--nh-hue-7)', 'var(--nh-hue-8)'];
   const G = () => window.GUIDE || {};
   const jump = id => { if (window.MLTQ) window.MLTQ.api.scrollToId(id); };
 

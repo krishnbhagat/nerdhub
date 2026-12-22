@@ -925,8 +925,15 @@
     clearTimeout(xpT);
     if (on && $('#main')) { xpObs = new MutationObserver(() => { clearTimeout(xpT); xpT = setTimeout(expandAll, 60); }); xpObs.observe($('#main'), { childList: true, subtree: true }); expandAll(); }
   }
+  /* theme was saved as 'light' for everyone, chosen or not, so a choice is kept under a key of its own; without one the system decides */
+  const THEME_KEY = 'mltq.theme';
+  function wantsDark() {
+    let t = null; try { t = window.localStorage.getItem(THEME_KEY); } catch (e) { /* storage blocked */ }
+    return t ? t === 'dark' : Store.s.theme === 'dark' || !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  }
+  function paintTheme() { document.documentElement.setAttribute('data-theme', wantsDark() ? 'dark' : 'light'); }
   function applyPrefs() {
-    document.documentElement.setAttribute('data-theme', Store.s.theme === 'dark' ? 'dark' : 'light');
+    paintTheme();
     document.documentElement.setAttribute('data-large', Store.s.large ? 'true' : 'false');
     $('#btn-large').setAttribute('aria-pressed', Store.s.large ? 'true' : 'false');
   }
@@ -934,7 +941,7 @@
     applyPrefs(); applyExpand(); updateMistakeBadge();
     if ($('#btn-xp')) $('#btn-xp').addEventListener('click', toggleExpand);
     if (!Store.persistent) $('#storage-note').hidden = false;
-    $('#btn-theme').addEventListener('click', () => { Store.s.theme = Store.s.theme === 'dark' ? 'light' : 'dark'; Store.save(); applyPrefs(); });
+    $('#btn-theme').addEventListener('click', () => { const next = wantsDark() ? 'light' : 'dark'; try { window.localStorage.setItem(THEME_KEY, next); } catch (e) { /* storage blocked */ } Store.s.theme = next; Store.save(); applyPrefs(); });
     $('#btn-large').addEventListener('click', () => { Store.s.large = !Store.s.large; Store.save(); applyPrefs(); });
     $('#btn-reset').addEventListener('click', openReset);
     const wide = window.matchMedia('(min-width:901px)'), rail = $('#btn-menu');
@@ -963,6 +970,6 @@
   }
   function goTo(tid, sid) { if (cur.view === 'topic' && cur.topic === tid) { scrollToId(sid); return; } pending = sid; if (location.hash === '#t-' + tid) route(); else location.hash = 't-' + tid; }
   function enterStudy(v) { cur = { view: v, topic: null }; paintSide(null, null); }
-  window.MLTQ = { Store, runQuiz, renderMath, route, api: { persistent: () => Store.persistent, el, esc, loadTopic, TS, topicStats, M, main, renderMath, go: goTo, enter: enterStudy, scrollToId, renderPYQ } };
+  window.MLTQ = { Store, paintTheme, runQuiz, renderMath, route, api: { persistent: () => Store.persistent, el, esc, loadTopic, TS, topicStats, M, main, renderMath, go: goTo, enter: enterStudy, scrollToId, renderPYQ } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

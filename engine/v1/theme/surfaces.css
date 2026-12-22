@@ -1,8 +1,7 @@
 /* The engine's components: the NerdHub look, the same for every subject. They read only the --nh-* tokens (core/theme.js lists
- * them) and carry no colour of their own: a subject's theme/tokens.css supplies the light and dark sets, and that is all it takes
- * to dress a new subject. The look is "lamplight": a tinted page, rounded surfaces told apart by tone more than by lines (one soft
- * shadow, none in dark mode), three highlighter pens (idea, trap, rule) and worked steps joined by a line. The only gradients are
- * the highlighter strokes; no glass and no icon fonts. Small section labels are in capitals. Reading column at most --nh-measure; tables and code scroll inside their own box.
+ * them; assets/css/tokens.css sets them) and carry no colour of their own. Surfaces are told apart by tone, not by lines or shadows;
+ * a wash marks an idea, a trap or a rule. No glass and no icon fonts. Reading column at most --nh-measure; tables and code scroll
+ * inside their own box.
  *
  * Colour budget: structure is neutral (--nh-rule, --nh-tint). --nh-accent appears on the primary button, links, the current nav item,
  * progress, the passage and question edge, the focus ring, and (reading craft, at the end) the chosen option, step numbers, section
@@ -12,34 +11,40 @@
  * Type budget: seven sizes, below (--nh-t1 .. --nh-t7), and nothing else sets a font size. Targets: 44px for primary actions and
  * navigation, never under 24px for any standalone control (inline glossary links excepted). */
 
+/* what a token file may leave out. A layer, so any value a token file does set wins, whichever sheet loads first */
+@layer nh-derived {
+  :root {
+    --nh-muted: color-mix(in srgb, var(--nh-ink) 70%, var(--nh-paper));
+    --nh-tint: color-mix(in srgb, var(--nh-ink) 5%, var(--nh-paper));
+    --nh-accent-soft: color-mix(in srgb, var(--nh-accent) 16%, var(--nh-paper));
+    --nh-card: var(--nh-raised, var(--nh-paper));
+    --nh-rule-2: color-mix(in srgb, var(--nh-ink) 28%, var(--nh-paper));
+    --nh-edge: color-mix(in srgb, var(--nh-rule) 70%, transparent);
+    --nh-hover: var(--nh-tint);
+    --nh-level: var(--nh-accent);
+  }
+}
 :root {
-  /* derived from the required tokens, so a subject never has to supply them */
-  --nh-muted: color-mix(in srgb, var(--nh-ink) 70%, var(--nh-paper));
-  --nh-tint: color-mix(in srgb, var(--nh-ink) 5%, var(--nh-paper));
-  --nh-accent-soft: color-mix(in srgb, var(--nh-accent) 16%, var(--nh-paper));
   --nh-surface: var(--nh-paper);
-  --nh-card: var(--nh-raised, var(--nh-paper));
-  --nh-shadow: 0 1px 2px color-mix(in srgb, var(--nh-ink) 6%, transparent), 0 2px 10px color-mix(in srgb, var(--nh-ink) 4%, transparent);
+  --nh-shadow: none;
   --nh-lift: 0 6px 20px color-mix(in srgb, var(--nh-ink) 12%, transparent);
   --nh-scrim: color-mix(in srgb, var(--nh-ink) 40%, transparent);
   --nh-font-legible: "Atkinson Hyperlegible", Lexend, Verdana, "Trebuchet MS", system-ui, sans-serif;
-  --nh-rule-2: color-mix(in srgb, var(--nh-ink) 28%, var(--nh-paper));
-  --r: var(--nh-radius, 16px);
-  --r-sm: min(var(--r), 8px);       /* inline things: a badge, a key cap, a piece of code */
-  --r-lg: calc(var(--r) + 6px);     /* the big surfaces: a question, the hero */
-  --nh-edge: color-mix(in srgb, var(--nh-rule) 70%, transparent);
+  --r: var(--nh-radius, 12px);
+  --r-sm: min(var(--r), var(--nh-radius-sm, 6px));   /* controls, and inline things: a badge, a key cap, a piece of code */
+  --r-lg: var(--r);                                  /* cards */
   --nh-t1: .75rem; --nh-t2: .85rem; --nh-t3: 1rem; --nh-t4: 1.15rem; --nh-t5: 1.35rem; --nh-t6: 1.7rem; --nh-t7: clamp(1.7rem, 4vw, 2.2rem);
   --nh-top: 58px;
   --nh-bar: 58px;
 }
 /* dark mode is flat: a shadow cannot be seen there, and a light one would glare */
-:root[data-theme="dark"] { --nh-shadow: none; --nh-lift: 0 0 0 1px var(--nh-rule-2); --nh-scrim: color-mix(in srgb, var(--nh-paper) 76%, transparent); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --nh-shadow: none; --nh-lift: 0 0 0 1px var(--nh-rule-2); --nh-scrim: color-mix(in srgb, var(--nh-paper) 76%, transparent); } }
+:root[data-theme="dark"] { --nh-lift: 0 0 0 1px var(--nh-rule-2); --nh-scrim: color-mix(in srgb, var(--nh-paper) 76%, transparent); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --nh-lift: 0 0 0 1px var(--nh-rule-2); --nh-scrim: color-mix(in srgb, var(--nh-paper) 76%, transparent); } }
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { font-size: 18px; scroll-padding-top: calc(var(--nh-top) + 14px); -webkit-text-size-adjust: 100%; }
+html { font-size: var(--nh-size, 18px); scroll-padding-top: calc(var(--nh-top) + 14px); -webkit-text-size-adjust: 100%; }
 html[data-large="on"] { font-size: 20px; }
-body { margin: 0; background: var(--nh-surface); color: var(--nh-ink); font: 400 var(--nh-t3)/1.7 var(--nh-font-read); overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+body { margin: 0; background: var(--nh-surface); color: var(--nh-ink); font: 400 var(--nh-t3)/var(--nh-leading, 1.65) var(--nh-font-read); overflow-x: hidden; -webkit-font-smoothing: antialiased; }
 .nh-app { min-height: 100vh; display: flex; flex-direction: column; overflow-wrap: break-word; }
 a { color: var(--nh-accent); text-underline-offset: .18em; text-decoration-thickness: 1px; }
 a:hover { text-decoration-thickness: 2px; }
@@ -1791,3 +1796,18 @@ label img.nh-qimg, .nh-zoomview img.nh-qimg { cursor: auto; }
 .nh-zoomview { min-height: 0; overflow: auto; padding: 0 8px 8px; }
 .nh-zoomview img.nh-qimg { display: block; max-width: none; height: auto; margin: 0 auto; }
 @media print { .nh-zoom, .nh-zoomdlg { display: none !important; } }
+
+/* ================= the degree level: one tint, in three places only =================
+ * the dot before the breadcrumb, the marker of the page you are on, and the fill of a progress bar (data-level on <html>, tokens.css) */
+.nh-crumbs::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--nh-level); }
+.nh-nav > a, .nh-bottom a, .nh-tabs a, .nh-rail ul a { position: relative; }
+.nh-nav > a[aria-current="page"], .nh-bottom a[aria-current="page"], .nh-tabs a[aria-current="page"] { background: none; color: var(--nh-ink); }
+.nh-nav > a[aria-current="page"]::after, .nh-tabs a[aria-current="page"]::after { content: ""; position: absolute; right: 13px; bottom: 2px; left: 13px; height: 2px; border-radius: 1px; background: var(--nh-level); }
+.nh-bottom a[aria-current="page"]::after { content: ""; position: absolute; top: 0; right: 30%; left: 30%; height: 2px; border-radius: 1px; background: var(--nh-level); }
+.nh-rail ul a[aria-current] { background: var(--nh-hover); }
+.nh-rail ul a[aria-current]::after { content: ""; position: absolute; top: 8px; bottom: 8px; left: 0; width: 3px; border-radius: 2px; background: var(--nh-level); }
+.nh-meter i, .nh-pace-bar i { background: var(--nh-level); }
+.nh-q, .nh-panel, .nh-kit a, .nh-card, .nh-act, .nh-roadmap > li { border-color: transparent; }
+
+/* numbers that line up */
+.nh-pace, .nh-table, .nh-q-meta, .nh-clock, .nh-heatwrap, .katex .mtable { font-variant-numeric: tabular-nums; }

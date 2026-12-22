@@ -150,7 +150,7 @@ for site in $SITES; do
   if [ $BROWSER -eq 1 ]; then
     for f in $(grep -l 'remote-debugging-port' tests/*.js); do
       n=$(basename "$f" .js)
-      case $n in type_html|video_discovery) continue ;; esac   # helpers, not gates
+      case $n in type_html|video_discovery|chrome) continue ;; esac   # helpers, not gates
       step "$site-$n" node "$f"
       case "$site-$n" in java-browser_test|mad1-browser_test) step "$site-$n-fixture" node "$f" --fixture ;; esac
     done

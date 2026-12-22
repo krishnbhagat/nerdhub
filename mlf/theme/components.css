@@ -354,13 +354,12 @@ details.qt{display:inline}details.qt>summary{display:inline;cursor:pointer;color
 .inflight.done{background:var(--ok-c)}
 
 /* ---------- reading blocks ---------- */
-.prose{font:400 1.1rem/1.72 var(--serif);max-width:var(--read);overflow-wrap:break-word}
+.prose{font-family:var(--serif);font-size:var(--nh-size);line-height:var(--nh-leading);max-width:var(--read);overflow-wrap:break-word}
 .prose p{margin:0 0 .85em}.prose ul,.prose ol{margin:0 0 1em;padding-left:1.3em}.prose li{margin:.25em 0}
 .prose h4{margin:1.1em 0 .4em}
 .prose strong{font-weight:700}
 .icode{font:.86em var(--mono);background:var(--code);padding:1px 5px;overflow-wrap:anywhere}
 .dollar{font-family:var(--mono)}
-.katex{font-size:1.05em}
 .dm,.katex-display{overflow-x:auto;overflow-y:hidden;max-width:100%}
 .katex-display{padding:3px 0;margin:.6em 0}
 .gl{font-weight:700;border-bottom:1.5px dashed var(--in);cursor:help}
@@ -478,7 +477,6 @@ details.qt{display:inline}details.qt>summary{display:inline;cursor:pointer;color
 .verdict.skip{background:var(--sunk);border-left:5px solid var(--muted)}
 .sol{margin-top:10px;padding-top:10px;border-top:1px solid var(--rule2)}
 .sol h4{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--in);margin:16px 0 6px}
-.sol .prose{font-size:1.02rem}
 .optnote{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;padding:7px 0;border-bottom:1px solid var(--rule)}
 .optnote.t>b{color:var(--ok-c)}.optnote>div{min-width:0;overflow-x:auto;overflow-y:hidden}
 .cause{margin:.3em 0 0;font-size:.92rem}
@@ -659,8 +657,7 @@ body[data-page="home"] .xpbtn{display:none!important}
 .ap-at small{display:block;font:400 .8rem/1.35 var(--sans);color:var(--muted)}
 @media (max-width:640px){.autopilot{grid-template-columns:1fr 1.4fr;gap:8px;padding:10px}.ap-at{grid-column:1/-1;grid-row:1}.autopilot .btn{padding:8px 10px;font-size:.86rem;text-align:center}}
 /* ---------- scannable solutions and worked examples ---------- */
-.sol,.sol .prose,.ex .eb,.ex .eb .prose,.sr-list .prose{font-family:var(--sans)}
-.sol,.sol .prose,.ex .eb,.ex .eb .prose,.ex .sr-list{font-size:1rem;line-height:1.65}
+.sol,.sol .prose,.ex .eb,.ex .eb .prose,.ex .sr-list,.sr-list .prose{font-family:var(--serif);font-size:var(--nh-size);line-height:var(--nh-leading)}
 .sol p,.ex .eb p{margin:0 0 .6em}
 .sr-list{list-style:none;padding-left:0}
 .sr-list li{margin:1.1rem 0 0}

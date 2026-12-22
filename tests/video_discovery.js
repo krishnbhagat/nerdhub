@@ -38,10 +38,10 @@ module.exports = async function discovery(name, shots) {
 
   const srv = await new Promise(res => {
     const s = http.createServer((req, rsp) => {
-      const u = decodeURIComponent(req.url.split("?")[0]), f = (u.startsWith("/shared/") ? path.join(root, "..", u) : path.join(root, u === "/" ? "index.html" : u));
+      const u = decodeURIComponent(req.url.split("?")[0]), f = (u.startsWith("/shared/") || !fs.existsSync(path.join(root, u)) ? path.join(root, "..", u) : path.join(root, u === "/" ? "index.html" : u));
       requests.push(u);
       setTimeout(() => {
-        if ((!f.startsWith(root) && !f.startsWith(path.join(root, "..", "shared") + path.sep)) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { rsp.writeHead(404); return rsp.end(); }
+        if ((!f.startsWith(root) && !f.startsWith(path.join(root, "..") + path.sep)) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { rsp.writeHead(404); return rsp.end(); }
         rsp.writeHead(200, { "Content-Type": TYPES[path.extname(f)] || "application/octet-stream", "Cache-Control": "no-store" }); fs.createReadStream(f).pipe(rsp);
       }, u.endsWith(".js") && !boot.has(u) ? DELAY : 0);
     });

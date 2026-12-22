@@ -195,7 +195,7 @@ function audit() {
       const pr = await run(`var vis=s=>[...document.querySelectorAll(s)].filter(n=>n.getClientRects().length&&getComputedStyle(n).visibility!=='hidden').length;
         var body=document.querySelector('#cs-b-graphs'),c=[...body.querySelectorAll('.cs-card')];
         return {chrome:vis('#app-top,.topbar,.mtop,.mbar,body>footer,.stabs,.cs-bar,.cs-pills,.cs-filter,.cs-jump'),cols:new Set(c.map(n=>Math.round(n.getBoundingClientRect().left))).size,
-          bodies:vis('.cs-body'),inside:c.every(n=>getComputedStyle(n).breakInside==='avoid'),bg:getComputedStyle(document.body).backgroundColor,card:getComputedStyle(c[0]).backgroundColor,ink:getComputedStyle(c[0]).color,
+          bodies:vis('.cs-body'),inside:c.every(n=>getComputedStyle(n).breakInside==='avoid'),bg:getComputedStyle(document.body).backgroundColor,card:(function(e){var x=document.createElement("canvas").getContext("2d");x.fillStyle=getComputedStyle(e).backgroundColor;x.fillRect(0,0,1,1);return "rgb("+[].slice.call(x.getImageData(0,0,1,1).data,0,3).join(", ")+")"})(c[0]),ink:getComputedStyle(c[0]).color,
           blur:getComputedStyle(document.querySelector('.cs-ans span')).filter}`);
       ok(pr.chrome === 0, "UI chrome visible in print: " + pr.chrome);
       ok(pr.cols === 2, "print columns: " + pr.cols);

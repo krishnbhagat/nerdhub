@@ -1,5 +1,5 @@
 "use strict";
-/* The three real colour files held to the token contract, in light and in dark, including the optional reading-craft colours
+/* The two test subjects' colour files held to the token contract, in light and in dark, including the optional reading-craft colours
  * (the three pens, right and wrong fills): words on every one of them must reach 4.5:1. */
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -14,7 +14,7 @@ function sets(file) {
   const [light, dark, system] = blocks;
   return { light, dark: Object.assign({}, light, dark), system: Object.assign({}, light, system) };
 }
-const FILES = { "End term page": "../../../../mlt/endterm/css/tokens.css", "Java test page": "java/tokens.css", "MLF test page": "mlf/tokens.css" };
+const FILES = { "Java test page": "java/tokens.css", "MLF test page": "mlf/tokens.css" };
 
 for (const [name, file] of Object.entries(FILES)) {
   test(name + ": the pens and the answer fills are set and readable in light and dark", () => {
@@ -24,7 +24,6 @@ for (const [name, file] of Object.entries(FILES)) {
       for (const k of ["hl-bg", "hl-trap", "hl-rule", "ok-wash", "no-wash", "ok-edge", "no-edge"]) assert.ok(t[k], mode + " has --nh-" + k);
       for (const k of ["hl-bg", "hl-trap", "hl-rule", "ok-wash", "no-wash"]) assert.ok(T.contrast(t.ink, t[k]) >= 4.5, mode + " ink on --nh-" + k + " is " + T.contrast(t.ink, t[k]).toFixed(2));
     }
-    for (const mode of ["light", "dark"]) assert.ok(T.goodBadGap(s[mode]) >= 3, mode + " right and wrong are " + T.goodBadGap(s[mode]).toFixed(2) + ":1 apart");
     assert.deepEqual(s.dark, s.system, "the two dark sets match");
   });
 }

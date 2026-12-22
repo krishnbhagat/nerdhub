@@ -10,27 +10,10 @@ A running Java program is boxes on a stack pointing at objects on a heap. Every 
 - **Heap = slate.** Objects, dynamic types, what exists.
 - **References are plain arrows.** Two arrows to one box is aliasing; a copied box is a deep copy.
 
-## Colour tokens (`theme/tokens.css`)
+## Colour and type
 
-| Token | Light | Dark |
-|---|---|---|
-| paper / card / sunk | `#F7F5F6` / `#FFFFFF` / `#EEE9EC` | `#0E1015` / `#151922` / `#1C212B` |
-| ink | `#211A20` | `#E5E7EB` |
-| muted | `#62565F` | `#9BA7B9` |
-| stack (burgundy) | `#6E1F46` | `#E79AB8` |
-| heap (slate) | `#35566E` | `#8FB8D3` |
-| ok | `#2A6636` | `#7FCB8F` |
-| err (always with ✗ or a word) | `#9A3A0A` | `#F2A071` |
-| mark (highlighter) | `#FBE0CB` | `#4D331F` |
-| dispatch (amber: the active step) | `#8A5000` | `#F4BC6A` |
-
-`node tests/validate.js` computes the contrast of every text colour over paper, card and sunk in both themes and fails under 4.5:1.
-
-## Type (three families, bundled in `vendor/fonts/`, SIL OFL)
-
-- **Newsreader**: reading text, 18px / 1.7 (20px with A+), at most 70 characters a line.
-- **Figtree**: headings and interface.
-- **Fira Mono**: code, with ligatures off so `->`, `!=` and `==` print as typed.
+Colours and type come from the shared design system (`assets/css/tokens.css`, with this site's older names mapped onto it in
+`assets/css/subjects.css`): Source Serif 4 to read, Inter for the interface, JetBrains Mono for code. This site sets none of its own.
 
 ## Shapes
 
@@ -48,7 +31,3 @@ A running Java program is boxes on a stack pointing at objects on a heap. Every 
 - **Mark**: two stacked bars and one square joined by an arrow.
 - **Microcopy (labels only)**: "Push next", "Returned", "Still on the stack". Submit stays "Submit".
 - **Motion**: on a correct answer the frame settles in 150 ms; nothing moves with reduced motion.
-
-## Not shared with siblings
-
-Not indigo, not cobalt on cream, not teal and vermilion with rings, not emerald on parchment. No font is shared with a sibling.

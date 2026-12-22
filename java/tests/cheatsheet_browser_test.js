@@ -22,7 +22,7 @@ function serve() {
   return new Promise(res => {
     const srv = http.createServer((req, rsp) => {
       const u = decodeURIComponent(req.url.split("?")[0]);
-      const f = u.startsWith("/shared/") ? path.join(ROOT, "..", u) : path.join(ROOT, u === "/" ? "index.html" : u);
+      const f = u.startsWith("/shared/") || !fs.existsSync(path.join(ROOT, u)) ? path.join(ROOT, "..", u) : path.join(ROOT, u === "/" ? "index.html" : u);
       if (!f.startsWith(path.join(ROOT, "..")) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { rsp.writeHead(404); return rsp.end("not found"); }
       rsp.writeHead(200, { "Content-Type": TYPES[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(rsp);
     });
@@ -205,7 +205,7 @@ const AUDIT = `(function(){
     function seen(s){return [].some.call(document.querySelectorAll(s),function(e){return e.getClientRects().length>0})}
     var body=getComputedStyle(document.body),card=getComputedStyle(document.querySelector(".cs-card"));
     return {ui:[".topbar",".mtop",".mbar","#app-top","footer",".cs-bar",".cs-pills",".cs-filter",".cs-jump",".stabs",".cb-copy"].filter(seen),
-      cols:getComputedStyle(document.querySelector(".cs-grid")).gridTemplateColumns.split(" ").length,bg:body.backgroundColor,card:card.backgroundColor,ink:card.color,
+      cols:getComputedStyle(document.querySelector(".cs-grid")).gridTemplateColumns.split(" ").length,bg:body.backgroundColor,card:(function(e){var x=document.createElement("canvas").getContext("2d");x.fillStyle=getComputedStyle(e).backgroundColor;x.fillRect(0,0,1,1);return "rgb("+[].slice.call(x.getImageData(0,0,1,1).data,0,3).join(", ")+")"})(document.querySelector(".cs-card")),ink:card.color,
       closed:[].filter.call(document.querySelectorAll(".cs-body"),function(b){return !b.getClientRects().length}).length,
       blur:getComputedStyle(document.querySelector(".cs-ans").firstElementChild).filter,keep:card.breakInside,
       over:document.documentElement.scrollWidth-document.documentElement.clientWidth}})()`);

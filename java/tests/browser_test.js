@@ -27,8 +27,8 @@ function serve() {
       requests.push(u);
       const k = Object.keys(failing).find(x => u.endsWith(x) && failing[x] > 0);
       if (k) { failing[k]--; rsp.writeHead(503, { "Cache-Control": "no-store" }); return rsp.end("unavailable"); }
-      const f = (u.startsWith("/shared/") ? path.join(ROOT, "..", u) : path.join(ROOT, u === "/" ? "index.html" : u));
-      if ((!f.startsWith(ROOT) && !f.startsWith(path.join(ROOT, "..", "shared") + path.sep)) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { notFound.push(u); rsp.writeHead(404); return rsp.end("not found"); }
+      const f = (u.startsWith("/shared/") || !fs.existsSync(path.join(ROOT, u)) ? path.join(ROOT, "..", u) : path.join(ROOT, u === "/" ? "index.html" : u));
+      if ((!f.startsWith(ROOT) && !f.startsWith(path.join(ROOT, "..") + path.sep)) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { notFound.push(u); rsp.writeHead(404); return rsp.end("not found"); }
       rsp.writeHead(200, { "Content-Type": TYPES[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(rsp);
     });
     srv.listen(0, "127.0.0.1", () => res(srv));
@@ -254,13 +254,13 @@ const PAGE = `window.T={
   await load(qs);
   await ev(`(APP.setTheme(true),APP.setLarge(true),true)`);
   nRoutes += await everyRoute();
-  await expect("dark mode", `return document.documentElement.getAttribute("data-theme")==="dark"&&getComputedStyle(document.body).backgroundColor==="rgb(14, 16, 21)"?"ok":"dark theme not applied"`);
+  await expect("dark mode", `return document.documentElement.getAttribute("data-theme")==="dark"&&getComputedStyle(document.body).backgroundColor==="rgb(13, 14, 18)"?"ok":"dark theme not applied"`);
   await expect("phone chrome", `var b=document.querySelector(".mbar");if(getComputedStyle(b).display==="none")return "no phone bar";if(b.textContent.replace(/\\s/g,"")!=="CourseVideosPracticeMockCardsMore")return "phone bar reads "+b.textContent;return "ok"`);
   for (const u of uids.slice(0, 40)) { await visit("#pyq/" + u); await ev(`(T.card().reveal(),true)`); (await ev(CHECK)).forEach(x => fail(u + " solution at 360px", x)); }
 
   /* ---------- bundled fonts only ---------- */
   where = "fonts";
-  const fonts = await ev(`Promise.all(["400 16px Newsreader","600 16px Figtree","400 16px 'Fira Mono'"].map(function(f){return document.fonts.load(f).then(function(x){return x.length?null:f})})).then(function(a){var o=a.filter(Boolean);document.fonts.forEach(function(f){if(f.status==="error")o.push(f.family)});return o})`);
+  const fonts = await ev(`Promise.all(["400 16px 'Source Serif 4'","600 16px Inter","400 16px 'JetBrains Mono'"].map(function(f){return document.fonts.load(f).then(function(x){return x.length?null:f})})).then(function(a){var o=a.filter(Boolean);document.fonts.forEach(function(f){if(f.status==="error")o.push(f.family)});return o})`);
   checks++; fonts.forEach(f => fail("fonts", "font failed to load: " + f));
   await ev(`(APP.setTheme(false),APP.setLarge(false),APP.resetState(),true)`);
   /* ---------- sync switched on, its hosts unreachable: the site still works and says nothing ---------- */
@@ -308,7 +308,7 @@ const PAGE = `window.T={
     await expect("stage highlight", `var p=T.main().querySelector(".player");p.querySelector(".vs-next").click();if(!p.querySelector(".vs-canvas .on"))return "nothing highlighted on the canvas";if(!p.querySelector(".vs-sync .vs-it.on"))return "nothing highlighted in the strip";
       var a=getComputedStyle(p.querySelector("path.vs-action")).stroke;if(a!=="rgb(138, 80, 0)")return "action edge colour "+a;if(!/Object b1 of class Badge/.test(p.querySelector("svg").getAttribute("aria-label")))return "no text equivalent";p.querySelector(".vs-reset").click();return "ok"`);
     for (const dark of [false, true]) await expect("stage contrast " + (dark ? "dark" : "light"), `APP.setTheme(${dark});
-      function rgb(c){return (c.match(/[\\d.]+/g)||[]).slice(0,3).map(Number)}function lum(c){var v=rgb(c).map(function(x){x/=255;return x<=0.03928?x/12.92:Math.pow((x+0.055)/1.055,2.4)});return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2]}
+      var cv=document.createElement("canvas").getContext("2d",{willReadFrequently:true});function rgb(c){cv.clearRect(0,0,1,1);cv.fillStyle=c;cv.fillRect(0,0,1,1);return [].slice.call(cv.getImageData(0,0,1,1).data,0,3)}function lum(c){var v=rgb(c).map(function(x){x/=255;return x<=0.03928?x/12.92:Math.pow((x+0.055)/1.055,2.4)});return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2]}
       function ratio(a,b){var x=lum(a),y=lum(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05)}
       function behind(e){while(e){var c=getComputedStyle(e).backgroundColor;if(c&&c!=="transparent"&&!/, 0\\)$/.test(c))return c;e=e.parentElement}return getComputedStyle(document.body).backgroundColor}
       var bad=[];[].forEach.call(T.main().querySelectorAll(".player"),function(p){var r=p.querySelector(".vs-range");for(var k=1;k<=p._frames.length;k++){r.value=k;r.dispatchEvent(new Event("input"));

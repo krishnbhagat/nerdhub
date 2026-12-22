@@ -21,7 +21,7 @@ The shared study-site engine (spec: `docs/ENGINE_V1_SPEC.md`). **PR 2** added th
 
 ## The theme contract (`--nh-*`)
 
-The engine's stylesheet (`theme/surfaces.css`) carries no colour: it reads these custom properties, which a subject sets in its own `theme/tokens.css`, once for light (`:root`) and once for dark (`:root[data-theme="dark"]`, and under `@media (prefers-color-scheme: dark)` for `:root:not([data-theme="light"])`).
+The engine's stylesheet (`theme/surfaces.css`) carries no colour: it reads these custom properties, which the design system (`assets/css/tokens.css`) sets for every subject, once for light (`:root`) and once for dark (`:root[data-theme="dark"]`, and under `@media (prefers-color-scheme: dark)` for `:root:not([data-theme="light"])`).
 
 | Token | Use |
 |---|---|
@@ -30,13 +30,13 @@ The engine's stylesheet (`theme/surfaces.css`) carries no colour: it reads these
 | `--nh-highlight` | marked text |
 | `--nh-good`, `--nh-bad`, `--nh-warn` | right, wrong, caution (used as text, so each must reach 4.5:1 on paper) |
 | `--nh-syn-kw`, `-str`, `-num`, `-com`, `-fn`, `-ty` | the six code colours (each 4.5:1 on the code background) |
-| `--nh-radius` (optional, default `16px`, at most `16px`), `--nh-measure` (at most `70ch`) | corners; reading width |
+| `--nh-radius` (optional, default `12px`, at most `16px`), `--nh-measure` (at most `70ch`) | corners; reading width |
 | `--nh-raised` (optional) | the card colour; text on it is held to 4.5:1 too. Without it cards use the page colour |
 | `--nh-hue-1` … `--nh-hue-8` (optional) | one colour per topic (map circles, card tops, number badges); keep them apart from `--nh-accent` |
 | `--nh-chart`, `--nh-cue`, `--nh-trap`, `--nh-passage` (optional) | chart bars; exam-cue edge; trap edge; question and passage edge |
 | `--nh-font-read`, `--nh-font-ui`, `--nh-font-mono` | font stacks |
 
-`--nh-good` and `--nh-bad` must also be at least 3:1 apart in luminance (`goodBadGap`), so the pair still reads without hue; every verdict also carries a mark (a tick or a cross) and words. A subject may bundle fonts: `NHEngine.start({theme: {fonts: [{family, src, weight, style}]}})` writes the `@font-face` rules through `fontFaceCss` (relative `.woff2` or `.woff` paths only; mistakes land in `app.fontErrors`). The type scale is seven sizes from tokens, and a page uses at most 8 sizes and 8 text colours (checked in the browser). Structure is neutral (tints and faint edges); dark mode is calm: a soft accent fill rather than a bright block, and it follows `prefers-color-scheme` unless the student chose.
+Right and wrong are never told apart by colour: every verdict carries a mark of its own shape (✓ ✗ ◐ ↻ –) and words, which `theme.verdictErrors(html)` checks. When a token file names the five surfaces (`--nh-well`, `-canvas`, `-panel`, `-card`, `-hover`), `theme.check` holds every text, code and verdict colour to 4.5:1 on each of them and each verdict on its own wash. A subject may bundle fonts: `NHEngine.start({theme: {fonts: [{family, src, weight, style}]}})` writes the `@font-face` rules through `fontFaceCss` (relative `.woff2` or `.woff` paths only; mistakes land in `app.fontErrors`). The type scale is seven sizes from tokens, and a page uses at most 8 sizes and 8 text colours (checked in the browser). Structure is neutral (tints and faint edges); dark mode is calm: a soft accent fill rather than a bright block, and it follows `prefers-color-scheme` unless the student chose.
 
 The engine derives `--nh-muted`, `--nh-tint`, `--nh-rule-2` and `--nh-accent-soft` itself with `color-mix()`. `core/theme.js` `check(tokens)` lists what is wrong with a set (missing token, unreadable colour, wide measure, any text pair under 4.5:1); the browser harness runs it on the computed values in both modes. The surfaces are calm by rule: one soft shared shadow, no gradient except the highlighter strokes and the soft edge on an equation that scrolls sideways, no blur or emoji, capitals only on small labels (checked in the stylesheet and on every page).
 

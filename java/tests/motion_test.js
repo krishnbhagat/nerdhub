@@ -20,8 +20,8 @@ function serve() {
   return new Promise(res => {
     const srv = http.createServer((req, rsp) => {
       const u = decodeURIComponent(req.url.split("?")[0]); requests.push(u);
-      const f = (u.startsWith("/shared/") ? path.join(ROOT, "..", u) : path.join(ROOT, u === "/" ? "index.html" : u));
-      if ((!f.startsWith(ROOT) && !f.startsWith(path.join(ROOT, "..", "shared") + path.sep)) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { rsp.writeHead(404); return rsp.end("not found"); }
+      const f = (u.startsWith("/shared/") || !fs.existsSync(path.join(ROOT, u)) ? path.join(ROOT, "..", u) : path.join(ROOT, u === "/" ? "index.html" : u));
+      if ((!f.startsWith(ROOT) && !f.startsWith(path.join(ROOT, "..") + path.sep)) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { rsp.writeHead(404); return rsp.end("not found"); }
       rsp.writeHead(200, { "Content-Type": TYPES[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(rsp);
     });
     srv.listen(0, "127.0.0.1", () => res(srv));

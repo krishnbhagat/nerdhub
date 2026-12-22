@@ -8,8 +8,8 @@
   --nh-ok-wash: #DDF5E9; --nh-no-wash: #FFE4E7; --nh-ok-edge: #087A55; --nh-no-edge: #E5485D;
   --nh-hue-1: #2563EB; --nh-hue-2: #7C3AED; --nh-hue-3: #0D9488; --nh-hue-4: #EA580C; --nh-hue-5: #16A34A; --nh-hue-6: #DB2777; --nh-hue-7: #CA8A04; --nh-hue-8: #4F46E5;
   --nh-syn-kw: #4B2FC2; --nh-syn-str: #176040; --nh-syn-num: #854500; --nh-syn-com: #4F566A; --nh-syn-fn: #1B5275; --nh-syn-ty: #5A3D7A;
-  --nh-font-read: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif; --nh-font-ui: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --nh-font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace; --nh-measure: 68ch;
+  --nh-font-read: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; --nh-font-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --nh-font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; --nh-measure: 68ch;
 }
 :root[data-theme="dark"] {
   --nh-paper: #12121C; --nh-raised: #1B1B29; --nh-ink: #DCDAEA; --nh-rule: #32324A; --nh-accent: #8FC0FF; --nh-accent-2: #AEB9D4;

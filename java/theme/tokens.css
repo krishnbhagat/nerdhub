@@ -1,57 +1,12 @@
-/* "Stack & Heap": tokens, bundled fonts and base elements. See ../design-concept.md.
-   Stack (burgundy) = names, static types, what you do. Heap (slate) = objects, dynamic types, what exists. */
-@font-face{font-family:"Newsreader";src:url(../vendor/fonts/newsreader-latin-wght-normal.woff2) format("woff2");font-weight:200 800;font-display:swap}
-@font-face{font-family:"Newsreader";src:url(../vendor/fonts/newsreader-latin-wght-italic.woff2) format("woff2");font-weight:200 800;font-style:italic;font-display:swap}
-@font-face{font-family:"Figtree";src:url(../vendor/fonts/figtree-latin-wght-normal.woff2) format("woff2");font-weight:300 900;font-display:swap}
-@font-face{font-family:"Fira Mono";src:url(../vendor/fonts/fira-mono-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"Fira Mono";src:url(../vendor/fonts/fira-mono-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
-@font-face{font-family:"Fira Mono";src:url(../vendor/fonts/fira-mono-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
-
-:root{
-  --paper:#F7F5F6;--card:#FFFFFF;--sunk:#EEE9EC;--ink:#211A20;--muted:#62565F;
-  --stack:#6E1F46;--heap:#35566E;--ok:#2A6636;--err:#9A3A0A;--mark:#FBE0CB;--dispatch:#8A5000;
-  --on-stack:#FFFFFF;--on-heap:#FFFFFF;
-  --stack-soft:#F6E9EF;--heap-soft:#E7EEF3;--ok-soft:#E8F2E9;--err-soft:#FBEDE4;
-  --rule:#E0D8DD;--rule2:#C9BEC5;
-  /* outlines of bars, frames and summary tables: the full accent on light, mixed into the hairline on dark */
-  --edge-stack:var(--stack);--edge-heap:var(--heap);--edge:var(--rule2);
-  --pop-shadow:0 12px 32px -10px rgba(33,26,32,.3);
-  color-scheme:light;
-}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --paper:#0E1015;--card:#151922;--sunk:#1C212B;--ink:#E5E7EB;--muted:#9BA7B9;
-  --stack:#E79AB8;--heap:#8FB8D3;--ok:#7FCB8F;--err:#F2A071;--mark:#4D331F;--dispatch:#F4BC6A;
-  --on-stack:#241019;--on-heap:#0F1C26;
-  --stack-soft:#2B1B27;--heap-soft:#16242F;--ok-soft:#15271C;--err-soft:#2C1D17;
-  --rule:#252B37;--rule2:#353D4C;
-  --edge-stack:color-mix(in srgb,var(--stack) 40%,var(--rule));--edge-heap:color-mix(in srgb,var(--heap) 36%,var(--rule));
-  --pop-shadow:0 16px 40px -10px rgba(0,0,0,.65);
-  color-scheme:dark;
-}}
-:root[data-theme="dark"]{
-  --paper:#0E1015;--card:#151922;--sunk:#1C212B;--ink:#E5E7EB;--muted:#9BA7B9;
-  --stack:#E79AB8;--heap:#8FB8D3;--ok:#7FCB8F;--err:#F2A071;--mark:#4D331F;--dispatch:#F4BC6A;
-  --on-stack:#241019;--on-heap:#0F1C26;
-  --stack-soft:#2B1B27;--heap-soft:#16242F;--ok-soft:#15271C;--err-soft:#2C1D17;
-  --rule:#252B37;--rule2:#353D4C;
-  --edge-stack:color-mix(in srgb,var(--stack) 40%,var(--rule));--edge-heap:color-mix(in srgb,var(--heap) 36%,var(--rule));
-  --pop-shadow:0 16px 40px -10px rgba(0,0,0,.65);
-  color-scheme:dark;
-}
-/* names used by the logic's inline drawings and styles; all resolve to the tokens above */
-:root,:root[data-theme="dark"],:root[data-theme="light"]{
-  --accent:var(--stack);--ink2:var(--ink);--mute:var(--muted);--line:var(--rule);--line2:var(--rule2);
-  --visited:var(--heap);--visited-soft:var(--heap-soft);--frontier:var(--stack);--frontier-soft:var(--stack-soft);--unvisited:var(--rule2);
-  --t1:var(--stack);--t2:var(--heap);--t3:var(--stack);--t4:var(--heap);--t5:var(--stack);--t6:var(--heap);--t7:var(--stack);--t8:var(--heap);
-  --read:"Newsreader",Georgia,serif;--ui:"Figtree",system-ui,sans-serif;--mono:"Fira Mono",ui-monospace,Menlo,monospace;
-  --r:2px;--rail:264px;--measure:70ch;--topbar:56px;
-}
+/* "Stack & Heap": base elements and measures. Colours and typefaces come from assets/css (tokens.css, subjects.css).
+   Stack = names, static types, what you do. Heap = objects, dynamic types, what exists. */
+:root{--read:var(--nh-font-read);--rail:264px;--measure:var(--nh-measure);--topbar:56px}
 
 *{box-sizing:border-box}
 [hidden]{display:none !important}
-html{font-size:18px;scroll-padding-top:calc(var(--topbar) + 14px);-webkit-text-size-adjust:100%}
+html{font-size:var(--nh-size);scroll-padding-top:calc(var(--topbar) + 14px);-webkit-text-size-adjust:100%}
 html[data-large="on"]{font-size:20px}
-body{margin:0;background:var(--paper);color:var(--ink);font:400 1rem/1.7 var(--read);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1rem/var(--nh-leading) var(--read);overflow-x:hidden;-webkit-font-smoothing:antialiased}
 a{color:var(--stack);text-underline-offset:.18em;text-decoration-thickness:1px}
 a:hover{text-decoration-thickness:2px}
 h1,h2,h3,h4,h5{font-family:var(--ui);color:var(--ink);line-height:1.25;margin:0 0 .5em}

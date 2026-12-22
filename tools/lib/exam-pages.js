@@ -9,7 +9,7 @@ function page(e, study, siblings) {
   const url = "https://nerdhub.tech/" + e.dir + (study ? "/study/" : "/");
   const head = `<!doctype html>
 ${marker}
-<html lang="en">
+<html lang="en" data-level="${e.level}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -29,6 +29,7 @@ ${marker}
       return `<section><h2><a href="${topic}">${esc(m.name)}</a></h2><p>${esc(m.why || "")}</p><ul>${[...lessons, ...publicQs].join("\n")}</ul></section>`;
     });
     return `${head}
+<link rel="stylesheet" href="../../../assets/css/tokens.css">
 <link rel="stylesheet" href="../../../study.css">
 </head>
 <body><main><nav><a href="../../../">NerdHub</a> / <a href="../">Open practice</a></nav>
@@ -43,7 +44,7 @@ ${sections.join("\n")}
 <link rel="manifest" href="../../manifest.webmanifest">
 <link rel="icon" href="../../mlt/favicon.svg">
 <link rel="stylesheet" href="../../mlt/vendor/katex/katex.min.css">
-<link rel="stylesheet" href="../../mlt/endterm/css/tokens.css">
+<link rel="stylesheet" href="../../assets/css/tokens.css">
 <link rel="stylesheet" href="../../engine/v1/theme/surfaces.css">
 </head>
 <body>

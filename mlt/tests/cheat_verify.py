@@ -242,7 +242,9 @@ if set(ids) - set(targets):
     bad.append("cards no lookup row reaches: %s" % sorted(set(ids) - set(targets)))
 for topic, total in MARKS.items():
     src = (SRC_DIR / "topics" / (topic + ".js")).read_text(encoding="utf-8")
-    real = sum(p["marks"] for p in json.JSONDecoder().raw_decode(src[src.index("]=") + 2:])[0]["pyqs"])
+    # the public file comes first, with no questions; the pack's list follows it
+    questions = re.search(r'\]\.pyqs\s*=\s*', src)
+    real = sum(p["marks"] for p in json.JSONDecoder().raw_decode(src[questions.end():])[0])
     check_total = float(real)
     n += 1
     if abs(check_total - total) > 1e-9:

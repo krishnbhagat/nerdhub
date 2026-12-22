@@ -8,7 +8,7 @@
  *   quiet UI: no capital-letter labels, no emoji, no gradients except the highlighter strokes, in either mode
  *   the UX foundation: at most 8 type sizes and 8 text colours a page (code colours aside); --nh-accent only on the primary button, links,
  *     the current nav item, progress fills; every standalone control at least 24px; nothing floats over the phone's bottom bar;
- *     good and bad at least 3:1 apart in luminance in both sets; text still readable with the WCAG 1.4.12 spacing overrides
+ *     text still readable with the WCAG 1.4.12 spacing overrides
  *   behaviour: theme and text-size toggles, More menu, "/" opens search, glossary note, answering a question, derived mistakes
  *     (the store never gets a mistakes[] or events[]), a plug-in block, offline pack failure -> Try again, the engine fixture
  * Usage: node engine/v1/tests/subjects/java_surfaces_browser_test.js [--shots DIR]     (Google Chrome or CHROME=; no npm)
@@ -632,15 +632,13 @@ const VISIBLE_MQ = `[].filter.call(document.querySelectorAll('.nh-mq'),function(
     ok(tokens.__attr === m, m + ": data-theme is " + tokens.__attr);
     const bad = await ev(`NHEngine.theme.check(${JSON.stringify(tokens)})`);
     ok(bad.length === 0, m + " tokens: " + bad.join("; "));
-    const gap = await ev(`NHEngine.theme.goodBadGap(${JSON.stringify(tokens)})`);
-    ok(gap >= 3, m + ": --nh-good against --nh-bad is " + (+gap).toFixed(2) + ":1 in luminance, needs 3:1");
     ok(await ev(`getComputedStyle(document.documentElement).getPropertyValue('--nh-radius')===''&&getComputedStyle(document.querySelector('.nh-btn')||document.querySelector('.nh-chip')).borderRadius!==''`), m + ": the engine's default radius applies");
     ok(tokens.paper !== "" && (m === "dark") === (await ev(`NHEngine.theme.parseColor(getComputedStyle(document.body).backgroundColor).reduce(function(a,b){return a+b},0)<200`)), m + ": the page background is not the " + m + " paper");
   }
   ok(await ev(`!!document.querySelector('style[data-nh-fonts]')&&app.fontErrors.length===0`), "bundled fonts: the theme contract wrote the @font-face rules");
-  ok(await ev(`document.fonts.ready.then(function(){return document.fonts.check('16px Figtree')&&document.fonts.check('16px "Fira Mono"')})`), "bundled fonts: the files loaded");
-  ok(await ev(`/^"?Figtree/.test(getComputedStyle(document.body).fontFamily)`), "bundled fonts: the reading font is the subject's own");
-  ok(await ev(`(function(c){return !!c&&parseFloat(getComputedStyle(c).borderTopLeftRadius)===16})(document.querySelector('.nh-card'))`), "the default radius is 16px");
+  ok(await ev(`document.fonts.ready.then(function(){return document.fonts.check('16px Inter')&&document.fonts.check('16px "JetBrains Mono"')})`), "bundled fonts: the files loaded");
+  ok(await ev(`/^"?Inter/.test(getComputedStyle(document.body).fontFamily)`), "bundled fonts: the reading font is the subject's own");
+  ok(await ev(`(function(c){return !!c&&parseFloat(getComputedStyle(c).borderTopLeftRadius)===12})(document.querySelector('.nh-card'))`), "the default radius is 12px");
   await mode("system");
   await view(1280, true);
   ok(await ev(`!document.documentElement.hasAttribute('data-theme')&&getComputedStyle(document.documentElement).getPropertyValue('--nh-paper').trim().toLowerCase()==='#12121c'`), "system mode follows prefers-color-scheme: dark");

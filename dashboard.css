@@ -1,20 +1,6 @@
-/* / only: the five subject cards, the Continue bar and the light theme of the hub page. Load after nerdhub.css. */
+/* / only: the five subject cards and the Continue bar. Load after nerdhub.css. */
 
-.hub { --db-tried: #2c6e3f; --db-solved: #7ee787; }
-
-@media (prefers-color-scheme: light) {
-  :root {
-    color-scheme: light;
-    --nh-bg: #f7f8f6; --nh-bg-deep: #eef0ec; --nh-surface: #ffffff; --nh-surface-hi: #f1f3ef;
-    --nh-line: #d3d7ce; --nh-line-soft: #e3e6df;
-    --nh-text: #181b20; --nh-text-dim: #4c535c; --nh-text-faint: #5c636d;
-    --nh-accent: #14603a; --nh-accent-ink: #ffffff;
-    --nh-annot: #4c535c; --nh-annot-faint: #5c636d;
-  }
-  .hub { --db-tried: #5fb878; --db-solved: #14603a; }
-  /* the drawings are made in each site's own colours, for a dark ground: they stay dark */
-  .hub .card__plate { --nh-bg-deep: #0a0c10; --nh-line-soft: #1e232d; --nh-line: #2a2f3a; --nh-chalk: #c3c8cf; color-scheme: dark; }
-}
+.hub { --db-tried: color-mix(in srgb, var(--nh-level) 45%, var(--nh-card)); --db-solved: var(--nh-level); }
 
 .hub [hidden] { display: none !important; }
 .db-install { background: transparent; }

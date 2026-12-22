@@ -12,13 +12,13 @@
 .qa{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 16px}
 @media print{.ctabs,.q1bar,.q1nav{display:none!important}.q1{background:#fff!important;color:#000!important}}
 
-.pathbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 20px;padding:10px 12px;border:1px solid var(--line,#ddd);border-radius:12px;background:var(--card,transparent)}
+.pathbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 20px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card,transparent)}
 .pathbar .pb-l{font-weight:700;margin-right:4px}
 .pathbar .pb-q1{flex-basis:100%;font:14px var(--sans,inherit)}
 .pathbar .pb-q1 a{margin-right:6px}
 .tgrid{display:grid;gap:10px}
 .q1.q1w{padding:12px;margin:10px 0 4px;border-radius:12px}
-.q1banner{margin:0 0 14px;padding:10px 14px;border-left:4px solid #10B981;background:rgba(16,185,129,.08);border-radius:8px;font-size:15px}
+.q1banner{margin:0 0 14px;padding:10px 14px;border-left:4px solid var(--right);background:var(--good-bg);border-radius:8px;font-size:15px}
 /* mobile */
 @media (max-width:640px){
   .secbody table,.q1 table{display:block;overflow-x:auto;max-width:100%}

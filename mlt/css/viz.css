@@ -1,15 +1,10 @@
 /* Visualizer stage (js/viz.js): indigo ink and highlighter on a notebook card. Every text colour is at least 4.5:1. */
 .vz{
-  --vz-card:#FFFFFF;--vz-ink:#0F172A;--vz-mut:#475569;--vz-grid:#E7E5E4;--vz-axis:#8A94A6;
-  --vz-pen:#4338CA;--vz-alt:#0E7490;--vz-hi:#B45309;--vz-halo:#FDE68A;--vz-ok:#047857;--vz-bad:#BE123C;
-  --vz-on-bg:#FDE68A;--vz-on-ink:#0F172A;--vz-ok-bg:#E3F6EE;--vz-bad-bg:#FDEBEF;--vz-btn:#4F46E5;--vz-btn-ink:#FFFFFF;
+  --vz-card:var(--surface);--vz-ink:var(--ink);--vz-mut:var(--muted);--vz-grid:var(--line);--vz-axis:var(--nh-line-2);
+  --vz-pen:var(--accent);--vz-alt:var(--nh-hue-3);--vz-hi:var(--nh-trap);--vz-halo:var(--nh-trap-wash);--vz-ok:var(--right);--vz-bad:var(--wrong);
+  --vz-on-bg:var(--hl);--vz-on-ink:var(--ink);--vz-ok-bg:var(--good-bg);--vz-bad-bg:var(--bad-bg);--vz-btn:var(--accent);--vz-btn-ink:var(--accent-ink);
   display:flex;flex-direction:column;gap:10px;min-width:0;max-width:100%;box-sizing:border-box;margin:1.6em 0;padding:14px 16px 16px;
   background:var(--vz-card);color:var(--vz-ink);border:1px solid var(--rule);border-radius:12px;font:14px/1.5 var(--sans);
-}
-html[data-theme=dark] .vz{
-  --vz-card:#12151C;--vz-ink:#E5E7EB;--vz-mut:#A8B3C7;--vz-grid:#242A36;--vz-axis:#5B667A;
-  --vz-pen:#A5B4FC;--vz-alt:#67D3EA;--vz-hi:#FBBF24;--vz-halo:rgba(232,197,71,.34);--vz-ok:#34D399;--vz-bad:#FB7185;
-  --vz-on-bg:#E8C547;--vz-on-ink:#0B0D12;--vz-ok-bg:#0F2A22;--vz-bad-bg:#33161D;--vz-btn:#8B8CF8;--vz-btn-ink:#0B0D12;
 }
 .vz *{box-sizing:border-box}
 .vz .vz-cell b{background:none;color:inherit;padding:0}

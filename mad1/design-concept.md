@@ -1,5 +1,9 @@
 # MAD 1 design concept
 
+Colours and type come from the shared design system (`assets/css/tokens.css`, with this site's older names mapped onto it in
+`assets/css/subjects.css`): Source Serif 4 to read, Inter for the interface, JetBrains Mono for code. This site sets none of its own.
+The palettes and typefaces below are the record of how the site began; they are no longer in use. The ideas and drawings are.
+
 Starting point (what works in MLT): calm paper background, high-contrast ink, a bookish serif for reading,
 a plain sans for the interface, highlighter emphasis, no gradients or shadows, progress rings in a left sidebar,
 a hub-style home with a hero and one card per topic. Nothing visual is taken from PDSA (no Red Hat type, no

@@ -79,6 +79,13 @@ and exact text; it cannot see a paraphrase, so you must.
 - Topic, section and question ids are saved in students' progress: never rename one.
 - Blocks, fields and examples: `tools/banks/README.md`. Look there before inventing a widget.
 
+## Design system
+
+`assets/css/tokens.css` is the only place that sets a colour, a typeface or the reading size, for both themes; `assets/css/subjects.css` maps the older
+subjects' names onto it. Never add a hex colour or a `@font-face` to a page, a subject or the engine. Every verdict carries a mark and words, not only a
+colour. `tests/design_tokens.test.js` holds the rules (4.5:1 on all five surfaces). `--nh-level` is only for the breadcrumb dot, the active marker and
+progress fills.
+
 ## Figures: inline SVG only
 
 - No new PNG, JPG or other raster, ever. Redraw it as SVG, or use a `plane`, `player`, `flow` or `interactive` block.

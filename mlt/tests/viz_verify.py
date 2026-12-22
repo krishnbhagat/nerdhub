@@ -87,7 +87,7 @@ for s in DATA:
     t = s["topic"]
     if t not in topics_src:
         raw = (ROOT / "topics" / f"{t}.js").read_text(encoding="utf-8")
-        body = raw[raw.index("=", raw.index("window.TOPICS['")) + 1:].strip()
+        body = raw[raw.index("=", raw.index("window.TOPICS[")) + 1:].strip()
         topics_src[t] = json.JSONDecoder().raw_decode(body)[0]
     sec = [x for x in topics_src[t]["sections"] if x["id"] == s["sec"]]
     ok(len(sec) == 1, "target section exists")
@@ -123,7 +123,7 @@ pairs = lambda s: Counter(tuple(float(v) for v in m) for m in re.findall(r"\(\s*
 questions = []
 for t in manifest:
     raw = (ROOT / "topics" / f"{t}.js").read_text(encoding="utf-8")
-    body = raw[raw.index("=", raw.index("window.TOPICS['")) + 1:].strip()
+    body = raw[raw.index("=", raw.index("window.TOPICS[")) + 1:].strip()
     for q in json.JSONDecoder().raw_decode(body)[0].get("pyqs", []):
         questions.append((q["id"], pairs(json.dumps([q.get("context"), q.get("wording"), q.get("options")], ensure_ascii=False))))
 for s in DATA:
