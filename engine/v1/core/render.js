@@ -137,31 +137,108 @@
   }
 
   /* ---------- code ---------- */
-  /* A small generic highlighter for C-like and script languages: comments, strings, numbers, keywords, calls and Capitalised type names.
-   * It knows no subject: it only needs the language label the lesson data already carries. The colours are six theme tokens (core/theme.js). */
-  const KEYWORDS = new Set(("abstract assert async await boolean break byte case catch char class const continue def default del do double elif else enum except extends false final finally float for fn from function " +
+  /* A small highlighter. Python, SQL, HTML with Jinja2 and Bash have rules of their own; any other label gets the rules that class-based and
+   * C-like languages share (slash comments, triple-quoted text blocks, @annotations, Capitalised types). It knows no subject, only the
+   * language label the lesson data carries, and it never changes the text: the pieces always join up to the source. The colours are six
+   * theme tokens (core/theme.js): kw str num com fn ty. */
+  const words = s => new Set(s.split(" "));
+  const KEYWORDS = words("abstract assert async await boolean break byte case catch char class const continue def default del do double elif else enum except extends false final finally float for fn from function " +
     "goto if impl implements import in instanceof int interface is lambda let long match mod mut native new nil none not null of or package pass private protected pub public raise return self short static struct " +
-    "super switch synchronized this throw throws trait transient true try typeof use var void volatile where while with yield and as select insert update delete create table values group order by join on").split(" "));
-  const HASH_LANGS = /^(python|py|sh|bash|shell|ruby|rb|yaml|yml)$/i, PLAIN_LANGS = /^(text|txt|plain|plaintext|output|console|log|none)$/i;
-  const TOKEN_RE = c => new RegExp("(" + c + ")|(\"(?:\\\\.|[^\"\\\\\\n])*\"?|'(?:\\\\.|[^'\\\\\\n])*'?|`(?:\\\\.|[^`\\\\])*`?)|(\\b0[xX][0-9a-fA-F_]+\\b|\\b\\d[\\d_]*(?:\\.\\d+)?(?:[eE][+-]?\\d+)?[fFdDlL]?\\b)|([A-Za-z_$][\\w$]*)", "g");
-  const RX_SLASH = TOKEN_RE("\\/\\*[\\s\\S]*?(?:\\*\\/|$)|\\/\\/[^\\n]*"), RX_HASH = TOKEN_RE("#[^\\n]*");
-  /** @returns {{c: string, t: string}[]} source split into classed pieces; c is "" for plain text */
-  function tokens(src, lang) {
-    const out = [], rx = HASH_LANGS.test(lang) ? RX_HASH : RX_SLASH;
-    rx.lastIndex = 0;
+    "super switch synchronized this throw throws trait transient true try typeof use var void volatile where while with yield and as");
+  const SOMETIMES = words("record sealed permits");   /* a key word only before a name */
+  const PY_WORDS = words("False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda match case nonlocal not or pass raise return self cls try while with yield");
+  const SQL_WORDS = words("add all alter and any as asc begin between by cascade case check collate column commit constraint create cross database default delete desc distinct drop else end except exists explain fetch first for foreign from full " +
+    "group having if in index inner insert intersect into is join key last left like limit natural next not null offset on only or order outer over partition primary references returning right rollback row rows select set table then to " +
+    "transaction trigger true false union unique update using values view when where with");
+  const SQL_TYPES = words("bigint bit blob boolean bytea char character date datetime decimal double float int integer json jsonb numeric real serial smallint text time timestamp uuid varchar varying");
+  const JINJA_WORDS = words("and as autoescape block by call context do elif else endautoescape endblock endcall endfilter endfor endif endmacro endset endtrans endwith extends false filter for from if ignore import in include is loop macro " +
+    "missing none not or raw endraw recursive scoped self set super trans true with without False None True");
+  const SH_WORDS = words("break case continue declare do done elif else esac exit export fi for function if in local readonly return select set shift source then time trap unset until while");
+
+  const NUM = "\\b0[xXbBoO][0-9a-fA-F_]+[lLuU]?\\b|\\b\\d[\\d_]*(?:\\.\\d+)?(?:[eE][+-]?\\d+)?[fFdDlLjJ]?\\b", WORD = "[A-Za-z_$][\\w$]*";
+  const quoted = q => q + "(?:\\\\[\\s\\S]|[^" + q + "\\\\\\n])*" + q + "?";
+  const BLOCK_COMMENT = "\\/\\*[\\s\\S]*?(?:\\*\\/|$)", TRIPLE = '"""(?:\\\\[\\s\\S]|[^\\\\])*?(?:"""|$)';
+  /* a language: [what it matches, its class, or a function(match, source, end) that gives one or a list of pieces] in order of preference */
+  const lang = rules => ({ rx: new RegExp(rules.map(r => "(" + r[0] + ")").join("|"), "g"), as: rules.map(r => r[1]) });
+  const called = (src, end) => /^[ \t]*\(/.test(src.slice(end, end + 8));
+  const word = (kw, typed) => (t, src, end) => (kw.has(t) ? "kw" : called(src, end) ? (typed && /^[A-Z]/.test(t) ? "ty" : "fn") : /^[A-Z]/.test(t) ? "ty" : "");
+  const PYTHON = lang([["#[^\\n]*", "com"], ["\\b[rRbBuUfF]{0,2}(?:" + TRIPLE + "|" + TRIPLE.replace(/"/g, "'") + "|" + quoted('"') + "|" + quoted("'") + ")|" + TRIPLE + "|" + TRIPLE.replace(/"/g, "'") + "|" + quoted('"') + "|" + quoted("'"), "str"],
+    [NUM, "num"], ["^[ \\t]*@[\\w.]+", "fn"], [WORD, word(PY_WORDS)]].map(r => [r[0].replace(/^\^/, "(?<=^|\\n)"), r[1]]));
+  const SQL = lang([["--[^\\n]*|" + BLOCK_COMMENT, "com"], ["'(?:''|[^'])*'?|\"(?:\"\"|[^\"\\n])*\"?", "str"], [NUM, "num"],
+    [WORD, (t, src, end) => { const w = t.toLowerCase(); return SQL_WORDS.has(w) ? "kw" : SQL_TYPES.has(w) ? "ty" : called(src, end) ? "fn" : ""; }]]);
+  const JINJA = lang([["\"[^\"]*\"?|'[^']*'?", "str"], [NUM, "num"], [WORD, (t, src, end) => (JINJA_WORDS.has(t) ? "kw" : called(src, end) || /\|\s*$/.test(src.slice(0, end - t.length)) ? "fn" : "")]]);
+  const SH_VAR = "\\$(?:\\{[^}\\n]*\\}|[A-Za-z_]\\w*|[0-9@*#?$!-])";
+  const SH = lang([["(?<![^\\s;&|(])#[^\\n]*", "com"], ["'[^']*'?", "str"],
+    ['"(?:\\\\[\\s\\S]|[^"\\\\])*"?', t => t.split(new RegExp("(" + SH_VAR + ")")).map((p, i) => ({ c: i % 2 ? "ty" : "str", t: p }))],
+    [SH_VAR, "ty"], ["\\d?>>?(?:&\\d)?|<<?<?|\\|\\|?|&&?|;;?", "kw"], ["(?<![^\\s=(])--?[A-Za-z][\\w-]*", "num"], ["(?<![\\w./-])\\d+(?![\\w./-])", "num"],
+    ["[A-Za-z_][\\w.+-]*(?:\\/[\\w.+-]*)*", (t, src, end) => {
+      const line = src.slice(0, end - t.length).split("\n").pop(), first = /(?:^|[|;&(]|\$\(|\b(?:then|do|else|sudo|time|xargs))\s*$/.test(line);
+      return SH_WORDS.has(t) && (first || t === "in") ? "kw" : src.charAt(end) === "=" && first ? "ty" : first ? "fn" : "";
+    }]]);
+  const plainWord = word(KEYWORDS, true);
+  const generic = comment => lang([[comment, "com"], [TRIPLE + "|" + quoted('"') + "|" + quoted("'") + "|`(?:\\\\[\\s\\S]|[^`\\\\])*`?", "str"], [NUM, "num"], ["@(?!interface\\b)[A-Za-z_][\\w.]*", "fn"],
+    [WORD, (t, src, end) => (SOMETIMES.has(t) && /^[ \t]+[A-Za-z_]/.test(src.slice(end, end + 9)) ? "kw" : plainWord(t, src, end))]]);
+  const SLASHED = generic(BLOCK_COMMENT + "|\\/\\/[^\\n]*"), HASHED = generic("#[^\\n]*");
+  const PLAIN_LANGS = /^(text|txt|plain|plaintext|output|console|log|none)$/i, MARKUP = /^(html?|xml|svg|jinja2?|html[+-]?jinja2?)$/i;
+  const rulesFor = name => (/^(python3?|py)$/i.test(name) ? PYTHON  : /^(\w*sql|sqlite3?|postgres)$/i.test(name) ? SQL
+    : /^(sh|bash|shell|zsh)$/i.test(name) ? SH : /^(ruby|rb|ya?ml|toml|r)$/i.test(name) ? HASHED : SLASHED);
+
+  function scan(src, language) {
+    const out = [], rx = language.rx;
     let last = 0, m;
+    rx.lastIndex = 0;
     while ((m = rx.exec(src))) {
+      if (!m[0]) { rx.lastIndex++; continue; }
+      const end = m.index + m[0].length, n = m.slice(1).findIndex(g => g != null), as = language.as[n], got = typeof as === "function" ? as(m[0], src, end) : as;
       if (m.index > last) out.push({ c: "", t: src.slice(last, m.index) });
-      let c = "";
-      if (m[1] != null) c = "com"; else if (m[2] != null) c = "str"; else if (m[3] != null) c = "num";
-      else if (KEYWORDS.has(m[4])) c = "kw";
-      else if (src.charAt(rx.lastIndex) === "(") c = "fn";
-      else if (/^[A-Z]/.test(m[4])) c = "ty";
-      out.push({ c, t: m[0] });
-      last = rx.lastIndex;
+      if (Array.isArray(got)) out.push(...got.filter(p => p.t)); else out.push({ c: got, t: m[0] });
+      last = rx.lastIndex = end;
     }
     if (last < src.length) out.push({ c: "", t: src.slice(last) });
     return out;
+  }
+
+  /* HTML: tags and their attributes; Jinja2 anywhere, also inside an attribute's value; a <script> gets the script rules */
+  const JINJA_PART = /(\{#[\s\S]*?(?:#\}|$)|\{\{[\s\S]*?(?:\}\}|$)|\{%[\s\S]*?(?:%\}|$))/;
+  function jinja(src, c) {
+    return src.split(JINJA_PART).flatMap((p, i) => {
+      if (!p) return [];
+      if (i % 2 === 0) return [{ c, t: p }];
+      if (p.startsWith("{#")) return [{ c: "com", t: p }];
+      const m = /^(\{[{%][-+]?)([\s\S]*?)([-+]?[}%]\})?$/.exec(p);
+      return [{ c: "kw", t: m[1] }, ...scan(m[2], JINJA), { c: "kw", t: m[3] || "" }].filter(k => k.t);
+    });
+  }
+  function markup(src) {
+    const out = [], tag = /<!--[\s\S]*?(?:-->|$)|<!\w[^>]*>?|<\/?[A-Za-z][\w:-]*(?:\{\{[\s\S]*?\}\}|\{%[\s\S]*?%\}|"[^"]*"|'[^']*'|[^>"'])*>?/g;
+    let last = 0, m;
+    while ((m = tag.exec(src))) {
+      out.push(...jinja(src.slice(last, m.index), ""));
+      last = tag.lastIndex;
+      if (m[0].startsWith("<!")) { out.push({ c: "com", t: m[0] }); continue; }
+      const [, open, rest] = /^(<\/?[\w:-]+)([\s\S]*)$/.exec(m[0]), end = /\/?>$/.exec(rest);
+      out.push({ c: "kw", t: open });
+      (end ? rest.slice(0, end.index) : rest).split(/(\{\{[\s\S]*?\}\}|\{%[\s\S]*?%\}|=\s*(?:"[^"]*"?|'[^']*'?|[^\s"'{]+)|[A-Za-z_:@][\w:.-]*)/).forEach((p, i) => {
+        if (!p) return;
+        if (i % 2 === 0) out.push({ c: "", t: p });
+        else if (p[0] === "=") { const eq = /^=\s*/.exec(p)[0]; out.push({ c: "", t: eq }, ...jinja(p.slice(eq.length), "str")); }
+        else if (p[0] === "{") out.push(...jinja(p, ""));
+        else out.push({ c: "ty", t: p });
+      });
+      if (end) out.push({ c: "kw", t: end[0] });
+      if (/^<script$/i.test(open) && end && end[0] === ">") {
+        const close = src.slice(last).search(/<\/script/i), stop = close < 0 ? src.length : last + close;
+        out.push(...scan(src.slice(last, stop), SLASHED));
+        last = tag.lastIndex = stop;
+      }
+    }
+    out.push(...jinja(src.slice(last), ""));
+    return out;
+  }
+  /** @returns {{c: string, t: string}[]} source split into classed pieces; c is "" for plain text */
+  function tokens(src, name) {
+    name = String(name || "");
+    return (MARKUP.test(name) ? markup(src) : scan(src, rulesFor(name))).filter(k => k.t);
   }
   /** one html string per line, a token that spans lines closed and reopened on each */
   function codeLines(src, lang) {

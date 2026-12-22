@@ -199,6 +199,7 @@ row("lint", async () => {
 });
 row("catalog and entries", async () => { const r = await sh(["tools/entries.js", "check"], { env }); return { ...r, detail: r.ok ? catalog.ready.length + " exams, generated files current" : "run node tools/entries.js write" }; });
 row("banks check", async () => { const r = await sh(["tools/banks/cli.js", "check"], { env }); return !packs && r.ok ? skip(PRIVATE) : { ...r, detail: r.ok ? catalog.exams.length + " banks" : "failed" }; });
+row("figures", () => { const r = require("./lib/svg-lint.js").checkFigures(packs); return problems(r.errors, r.checked + " follow the SVG rules, " + r.legacy + " older ones unchanged"); });
 row("service worker version", async () => { const r = await sh(["tools/guards/check-sw-version.js", "HEAD"]); return { ...r, detail: r.ok ? "ok" : "failed" }; });
 row("tests: tools", () => all(inDir("tools/tests", ".test.js").concat(inDir("tools/tests", ".test.mjs")).map(f => tests([f], { env })), passed));
 row("tests: banks", () => all([tests(inDir("tools/banks/tests", ".test.js"), { env })], passed));

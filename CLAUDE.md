@@ -31,7 +31,7 @@ Keep commands short: run independent ones side by side, and give anything that m
 
 | Command | Does |
 |---|---|
-| `npm run gate` | syntax, lint, tests, bank and entry checks, full and public builds, links, sitemap, 404 and worker guards, reserved-question search. About a minute. Leaves the full build in `dist/` |
+| `npm run gate` | syntax, lint, tests, bank and entry checks, figure rules, full and public builds, links, sitemap, 404 and worker guards, reserved-question search. About a minute. Leaves the full build in `dist/` |
 | `node tools/ship.mjs <exam>` | one exam: validate, emit, tier check, study pages, search, sitemap, gate. Safe to repeat; never commits |
 | `node tools/entries.js write` | rewrite everything generated here from `catalog.json` and the site data (`check` only compares) |
 | `node tools/banks/cli.js build` / `emit` / `check` `<exam>` | one step of the bank pipeline; `build --update` re-pins a reviewed source change |
@@ -92,5 +92,5 @@ progress fills.
 - `viewBox` width 320 or 640. Under 4 KB. `role="img"` and an `aria-label` that says what the picture shows.
 - Colour only through theme tokens (`var(--nh-accent)`, `currentColor`), so it works in dark mode. No hex colours.
 - No `<style>`, `<image>`, `<script>`, links or event handlers.
-- Code refuses only scripts, links and event handlers, and some older MLT figures break the size and colour rules. Follow every rule for anything new.
+- The gate's `figures` row (`tools/lib/svg-lint.js`) enforces all of this. `tools/lib/svg-legacy.json` lists the older MLT figures by hash: never add to it, and an old figure that is changed must follow the rules.
 - Never read exam pictures in bulk. Work from the bank's text and image descriptions; open a single picture only when the text is not enough.
