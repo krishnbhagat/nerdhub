@@ -148,6 +148,8 @@ for site in $SITES; do
   fi
 
   if [ $BROWSER -eq 1 ]; then
+    # first question, fixed bars, dark mode and page weight on the build the gate has just left in dist/
+    [ "$site" = hub ] && step hub-design_browser_check node "$REPO/tests/design_browser_check.js"
     for f in $(grep -l 'remote-debugging-port' tests/*.js); do
       n=$(basename "$f" .js)
       case $n in type_html|video_discovery|chrome) continue ;; esac   # helpers, not gates

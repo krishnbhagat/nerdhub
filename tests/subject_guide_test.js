@@ -133,7 +133,8 @@ class CDP {
           if (tab !== "study") await click(`.nh-guide-ov [data-tab=${tab}]`);
           const o = await ev(`(function(){var d=document.documentElement,box=document.querySelector('.nh-guide-box'),body=box.querySelector('.nh-guide-body'),foot=box.querySelector('.nh-guide-foot'),b=box.getBoundingClientRect(),f=foot.getBoundingClientRect();
             var wide=[].filter.call(box.querySelectorAll('*'),function(e){var r=e.getBoundingClientRect();return r.width&&(r.right>b.right+0.5||r.left<b.left-0.5)}).map(function(e){return e.tagName+'.'+e.getAttribute('class')}).slice(0,4);
-            function lum(c){var m=c.match(/[\\d.]+/g).slice(0,3).map(function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)});return 0.2126*m[0]+0.7152*m[1]+0.0722*m[2]}
+            var px=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
+            function lum(c){px.clearRect(0,0,1,1);px.fillStyle=c;px.fillRect(0,0,1,1);var m=[].slice.call(px.getImageData(0,0,1,1).data,0,3).map(function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)});return 0.2126*m[0]+0.7152*m[1]+0.0722*m[2]}
             function ratio(a,c){var x=lum(a),y=lum(c);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05)}
             var low=[].filter.call(box.querySelectorAll('h2,h3,p,span,b,i,dt,dd,button,a,small,em'),function(e){if(!e.getClientRects().length||![].some.call(e.childNodes,function(c){return c.nodeType===3&&c.textContent.trim()}))return false;var s=getComputedStyle(e),p=e;while(p&&/rgba\\(0, 0, 0, 0\\)|transparent/.test(getComputedStyle(p).backgroundColor))p=p.parentElement;return ratio(s.color,getComputedStyle(p).backgroundColor)<4.5}).map(function(e){return e.tagName+' '+e.textContent.slice(0,30)}).slice(0,4);
             return {page:d.scrollWidth<=d.clientWidth,inner:body.scrollWidth<=body.clientWidth,wide:wide,low:low,inside:b.top>=0&&b.left>=0&&b.bottom<=innerHeight+0.5&&b.right<=d.clientWidth+0.5,

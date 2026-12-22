@@ -101,7 +101,7 @@ function inspect(sel) {
   const load = async hash => { await send("Page.navigate", { url: ORIGIN + "/index.html?n=" + (++nav) + hash }); await sleep(150); await until("location.search==='?n=" + nav + "'&&" + READY, "boot " + hash); await sleep(250); };
   const go = async hash => { await ev(`(location.hash=${JSON.stringify(hash)},true)`); await sleep(100); };
   const size = w => send("Emulation.setDeviceMetricsOverride", { width: w, height: w < 500 ? 780 : 900, deviceScaleFactor: 1, mobile: w < 500 });
-  const theme = dark => ev(MLF ? `(function(){var S=APP.load();S.prefs.dark=${dark};APP.save();return true})()` : `(function(){var s=MLTQ.Store;s.s.theme='${dark ? "dark" : "light"}';s.save();return true})()`);
+  const theme = dark => ev(MLF ? `(function(){var S=APP.load();S.prefs.dark=${dark};APP.save();return true})()` : `(function(){var s=MLTQ.Store;s.s.theme='${dark ? "dark" : "light"}';s.save();localStorage.setItem('mltq.theme',s.s.theme);return true})()`);
   const click = sel => ev(`(function(){var e=document.querySelector(${JSON.stringify(sel)});if(!e)return false;e.click();return true})()`);
   const shot = async name => {
     if (!SHOTS) return; fs.mkdirSync(SHOTS, { recursive: true });

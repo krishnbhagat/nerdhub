@@ -67,6 +67,8 @@ class CDP {
   await send("Fetch.enable", { patterns: [{ urlPattern: "*" }] });
   await Promise.all(["Page.enable", "Runtime.enable", "Network.enable", "Log.enable"].map(m => send(m)));
   await send("Network.setCacheDisabled", { cacheDisabled: true });
+  /* no service worker: the files it saves for later are not files the page asked for */
+  await send("Page.addScriptToEvaluateOnNewDocument", { source: "delete Navigator.prototype.serviceWorker" });
   async function ev(expr) {
     const r = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true });
     if (r.exceptionDetails) throw new Error("eval failed: " + (r.exceptionDetails.exception && r.exceptionDetails.exception.description || r.exceptionDetails.text) + "\n  in: " + expr.slice(0, 200));
@@ -92,7 +94,7 @@ class CDP {
   where = "boot";
   const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
   const bootScripts = [...html.matchAll(/<script src="([^"]+)"/g)].map(m => path.posix.normalize("/" + m[1])).sort();
-  const got = requests.filter(u => u.endsWith(".js")).sort();
+  const got = requests.filter(u => u.endsWith(".js") && !/^\/(pwa|shared\/(analytics|founding-pass))\.js$/.test(u)).sort();   /* pwa.js and the two it adds are on every page */
   ok(got.join() === bootScripts.join(), "scripts at #home differ from index.html: " + got.join(" "));
   ok(!LAZY.some(asked), "Panic Mode files fetched at #home");
   ok(!requests.some(u => /\/js\/data\/(topic-|stages-|pyqs\/|teacher)/.test(u)), "data files fetched at #home");

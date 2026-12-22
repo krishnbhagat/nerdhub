@@ -13,7 +13,7 @@
     + '<path d="M20 95H280" class="s-c1"/><path d="M150 12V178" class="s-c0"/><circle cx="150" cy="95" r="58" class="s-line"/>'
     + dot(236, 95, 's-t1') + dot(62, 95, 's-t1') + dot(150, 28, 's-t0') + dot(191, 54, 's-hot') + dot(109, 136, 's-hot')
     + text(278, 86, 'Re', 's-mut', 'end') + text(158, 16, 'Im', 's-mut', 'start') + text(214, 110, '1', 's-mut', 'start')
-    + text(278, 116, 'Hermitian', 's-t1', 'end') + text(158, 34, 'skew-Hermitian', 's-t0', 'start')
+    + text(286, 116, 'Hermitian', 's-t1', 'end') + text(158, 34, 'skew-Hermitian', 's-t0', 'start')
     + text(200, 50, 'unitary: |λ| = 1', 's-b', 'start') + '</svg>';
 
   window.CHEATDATA['complex-matrices'] = {

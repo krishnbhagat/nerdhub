@@ -68,7 +68,7 @@ function statics() {
   execFileSync("node", [path.join(ROOT, "tools/build-public.js")], { cwd: ROOT, env: { ...process.env, BUILD_PUBLIC_OUT: out } });
   for (const d of ["functions", "docs", "tools", "tests"]) ok(!fs.existsSync(path.join(out, d)), "the build holds " + d);
   const wrapper = read("shared/analytics.js");
-  ok(/<script defer src="\/shared\/analytics\.js"><\/script>/.test(read("index.html")), "homepage loads the wrapper");
+  ok(/<script[^>]* src="\/?pwa\.js"/.test(read("index.html")) && read("pwa.js").includes('"/shared/analytics.js"'), "homepage loads the wrapper");
   const study = execFileSync("git", ["ls-files", "*/study/*.html"], { cwd: ROOT, encoding: "utf8" }).split("\n").filter(Boolean);
   ok(study.length > 50 && study.every(p => fs.readFileSync(path.join(out, p), "utf8").includes('src="/shared/analytics.js"')), "every study page loads the wrapper");
   for (const s of ["pdsa", "mlt", "mlf", "mad1", "java"]) ok(read(`${s}/js/sync.js`).includes("nhIdentify(u ? u.uid : null"), s + " identifies on sign-in");

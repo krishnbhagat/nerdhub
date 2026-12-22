@@ -69,6 +69,7 @@
 .cs-ex li{margin:3px 0}
 .cs-ans{display:block;width:100%;text-align:left;font:600 14.5px/1.5 var(--sans);color:var(--ink);background:var(--visited-soft);border:0;border-left:3px solid var(--visited);border-radius:6px;padding:6px 10px;margin-top:8px;cursor:default}
 .cs-ans>span{display:block}
+.cs-ans .katex,.cs-ex li .katex{white-space:nowrap}   /* a short formula stays on one line */
 .cs.hide-ans .cs-ans{cursor:pointer;position:relative}
 .cs.hide-ans .cs-ans:not(.shown)>span{filter:blur(6px);user-select:none}
 .cs.hide-ans .cs-ans:not(.shown)::after{content:"Tap to show";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700}

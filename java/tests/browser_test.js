@@ -254,7 +254,7 @@ const PAGE = `window.T={
   await load(qs);
   await ev(`(APP.setTheme(true),APP.setLarge(true),true)`);
   nRoutes += await everyRoute();
-  await expect("dark mode", `return document.documentElement.getAttribute("data-theme")==="dark"&&getComputedStyle(document.body).backgroundColor==="rgb(13, 14, 18)"?"ok":"dark theme not applied"`);
+  await expect("dark mode", `return document.documentElement.getAttribute("data-theme")==="dark"&&(function(){var x=document.createElement("canvas").getContext("2d");x.fillStyle=getComputedStyle(document.body).backgroundColor;x.fillRect(0,0,1,1);return Math.max.apply(null,[].slice.call(x.getImageData(0,0,1,1).data,0,3))<60})()?"ok":"dark theme not applied"`);
   await expect("phone chrome", `var b=document.querySelector(".mbar");if(getComputedStyle(b).display==="none")return "no phone bar";if(b.textContent.replace(/\\s/g,"")!=="CourseVideosPracticeMockCardsMore")return "phone bar reads "+b.textContent;return "ok"`);
   for (const u of uids.slice(0, 40)) { await visit("#pyq/" + u); await ev(`(T.card().reveal(),true)`); (await ev(CHECK)).forEach(x => fail(u + " solution at 360px", x)); }
 

@@ -93,6 +93,7 @@ body.railmin .rail-in{padding:10px 8px}
 .crumb>*+*::before{content:"›";margin-right:6px;color:var(--muted)}
 .box{background:var(--card);border:1px solid var(--rule2);border-radius:var(--r);padding:16px 18px;margin:14px 0}
 .box>:last-child{margin-bottom:0}
+.box>b{overflow-wrap:anywhere}   /* a long class name, in large text on a phone */
 .soon{border-style:dashed}
 .loading{font:400 .85rem var(--mono);color:var(--muted)}
 .loadfail{border-color:var(--err);border-left-width:4px}

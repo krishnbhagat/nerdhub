@@ -70,6 +70,8 @@ class CDP {
   await send("Fetch.enable", { patterns: [{ urlPattern: "*" }] });
   await Promise.all(["Page.enable", "Runtime.enable", "Network.enable", "Log.enable"].map(m => send(m)));
   await send("Network.setCacheDisabled", { cacheDisabled: true });
+  /* no service worker: the files it saves for later are not files the page asked for */
+  await send("Page.addScriptToEvaluateOnNewDocument", { source: "delete Navigator.prototype.serviceWorker" });
   async function ev(expr) {
     const r = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true });
     if (r.exceptionDetails) throw new Error("eval failed: " + (r.exceptionDetails.exception && r.exceptionDetails.exception.description || r.exceptionDetails.text) + "\n  in: " + expr.slice(0, 200));
@@ -90,7 +92,7 @@ class CDP {
   const click = sel => ev(`(document.querySelector(${JSON.stringify(sel)}).click(),true)`);
 
   const boot = (fs.readFileSync(path.join(ROOT, "index.html"), "utf8").match(/<script src="[^"]+"/g) || []).map(x => path.posix.normalize("/" + x.slice(13, -1))).sort();
-  const scripts = () => requests.filter(u => u.endsWith(".js")).sort();
+  const scripts = () => requests.filter(u => u.endsWith(".js") && !/^\/(pwa|shared\/(analytics|founding-pass))\.js$/.test(u)).sort();   /* pwa.js and the two it adds are on every page */
   const card = `document.querySelector("#main .vstrip .vcard")`;
   const cardsIn = async () => { for (let i = 0; i < 100 && !(await ev(`!!${card}`)); i++) await sleep(50); };
   async function strip(topic) { await visit("#topic/" + topic); await cardsIn(); }
