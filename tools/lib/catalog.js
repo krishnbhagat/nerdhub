@@ -24,7 +24,7 @@ const text = v => typeof v === "string" && v.trim() !== "";
 const EXAM_FIELDS = new Set(["route", "engine", "tier", "status", "reservedPaper", "questions", "progress", "searchName", "ownPage", "files"]);
 const SUBJECT_FIELDS = new Set(["id", "short", "title", "level", "accent", "guide", "exams"]);
 /* the jewel a subject's pages use for links, progress and focus: one [data-accent] set each in assets/css/tokens.css */
-const ACCENTS = ["sapphire", "amethyst", "jade", "orchid", "aquamarine", "peridot"];
+const ACCENTS = ["sapphire", "amethyst", "jade", "ruby", "aquamarine", "peridot"];
 
 function parseCatalog(raw) {
   const fail = msg => { throw Error("catalog.json: " + msg); };

@@ -9,10 +9,10 @@
 .fp-wrap { display: inline-flex; align-items: center; gap: 6px; box-sizing: border-box; }
 .fp-wrap *, .fp-ov *, .fp-ov { box-sizing: border-box; }
 .fp-pill, .fp-share {
-  min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--fp-line); background: var(--fp-bg); color: var(--fp-text);
+  min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid transparent; background: var(--fp-bg2); box-shadow: var(--nh-key-soft, none); color: var(--fp-text);
   font: 600 13px/1 var(--nh-font-ui, system-ui, sans-serif); cursor: pointer; white-space: nowrap;
 }
-.fp-pill:hover, .fp-share:hover { background: var(--fp-bg2); }
+.fp-pill:hover, .fp-share:hover { background: color-mix(in srgb, var(--fp-text) 9%, var(--fp-bg2)); }
 .fp-pill:focus-visible, .fp-share:focus-visible, .fp-btn:focus-visible, .fp-x:focus-visible { outline: 2px solid var(--fp-accent); outline-offset: 2px; }
 
 /* the hub: sits in the header row, after the "nerdhub" mark */
@@ -43,7 +43,7 @@
 .fp-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
 .fp-btn {
   display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 0; cursor: pointer; text-decoration: none;
-  background: var(--fp-accent); color: var(--fp-ink); font: 600 14px/1 var(--nh-font-ui, system-ui, sans-serif);
+  background: var(--nh-solid, none), var(--nh-fill, var(--fp-accent)); color: var(--nh-fill-ink, var(--fp-ink)); font: 600 14px/1 var(--nh-font-ui, system-ui, sans-serif);
 }
 .fp-btn--wa { background: transparent; color: var(--fp-text); border: 1px solid var(--fp-line); }
 .fp-btn--sm { min-height: 36px; padding: 0 10px; font-size: 12.5px; }

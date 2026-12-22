@@ -89,10 +89,10 @@ subjects' names onto it. Never add a hex colour or a `@font-face` to a page, a s
 colour. `tests/design_tokens.test.js` holds the rules (4.5:1 on all five surfaces). `--nh-level` is only for the breadcrumb dot, the active marker and
 progress fills.
 
-`DESIGN.md` describes the look and its bans; read it before any visual change. In short: neutral obsidian (or paper) surfaces in tiers, and colour only in the ink.
-`data-accent` on `<html>`, or on one part of a page, changes the accent and nothing else. Depth is a recipe in `tokens.css`; a rule elsewhere asks for one and never
-writes its own shadow: `--nh-shadow` (a card), `--nh-lift` (raised), `--nh-key`, `--nh-key-soft`, `--nh-key-down` (a control), `--nh-pick`, `--nh-pick-off` (chosen or not),
-`--nh-emit`, `--nh-absorb`, `--nh-absorb-off` (right, wrong, passed over). No glows, no dyed backgrounds, no floating buttons over content, no glyphs as icons.
+`DESIGN.md` describes the look and its bans; read it before any visual change. In short: midnight-obsidian (or ivory) surfaces in tiers, lit from above, and no grey outlines.
+`data-accent` on `<html>`, or on one part of a page, changes the accent (`--nh-accent`, ink) and its button (`--nh-fill`, `--nh-fill-ink`) and nothing else. Depth is a recipe in `tokens.css`; a rule elsewhere asks for one and never
+writes its own shadow or gradient: `--nh-sheen` (a card's face), `--nh-solid` (a solid button's face), `--nh-cut` (a well), `--nh-on` (the current tab), `--nh-shadow` (a card), `--nh-lift` (raised), `--nh-key`, `--nh-key-soft`, `--nh-key-down` (a control), `--nh-pick`, `--nh-pick-off` (chosen or not),
+`--nh-emit`, `--nh-absorb`, `--nh-absorb-off` (right, wrong, passed over). No halos around controls, no dyed surfaces, no floating buttons over content, no glyphs as icons.
 After a visual change run `node tests/design_look.js` and look at the pictures.
 
 ## Figures: inline SVG only

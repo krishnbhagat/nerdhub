@@ -1,6 +1,6 @@
 /* The engine's components: the NerdHub look, the same for every subject. They read only the --nh-* tokens (core/theme.js lists
  * them; assets/css/tokens.css sets them) and carry no colour, gradient or shadow of their own. Surfaces are told apart by tone and by
- * a hairline ("Darkroom", near the end); a wash marks an idea, a trap or a rule. No glass, no glow and no icon fonts. Reading column at
+ * light ("Darkroom", near the end); a wash marks an idea, a trap or a rule. No glass, no glow and no icon fonts. Reading column at
  * most --nh-measure; tables and code scroll inside their own box.
  *
  * Colour budget: structure is neutral (--nh-rule, --nh-tint). --nh-accent appears on the primary button, links, the current nav item,
@@ -26,6 +26,7 @@
     --nh-shadow: none; --nh-lift: none; --nh-pick: inset 0 0 0 2px var(--nh-accent); --nh-pick-off: inset 0 0 0 1px var(--nh-rule);
     --nh-key: none; --nh-key-soft: var(--nh-pick-off); --nh-key-down: none; --nh-emit: inset 0 0 0 2px var(--nh-good); --nh-absorb: inset 0 0 0 2px var(--nh-bad);
     --nh-absorb-off: var(--nh-pick-off); --nh-accent-ink: var(--nh-paper); --nh-cta: var(--nh-ink); --nh-cta-ink: var(--nh-paper); --nh-ease: ease;
+    --nh-fill: var(--nh-accent); --nh-fill-ink: var(--nh-accent-ink); --nh-solid: none; --nh-sheen: none; --nh-head: none; --nh-on: var(--nh-accent-soft); --nh-cut: var(--nh-pick-off);
     --nh-canvas: var(--nh-paper); --nh-panel: var(--nh-tint); --nh-well: var(--nh-tint); --nh-line: var(--nh-rule);
   }
 }
@@ -1857,9 +1858,10 @@ label img.nh-qimg, .nh-zoomview img.nh-qimg { cursor: auto; }
 
 /* ================= Darkroom: what each part is made of =================
  * DESIGN.md has the reasons; every recipe is a token of assets/css/tokens.css.
- *   ground   the page and its bars are the canvas, parted by a hairline
- *   card     one step up: a hairline, and a finer one of light along the top
- *   well     one step down, for what is looked at closely: code, formulas, a field to type in
+ *   ground   the page and its top bar are the canvas, the rail one step up
+ *   card     stands up: a face lit from above, a line of light along the top, a soft shadow. No outline
+ *   part     of a card, or a quiet control: told from the card by its tone alone
+ *   well     cut in, for what is looked at closely: code, formulas, a field to type in
  *   plate    a wash and a left rail in one meaning's colour, with its name: the trap, the rule, a formula, an answer
  * The subject's accent marks where you are, what is chosen and how far you have come. It is never a ground. */
 h1, h2 { letter-spacing: -.021em; text-wrap: balance; }
@@ -1871,15 +1873,15 @@ i:empty { font-style: normal; }   /* bars and swatches: an empty italic box woul
 
 /* bars */
 .nh-top { border-bottom: 1px solid var(--nh-line); background: var(--nh-canvas); box-shadow: none; }
-.nh-logo { width: 28px; height: 28px; border-radius: 7px; background: var(--nh-accent); box-shadow: var(--nh-lift); --nh-lift: var(--nh-key); color: var(--nh-accent-ink); font: 800 var(--nh-t2)/1 var(--nh-font-mono); }
+.nh-logo { width: 28px; height: 28px; border-radius: 7px; background: var(--nh-solid), var(--nh-fill); box-shadow: var(--nh-lift); --nh-lift: var(--nh-key); color: var(--nh-fill-ink); font: 800 var(--nh-t2)/1 var(--nh-font-mono); }
 .nh-brand-name { font: 700 var(--nh-t3)/1 var(--nh-font-ui); letter-spacing: -.02em; }
 .nh-ic { stroke-width: 1.6; }
 .nh-nav > a, .nh-dd > summary { border-radius: var(--r-sm); }
 .nh-nav > a:hover, .nh-dd > summary:hover, .nh-iconbtn:hover, .nh-tools .nh-account:hover { background: var(--nh-hover); color: var(--nh-ink); }
 .nh-dd[data-current] > summary { background: none; color: var(--nh-ink); }
-.nh-top > .nh-search { border-color: var(--nh-line); border-radius: var(--r-sm); background: var(--nh-well); }
-.nh-top > .nh-search:hover { border-color: var(--nh-line-2); color: var(--nh-ink); }
-:is(.nh-dd-list, .nh-menu, .nh-q-menu, .nh-pop, .nh-modal-box, .nh-zoomdlg) { border-color: transparent; background: var(--nh-card); box-shadow: var(--nh-lift); }
+.nh-top > .nh-search { border-color: transparent; border-radius: var(--r-sm); background: var(--nh-card); }
+.nh-top > .nh-search:hover { background: var(--nh-hover); color: var(--nh-ink); }
+:is(.nh-dd-list, .nh-menu, .nh-q-menu, .nh-pop, .nh-modal-box, .nh-zoomdlg) { border-color: transparent; background: var(--nh-sheen), var(--nh-card); box-shadow: var(--nh-lift); }
 .nh-dd-list a, .nh-menu a, .nh-menu button { border-radius: var(--r-sm); }
 .nh-dd-list a:hover, .nh-menu a:hover, .nh-menu button:hover { background: var(--nh-hover); }
 .nh-bottom, .nh-app[data-qnav="on"]:not([data-chrome="mock"]) .nh-qnav { border-top: 1px solid var(--nh-line); background: var(--nh-canvas); }
@@ -1887,35 +1889,36 @@ i:empty { font-style: normal; }   /* bars and swatches: an empty italic box woul
 .nh-bottom a[aria-current="page"] .nh-ic { color: var(--nh-accent); }
 
 /* the rail */
-.nh-rail { border-right-color: var(--nh-line); background: var(--nh-canvas); }
+.nh-rail { border-right-color: transparent; background: var(--nh-panel); }
 .nh-rail ul a, .nh-lrail li a { border-radius: var(--r-sm); }
 .nh-rail ul a:hover, .nh-lrail li a:hover { background: var(--nh-hover); }
-.nh-rail ul a[aria-current], .nh-lrail li a[aria-current] { background: var(--nh-card); box-shadow: var(--nh-pick-off); color: var(--nh-ink); }
+.nh-rail ul a[aria-current], .nh-lrail li a[aria-current] { background: var(--nh-accent-soft); box-shadow: var(--nh-lift); --nh-lift: var(--nh-key-soft); color: var(--nh-ink); }
 .nh-rail ul a[aria-current]::after { top: 9px; bottom: 9px; width: 3px; }
 .nh-lrail li a[aria-current] .nh-lr-n { color: var(--nh-accent-ink); }
-.nh-seg { gap: 2px; padding: 3px; border-color: transparent; border-radius: calc(var(--r-sm) + 3px); background: var(--nh-well); box-shadow: var(--nh-pick-off); }
+.nh-seg { gap: 2px; padding: 3px; border-color: transparent; border-radius: calc(var(--r-sm) + 3px); background: var(--nh-well); box-shadow: var(--nh-pick-off); --nh-pick-off: var(--nh-cut); }
 .nh-seg > * { border-radius: var(--r-sm); }
 .nh-seg a:hover { color: var(--nh-ink); }
-.nh-seg a[aria-current="true"] { border-color: transparent; background: var(--nh-hover); box-shadow: var(--nh-shadow); color: var(--nh-ink); }
+.nh-seg a[aria-current="true"] { border-color: transparent; background: var(--nh-on); box-shadow: var(--nh-lift); --nh-lift: var(--nh-key-soft); color: var(--nh-ink); }
 .nh-pring-t { stroke: var(--nh-line-2); }
 
-/* controls. One solid button a view; the rest are quiet, and all of them sink a pixel when pressed */
+/* controls. The way on is solid, in the subject's jewel; the rest are quiet, and all of them sink a pixel when pressed */
 .nh-btn, .nh-chip, .nh-pin, .nh-q-link, .nh-conf label, .nh-qmap button, .nh-top > .nh-cta, .nh-day { transition: transform .12s var(--nh-ease), box-shadow .12s ease, background-color .12s ease, color .12s ease; }
 .nh-btn, .nh-top > .nh-cta { border: 0; border-radius: var(--r-sm); background: var(--nh-hover); box-shadow: var(--nh-shadow); --nh-shadow: var(--nh-key-soft); font-weight: 600; }
 .nh-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--nh-ink) 9%, var(--nh-hover)); }
-.nh-btn-primary { background: var(--nh-accent); color: var(--nh-accent-ink); font-weight: 680; --nh-shadow: var(--nh-key); }
+.nh-btn-primary, .nh-qprog > .nh-btn { background: var(--nh-solid), var(--nh-fill); color: var(--nh-fill-ink); font-weight: 680; --nh-shadow: var(--nh-key); }
 .nh-top > .nh-cta { background: var(--nh-cta); color: var(--nh-cta-ink); font-weight: 680; --nh-shadow: var(--nh-key); }
-.nh-btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--nh-accent) 86%, var(--nh-ink)); box-shadow: var(--nh-shadow); filter: none; }
-.nh-top > .nh-cta:hover { background: color-mix(in srgb, var(--nh-cta) 88%, var(--nh-canvas)); box-shadow: var(--nh-shadow); filter: none; }
-.nh-btn:active:not(:disabled), .nh-top > .nh-cta:active { --nh-shadow: var(--nh-key-down); transform: translateY(1px); }
+.nh-btn-primary:hover:not(:disabled), .nh-qprog > .nh-btn:hover:not(:disabled) { background: var(--nh-solid), var(--nh-fill); box-shadow: var(--nh-shadow); filter: brightness(1.06); transform: translateY(-1px); }
+.nh-top > .nh-cta:hover { background: color-mix(in srgb, var(--nh-cta) 88%, var(--nh-canvas)); box-shadow: var(--nh-shadow); filter: none; transform: translateY(-1px); }
+:is(.nh-btn, .nh-btn-primary, .nh-qprog > .nh-btn):active:not(:disabled), .nh-top > .nh-cta:active { --nh-shadow: var(--nh-key-down); transform: translateY(1px); }
 .nh-btn-quiet, .nh-btn-quiet:hover:not(:disabled) { background: none; box-shadow: none; }
 .nh-btn-quiet:hover:not(:disabled) { text-decoration: underline; text-underline-offset: .2em; }
 .nh-btn[aria-pressed="true"] { background: var(--nh-accent-soft); color: var(--nh-accent); --nh-shadow: var(--nh-key-down); }
-.nh-chip, .nh-pin, .nh-q-link, .nh-conf label { border-color: transparent; border-radius: var(--r-sm); background: var(--nh-card); box-shadow: var(--nh-pick-off); font-weight: 550; }
-.nh-chip:hover, .nh-pin:hover, .nh-q-link:hover, .nh-conf label:hover { border-color: transparent; background: var(--nh-hover); }
+.nh-chip, .nh-pin, .nh-q-link, .nh-conf label { border-color: transparent; border-radius: var(--r-sm); background: var(--nh-hover); box-shadow: var(--nh-pick-off); font-weight: 550; }
+.nh-chip:hover, .nh-pin:hover, .nh-q-link:hover, .nh-conf label:hover { border-color: transparent; background: color-mix(in srgb, var(--nh-ink) 9%, var(--nh-hover)); }
 .nh-chip:active, .nh-pin:active, .nh-conf label:active, .nh-qmap button:active { transform: translateY(1px); }
 :is(.nh-chip, .nh-pin)[aria-pressed="true"], .nh-chip[aria-current="true"], .nh-conf label:has(input:checked) { border-color: transparent; background: var(--nh-accent-soft); box-shadow: var(--nh-pick); --nh-pick: inset 0 0 0 1px var(--nh-accent); color: var(--nh-accent); font-weight: 650; }
 .nh-chip-soon, .nh-chip-soon:hover { border-color: var(--nh-line-2); background: none; box-shadow: none; }
+.nh-badge:not(.nh-badge-flag) { border-color: transparent; background: var(--nh-hover); color: var(--nh-ink-2, var(--nh-ink)); }
 .nh-input, .nh-select, .nh-report-note, .nh-q-linkbox input { border-color: transparent; border-radius: var(--r-sm); background: var(--nh-well); box-shadow: var(--nh-pick-off); --nh-pick-off: inset 0 0 0 1px var(--nh-line-2); }
 .nh-input::placeholder { color: var(--nh-muted); opacity: 1; }
 :is(.nh-input, .nh-select):focus-visible { outline: none; box-shadow: var(--nh-pick); }
@@ -1929,18 +1932,19 @@ i:empty { font-style: normal; }   /* bars and swatches: an empty italic box woul
 .nh-qprog-bar i { background: var(--nh-accent); }
 
 /* cards */
-:is(.nh-card, .nh-panel, .nh-kit a, .nh-roadmap > li, .nh-score, .nh-receipt, .nh-ask, .nh-rb-topic, .nh-bc, .nh-stage, .nh-heatwrap, .nh-fstrip li, .nh-calib, .nh-datebox, .nh-pacing, details.nh-fold, details.nh-vids, .nh-sheet, .nh-guide-plans > section) { border-color: transparent; background: var(--nh-card); box-shadow: var(--nh-shadow); }
+:is(.nh-card, .nh-panel, .nh-kit a, .nh-roadmap > li, .nh-score, .nh-receipt, .nh-ask, .nh-rb-topic, .nh-bc, .nh-stage, .nh-heatwrap, .nh-fstrip li, .nh-calib, .nh-datebox, .nh-pacing, details.nh-fold, details.nh-vids, .nh-sheet, .nh-guide-plans > section) { border-color: transparent; background: var(--nh-sheen), var(--nh-card); box-shadow: var(--nh-shadow); }
 .nh-act, .nh-tc, .nh-kit a { transition: transform .18s var(--nh-ease), box-shadow .18s ease; }
 .nh-act:hover, .nh-tc:hover, .nh-kit a:hover { transform: translateY(-2px); box-shadow: var(--nh-lift); }
 .nh-act:active, .nh-kit a:active { transform: none; }
 details.nh-fold[open] > summary { border-bottom-color: var(--nh-line); }
 
-.nh-score-lead, .nh-mapinfo { border-radius: var(--r-sm); background: var(--nh-panel); box-shadow: var(--nh-pick); --nh-pick: inset 3px 0 0 var(--nh-accent), inset 0 0 0 1px var(--nh-line); padding-left: 20px; }
+.nh-score-lead, .nh-mapinfo { border-radius: var(--r-sm); background: var(--nh-panel); box-shadow: var(--nh-pick); --nh-pick: inset 3px 0 0 var(--nh-accent); padding-left: 20px; }
 
 /* the front page of an exam: a title page. The marks rule under the heading is the exam drawn to scale */
 .nh-hero { padding: 6px 0 0; border-radius: 0; background: none; box-shadow: none; }
+.nh-main:has(.nh-hero) { background: var(--nh-head) 0 0 / 100% 240px no-repeat; }   /* the lamp over the title, in the subject's colour */
 .nh-hero h1 { max-width: 22ch; }
-.nh-act { grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-items: center; border-radius: var(--r); background: var(--nh-card); box-shadow: var(--nh-shadow); }
+.nh-act { grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-items: center; border-radius: var(--r); background: var(--nh-sheen), var(--nh-card); box-shadow: var(--nh-shadow); }
 .nh-act .nh-ic { grid-row: 1 / span 2; width: 24px; height: 24px; color: var(--c, var(--nh-accent)); }
 .nh-act b { align-self: end; }
 .nh-act > span { align-self: start; }
@@ -1968,7 +1972,7 @@ details.nh-fold[open] > summary { border-bottom-color: var(--nh-line); }
 .nh-num { border: 0; border-radius: var(--r-sm); background: var(--nh-hover); box-shadow: var(--nh-pick-off); font-family: var(--nh-font-mono); font-weight: 700; }
 
 /* a question */
-.nh-q { background: var(--nh-card); }
+.nh-q { background: var(--nh-sheen), var(--nh-card); }
 .nh-q-when, .nh-q .nh-q-stem { color: var(--nh-ink); }
 .nh-q .nh-q-parent { background: var(--nh-panel); box-shadow: var(--nh-pick-off); }
 .nh-q .nh-q-parent::before { color: var(--nh-muted); }
@@ -1986,10 +1990,11 @@ details.nh-fold[open] > summary { border-bottom-color: var(--nh-line); }
 .nh-q .nh-opt:is([data-verdict], :has(.nh-opt-note, .nh-opt-flag, .nh-opt-fig, .nh-codebox, .nh-tw)) input { margin-top: 5px; }
 .nh-q .nh-opt-l { width: 28px; height: 28px; background: var(--nh-hover); box-shadow: var(--nh-pick-off); color: var(--nh-ink-2, var(--nh-ink)); font: 700 var(--nh-t2)/1 var(--nh-font-mono); }
 .nh-q .nh-opt:active:not(:has(input:disabled)) { background: var(--nh-hover); }
-.nh-q .nh-opt[data-picked="true"] { background: var(--nh-hover); box-shadow: var(--nh-pick); --nh-pick: inset 0 0 0 1.5px var(--nh-accent); }
+.nh-q .nh-opt:hover .nh-opt-l { background: color-mix(in srgb, var(--nh-ink) 9%, var(--nh-hover)); }
+.nh-q .nh-opt[data-picked="true"], .nh-q .nh-opt[data-picked="true"]:hover:not(:has(input:disabled)) { background: var(--nh-accent-soft); box-shadow: var(--nh-pick); --nh-pick: inset 0 0 0 1.5px var(--nh-accent); }
 .nh-q .nh-opt input:focus-visible { outline: none; }   /* the whole choice carries the focus ring, and a picked one has no second ring inside it */
 .nh-q .nh-opt[data-picked="true"]:not([data-verdict]):has(input:focus-visible) { --nh-pick: none; outline-offset: 0; }
-.nh-q .nh-opt[data-picked="true"] .nh-opt-l { box-shadow: none; color: var(--nh-accent-ink); }
+.nh-q .nh-opt[data-picked="true"]:not([data-verdict]) .nh-opt-l { background: var(--nh-solid), var(--nh-fill); box-shadow: var(--nh-lift); --nh-lift: var(--nh-key); color: var(--nh-fill-ink); }
 .nh-q .nh-opt[data-verdict] { box-shadow: var(--nh-pick); }
 .nh-q .nh-opt[data-verdict="key"] { background: var(--nh-ok-bg); --nh-pick: var(--nh-emit); }
 .nh-q .nh-opt[data-verdict="wrong"] { background: var(--nh-no-bg); --nh-pick: var(--nh-absorb); }
@@ -2004,12 +2009,14 @@ details.nh-fold[open] > summary { border-bottom-color: var(--nh-line); }
 
 /* the strip of question numbers */
 .nh-qmap { gap: 6px; padding-top: 6px; }
-.nh-qmap button { min-width: 40px; border: 0; border-radius: var(--r-sm); background: var(--nh-card); box-shadow: var(--nh-pick-off); color: var(--nh-ink-2, var(--nh-ink)); font: 600 var(--nh-t2) var(--nh-font-mono); }
+.nh-qmap button { min-width: 40px; border: 0; border-radius: var(--r-sm); background: color-mix(in srgb, var(--nh-hover) 58%, transparent); box-shadow: none; color: var(--nh-ink-2, var(--nh-ink)); font: 600 var(--nh-t2) var(--nh-font-mono); }
 .nh-qmap button:hover { background: var(--nh-hover); color: var(--nh-ink); }
-.nh-qmap button[data-status="right"], .nh-qmap button[data-status="wrong"] { border: 0; box-shadow: var(--nh-pick-off); color: var(--nh-ink); }
-.nh-qmap button[data-status="right"] { background: var(--nh-ok-bg); --nh-pick-off: inset 0 -2px 0 var(--nh-good); }
-.nh-qmap button[data-status="wrong"] { background: var(--nh-no-bg); --nh-pick-off: inset 0 -2px 0 var(--nh-bad); }
-.nh-qmap button[aria-current="true"] { background: var(--nh-hover); box-shadow: var(--nh-pick); color: var(--nh-ink); }
+.nh-qmap button[data-status="right"], .nh-qmap button[data-status="wrong"] { border: 0; }
+.nh-qmap button[data-status="right"] { background: var(--nh-ok-bg); color: var(--nh-good); }
+.nh-qmap button[data-status="wrong"] { background: var(--nh-no-bg); color: var(--nh-bad); }
+.nh-qmap button[aria-current="true"], .nh-qmap button[aria-current="true"]::after { background: var(--nh-solid), var(--nh-fill); color: var(--nh-fill-ink); }
+.nh-qmap button[aria-current="true"] { box-shadow: var(--nh-lift); --nh-lift: var(--nh-key); }
+.nh-qmap button[aria-current="true"]::after { background: none; }
 .nh-qprog { border-bottom-color: var(--nh-line); background: var(--nh-canvas); }
 
 /* the reveal */
@@ -2044,7 +2051,7 @@ details.nh-fold[open] > summary { border-bottom-color: var(--nh-line); }
 .nh-final-a { font-size: var(--nh-t4); font-weight: 620; }
 
 /* wells: code, formulas, tables */
-.nh-codebox { border-color: transparent; border-radius: var(--r-sm); background: var(--nh-well); box-shadow: var(--nh-pick-off); }
+.nh-codebox { border-color: transparent; border-radius: var(--r-sm); background: var(--nh-well); box-shadow: var(--nh-pick-off); --nh-pick-off: var(--nh-cut); }
 .nh-code-bar { border-bottom-color: var(--nh-line); background: var(--nh-panel); }
 .nh-icode { border-color: transparent; background: var(--nh-hover); }
 .nh-prose > .nh-dm > .katex-display, .nh-co-formula .katex-display { padding: 10px 14px; }
@@ -2058,9 +2065,7 @@ details.nh-fold[open] > summary { border-bottom-color: var(--nh-line); }
 /* the cheat sheet: a formula in a well, its symbols in five inks, and the chips below in the same inks */
 .nh-bc { padding: 22px; border: 0; }
 .nh-bc-head h3 { font-size: var(--nh-t5); }
-.nh-bc .nh-btn-primary { background: var(--nh-hover); color: var(--nh-ink); --nh-shadow: var(--nh-key-soft); font-weight: 600; }   /* one on every card, so none of them shouts */
-.nh-bc .nh-btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--nh-ink) 9%, var(--nh-hover)); }
-.nh-bc-formula { display: grid; align-items: center; min-height: 104px; padding: 12px 16px; border: 0; border-radius: var(--r-sm); background: var(--nh-well); box-shadow: var(--nh-pick-off); }
+.nh-bc-formula { display: grid; align-items: center; min-height: 104px; padding: 12px 16px; border: 0; border-radius: var(--r-sm); background: var(--nh-well); box-shadow: var(--nh-pick-off); --nh-pick-off: var(--nh-cut); }
 .nh-bc-formula .katex-display { margin: 0; }
 .nh-bc-formula .katex-display > .katex { font-size: var(--nh-t5); }
 .nh-parts li { border-radius: var(--r-sm); }
@@ -2082,12 +2087,12 @@ details.nh-fold[open] > summary { border-bottom-color: var(--nh-line); }
 @media (min-width: 721px) {
   .nh-lookup:not(.nh-cards) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 }
-.nh-lookup:not(.nh-cards) > li, .nh-lookup:not(.nh-cards) > li:last-child { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 4px; margin: 0 0 10px; padding: 14px 16px 10px; border: 0; border-radius: var(--r); background: var(--nh-card); box-shadow: var(--nh-shadow); }
+.nh-lookup:not(.nh-cards) > li, .nh-lookup:not(.nh-cards) > li:last-child { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 4px; margin: 0 0 10px; padding: 14px 16px 10px; border: 0; border-radius: var(--r); background: var(--nh-sheen), var(--nh-card); box-shadow: var(--nh-shadow); }
 @media (min-width: 721px) { .nh-lookup:not(.nh-cards) > li, .nh-lookup:not(.nh-cards) > li:last-child { margin: 0; } }
 .nh-lookup:not(.nh-cards) > li > :is(.nh-look-shows, .nh-look-rule, .nh-look-res, .nh-look-acts) { grid-column: 1; grid-row: auto; }
 .nh-lookup:not(.nh-cards) .nh-look-shows { color: var(--nh-ink); font-size: var(--nh-t3); font-weight: 640; letter-spacing: -.01em; line-height: 1.35; }
 .nh-lookup:not(.nh-cards) .nh-look-rule { color: var(--nh-ink-2, var(--nh-muted)); }
-.nh-lookup:not(.nh-cards) .nh-look-res { padding: 4px 12px; background: var(--nh-well); box-shadow: var(--nh-pick-off); color: var(--nh-ink); }
+.nh-lookup:not(.nh-cards) .nh-look-res { padding: 4px 12px; background: var(--nh-well); box-shadow: var(--nh-pick-off); --nh-pick-off: var(--nh-cut); color: var(--nh-ink); }
 .nh-lookup:not(.nh-cards) .nh-look-acts { justify-self: stretch; justify-content: space-between; margin-top: auto; }
 .nh-lookup .nh-look-acts .nh-btn-quiet { padding-inline: 0; }
 .nh-gl { border-bottom: 1px dotted color-mix(in srgb, var(--nh-accent) 80%, transparent); }
@@ -2112,7 +2117,7 @@ details.nh-fold[open] > summary { border-bottom-color: var(--nh-line); }
   .nh-app[data-qnav="on"]:not([data-chrome="mock"]) .nh-qnav { position: fixed; right: 0; bottom: 0; left: 0; z-index: 20; display: grid; grid-template-columns: 1fr 1.3fr 1fr 48px; gap: 6px; align-items: center; height: var(--nh-bar); padding-inline: 8px; border-top: 1px solid var(--nh-rule); background: var(--nh-card); font: 600 var(--nh-t2)/1.2 var(--nh-font-ui); }
   .nh-qnav button { display: grid; place-items: center; min-height: 44px; border-radius: var(--r-sm); color: var(--nh-ink); }
   .nh-qnav button:disabled { color: var(--nh-muted); }
-  .nh-app[data-qnav="on"] .nh-qnav [data-qnav-to="submit"]:not(:disabled) { background: var(--nh-accent); color: var(--nh-paper); }
+  .nh-app[data-qnav="on"] .nh-qnav [data-qnav-to="submit"]:not(:disabled) { background: var(--nh-solid), var(--nh-fill); color: var(--nh-fill-ink); }
   .nh-app[data-qnav="on"] .nh-menu-nav { display: block; border-bottom: 1px solid var(--nh-rule); }
   .nh-app[data-qnav="on"] #nh-main > .nh-page > :not(.nh-similar) .nh-q:not(.nh-q .nh-q) [data-act="submit"] { display: none; }   /* the bar has it */
   .nh-app[data-qnav="on"] .nh-top { min-height: 48px; padding-bottom: 4px; }
@@ -2152,5 +2157,5 @@ details.nh-fold[open] > summary { border-bottom-color: var(--nh-line); }
   .nh-bottom a, .nh-bottom button { border-radius: var(--r-sm); }
   .nh-bc { padding: 16px 14px; }
   .nh-q .nh-opt { padding: 10px 12px; }
-  .nh-app[data-qnav="on"] .nh-qnav [data-qnav-to="submit"]:not(:disabled) { box-shadow: var(--nh-lift); --nh-lift: var(--nh-key); color: var(--nh-accent-ink); font-weight: 680; }
+  .nh-app[data-qnav="on"] .nh-qnav [data-qnav-to="submit"]:not(:disabled) { box-shadow: var(--nh-lift); --nh-lift: var(--nh-key); color: var(--nh-fill-ink); font-weight: 680; }
 }

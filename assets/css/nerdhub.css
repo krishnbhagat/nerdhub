@@ -1,7 +1,12 @@
-/* / landing page only. Calm and functional: no hero, no motion beyond hover.
+/* / landing page only. Calm and functional: one soft light over the title, no motion beyond hover.
    Each subject card shows a drawing made from its own content, in its own colours. Cards and Continue bar: /dashboard.css. */
 
-.hub-header { padding: var(--nh-space-3) 0; border-bottom: 1px solid var(--nh-line-soft); }
+/* the light over the page: three faint colours and a fine dot grid, gone before the first row of cards ends */
+.hub { position: relative; }
+.hub::before { content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: min(680px, 100%); background: var(--nh-aura), var(--nh-grid) 50% 0 / 24px 24px; -webkit-mask: linear-gradient(#000 24%, transparent); mask: linear-gradient(#000 24%, transparent); pointer-events: none; }
+@media print { .hub::before { display: none; } }
+
+.hub-header { padding: var(--nh-space-3) 0; }
 .hub-header .nh-wrap { display: flex; align-items: center; justify-content: space-between; gap: var(--nh-space-4); }
 .hub-mark { font: 680 1rem / 1 var(--nh-font-sans); letter-spacing: -0.02em; color: var(--nh-text); }
 
@@ -18,16 +23,21 @@
 .hub-tags a { color: inherit; }
 
 /* drawing vocabulary for the plates (same names as the homepage, scoped here) */
-.hub .ln { fill: none; stroke: currentColor; stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linecap: round; }
-.hub .ln.dim { opacity: 0.62; }
+.hub .ln { fill: none; stroke: currentColor; stroke-width: 1.4; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.hub .ln.dim { opacity: 0.78; }
 .hub .dash { stroke-dasharray: 3 4; }
 .hub .tx { fill: currentColor; font-family: var(--nh-font-mono); }
-.hub .tx .dim, .hub .tx.dim { opacity: 0.74; }
+.hub .tx .dim, .hub .tx.dim { opacity: 0.84; }
+/* the nodes hold light: their own colour, denser, with a firm edge */
+.hub .card__plate :is([fill-opacity=".22"], [fill-opacity=".18"]):not(text) { fill-opacity: .5; }
+.hub .world--mlt .card__plate [fill="#E8C547"][fill-opacity] { fill-opacity: .22; }   /* the highlighter: the words stay on top */
+.hub .card__plate [fill-opacity=".12"] { fill-opacity: .24; }
+.hub .card__plate :is(circle, rect, polyline)[stroke-width] { stroke-width: 2; }
 .hub :is(.c-frag, .c-draft) { color: var(--nh-ink); }
 /* the notebook plate is a page, so its paper and ruling follow the theme; its ink stays pen-blue */
 .world--mlt svg { filter: none !important; }
-.world--mlt [fill="#141A23"] { fill: var(--nh-well); stroke: none; }
-.world--mlt line[stroke="#2A3340"] { stroke: var(--nh-line); }
+.world--mlt [fill="#141A23"] { fill: none; stroke: none; }
+.world--mlt line[stroke="#2A3340"] { stroke: var(--nh-line-2); stroke-opacity: .6; }
 .world--mlt [fill="#93B0FF"] { fill: var(--nh-hue-1); }
 .world--mlt text[fill="#E8C547"] { fill: var(--nh-formula); }
 .hub .nb-head, .hub .nb-line { font-family: var(--nh-font-serif); font-style: italic; }

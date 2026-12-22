@@ -58,9 +58,9 @@ a:hover { text-decoration-thickness: 2px; }
 }
 .nh-btn:hover { text-decoration: none; }
 .nh-btn:active { transform: translateY(1px); }
-.nh-btn--primary { background: var(--nh-accent); box-shadow: var(--nh-key); color: var(--nh-accent-ink); }
-.nh-btn--ghost { box-shadow: var(--nh-key-soft); color: var(--nh-text); }
-.nh-btn--ghost:hover { background: var(--nh-hover); }
+.nh-btn--primary { background: var(--nh-solid), var(--nh-fill); box-shadow: var(--nh-key); color: var(--nh-fill-ink); }
+.nh-btn--ghost { background: var(--nh-hover); box-shadow: var(--nh-key-soft); color: var(--nh-text); }
+.nh-btn--ghost:hover { background: color-mix(in srgb, var(--nh-ink) 9%, var(--nh-hover)); }
 
 /* Landing pages only: honour reduced motion globally. */
 @media (prefers-reduced-motion: reduce) {

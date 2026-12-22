@@ -52,7 +52,7 @@
       "short": "MLF",
       "title": "Machine Learning Foundations",
       "level": "data-science",
-      "accent": "orchid",
+      "accent": "ruby",
       "guide": { "topic1": "#topic/eigen-diagonalization", "practice": "Practice next", "mock": "Mock exam", "mit": true },
       "exams": {
         "q1": { "route": "mlf/q1", "engine": "v1", "tier": "C" },

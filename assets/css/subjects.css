@@ -50,39 +50,50 @@ html[data-large="on"], html[data-large="true"] { --nh-size: 20px; }
 
 /* ---------- depth and touch: the same recipes as the engine (tokens.css), for the controls all five sites share.
  * This file loads before a site's own, so each rule starts at html:root to win over it. ---------- */
-html:root :is(.box, .qcard, .tcard, .card, .tk) { border-color: transparent; border-radius: var(--nh-radius); background: var(--nh-card); box-shadow: var(--nh-shadow); }
+html:root :is(.box, .qcard, .tcard, .card, .tk) { border-color: transparent; border-radius: var(--nh-radius); background: var(--nh-sheen), var(--nh-card); box-shadow: var(--nh-shadow); }
 html:root .qcard { border-top-color: transparent; }
 html:root .qcard.ok { box-shadow: var(--nh-emit); }
 html:root .qcard.bad { box-shadow: var(--nh-absorb); }
 html:root a:is(.box, .tcard, .card, .tk) { transition: transform .18s var(--nh-ease), box-shadow .18s ease; }
 html:root a:is(.box, .tcard, .card, .tk):hover { transform: translateY(-2px); box-shadow: var(--nh-lift); }
-html:root .btn { border-color: transparent; border-radius: var(--nh-radius-sm); background-color: var(--nh-accent); color: var(--nh-accent-ink); box-shadow: var(--nh-key); transition: transform .12s var(--nh-ease), box-shadow .12s ease, background-color .12s ease; }
-html:root .btn:hover:not(:disabled) { background-color: color-mix(in srgb, var(--nh-accent) 86%, var(--nh-ink)); color: var(--nh-accent-ink); filter: none; transform: none; }
-html:root .btn:is(.ghost, .light, .sec) { background-color: var(--nh-hover); color: var(--nh-ink); box-shadow: var(--nh-key-soft); }
-html:root .btn:is(.ghost, .light, .sec):hover:not(:disabled) { background-color: color-mix(in srgb, var(--nh-ink) 9%, var(--nh-hover)); color: var(--nh-ink); }
-html:root .btn.bad { background-color: var(--nh-bad-wash); color: var(--nh-bad); box-shadow: var(--nh-key-soft); }
+/* no grey outlines: a card stands by its light, a quiet control by its tone; a coloured edge that says something stays */
+html:root :is(.mapcard, .tool) { border-color: transparent; box-shadow: var(--nh-shadow); }
+html:root :is(.mk-quick, .qstrip) a { border-top-color: transparent; border-right-color: transparent; border-bottom-color: transparent; background: var(--nh-sheen), var(--nh-card); box-shadow: var(--nh-shadow); }
+html:root .trow > a { border-right-color: transparent; border-bottom-color: transparent; border-left-color: transparent; }
+html:root :is(.tb-search, .hsearch, .iconbtn, .sync-chip, .nh-guide-btn) { border-color: transparent; }
+html:root :is(.tb-search, .hsearch, .sync-chip, .nh-guide-btn) { background: var(--nh-hover); color: var(--nh-ink-2); }
+html:root :is(.tb-search, .hsearch, .sync-chip, .nh-guide-btn):hover { background: color-mix(in srgb, var(--nh-ink) 9%, var(--nh-hover)); color: var(--nh-ink); }
+html:root .videos-cta { border: 0; background: var(--nh-call), var(--nh-card); box-shadow: var(--nh-shadow); }
+html:root .btn { border-color: transparent; border-radius: var(--nh-radius-sm); background: var(--nh-solid), var(--nh-fill); color: var(--nh-fill-ink); box-shadow: var(--nh-key); transition: transform .12s var(--nh-ease), box-shadow .12s ease, background-color .12s ease; }
+html:root .btn:hover:not(:disabled) { background: var(--nh-solid), var(--nh-fill); color: var(--nh-fill-ink); filter: brightness(1.06); transform: translateY(-1px); }
+html:root .btn:is(.ghost, .light, .sec) { background: var(--nh-hover); color: var(--nh-ink); box-shadow: var(--nh-key-soft); }
+html:root .btn:is(.ghost, .light, .sec):hover:not(:disabled) { background: color-mix(in srgb, var(--nh-ink) 9%, var(--nh-hover)); color: var(--nh-ink); filter: none; }
+html:root .btn.bad { background: var(--nh-bad-wash); color: var(--nh-bad); box-shadow: var(--nh-key-soft); }
 html:root .btn:active:not(:disabled) { box-shadow: var(--nh-key-down); transform: translateY(1px); }
 html:root #top { background: var(--nh-canvas) !important; border-bottom: 1px solid var(--nh-line); }   /* its own rule is !important too */
 html:root .topbar { background: var(--nh-canvas); border-bottom: 1px solid var(--nh-line); }
 html:root :is(.topbar .tb-cont, #top .hcont) { border: 0; border-radius: var(--nh-radius-sm); background: var(--nh-cta); color: var(--nh-cta-ink); box-shadow: var(--nh-key); font-weight: 650; }
 html:root :is(.topbar .tb-cont, #top .hcont):hover { background: color-mix(in srgb, var(--nh-cta) 88%, var(--nh-canvas)); color: var(--nh-cta-ink); }
-html:root .chip:is(button, a) { border-color: transparent; border-radius: var(--nh-radius-sm); box-shadow: var(--nh-pick-off); }
-html:root .chip:is(button, a).on { background: var(--nh-accent-soft); color: var(--nh-accent); box-shadow: inset 0 0 0 1px var(--nh-accent); }
-html:root .exseg { gap: 2px; padding: 3px; border-color: transparent; border-radius: 11px; background: var(--nh-well); box-shadow: var(--nh-pick-off); }
+html:root .chip:is(button, a) { border-color: transparent; border-radius: var(--nh-radius-sm); background: var(--nh-hover); box-shadow: none; }
+html:root .chip:is(button, a).on { background: var(--nh-on); color: var(--nh-ink); box-shadow: var(--nh-key-soft); }
+html:root .exseg { gap: 2px; padding: 3px; border-color: transparent; border-radius: 11px; background: var(--nh-well); box-shadow: var(--nh-cut); }
 html:root .exseg :is(button, a) { border-radius: 8px; background: none; box-shadow: none; }
-html:root .exseg :is(button, a).on, html:root #app-top .exseg a.on { border-radius: 8px; background: var(--nh-hover); color: var(--nh-ink); box-shadow: var(--nh-shadow); }
+html:root .exseg :is(button, a).on, html:root #app-top .exseg a.on { border-radius: 8px; background: var(--nh-on); color: var(--nh-ink); box-shadow: var(--nh-key-soft); }
 html:root .exseg button.on small { color: inherit; }
 
 /* an answer: chosen, then right or wrong by its left edge */
 html:root .opt { border-color: transparent; border-radius: var(--nh-radius-sm); background: var(--nh-panel); box-shadow: var(--nh-pick-off); transition: box-shadow .12s ease, background-color .12s ease; }
 html:root .opt:hover:not(.locked) { background: var(--nh-hover); }
 html:root .opt.sel { background: var(--nh-accent-soft); box-shadow: var(--nh-pick); }
-html:root .opt.sel .k2 { background: var(--nh-accent); border-color: transparent; color: var(--nh-accent-ink); }
+html:root .opt.sel .k2 { background: var(--nh-solid), var(--nh-fill); border-color: transparent; color: var(--nh-fill-ink); }
 html:root .opt:is(.right, .xp-key) { background: var(--nh-good-wash); box-shadow: var(--nh-emit); }
 html:root .opt.wrong { background: var(--nh-bad-wash); box-shadow: var(--nh-absorb); }
 html:root .opt .k2 { border-radius: 6px; font-family: var(--nh-font-mono); font-weight: 700; }
 
 html:root :is(th, .tbl th, .cmp th) { background: var(--nh-panel); color: var(--nh-ink); }
 html:root pre { border-radius: var(--nh-radius-sm); }
+/* the lamp over a course's title, in the course's colour */
+html:root :is(.hero, .home-hero, .home-head, .home-top) { position: relative; isolation: isolate; }
+html:root :is(.hero, .home-hero, .home-head, .home-top)::before { content: ""; position: absolute; z-index: -1; inset: -32px 0 auto; height: 240px; background: var(--nh-head); pointer-events: none; }
 html:root :is(h1, h2) { letter-spacing: -.021em; text-wrap: balance; }
 @media (prefers-reduced-motion: reduce) { html:root :is(.btn, .opt, .box, .tcard, .card, .tk) { transition: none; } }
