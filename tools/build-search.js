@@ -8,9 +8,9 @@ const fs = require("node:fs"), path = require("node:path"), vm = require("node:v
 const args = process.argv.slice(2);
 const publicOnly = args.includes("--public-only");
 const rootIdx = args.indexOf("--root");
-const root = rootIdx >= 0 && args[rootIdx + 1] ? path.resolve(args[rootIdx + 1]) : path.resolve(__dirname, "..");
+const ROOT = rootIdx >= 0 && args[rootIdx + 1] ? path.resolve(args[rootIdx + 1]) : path.resolve(__dirname, "..");
 
-const { paperTime } = require(path.join(root, "engine/v1/core/select.js"));
+const { paperTime } = require(path.join(ROOT, "engine/v1/core/select.js"));
 const { exams, oppes } = require("./lib/catalog");
 const v1 = new Set(exams.map(e => e.dir));
 const courses = {
@@ -22,7 +22,7 @@ const courses = {
   mad1: ["MAD 1", "Modern Application Development I"]
 };
 
-function load(dir) {
+function load(dir, root = ROOT, noPyqs = publicOnly) {
   const topics = {}, packs = {};
   const api = {
     topics,
@@ -47,7 +47,7 @@ function load(dir) {
     if (dir === "pdsa") run("js/core.js");
     run(data + "manifest.js");
     list("").filter(f => f.startsWith("topic-")).forEach(f => run(data + f));
-    if (!publicOnly && dir !== "pdsa") {
+    if (!noPyqs && dir !== "pdsa") {
       const sub = "pyqs/" + api.manifest.defaultExam + "/";
       list(sub).forEach(f => run(data + sub + f));
     }
@@ -58,10 +58,10 @@ function load(dir) {
     const board = dir === "mlt"
       ? (box.BOARDS[m.id] || []).map((slide, i) => ({ ...slide, ...t.teacher.parts[i] }))
       : api.teacher?.[m.id]?.board || [];
-    return { m, t, board, qs: publicOnly ? [] : (packs[m.id] || t.pyqs || []) };
+    return { m, t, board, qs: noPyqs ? [] : (packs[m.id] || t.pyqs || []) };
   });
 
-  if (publicOnly) return { rows, reserved: new Set() };
+  if (noPyqs) return { rows, reserved: new Set() };
 
   const questions = rows.flatMap(r => r.qs);
   let hidden;
@@ -89,6 +89,8 @@ function load(dir) {
   }
   return { rows, reserved };
 }
+
+const root = ROOT;
 
 const clean = value => String(value || "")
   .replace(/!\[([^\]\n]*)\]\([^)\n]*\)/g, "$1")

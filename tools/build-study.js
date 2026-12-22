@@ -171,6 +171,14 @@ function mltSite() {
   return { topics, weeks: W.map(([n, title, ids]) => ({ num: n, title, goal: "", lectures: [], note: "The placement of topics in weeks follows the lecture order as recorded on this site; check it against your course page.", topics: ids })) };
 }
 
+/* ---------- the newest paper is reserved for the mock: none of its questions goes on a static page ---------- */
+function unreserved(dir, data) {
+  if (!data.topics.some(t => t.pyqs.length)) return data;
+  const { reserved } = require("./build-search").load(dir, ROOT, false);
+  for (const t of data.topics) t.pyqs = t.pyqs.filter(q => !reserved.has(String(q.id)));
+  return data;
+}
+
 /* ---------- pages ---------- */
 const CSS = `:root{--bg:#fafaf9;--ink:#1c2333;--mute:#667085;--line:#e7e5e4;--ac:#4f46e5;--soft:#f4f4f5}
 @media (prefers-color-scheme:dark){:root{--bg:#0b0d12;--ink:#dde1e8;--mute:#8b97aa;--line:#222834;--ac:#a5a6fa;--soft:#12151c}}
@@ -241,7 +249,7 @@ const javaOnly = process.argv.includes("--java-only");
 let total = 0;
 for (const site of SITES) {
   if (javaOnly && site.dir !== "java") continue;
-  const { topics, weeks } = site.load(), S = site.short, C = site.course;
+  const { topics, weeks } = unreserved(site.dir, site.load()), S = site.short, C = site.course;
   const all = topics.flatMap(t => t.pyqs), marks = num(all.reduce((a, q) => a + (+q.marks || 0), 0));
   const papers = [...new Set(all.map(q => q.paper).filter(Boolean))];
   for (const t of topics) {

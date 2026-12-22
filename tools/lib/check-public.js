@@ -10,6 +10,7 @@
  *              (the provider hosts are read from shared/ai/llmClient.js, so adding a provider there fails here until _headers follows)
  *   404        404.html exists (without it Cloudflare Pages answers unknown addresses with the homepage and status 200)
  *   sw types   sw.js refuses an HTML reply for a script, style, data, font or image address
+ *   reserved   no question of an exam's reserved newest paper is on a static study page
  *
  * check(dir) returns {errors: string[], stats}. Nothing is thrown for a problem in the site; only a missing public/ is an error to the caller. */
 const fs = require("fs"), path = require("path"), vm = require("vm");
@@ -197,13 +198,40 @@ function checkSwTypes(files, dir, errors) {
   if (open.length) errors.push("sw types: sw.js would cache an HTML page as ." + open.join(", ."));
 }
 
+/* ---------- reserved newest papers ---------- */
+const STUDY = /(^|\/)study\/.*\.html$/;
+/** every exam directory whose reserved ids must be kept off the study pages */
+const examDirs = () => ["mlt", "mlf", "pdsa", "java", "mad1", ...require("./catalog").exams.map(e => e.dir)];
+/** required: a full (hybrid) build, where an exam whose reserved paper cannot be read is itself an error */
+function checkReserved(files, dir, errors, required) {
+  const pages = [...files].filter(f => STUDY.test(f)).map(f => [f, fs.readFileSync(path.join(dir, f), "utf8")]);
+  let n = 0;
+  if (!required && !pages.length) return n;
+  for (const exam of examDirs()) {
+    if (!required && !files.has(exam + "/js/data/backtest.js") && !files.has(exam + "/js/data/counts.js")) continue;
+    let reserved;
+    try { reserved = require("../build-search.js").load(exam, path.resolve(dir), false).reserved; }
+    catch (e) {
+      if (required) errors.push("reserved: cannot read the reserved paper of " + exam + ": " + e.message);
+      continue;
+    }
+    for (const id of reserved) {
+      n++;
+      const re = new RegExp("(?<![A-Za-z0-9_])" + id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![A-Za-z0-9_])");
+      for (const [f, html] of pages) if (re.test(html)) errors.push("reserved: " + f + " shows " + exam + " question " + id + " of the reserved newest paper");
+    }
+  }
+  return n;
+}
+
 /** @param {string} dir the built site (public/) @returns {{errors: string[], stats: object}} */
-function check(dir) {
+function check(dir, { requireReserved = false } = {}) {
   if (!fs.existsSync(dir)) throw new Error("check-public: " + dir + " does not exist");
   const files = new Set(walk(dir).map(posix)), errors = [];
   const stats = { files: files.size, links: checkLinks(files, dir, errors), precache: checkPrecache(files, dir, errors), sitemap: checkSitemap(files, dir, errors), aiPages: checkHeaders(files, dir, errors) };
   checkNotFound(files, errors);
   checkSwTypes(files, dir, errors);
+  stats.reserved = checkReserved(files, dir, errors, requireReserved);
   return { errors, stats };
 }
 

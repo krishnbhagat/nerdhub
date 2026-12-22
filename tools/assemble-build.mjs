@@ -345,13 +345,13 @@ function main() {
     console.warn("assemble-build: deploy gate skipped via NERDHUB_SKIP_DEPLOY_GATE=1");
     return;
   }
-  const { errors, stats } = require("./lib/check-public.js").check(OUT);
+  const { errors, stats } = require("./lib/check-public.js").check(OUT, { requireReserved: mode === "hybrid" });
   if (errors.length) {
     console.error(`assemble-build: deploy gate found ${errors.length} issue(s):`);
     errors.slice(0, 30).forEach((e) => console.error("  " + e));
     process.exit(1);
   }
-  console.log(`assemble-build [${mode}]: deploy gate ok (${stats.links} links, ${stats.precache} precache, ${stats.sitemap} sitemap, ${stats.aiPages} AI pages)`);
+  console.log(`assemble-build [${mode}]: deploy gate ok (${stats.links} links, ${stats.precache} precache, ${stats.sitemap} sitemap, ${stats.aiPages} AI pages, ${stats.reserved} reserved ids kept off study pages)`);
 }
 
 main();

@@ -231,3 +231,7 @@ test("404.html must exist and sw.js must refuse HTML for assets", () => {
   assert.deepEqual(kinds(run({ "404.html": null })), ["404"]);
   assert.deepEqual(kinds(run({ "sw.js": 'var VERSION="nerdhub-v1"; var PRECACHE=["/"];' })), ["sw types"]);
 });
+test("a full build fails when an exam's reserved paper cannot be read", () => {
+  const r = G.check(site(base({})), { requireReserved: true });
+  assert.ok(r.errors.length && r.errors.every(e => e.startsWith("reserved: cannot read")), r.errors.join("\n"));
+});
