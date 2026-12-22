@@ -2,6 +2,7 @@
  *
  *   pages (HTML)                     network first; the saved copy when offline, or when the network has not answered in 3.5 seconds
  *   vendor libraries, fonts, images  saved copy first (they only change with a new VERSION)
+ *   bundles (assets/app/)            saved copy first (the name changes with the contents, tools/bundle.mjs)
  *   the sites' own JS, CSS and data  saved copy first, refreshed in the background for the next visit
  *
  * Only same-origin GET requests under / and /assets/ are touched. Sign-in, sync, reports, YouTube,
@@ -9,9 +10,11 @@
  *
  * Bump VERSION when a vendor file, font or icon changes, or when PRECACHE changes. */
 "use strict";
-var VERSION = "nerdhub-v39";
+var VERSION = "nerdhub-v40";
 var PREFIX = "nerdhub-";
 var NAV_WAIT = 3500;   /* a page that has not started arriving by then is answered from the saved copy, if there is one (slow data, a bad signal) */
+/* the hub and what every page shares, and nothing that grows with the number of subjects: a subject is saved as it is visited, or whole
+ * with "Save for offline" */
 var PRECACHE = [
   "/",
   "/dashboard.css",
@@ -21,14 +24,7 @@ var PRECACHE = [
   "/shared/analytics.js",
   "/shared/founding-pass.js",
   "/shared/founding-pass.css",
-  "/shared/pyq-filters.js",
-  "/shared/present.js",
   "/shared/writing.js",
-  "/shared/solve.js",
-  "/engine/v1/surfaces/_classroom.js",
-  "/shared/vendor/qr/qr.js",
-  "/shared/subject-guide.js",
-  "/shared/subject-guide.css",
   "/shared/sync-core.js",
   "/manifest.webmanifest",
   "/privacy.html",
@@ -48,16 +44,6 @@ var PRECACHE = [
   "/assets/apple-touch-icon.png",
   "/favicon.ico"
 ];
-/* catalog */
-PRECACHE.push("/mlt/q1/",
-  "/mlt/q1/study/",
-  "/mlf/q1/",
-  "/mlf/q1/study/",
-  "/mlf/et/",
-  "/mlf/et/study/",
-  "/study.css",
-  "/shared/exam-start.js");
-/* end catalog */
 
 /* the URL a request is handled under, or null when this worker must not touch it */
 var NH_ROOT_FILES = /^\/(?:$|index\.html$|dashboard\.(?:css|js)$|search\.js$|search-index\.json$|study\.css$|pwa\.js$|manifest\.webmanifest$|privacy(?:\.html)?$|favicon\.ico$)/;
@@ -71,7 +57,7 @@ function ours(href) {
 }
 /* one saved copy per file: query strings and "index.html" do not make a new one */
 function keyOf(url) { return url.origin + url.pathname.replace(/\/index\.html$/, "/"); }
-function isFixed(path) { return /\/(vendor|fonts|icons)\//.test(path) || /\.(png|jpe?g|webp|gif|ico|woff2?|ttf)$/.test(path); }
+function isFixed(path) { return /\/(vendor|fonts|icons)\/|^\/assets\/app\//.test(path) || /\.(png|jpe?g|webp|gif|ico|woff2?|ttf)$/.test(path); }
 /* A missing file can be answered with an HTML page and status 200. Such a reply is never saved as, or served from the saved copy as,
  * a script, style sheet, data file, font or image. */
 var TYPES = [

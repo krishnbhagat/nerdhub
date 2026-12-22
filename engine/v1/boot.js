@@ -98,8 +98,8 @@
     o = o || {};
     const win = o.window || root, doc = win.document;
     if (!o.manifest || !o.manifest.slug) throw new Error("NHEngine.start: a manifest with a slug is required");
-    const engineBase = o.engineBase != null ? o.engineBase : SELF.replace(/boot\.js(\?.*)?$/, "");
-    const loader = scriptLoader(win);
+    const engineBase = o.engineBase != null ? o.engineBase : NH.bundle ? NH.bundle.engine : SELF.replace(/boot\.js(\?.*)?$/, "");
+    const loader = scriptLoader(win), packed = NH.bundle ? NH.bundle.files : {}, gone = new Set();
     for (const n of CORE) if (!NH[n]) await loader.load(engineBase + "core/" + n + ".js");   /* a page may include them itself */
 
     const manifest = o.manifest, now = o.now || (() => Date.now()), theme = o.theme || {};
@@ -601,7 +601,13 @@
     /* ---------- routing ---------- */
     async function loadFiles(files, name) {
       /* a bare name is a file in surfaces/; one with a folder is relative to the engine */
-      for (const f of files || []) if (!(f === name ? NH.surfaces && NH.surfaces[name] : NH[f.slice(f.indexOf("/") + 1).replace(/^_/, "")])) await loader.load(engineBase + (f.indexOf("/") < 0 ? "surfaces/" : "") + f + ".js");
+      const have = f => (f === name ? NH.surfaces && NH.surfaces[name] : NH[f.slice(f.indexOf("/") + 1).replace(/^_/, "")]);
+      for (const f of files || []) {
+        if (have(f)) continue;
+        /* the published site keeps several files in one (tools/bundle.mjs); a page that was open during a deploy may ask for one that is gone */
+        if (packed[f] && !gone.has(packed[f])) { await loader.load(packed[f]).catch(() => { gone.add(packed[f]); }); if (have(f)) continue; }
+        await loader.load(engineBase + (f.indexOf("/") < 0 ? "surfaces/" : "") + f + ".js");
+      }
     }
     app.files = files => loadFiles(files);
     /* the AI follow-up on one question (ai/doubtDrawer.js): asked for by its button on a card, never opened by the page */
@@ -654,9 +660,13 @@
       add(win.location.href);
       const board = typeof manifest.teacher === "string" ? manifest.teacher : manifest.teacher?.file;
       if (board) add(siteBase + board);
-      add(engineBase + "boot.js"); add(engineBase + "theme/surfaces.css"); add(ANIME);
-      CORE.forEach(n => add(engineBase + "core/" + n + ".js"));
-      Object.keys(FILES).forEach(k => FILES[k].forEach(f => add(engineBase + (f.indexOf("/") < 0 ? "surfaces/" : "") + f + ".js")));
+      add(ANIME);
+      if (NH.bundle) { add(NH.bundle.own); Object.keys(packed).forEach(f => add(packed[f])); }
+      else {
+        add(engineBase + "boot.js"); add(engineBase + "theme/surfaces.css");
+        CORE.forEach(n => add(engineBase + "core/" + n + ".js"));
+        Object.keys(FILES).forEach(k => FILES[k].forEach(f => add(engineBase + (f.indexOf("/") < 0 ? "surfaces/" : "") + f + ".js")));
+      }
       (manifest.topics || []).forEach(m => {
         data.topicFiles(m).forEach(add);
         Object.keys(m.packs || {}).forEach(e => (m.packs[e] || []).forEach(f => add(data.packUrl(m, e, f))));
@@ -714,4 +724,5 @@
   NH.start = start;
   NH.OWNER = OWNER;
   NH.FILES = FILES;
+  NH.CORE = CORE;
 }(typeof self !== "undefined" ? self : this));

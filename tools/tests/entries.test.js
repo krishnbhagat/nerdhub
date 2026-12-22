@@ -98,7 +98,7 @@ for (const split of [false, true]) test("isolated exam, sibling term and program
   for (const route of ["samplecourse/et/", "samplecourse/q1/", "oppe/samplecode/"]) {
     assert.ok(hub.includes('href="/' + route + '"'));
     assert.ok(read("sitemap.xml").includes("/" + route + "</loc>"));
-    assert.ok(read("sw.js").includes('"/' + route + '"'));
+    assert.ok(!read("sw.js").includes('"/' + route + '"'), "a new exam is saved when visited, not on install");
     const hits = index.filter(r => r[4].startsWith(route));
     assert.ok(hits.some(r => r[4] === route));
     if (route.startsWith("oppe/")) { assert.equal(hits.length, 1); continue; }

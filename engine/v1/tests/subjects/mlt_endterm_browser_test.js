@@ -1152,7 +1152,7 @@ const MATHS = `(function(){var m=document.getElementById('nh-main'),raw='',n;
   ok((await ev(`nhApp.offlineUrls().length`)) > 40, "it knows the course's files");
   const urls = await ev(`nhApp.offlineUrls()`);
   ok(urls.every(u => u.startsWith(ORIGIN + "/") && !u.includes("#")), "every file is on this site, with no #page");
-  ok(["engine/v1/boot.js", "engine/v1/core/store.js", "engine/v1/surfaces/settings.js", "engine/v1/theme/surfaces.css", "mlt/endterm/js/data/topic-et-pca.js", "mlt/endterm/js/data/pyqs/et/et-pca.js"].every(f => urls.some(u => u.endsWith("/" + f))), "the engine, a lesson and its past papers are in the list");
+  ok((await ev("!!NHEngine.bundle") ? await ev(`["home", "topic", "settings"].map(function(n){return n==="home"?NHEngine.bundle.own:NHEngine.bundle.files[n]}).map(function(u){return u.slice(location.origin.length+1)}).concat([].map.call(document.querySelectorAll("link[rel=stylesheet][href*='assets/app/']"),function(l){return l.href.slice(location.origin.length+1)}))`) : ["engine/v1/boot.js", "engine/v1/core/store.js", "engine/v1/surfaces/settings.js", "engine/v1/theme/surfaces.css"]).concat(["mlt/endterm/js/data/topic-et-pca.js", "mlt/endterm/js/data/pyqs/et/et-pca.js"]).every(f => urls.some(u => u.endsWith("/" + f))), "the engine, a lesson and its past papers are in the list");
   ok(urls.length === new Set(urls).size, "each once");
   await click("[data-a=offline-save]");
   ok(await until(`/not ready on this page yet/.test(document.querySelector('[data-r=offline-msg]').textContent)`, "no worker yet", 150), "with no worker it says so, instead of doing nothing");

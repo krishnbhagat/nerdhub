@@ -40,19 +40,9 @@ function hub(html, destinations, oppes) {
   return html.slice(0, html.indexOf(start) + start.length) + plain.map(c => "\n        " + c).join("") + html.slice(html.indexOf(end));
 }
 
-function serviceWorker(old, source, pages) {
-  const urls = pages.map(p => "/" + p);
-  if (pages.some(p => p.endsWith("/study/"))) urls.push("/study.css", "/shared/exam-start.js");
-  const block = urls.length ? "/* catalog */\nPRECACHE.push(" + urls.map(u => JSON.stringify(u)).join(",\n  ") + ");\n/* end catalog */\n" : "";
-  const next = source.replace(/\/\* catalog \*\/[\s\S]*?\/\* end catalog \*\/\n/, "")
-    .replace(/var PRECACHE = \[[\s\S]*?\];\n/, part => part + block);
-  if (block && !next.includes(block)) throw Error("Missing PRECACHE in sw.js");
-  return next === old ? old : next.replace(/nerdhub-v(\d+)/, (_, n) => "nerdhub-v" + (+n + 1));
-}
-
 function run(write) {
   const catalog = require("./lib/catalog");
-  const { exams, oppes, legacy, pages, ready } = catalog;
+  const { exams, oppes, legacy, ready } = catalog;
   const search = require("./build-search");
   const publicTree = require("./lib/tree").openTree(root);
   const cli = path.join(__dirname, "banks/cli.js");
@@ -120,7 +110,6 @@ function run(write) {
   outputs.set("search-index.json", search.serialize(index));
   for (const [file, text] of generate(catalog, read)) outputs.set(file, text);
   outputs.set("index.html", hub(outputs.get("index.html"), destinations, oppes));
-  outputs.set("sw.js", serviceWorker(read("sw.js"), outputs.get("sw.js"), pages));
   const current = file => (fs.existsSync(path.join(root, file)) ? read(file) : null);
   const paths = sitemapPaths(catalog, study.files.keys());
   const now = new Date(), today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, "0")).join("-");

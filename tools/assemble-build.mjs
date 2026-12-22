@@ -21,6 +21,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
+import { bundle } from "./bundle.mjs";
 
 const require = createRequire(import.meta.url);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -266,6 +267,8 @@ function main() {
   }
 
   writeStudyPages(mode === "oss");
+  const packed = bundle(OUT);
+  console.log(`assemble-build [${mode}]: bundled the engine for ${packed.entries.length} entry pages into ${Object.keys(packed.files).length} files`);
 
   if (process.env.NERDHUB_SKIP_DEPLOY_GATE === "1") {
     console.warn("assemble-build: deploy gate skipped via NERDHUB_SKIP_DEPLOY_GATE=1");

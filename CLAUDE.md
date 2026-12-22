@@ -33,6 +33,7 @@ Keep commands short: run independent ones side by side, and give anything that m
 |---|---|
 | `npm run gate` | syntax, lint, tests, bank and entry checks, figure rules, full and public builds, links, sitemap, 404 and worker guards, reserved-question search. About a minute. Leaves the full build in `dist/` |
 | `node tools/ship.mjs <exam>` | one exam: validate, emit, tier check, study pages, search, sitemap, gate. Safe to repeat; never commits |
+| `node tools/bundle.mjs <build>` | packs the engine into `assets/app/` with hashed names; every build runs it, and the repository works without it. The files come from `CORE` and `FILES` in `engine/v1/boot.js` |
 | `node tools/entries.js write` | rewrite everything generated here from `catalog.json` and the site data (`check` only compares) |
 | `node tools/banks/cli.js build` / `emit` / `check` `<exam>` | one step of the bank pipeline; `build --update` re-pins a reviewed source change |
 | `node tools/banks/cli.js init SUBJECT EXAM [SHORT "Title" LEVEL]` | start an exam from `<subject>-<exam>.md` and `<subject>-<exam>.keys.json`; also registers it |
