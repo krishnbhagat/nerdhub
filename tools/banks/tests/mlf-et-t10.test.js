@@ -1,11 +1,12 @@
+if (!require("./helpers").needsPacks(__filename)) return;
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const REPO = path.resolve(__dirname, "../../..");
-const topic = JSON.parse(fs.readFileSync(path.join(REPO, "tools/banks/mlf-et/topics/et-convexity.json"), "utf8"));
-const solDoc = JSON.parse(fs.readFileSync(path.join(REPO, "tools/banks/mlf-et/solutions.json"), "utf8"));
+const { dir } = require("../banks").BANKS["mlf-et"];
+const topic = JSON.parse(fs.readFileSync(path.join(dir, "topics/et-convexity.json"), "utf8"));
+const solDoc = JSON.parse(fs.readFileSync(path.join(dir, "solutions.json"), "utf8"));
 
 const RESERVED = new Set(["6406532279757", "6406532279758"]);
 

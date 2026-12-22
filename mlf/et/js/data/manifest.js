@@ -48,11 +48,7 @@ APP.manifest = {
      "name": "1.1 Supervised, Unsupervised, and Rule-Based Learning"
     }
    ],
-   "packs": {
-    "et": [
-     "et-learning.js"
-    ]
-   }
+   "packs": {}
   },
   {
    "id": "et-supervised",
@@ -75,11 +71,7 @@ APP.manifest = {
      "name": "2.2 Least Squares Method (Linear & Polynomial Regression)"
     }
    ],
-   "packs": {
-    "et": [
-     "et-supervised.js"
-    ]
-   }
+   "packs": {}
   },
   {
    "id": "et-dimensionality",
@@ -94,11 +86,7 @@ APP.manifest = {
      "name": "3.1 Encoder-Decoder Models & Reconstruction Error"
     }
    ],
-   "packs": {
-    "et": [
-     "et-dimensionality.js"
-    ]
-   }
+   "packs": {}
   },
   {
    "id": "et-spaces",
@@ -117,11 +105,7 @@ APP.manifest = {
      "name": "4.2 Rank, Nullity & The Four Fundamental Subspaces"
     }
    ],
-   "packs": {
-    "et": [
-     "et-spaces.js"
-    ]
-   }
+   "packs": {}
   },
   {
    "id": "et-projections",
@@ -136,11 +120,7 @@ APP.manifest = {
      "name": "5.1 Projections onto Lines & Subspaces"
     }
    ],
-   "packs": {
-    "et": [
-     "et-projections.js"
-    ]
-   }
+   "packs": {}
   },
   {
    "id": "et-eigen",
@@ -171,11 +151,7 @@ APP.manifest = {
      "name": "6.5 Singular Value Decomposition (SVD) & Fundamental Subspaces"
     }
    ],
-   "packs": {
-    "et": [
-     "et-eigen.js"
-    ]
-   }
+   "packs": {}
   },
   {
    "id": "et-calculus",
@@ -194,11 +170,7 @@ APP.manifest = {
      "name": "7.1 Sequences & Limits"
     }
    ],
-   "packs": {
-    "et": [
-     "et-calculus.js"
-    ]
-   }
+   "packs": {}
   },
   {
    "id": "et-multivariable",
@@ -225,11 +197,7 @@ APP.manifest = {
      "name": "8.1 Gradients & Directional Derivatives"
     }
    ],
-   "packs": {
-    "et": [
-     "et-multivariable.js"
-    ]
-   }
+   "packs": {}
   },
   {
    "id": "et-pca",
@@ -252,11 +220,7 @@ APP.manifest = {
      "name": "9.2 Sample Mean, Covariance Matrix & Eigenvalues"
     }
    ],
-   "packs": {
-    "et": [
-     "et-pca.js"
-    ]
-   }
+   "packs": {}
   },
   {
    "id": "et-convexity",
@@ -291,11 +255,7 @@ APP.manifest = {
      "name": "10.1 Convex Sets & Convex Hulls"
     }
    ],
-   "packs": {
-    "et": [
-     "et-convexity.js"
-    ]
-   }
+   "packs": {}
   },
   {
    "id": "et-probability",
@@ -322,11 +282,7 @@ APP.manifest = {
      "name": "11.2 Bernoulli & Binomial Random Variables"
     }
    ],
-   "packs": {
-    "et": [
-     "et-probability.js"
-    ]
-   }
+   "packs": {}
   },
   {
    "id": "et-distributions",
@@ -349,11 +305,7 @@ APP.manifest = {
      "name": "12.3 Gaussian Vectors & Linear Transformations"
     }
    ],
-   "packs": {
-    "et": [
-     "et-distributions.js"
-    ]
-   }
+   "packs": {}
   },
   {
    "id": "et-bounds",
@@ -372,11 +324,7 @@ APP.manifest = {
      "name": "13.1 Markov and Chebyshev Inequalities & the Weak Law of Large Numbers"
     }
    ],
-   "packs": {
-    "et": [
-     "et-bounds.js"
-    ]
-   }
+   "packs": {}
   }
  ],
  "teacher": {

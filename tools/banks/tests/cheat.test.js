@@ -1,9 +1,8 @@
 'use strict';
 // The hand-written cheat sheet (js/data/cheat-data.js) against the emitted data it sits beside. Needs no private files.
+if (!require('./helpers').needsPacks(__filename)) return;
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const vm = require('node:vm');
 const { BANKS } = require('../banks');
 const { siteOf } = require('../lib/check-emit');
@@ -11,7 +10,7 @@ const { siteOf } = require('../lib/check-emit');
 const load = (bank) => {
   const target = siteOf(BANKS[bank]), window = { APP: {} };
   for (const f of ['manifest.js', 'counts.js', 'toc.js', 'cheat-data.js']) {
-    vm.runInNewContext(fs.readFileSync(path.join(target.outDir, f), 'utf8'), { window, APP: window.APP });
+    vm.runInNewContext(target.read(f), { window, APP: window.APP });
   }
   const APP = JSON.parse(JSON.stringify(window.APP));
   return { bank, exam: BANKS[bank].exam, target, APP, topics: Object.entries(APP.cheat) };
@@ -78,7 +77,7 @@ test('a formula card drills real past questions of its topic, and none from the 
   for (const [id, d, { exam, APP, target }] of everyTopic) {
     const papers = APP.counts.exams[exam].papers, latest = papers[papers.length - 1];
     let pack;
-    vm.runInNewContext(fs.readFileSync(path.join(target.outDir, 'pyqs', exam, `${id}.js`), 'utf8'), { APP: { registerPack: (_e, _t, p) => (pack = p) } });
+    vm.runInNewContext(target.read(`pyqs/${exam}/${id}.js`), { APP: { registerPack: (_e, _t, p) => (pack = p) } });
     const list = Array.isArray(pack) ? pack : pack.pyqs;
     const paperOf = new Map(list.map((q) => [String(q.id), q.paper]));
     for (const c of d.cards) for (const qid of c.drill || []) {

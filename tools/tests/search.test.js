@@ -1,10 +1,14 @@
 "use strict";
 const test = require("node:test"), assert = require("node:assert/strict");
 const { build, courses, load } = require("../build-search.js");
-const index = require("../../search-index.json");
+const { packsDir } = require("../lib/packs");
+const committed = require("../../search-index.json");
+const noPacks = { skip: !packsDir() && "NERDHUB_PACKS_DIR is not here" };
 
 test("the hub ships the current public catalogue", () => {
-  assert.deepEqual(index, build(), "Run node tools/build-search.js");
+  const index = committed;
+  assert.deepEqual(index, build(undefined, true), "Run node tools/build-search.js --public-only");
+  assert.ok(!index.some(row => row[1] === "PYQ"), "no past question belongs in the public index");
   assert.equal(new Set(index.map(row => row[4])).size, index.length);
   for (const [, , title, , url] of index) {
     assert.ok(title && !url.includes("undefined"), url);
@@ -12,7 +16,8 @@ test("the hub ships the current public catalogue", () => {
   }
 });
 
-test("the serialized index excludes entire latest papers and includes every older question", () => {
+test("the serialized index excludes entire latest papers and includes every older question", noPacks, () => {
+  const index = build();
   for (const dir in courses) {
     const { rows, reserved } = load(dir);
     const all = rows.flatMap(r => r.qs);

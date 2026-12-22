@@ -1,9 +1,8 @@
 'use strict';
 // The pack emitter and its committed output. Everything but the last two tests runs without the private files.
+if (!require('./helpers').needsPacks(__filename)) return;
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const vm = require('node:vm');
 const { BANKS } = require('../banks');
 const { buildBank } = require('../lib/build');
@@ -18,10 +17,10 @@ const bank = BANKS['mlt-et'];
 const { manifest } = loadCommitted(bank);
 const target = siteOf(bank);
 const solutionsText = solutionsTextOf(bank);
-const check = (over = {}) => checkEmitted({ manifest, emitted: target.emitted, outDir: target.outDir, solutionsText, ...over });
+const check = (over = {}) => checkEmitted({ manifest, emitted: target.emitted, target, solutionsText, ...over });
 const codes = (r) => [...new Set(r.issues.map((i) => i.code))].sort();
 const clone = (v) => JSON.parse(JSON.stringify(v));
-const packs = loadPacks(Object.keys(target.emitted.files).filter((f) => f.startsWith('pyqs/')).map((f) => [f, fs.readFileSync(path.join(target.outDir, f), 'utf8')]));
+const packs = loadPacks(Object.keys(target.emitted.files).filter((f) => f.startsWith('pyqs/')).map((f) => [f, target.read(f)]));
 // the records come out of a vm context; a JSON round trip makes them ordinary objects for deepEqual
 const records = clone(packs.flatMap((p) => p.pack.pyqs.map((r) => ({ ...r, topic: p.topic }))));
 
@@ -181,15 +180,14 @@ test('a formula the page could not show is refused, naming the topic', () => {
 
 for (const id of ['mlt-et', 'mlt-q1']) test(id + ': revision contains exactly the public solutions and authored formulas', () => {
   const target = siteOf(BANKS[id]);
-  const packs = loadPacks(Object.keys(target.emitted.files).filter(f => f.startsWith('pyqs/')).map(f => [f, fs.readFileSync(path.join(target.outDir, f), 'utf8')]));
+  const packs = loadPacks(Object.keys(target.emitted.files).filter(f => f.startsWith('pyqs/')).map(f => [f, target.read(f)]));
   const records = clone(packs.flatMap(p => p.pack.pyqs.map(q => ({ ...q, topic: p.topic }))));
   const latest = records.map(q => q.date).sort().pop();
   const reserved = records.filter(q => q.date === latest);
   assert.ok(reserved.length && reserved.every(q => q.sol?.steps.length && q.key.length));
   const APP = {};
   for (const name of ['counts.js', 'toc.js', 'cheat-data.js']) {
-    const file = path.join(target.outDir, name);
-    if (fs.existsSync(file)) vm.runInNewContext(fs.readFileSync(file, 'utf8'), { APP, window: { APP } });
+    if (target.exists(name)) vm.runInNewContext(target.read(name), { APP, window: { APP } });
   }
   const counts = clone(APP.counts.exams[BANKS[id].exam]);
   assert.equal(counts.reservedPaper, reserved[0].paper);
@@ -201,7 +199,7 @@ for (const id of ['mlt-et', 'mlt-q1']) test(id + ': revision contains exactly th
     }
   }
   for (const t of target.site.topics) {
-    const got = topicOf(fs.readFileSync(path.join(target.outDir, `topic-${t.id}.js`), 'utf8'));
+    const got = topicOf(target.read(`topic-${t.id}.js`));
     const study = records.filter(r => r.topic === t.id && r.date !== latest);
     const marks = qs => qs.reduce((n, q) => n + q.marks, 0);
     assert.deepEqual(counts.studyTopics[t.id], { marks: marks(study), pyqs: study.length });
@@ -286,7 +284,7 @@ test('reject broken course references, malformed slides, clips and non-public as
 
 test('Ensembles roadmap assigns every public PYQ once, including all four sample updates', () => {
   const O = require('../../../engine/v1/surfaces/_overview.js');
-  const t = topicOf(fs.readFileSync(path.join(target.outDir, 'topic-et-ensembles.js'), 'utf8'));
+  const t = topicOf(target.read('topic-et-ensembles.js'));
   const latest = records.map(q => q.date).sort().pop();
   const study = records.filter(q => q.topic === t.id && q.date !== latest);
   const u = O.unlocked(t, study);
@@ -303,7 +301,7 @@ test('Ensembles roadmap assigns every public PYQ once, including all four sample
 
 test('Neural networks roadmap assigns every public PYQ once and keeps the reserved one out', () => {
   const O = require('../../../engine/v1/surfaces/_overview.js');
-  const t = topicOf(fs.readFileSync(path.join(target.outDir, 'topic-et-neural-nets.js'), 'utf8'));
+  const t = topicOf(target.read('topic-et-neural-nets.js'));
   const latest = records.map(q => q.date).sort().pop();
   const study = records.filter(q => q.topic === t.id && q.date !== latest);
   const u = O.unlocked(t, study);
@@ -314,7 +312,7 @@ test('Neural networks roadmap assigns every public PYQ once and keeps the reserv
 
 test('Linear classifiers roadmap assigns every public PYQ once and keeps the reserved ones out', () => {
   const O = require('../../../engine/v1/surfaces/_overview.js');
-  const t = topicOf(fs.readFileSync(path.join(target.outDir, 'topic-et-linear-classifiers.js'), 'utf8'));
+  const t = topicOf(target.read('topic-et-linear-classifiers.js'));
   const latest = records.map(q => q.date).sort().pop();
   const study = records.filter(q => q.topic === t.id && q.date !== latest);
   const u = O.unlocked(t, study);
@@ -326,7 +324,7 @@ test('Linear classifiers roadmap assigns every public PYQ once and keeps the res
 
 test('SVM roadmap assigns every public PYQ once, with the dual-weight picture questions under KKT', () => {
   const O = require('../../../engine/v1/surfaces/_overview.js');
-  const t = topicOf(fs.readFileSync(path.join(target.outDir, 'topic-et-svm.js'), 'utf8'));
+  const t = topicOf(target.read('topic-et-svm.js'));
   const latest = records.map(q => q.date).sort().pop();
   const study = records.filter(q => q.topic === t.id && q.date !== latest);
   const u = O.unlocked(t, study);

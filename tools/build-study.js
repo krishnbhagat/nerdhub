@@ -11,7 +11,9 @@
 "use strict";
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const ROOT = path.resolve(__dirname, ".."), HOST = "https://nerdhub.tech";
-const read = p => fs.readFileSync(path.join(ROOT, p), "utf8");
+const { packsDir } = require("./lib/packs");
+const tree = require("./lib/tree").openTree(ROOT, packsDir());
+const read = tree.read;
 const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const plain = s => String(s == null ? "" : s).replace(/<[^>]+>/g, " ").replace(/\$\$?|\*\*|`|==|\\[a-z]+/g, "").replace(/\[ADDED\]\s*/g, "").replace(/\s+/g, " ").trim();
 const clip = (s, n) => { s = plain(s); return s.length <= n ? s : s.slice(0, s.lastIndexOf(" ", n - 1)) + "…"; };
@@ -82,7 +84,7 @@ function block(b) {
 
 /* ---------- load each site's data ---------- */
 function sandbox(globals) { const c = Object.assign({ console }, globals); c.window = c; vm.createContext(c); return { c, run: p => vm.runInContext(read(p), c, { filename: p }) }; }
-const list = p => fs.readdirSync(path.join(ROOT, p)).filter(f => f.endsWith(".js")).sort().map(f => p + "/" + f);
+const list = p => tree.list(p).filter(f => f.endsWith(".js")).map(f => p + "/" + f);
 
 function javaBlock(b) {
   const head = t => (t ? "<h4>" + inline(t) + "</h4>" : "");
@@ -174,7 +176,7 @@ function mltSite() {
 /* ---------- the newest paper is reserved for the mock: none of its questions goes on a static page ---------- */
 function unreserved(dir, data) {
   if (!data.topics.some(t => t.pyqs.length)) return data;
-  const { reserved } = require("./build-search").load(dir, ROOT, false);
+  const { reserved } = require("./build-search").load(dir, tree, false);
   for (const t of data.topics) t.pyqs = t.pyqs.filter(q => !reserved.has(String(q.id)));
   return data;
 }

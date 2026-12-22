@@ -5,28 +5,35 @@ const { execFileSync, spawnSync } = require("node:child_process");
 const { grade } = require("../../engine/v1/core/quiz");
 const { check } = require("../lib/check-public");
 const root = path.resolve(__dirname, "../..");
+const realPacks = require("../lib/packs").packsDir();
 
 test("catalog outputs match declarations", () => {
   execFileSync(process.execPath, ["tools/entries.js", "check"], { cwd: root });
 });
 
-test("isolated exam, sibling term and programming destination", t => {
+for (const split of [false, true]) test("isolated exam, sibling term and programming destination, " + (split ? "private half in a packs repository" : "one tree"), { skip: split && !realPacks && "NERDHUB_PACKS_DIR is not here" }, t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "nh-entries-"));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const packs = split ? fs.mkdtempSync(path.join(os.tmpdir(), "nh-packs-")) : "";
+  t.after(() => [dir, packs].forEach(d => d && fs.rmSync(d, { recursive: true, force: true })));
   const file = name => path.join(dir, name);
   const read = name => fs.readFileSync(file(name), "utf8");
+  // where the private half of a page or a bank is kept
+  const hidden = name => (!split ? file(name) : path.join(packs, name.startsWith("tools/banks/") ? name.replace("tools/banks/", "bank-sidecars/") : "packs/" + name));
+  const readHidden = name => fs.readFileSync(hidden(name), "utf8");
+  // the four real exams stay in the copy, so their private halves have to be there too
+  if (split) fs.cpSync(realPacks, packs, { recursive: true, mode: fs.constants.COPYFILE_FICLONE, filter: f => !/^(\.git|study-pyq|private-tests)(\/|$)/.test(path.relative(realPacks, f).replace(/^packs\//, "")) });
   const write = (name, data) => {
     fs.mkdirSync(path.dirname(file(name)), { recursive: true });
     fs.writeFileSync(file(name), typeof data === "string" ? data : JSON.stringify(data));
   };
   // Use the real public allow-list, then add only the authoring tools to this private copy.
-  execFileSync(process.execPath, ["tools/build-public.js"], { cwd: root, env: { ...process.env, BUILD_PUBLIC_OUT: dir } });
-  for (const name of ["banks", "lib", "entries.js", "build-home.py", "build-search.js", "lab.json", "oppe"]) {
+  execFileSync(process.execPath, ["tools/build-public.js"], { cwd: root, env: { ...process.env, NERDHUB_PACKS_DIR: "", BUILD_PUBLIC_OUT: dir } });
+  for (const name of ["banks", "lib", "entries.js", "build-search.js", "lab.json", "oppe"]) {
     const from = path.join(root, "tools", name);
     if (fs.existsSync(from)) fs.cpSync(from, file("tools/" + name), { recursive: true });
   }
   const run = (...args) => {
-    const r = spawnSync(process.execPath, args, { cwd: dir, encoding: "utf8", env: { ...process.env, NERDHUB_BANKS: dir } });
+    const r = spawnSync(process.execPath, args, { cwd: dir, encoding: "utf8", env: { ...process.env, NERDHUB_PACKS_DIR: packs, NERDHUB_BANKS: dir } });
     if (r.status !== 0) throw Error(r.stdout + r.stderr);
     return r.stdout;
   };
@@ -41,20 +48,20 @@ test("isolated exam, sibling term and programming destination", t => {
     // A source pair init cannot accept leaves nothing behind, so the next try starts clean.
     write(id + ".keys.json", keys.slice(1));
     assert.throws(() => bank("init", subject, exam, short, title), /no sidecar entry/);
-    assert.ok(!fs.existsSync(file("tools/banks/" + id)));
+    assert.ok(!fs.existsSync(file("tools/banks/" + id)) && !fs.existsSync(hidden("tools/banks/" + id)) && !fs.existsSync(hidden(subject + "/" + exam)));
     write(id + ".keys.json", keys);
     // One command: pinned, emitted, registered, with the hand-written files waiting.
     bank("init", subject, exam, short, title);
     assert.equal(bank("check", id, "--quiet"), "");
     assert.equal(entries("check"), "");
-    const out = "" + subject + "/" + exam + "/";
+    const out = subject + "/" + exam + "/";
     assert.ok(read(out + "index.html").includes("engine/v1/boot.js"));
     const APP = {};
     new Function("window", read(out + "js/data/cheat-data.js"))({ APP });
-    new Function("APP", read(out + "js/data/backtest.js"))(APP);
+    new Function("APP", readHidden(out + "js/data/backtest.js"))(APP);
     assert.deepEqual(Object.keys(APP.cheat), JSON.parse(read("tools/banks/" + id + "/site.json")).topics.map(t => t.id));
     assert.deepEqual(APP.backtest, { exam, latest: "13 Sep 2026", items: [] });
-    assert.ok(JSON.parse(read("tools/banks/" + id + "/dropped.json")).items.every(i => i.reason));
+    assert.ok(JSON.parse(readHidden("tools/banks/" + id + "/dropped.json")).items.every(i => i.reason));
     assert.throws(() => bank("init", subject, exam, short, title), /already exists/);
     for (const [bad, message] of [
       [[...keys, keys[0]], /DUPLICATE_ID/],
@@ -85,9 +92,14 @@ test("isolated exam, sibling term and programming destination", t => {
     if (route.startsWith("oppe/")) { assert.equal(hits.length, 1); continue; }
     const exam = route.split("/")[1];
     const study = read("" + route + "study/index.html");
-    assert.ok(study.includes("#pyq/" + exam + ":1002"));
-    assert.doesNotMatch(study + JSON.stringify(hits), /:200[12]|13 Sep 2026/);
-    const { rows } = require(file("tools/build-search.js")).load(route.slice(0, -1));
+    // this repository keeps the public half; the build writes the page with every older question
+    assert.ok(study.includes("The newest paper is reserved") && !study.includes("#pyq/"));
+    const tree = require(file("tools/lib/tree.js")).openTree(dir, split ? packs : null);
+    const e = require(file("tools/lib/catalog.js")).exams.find(x => x.dir === route.slice(0, -1));
+    const [[, full]] = require(file("tools/lib/exam-pages.js")).studyPages([e], tree, false);
+    assert.ok(full.includes("#pyq/" + exam + ":1002"));
+    assert.doesNotMatch(full + study + JSON.stringify(hits), /:200[12]|13 Sep 2026/);
+    const { rows } = require(file("tools/build-search.js")).load(route.slice(0, -1), tree, false);
     const q = rows.flatMap(r => r.qs).find(item => item.id === "1002");
     assert.equal(grade(q, [1]).verdict, "correct");
     assert.equal(grade(q, [0]).verdict, "incorrect");
@@ -105,12 +117,17 @@ test("isolated exam, sibling term and programming destination", t => {
   const legacy = "mlt/index.html";
   const original = read(legacy);
   write(legacy, original.replace("q1/", "missing/"));
-  assert.throws(() => entries("check"), /nerdhub\/mlt\/index.html/);
+  assert.throws(() => entries("check"), /mlt\/index.html/);
   entries("write");
   assert.equal(read(legacy), original);
   write(legacy, "");
   assert.throws(() => entries("check"), /empty exam destination/);
   write(legacy, original);
-  write("samplecourse/et/js/data/pyqs/et/et-t1.js", "/* missing pack */");
+  if (split) {
+    assert.ok(!fs.existsSync(file("samplecourse/et/js/data/pyqs")), "no question pack in the public tree");
+    assert.doesNotMatch(read("samplecourse/et/js/data/manifest.js"), /et-t1\.js/);
+    assert.match(read("samplecourse/et/js/data/counts.js"), /"exams":\{\}/);
+  }
+  fs.writeFileSync(hidden("samplecourse/et/js/data/pyqs/et/et-t1.js"), "/* missing pack */");
   assert.throws(() => bank("check", "samplecourse-et", "--quiet"), /EMIT_EDITED/);
 });

@@ -1,10 +1,9 @@
 'use strict';
 // MLF Quiz 1, topics 1 to 8: every number in the lessons, cards and solutions recomputed apart from the text that states it,
 // the shape each lesson keeps, and a guard that nothing from the newest paper is repeated.
+if (!require('./helpers').needsPacks(__filename)) return;
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const vm = require('node:vm');
 const { BANKS } = require('../banks');
 const { checkVisual } = require('../lib/solutions.js');
@@ -14,14 +13,14 @@ const bank = BANKS['mlf-q1'];
 const target = siteOf(bank);
 const solutions = JSON.parse(solutionsTextOf(bank)).solutions;
 const clone = (v) => JSON.parse(JSON.stringify(v));
-const packs = loadPacks(Object.keys(target.emitted.files).filter((f) => f.startsWith('pyqs/')).map((f) => [f, fs.readFileSync(path.join(target.outDir, f), 'utf8')]));
+const packs = loadPacks(Object.keys(target.emitted.files).filter((f) => f.startsWith('pyqs/')).map((f) => [f, target.read(f)]));
 const records = clone(packs.flatMap((p) => p.pack.pyqs.map((r) => ({ ...r, topic: p.topic }))));
 const latest = records.map((q) => q.date).sort().pop();
 const IDS = ['q1-learning', 'q1-supervised', 'q1-dimensionality', 'q1-spaces', 'q1-projections', 'q1-eigen', 'q1-calculus', 'q1-optimization'];
 const topicOf = (id) => target.site.topics.find((t) => t.id === id);
 const items = (t) => t.sections.flatMap((s) => [s.diagnostic, ...s.quiz]);
 const itemOf = (id) => IDS.flatMap((t) => items(topicOf(t))).find((q) => q.id === id);
-const cheat = (() => { const APP = {}; vm.runInNewContext(fs.readFileSync(path.join(target.outDir, 'cheat-data.js'), 'utf8'), { window: { APP }, String }); return clone(APP.cheat); })();
+const cheat = (() => { const APP = {}; vm.runInNewContext(target.read('cheat-data.js'), { window: { APP }, String }); return clone(APP.cheat); })();
 
 const sum = (a) => a.reduce((s, x) => s + x, 0);
 const dot = (a, b) => sum(a.map((x, i) => x * b[i]));

@@ -1,10 +1,9 @@
 'use strict';
 // MLT Quiz 1 lessons written for first-timers: every number in them recomputed here, apart from the text that states it,
 // plus the roadmap of public questions and a guard that nothing from the newest paper is repeated in a lesson.
+if (!require('./helpers').needsPacks(__filename)) return;
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const vm = require('node:vm');
 const { BANKS } = require('../banks');
 const { checkVisual } = require('../lib/solutions.js');
@@ -15,10 +14,10 @@ const bank = BANKS['mlt-q1'];
 const target = siteOf(bank);
 const solutions = JSON.parse(solutionsTextOf(bank)).solutions;
 const clone = (v) => JSON.parse(JSON.stringify(v));
-const packs = loadPacks(Object.keys(target.emitted.files).filter((f) => f.startsWith('pyqs/')).map((f) => [f, fs.readFileSync(path.join(target.outDir, f), 'utf8')]));
+const packs = loadPacks(Object.keys(target.emitted.files).filter((f) => f.startsWith('pyqs/')).map((f) => [f, target.read(f)]));
 const records = clone(packs.flatMap((p) => p.pack.pyqs.map((r) => ({ ...r, topic: p.topic }))));
 const latest = records.map((q) => q.date).sort().pop();
-const topicPack = (id) => { let got = null; vm.runInNewContext(fs.readFileSync(path.join(target.outDir, `topic-${id}.js`), 'utf8'), { APP: { registerTopic: (i, t) => { got = { id: i, ...t }; } } }); return clone(got); };
+const topicPack = (id) => { let got = null; vm.runInNewContext(target.read(`topic-${id}.js`), { APP: { registerTopic: (i, t) => { got = { id: i, ...t }; } } }); return clone(got); };
 
 const dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);
 const near = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) < eps, `${a} vs ${b}`);

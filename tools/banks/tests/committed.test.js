@@ -1,6 +1,7 @@
 'use strict';
 // These run on the committed outputs only, so CI needs no private files. The last test re-parses the real sources
 // when they are present (NERDHUB_BANKS or ~/dev/nerdhub-sources/banks) and is skipped otherwise.
+if (!require('./helpers').needsPacks(__filename)) return;
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { BANKS } = require('../banks');

@@ -210,7 +210,7 @@ function checkReserved(files, dir, errors, required) {
   for (const exam of examDirs()) {
     if (!required && !files.has(exam + "/js/data/backtest.js") && !files.has(exam + "/js/data/counts.js")) continue;
     let reserved;
-    try { reserved = require("../build-search.js").load(exam, path.resolve(dir), false).reserved; }
+    try { reserved = require("../build-search.js").load(exam, require("./tree").openTree(path.resolve(dir)), false).reserved; }
     catch (e) {
       if (required) errors.push("reserved: cannot read the reserved paper of " + exam + ": " + e.message);
       continue;

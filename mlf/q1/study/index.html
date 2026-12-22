@@ -15,164 +15,24 @@
 <body><main><nav><a href="../../../">NerdHub</a> / <a href="../">Open practice</a></nav>
 <h1>MLF Quiz 1 study guide</h1><p>Machine Learning Foundations. The newest paper is reserved for the mock.</p>
 <section><h2><a href="../#topic/q1-learning">Introduction to Machine Learning &amp; Learning Paradigms</a></h2><p>Telling a typed rule from a learned one, supervised from unsupervised, and naming the task from what must come out.</p><ul><li><a href="../#topic/q1-learning/lesson/learning-from-data">Rules you write, or a pattern the machine finds</a> A rule-based program follows a rule that a person typed. A machine learning program is given examples and works the rule out itself. If the examples carry answers it is supervised; if they do not, it is unsupervised.</li>
-<li><a href="../#topic/q1-learning/lesson/task-types">Name the task: number, class, group or shorter description</a> Look at what must come out. A number is regression, one of a fixed set of names is classification, unnamed groups are clustering, fewer numbers per example is dimensionality reduction, and a description of how likely data is means density modelling.</li>
-<li><a href="../#pyq/q1:640653577679">16 Jul 2023 · Q2</a> Supervised, Unsupervised, and Rule-Based Learning</li>
-<li><a href="../#pyq/q1:640653669181">29 Oct 2023 · Q2</a> Supervised, Unsupervised, and Rule-Based Learning</li>
-<li><a href="../#pyq/q1:640653737993">25 Feb 2024 · Q9</a> Supervised, Unsupervised, and Rule-Based Learning</li>
-<li><a href="../#pyq/q1:640653827363">07 Jul 2024 · Q15</a> Supervised, Unsupervised, and Rule-Based Learning</li>
-<li><a href="../#pyq/q1:6406531298193">13 Jul 2025 · Q16</a> Supervised, Unsupervised, and Rule-Based Learning</li>
-<li><a href="../#pyq/q1:6406531527589">26 Oct 2025 · Q2</a> Supervised, Unsupervised, and Rule-Based Learning</li>
-<li><a href="../#pyq/q1:6406531951389">15 Mar 2026 · Q10</a> Supervised, Unsupervised, and Rule-Based Learning</li></ul></section>
+<li><a href="../#topic/q1-learning/lesson/task-types">Name the task: number, class, group or shorter description</a> Look at what must come out. A number is regression, one of a fixed set of names is classification, unnamed groups are clustering, fewer numbers per example is dimensionality reduction, and a description of how likely data is means density modelling.</li></ul></section>
 <section><h2><a href="../#topic/q1-supervised">Supervised Learning — Regression, Classification &amp; Loss Functions</a></h2><p>Scoring a model with a loss, fitting the best line or curve by least squares, and running a linear classifier by hand.</p><ul><li><a href="../#topic/q1-supervised/lesson/losses">Score a model: how wrong is it?</a> A model gives a guess for each point. The gap between guess and truth is the residual. A loss turns all the gaps into one number; smaller is better. Squared loss, largest gap and 0-1 loss answer slightly different questions.</li>
 <li><a href="../#topic/q1-supervised/lesson/least-squares">Least squares: the best line, and the best curve</a> Least squares picks the weights that make the sum of squared gaps as small as possible. For a straight line there is a two-step hand method: find the slope from the centred data, then the intercept from the means.</li>
-<li><a href="../#topic/q1-supervised/lesson/linear-classifiers">Linear classifiers: score, then decide</a> A linear classifier adds up weighted features into one score and compares it with a threshold. The misclassification rate is the fraction of points it gets wrong.</li>
-<li><a href="../#pyq/q1:640653577692">16 Jul 2023 · Q7</a> Least Squares Method (Linear &amp; Polynomial Regression)</li>
-<li><a href="../#pyq/q1:640653577680">16 Jul 2023 · Q10</a> Loss Functions &amp; Model Evaluation (Regression)</li>
-<li><a href="../#pyq/q1:640653669182">29 Oct 2023 · Q3</a> Linear Classifiers, Step Functions &amp; Misclassification Rate</li>
-<li><a href="../#pyq/q1:640653669183">29 Oct 2023 · Q6</a> Loss Functions &amp; Model Evaluation (Regression)</li>
-<li><a href="../#pyq/q1:640653669193">29 Oct 2023 · Q12</a> Least Squares Method (Linear &amp; Polynomial Regression)</li>
-<li><a href="../#pyq/q1:640653737990">25 Feb 2024 · Q7</a> Least Squares Method (Linear &amp; Polynomial Regression)</li>
-<li><a href="../#pyq/q1:640653827357">07 Jul 2024 · Q9</a> Least Squares Method (Linear &amp; Polynomial Regression)</li>
-<li><a href="../#pyq/q1:640653827362">07 Jul 2024 · Q14</a> Linear Classifiers, Step Functions &amp; Misclassification Rate</li>
-<li><a href="../#pyq/q1:640653995427">27 Oct 2024 · Q6</a> Least Squares Method (Linear &amp; Polynomial Regression)</li>
-<li><a href="../#pyq/q1:640653995430">27 Oct 2024 · Q9</a> Linear Classifiers, Step Functions &amp; Misclassification Rate</li>
-<li><a href="../#pyq/q1:6406531104748">23 Feb 2025 · Q5</a> Least Squares Method (Linear &amp; Polynomial Regression)</li>
-<li><a href="../#pyq/q1:6406531104756">23 Feb 2025 · Q13</a> Linear Classifiers, Step Functions &amp; Misclassification Rate</li>
-<li><a href="../#pyq/q1:6406531104757">23 Feb 2025 · Q14</a> Linear Classifiers, Step Functions &amp; Misclassification Rate</li>
-<li><a href="../#pyq/q1:6406531298195">13 Jul 2025 · Q7</a> Linear Classifiers, Step Functions &amp; Misclassification Rate</li>
-<li><a href="../#pyq/q1:6406531298183">13 Jul 2025 · Q9</a> Least Squares Method (Linear &amp; Polynomial Regression)</li>
-<li><a href="../#pyq/q1:6406531527590">26 Oct 2025 · Q3</a> Least Squares Method (Linear &amp; Polynomial Regression)</li>
-<li><a href="../#pyq/q1:6406531527596">26 Oct 2025 · Q9</a> Loss Functions &amp; Model Evaluation (Regression)</li>
-<li><a href="../#pyq/q1:6406531527597">26 Oct 2025 · Q10</a> Loss Functions &amp; Model Evaluation (Regression)</li>
-<li><a href="../#pyq/q1:6406531951383">15 Mar 2026 · Q4</a> Loss Functions &amp; Model Evaluation (Regression)</li></ul></section>
-<section><h2><a href="../#topic/q1-dimensionality">Unsupervised Learning — Dimensionality Reduction</a></h2><p>Encoding data into fewer numbers, decoding it back and measuring the reconstruction error.</p><ul><li><a href="../#topic/q1-dimensionality/lesson/reconstruction">Squeeze, rebuild, and measure what was lost</a> An encoder shrinks each point to fewer numbers. A decoder rebuilds a point from them. The reconstruction error is the average squared distance between the original and the rebuilt point.</li>
-<li><a href="../#pyq/q1:640653577681">16 Jul 2023 · Q11</a> Encoder-Decoder Models &amp; Reconstruction Error</li>
-<li><a href="../#pyq/q1:640653737992">25 Feb 2024 · Q13</a> Encoder-Decoder Models &amp; Reconstruction Error</li>
-<li><a href="../#pyq/q1:6406531527592">26 Oct 2025 · Q5</a> Encoder-Decoder Models &amp; Reconstruction Error</li>
-<li><a href="../#pyq/q1:6406532158897">16 Jul 2026 · Q12</a> Encoder-Decoder Models &amp; Reconstruction Error</li>
-<li><a href="../#pyq/q1:6406532158898">16 Jul 2026 · Q13</a> Encoder-Decoder Models &amp; Reconstruction Error</li>
-<li><a href="../#pyq/q1:6406532158899">16 Jul 2026 · Q14</a> Encoder-Decoder Models &amp; Reconstruction Error</li></ul></section>
+<li><a href="../#topic/q1-supervised/lesson/linear-classifiers">Linear classifiers: score, then decide</a> A linear classifier adds up weighted features into one score and compares it with a threshold. The misclassification rate is the fraction of points it gets wrong.</li></ul></section>
+<section><h2><a href="../#topic/q1-dimensionality">Unsupervised Learning — Dimensionality Reduction</a></h2><p>Encoding data into fewer numbers, decoding it back and measuring the reconstruction error.</p><ul><li><a href="../#topic/q1-dimensionality/lesson/reconstruction">Squeeze, rebuild, and measure what was lost</a> An encoder shrinks each point to fewer numbers. A decoder rebuilds a point from them. The reconstruction error is the average squared distance between the original and the rebuilt point.</li></ul></section>
 <section><h2><a href="../#topic/q1-spaces">Linear Algebra — Vectors, Geometry &amp; Fundamental Subspaces</a></h2><p>Dot products, lengths, right angles and lines; rank, row and column space; the null spaces and how they fit together.</p><ul><li><a href="../#topic/q1-spaces/lesson/vectors-lines">Dot product, length, right angles and lines</a> The dot product multiplies matching entries and adds. It gives lengths, tells you when two vectors meet at a right angle, and shows how much of one vector points along another. A line is a starting point plus any multiple of a direction.</li>
 <li><a href="../#topic/q1-spaces/lesson/rank-spaces">Rank: how many independent directions a matrix holds</a> Rank counts the rows that bring something new. It also equals the number of independent columns. The row space and column space are all the mixes of the rows and of the columns.</li>
-<li><a href="../#topic/q1-spaces/lesson/null-spaces">The four subspaces: what a matrix sends to zero</a> The null space is every x with Ax = 0. Its size, the nullity, plus the rank equals the number of columns. The left null space does the same for Aᵀ. These pairs are at right angles.</li>
-<li><a href="../#pyq/q1:640653577691">16 Jul 2023 · Q3</a> Rank, Nullity &amp; The Four Fundamental Subspaces</li>
-<li><a href="../#pyq/q1:640653577686">16 Jul 2023 · Q6</a> Rank, Nullity &amp; The Four Fundamental Subspaces</li>
-<li><a href="../#pyq/q1:640653669188">29 Oct 2023 · Q4</a> Rank, Nullity &amp; The Four Fundamental Subspaces</li>
-<li><a href="../#pyq/q1:640653669189">29 Oct 2023 · Q14</a> Rank, Nullity &amp; The Four Fundamental Subspaces</li>
-<li><a href="../#pyq/q1:640653737985">25 Feb 2024 · Q3</a> Rank, Nullity &amp; The Four Fundamental Subspaces</li>
-<li><a href="../#pyq/q1:640653737986">25 Feb 2024 · Q4</a> Rank, Nullity &amp; The Four Fundamental Subspaces</li>
-<li><a href="../#pyq/q1:640653995424">27 Oct 2024 · Q2</a> Rank, Nullity &amp; The Four Fundamental Subspaces</li>
-<li><a href="../#pyq/q1:6406531104749">23 Feb 2025 · Q6</a> Vector Norms, Inner Products, Orthogonality &amp; Lines/Planes</li>
-<li><a href="../#pyq/q1:6406531104751">23 Feb 2025 · Q9</a> Rank, Nullity &amp; The Four Fundamental Subspaces</li>
-<li><a href="../#pyq/q1:6406531104753">23 Feb 2025 · Q10</a> Rank, Nullity &amp; The Four Fundamental Subspaces</li>
-<li><a href="../#pyq/q1:6406531298182">13 Jul 2025 · Q2</a> Rank, Nullity &amp; The Four Fundamental Subspaces</li>
-<li><a href="../#pyq/q1:6406531298190">13 Jul 2025 · Q5</a> Rank, Nullity &amp; The Four Fundamental Subspaces</li>
-<li><a href="../#pyq/q1:6406531527591">26 Oct 2025 · Q4</a> Vector Norms, Inner Products, Orthogonality &amp; Lines/Planes</li>
-<li><a href="../#pyq/q1:6406531527603">26 Oct 2025 · Q12</a> Rank, Nullity &amp; The Four Fundamental Subspaces</li>
-<li><a href="../#pyq/q1:6406531527604">26 Oct 2025 · Q13</a> Rank, Nullity &amp; The Four Fundamental Subspaces</li>
-<li><a href="../#pyq/q1:6406531951381">15 Mar 2026 · Q1</a> Vector Norms, Inner Products, Orthogonality &amp; Lines/Planes</li>
-<li><a href="../#pyq/q1:6406531951384">15 Mar 2026 · Q5</a> Rank, Nullity &amp; The Four Fundamental Subspaces</li>
-<li><a href="../#pyq/q1:6406531951387">15 Mar 2026 · Q7</a> Rank, Nullity &amp; The Four Fundamental Subspaces</li>
-<li><a href="../#pyq/q1:6406531951388">15 Mar 2026 · Q8</a> Vector Norms, Inner Products, Orthogonality &amp; Lines/Planes</li>
-<li><a href="../#pyq/q1:6406532158890">16 Jul 2026 · Q5</a> Rank, Nullity &amp; The Four Fundamental Subspaces</li>
-<li><a href="../#pyq/q1:6406532158892">16 Jul 2026 · Q7</a> Rank, Nullity &amp; The Four Fundamental Subspaces</li>
-<li><a href="../#pyq/q1:6406532158893">16 Jul 2026 · Q8</a> Vector Norms, Inner Products, Orthogonality &amp; Lines/Planes</li>
-<li><a href="../#pyq/q1:6406532158894">16 Jul 2026 · Q9</a> Vector Norms, Inner Products, Orthogonality &amp; Lines/Planes</li></ul></section>
+<li><a href="../#topic/q1-spaces/lesson/null-spaces">The four subspaces: what a matrix sends to zero</a> The null space is every x with Ax = 0. Its size, the nullity, plus the rank equals the number of columns. The left null space does the same for Aᵀ. These pairs are at right angles.</li></ul></section>
 <section><h2><a href="../#topic/q1-projections">Linear Algebra — Projections &amp; Projection Matrices</a></h2><p>The closest point on a line or plane, the matrix that finds it, and the best answer when Ax = b has none.</p><ul><li><a href="../#topic/q1-projections/lesson/projection-line">Projecting onto a line, and the projection matrix</a> The projection of a point onto a line is the closest point of that line. Find how many copies of the line's direction you need, then take that many. A projection matrix does the same job for every point at once.</li>
-<li><a href="../#topic/q1-projections/lesson/projection-subspace">Projecting onto a plane, and the best answer to Ax = b</a> When Ax = b has no solution, b sits outside everything A can produce. The best you can do is produce its projection. Asking the error to be at a right angle to every column gives the equations to solve.</li>
-<li><a href="../#pyq/q1:640653577690">16 Jul 2023 · Q12</a> Projections onto Lines &amp; Subspaces</li>
-<li><a href="../#pyq/q1:640653577688">16 Jul 2023 · Q16</a> Projections onto Lines &amp; Subspaces</li>
-<li><a href="../#pyq/q1:640653577689">16 Jul 2023 · Q17</a> Projections onto Lines &amp; Subspaces</li>
-<li><a href="../#pyq/q1:640653669191">29 Oct 2023 · Q16</a> Projections onto Lines &amp; Subspaces</li>
-<li><a href="../#pyq/q1:640653669192">29 Oct 2023 · Q17</a> Projections onto Lines &amp; Subspaces</li>
-<li><a href="../#pyq/q1:640653827356">07 Jul 2024 · Q8</a> Projections onto Lines &amp; Subspaces</li>
-<li><a href="../#pyq/q1:640653995426">27 Oct 2024 · Q5</a> Projections onto Lines &amp; Subspaces</li>
-<li><a href="../#pyq/q1:6406531104750">23 Feb 2025 · Q7</a> Projections onto Lines &amp; Subspaces</li>
-<li><a href="../#pyq/q1:6406531298188">13 Jul 2025 · Q3</a> Projections onto Lines &amp; Subspaces</li>
-<li><a href="../#pyq/q1:6406531951394">15 Mar 2026 · Q14</a> Projections onto Lines &amp; Subspaces</li>
-<li><a href="../#pyq/q1:6406531951395">15 Mar 2026 · Q15</a> Projections onto Lines &amp; Subspaces</li>
-<li><a href="../#pyq/q1:6406532158888">16 Jul 2026 · Q3</a> Projections onto Lines &amp; Subspaces</li></ul></section>
+<li><a href="../#topic/q1-projections/lesson/projection-subspace">Projecting onto a plane, and the best answer to Ax = b</a> When Ax = b has no solution, b sits outside everything A can produce. The best you can do is produce its projection. Asking the error to be at a right angle to every column gives the equations to solve.</li></ul></section>
 <section><h2><a href="../#topic/q1-eigen">Linear Algebra — Eigenvalues, Eigenvectors &amp; Diagonalization</a></h2><p>Directions a matrix only stretches, rewriting a matrix around them, and the special shapes that come with guarantees.</p><ul><li><a href="../#topic/q1-eigen/lesson/eigen-pairs">Eigenvalues and eigenvectors: directions a matrix only stretches</a> Most vectors change direction when a matrix acts on them. A few only get longer, shorter or flipped. Those are the eigenvectors, and the stretch factor is the eigenvalue.</li>
 <li><a href="../#topic/q1-eigen/lesson/diagonalization">Diagonalization: rewrite a matrix as pure stretching</a> If a matrix has enough independent eigenvectors, you can change to those directions, stretch each by its own number, and change back. That makes large powers easy.</li>
-<li><a href="../#topic/q1-eigen/lesson/special-matrices">Symmetric, orthogonal and complex matrices</a> Some shapes of matrix come with guarantees. A real symmetric matrix always has real eigenvalues and right-angle eigenvectors. An orthogonal matrix never changes lengths.</li>
-<li><a href="../#pyq/q1:640653577693">16 Jul 2023 · Q4</a> Eigenvalues &amp; Eigenvectors Computation and Properties</li>
-<li><a href="../#pyq/q1:640653577694">16 Jul 2023 · Q5</a> Diagonalization, Matrix Powers &amp; Similarity</li>
-<li><a href="../#pyq/q1:640653669194">29 Oct 2023 · Q5</a> Diagonalization, Matrix Powers &amp; Similarity</li>
-<li><a href="../#pyq/q1:640653669195">29 Oct 2023 · Q9</a> Eigenvalues &amp; Eigenvectors Computation and Properties</li>
-<li><a href="../#pyq/q1:640653669196">29 Oct 2023 · Q13</a> Eigenvalues &amp; Eigenvectors Computation and Properties</li>
-<li><a href="../#pyq/q1:640653737989">25 Feb 2024 · Q5</a> Diagonalization, Matrix Powers &amp; Similarity</li>
-<li><a href="../#pyq/q1:640653737987">25 Feb 2024 · Q10</a> Eigenvalues &amp; Eigenvectors Computation and Properties</li>
-<li><a href="../#pyq/q1:640653737988">25 Feb 2024 · Q11</a> Symmetric, Orthogonal, Hermitian &amp; Unitary Matrices</li>
-<li><a href="../#pyq/q1:640653827351">07 Jul 2024 · Q3</a> Eigenvalues &amp; Eigenvectors Computation and Properties</li>
-<li><a href="../#pyq/q1:640653827352">07 Jul 2024 · Q4</a> Eigenvalues &amp; Eigenvectors Computation and Properties</li>
-<li><a href="../#pyq/q1:640653827354">07 Jul 2024 · Q6</a> Symmetric, Orthogonal, Hermitian &amp; Unitary Matrices</li>
-<li><a href="../#pyq/q1:640653827355">07 Jul 2024 · Q7</a> Symmetric, Orthogonal, Hermitian &amp; Unitary Matrices</li>
-<li><a href="../#pyq/q1:640653995428">27 Oct 2024 · Q3</a> Eigenvalues &amp; Eigenvectors Computation and Properties</li>
-<li><a href="../#pyq/q1:640653995425">27 Oct 2024 · Q4</a> Diagonalization, Matrix Powers &amp; Similarity</li>
-<li><a href="../#pyq/q1:640653995429">27 Oct 2024 · Q8</a> Diagonalization, Matrix Powers &amp; Similarity</li>
-<li><a href="../#pyq/q1:6406531104746">23 Feb 2025 · Q3</a> Eigenvalues &amp; Eigenvectors Computation and Properties</li>
-<li><a href="../#pyq/q1:6406531104759">23 Feb 2025 · Q16</a> Diagonalization, Matrix Powers &amp; Similarity</li>
-<li><a href="../#pyq/q1:6406531104760">23 Feb 2025 · Q17</a> Diagonalization, Matrix Powers &amp; Similarity</li>
-<li><a href="../#pyq/q1:6406531298189">13 Jul 2025 · Q4</a> Eigenvalues &amp; Eigenvectors Computation and Properties</li>
-<li><a href="../#pyq/q1:6406531298196">13 Jul 2025 · Q8</a> Diagonalization, Matrix Powers &amp; Similarity</li>
-<li><a href="../#pyq/q1:6406531298185">13 Jul 2025 · Q11</a> Symmetric, Orthogonal, Hermitian &amp; Unitary Matrices</li>
-<li><a href="../#pyq/q1:6406531298186">13 Jul 2025 · Q12</a> Symmetric, Orthogonal, Hermitian &amp; Unitary Matrices</li>
-<li><a href="../#pyq/q1:6406531298187">13 Jul 2025 · Q13</a> Symmetric, Orthogonal, Hermitian &amp; Unitary Matrices</li>
-<li><a href="../#pyq/q1:6406531527593">26 Oct 2025 · Q6</a> Eigenvalues &amp; Eigenvectors Computation and Properties</li>
-<li><a href="../#pyq/q1:6406531527594">26 Oct 2025 · Q7</a> Eigenvalues &amp; Eigenvectors Computation and Properties</li>
-<li><a href="../#pyq/q1:6406531527606">26 Oct 2025 · Q15</a> Symmetric, Orthogonal, Hermitian &amp; Unitary Matrices</li>
-<li><a href="../#pyq/q1:6406531527607">26 Oct 2025 · Q16</a> Symmetric, Orthogonal, Hermitian &amp; Unitary Matrices</li>
-<li><a href="../#pyq/q1:6406531527609">26 Oct 2025 · Q18</a> Symmetric, Orthogonal, Hermitian &amp; Unitary Matrices</li>
-<li><a href="../#pyq/q1:6406531527610">26 Oct 2025 · Q19</a> Symmetric, Orthogonal, Hermitian &amp; Unitary Matrices</li>
-<li><a href="../#pyq/q1:6406531527611">26 Oct 2025 · Q20</a> Symmetric, Orthogonal, Hermitian &amp; Unitary Matrices</li>
-<li><a href="../#pyq/q1:6406531951382">15 Mar 2026 · Q3</a> Diagonalization, Matrix Powers &amp; Similarity</li>
-<li><a href="../#pyq/q1:6406531951386">15 Mar 2026 · Q6</a> Eigenvalues &amp; Eigenvectors Computation and Properties</li>
-<li><a href="../#pyq/q1:6406531951390">15 Mar 2026 · Q9</a> Eigenvalues &amp; Eigenvectors Computation and Properties</li>
-<li><a href="../#pyq/q1:6406531951397">15 Mar 2026 · Q17</a> Eigenvalues &amp; Eigenvectors Computation and Properties</li>
-<li><a href="../#pyq/q1:6406531951398">15 Mar 2026 · Q18</a> Eigenvalues &amp; Eigenvectors Computation and Properties</li>
-<li><a href="../#pyq/q1:6406532158889">16 Jul 2026 · Q4</a> Symmetric, Orthogonal, Hermitian &amp; Unitary Matrices</li>
-<li><a href="../#pyq/q1:6406532158891">16 Jul 2026 · Q6</a> Eigenvalues &amp; Eigenvectors Computation and Properties</li>
-<li><a href="../#pyq/q1:6406532158895">16 Jul 2026 · Q10</a> Eigenvalues &amp; Eigenvectors Computation and Properties</li></ul></section>
+<li><a href="../#topic/q1-eigen/lesson/special-matrices">Symmetric, orthogonal and complex matrices</a> Some shapes of matrix come with guarantees. A real symmetric matrix always has real eigenvalues and right-angle eigenvectors. An orthogonal matrix never changes lengths.</li></ul></section>
 <section><h2><a href="../#topic/q1-calculus">Single-Variable Calculus — Limits, Continuity &amp; Differentiability</a></h2><p>What a function closes in on, whether its pieces join, and the slope at a point.</p><ul><li><a href="../#topic/q1-calculus/lesson/limits-continuity">Limits and continuity: where a function is heading</a> A limit is the value a function or a list of numbers closes in on, whether or not it ever gets there. A function is continuous at a point when the value it closes in on is the value it really has there.</li>
-<li><a href="../#topic/q1-calculus/lesson/derivatives">Derivatives: the slope at one point</a> The derivative is the slope of the curve at a point: how much the output changes for a tiny step in the input. A function is differentiable there when the curve has one clear slope, with no corner, jump or vertical climb.</li>
-<li><a href="../#pyq/q1:640653577683">16 Jul 2023 · Q14</a> Continuity &amp; Differentiability of Functions</li>
-<li><a href="../#pyq/q1:640653669185">29 Oct 2023 · Q7</a> Derivatives &amp; Tangent Lines</li>
-<li><a href="../#pyq/q1:640653669184">29 Oct 2023 · Q10</a> Continuity &amp; Differentiability of Functions</li>
-<li><a href="../#pyq/q1:640653737994">25 Feb 2024 · Q12</a> Continuity &amp; Differentiability of Functions</li>
-<li><a href="../#pyq/q1:640653827358">07 Jul 2024 · Q10</a> Continuity &amp; Differentiability of Functions</li>
-<li><a href="../#pyq/q1:640653995433">27 Oct 2024 · Q7</a> Sequences &amp; Limits</li>
-<li><a href="../#pyq/q1:640653995432">27 Oct 2024 · Q10</a> Continuity &amp; Differentiability of Functions</li>
-<li><a href="../#pyq/q1:640653995434">27 Oct 2024 · Q13</a> Derivatives &amp; Tangent Lines</li>
-<li><a href="../#pyq/q1:6406531104752">23 Feb 2025 · Q8</a> Continuity &amp; Differentiability of Functions</li>
-<li><a href="../#pyq/q1:6406531298194">13 Jul 2025 · Q6</a> Continuity &amp; Differentiability of Functions</li>
-<li><a href="../#pyq/q1:6406531298191">13 Jul 2025 · Q14</a> Sequences &amp; Limits</li>
-<li><a href="../#pyq/q1:6406531951385">15 Mar 2026 · Q2</a> Continuity &amp; Differentiability of Functions</li></ul></section>
+<li><a href="../#topic/q1-calculus/lesson/derivatives">Derivatives: the slope at one point</a> The derivative is the slope of the curve at a point: how much the output changes for a tiny step in the input. A function is differentiable there when the curve has one clear slope, with no corner, jump or vertical climb.</li></ul></section>
 <section><h2><a href="../#topic/q1-optimization">Multivariable Calculus &amp; Optimization</a></h2><p>A flat stand-in near a point, the slope in any direction, and walking downhill to a minimum.</p><ul><li><a href="../#topic/q1-optimization/lesson/linear-approximation">Approximating a function by a flat one</a> Zoom in far enough on a smooth curve and it looks straight; zoom in on a smooth surface and it looks flat. The linear approximation is that straight or flat stand-in, built from the value and the slopes at one point.</li>
 <li><a href="../#topic/q1-optimization/lesson/gradient-directions">Gradients and directional derivatives</a> How fast a value changes depends on which way you move. The gradient collects the two basic slopes into one arrow that points the way of fastest increase, and a dot product with it gives the rate in any direction.</li>
-<li><a href="../#topic/q1-optimization/lesson/gradient-descent">Gradient descent: walk downhill in steps</a> To find a lowest point, stand anywhere, find the steepest uphill direction, and step the opposite way. Repeat. The step size decides whether you arrive, crawl or overshoot.</li>
-<li><a href="../#pyq/q1:640653577684">16 Jul 2023 · Q8</a> Taylor Series: Linear &amp; Quadratic Approximations and Contours</li>
-<li><a href="../#pyq/q1:640653577685">16 Jul 2023 · Q9</a> Gradient Descent Algorithm</li>
-<li><a href="../#pyq/q1:640653577682">16 Jul 2023 · Q13</a> Gradients &amp; Directional Derivatives</li>
-<li><a href="../#pyq/q1:640653669186">29 Oct 2023 · Q8</a> Gradients &amp; Directional Derivatives</li>
-<li><a href="../#pyq/q1:640653669187">29 Oct 2023 · Q11</a> Taylor Series: Linear &amp; Quadratic Approximations and Contours</li>
-<li><a href="../#pyq/q1:640653737995">25 Feb 2024 · Q6</a> Taylor Series: Linear &amp; Quadratic Approximations and Contours</li>
-<li><a href="../#pyq/q1:640653737991">25 Feb 2024 · Q8</a> Gradients &amp; Directional Derivatives</li>
-<li><a href="../#pyq/q1:640653827359">07 Jul 2024 · Q11</a> Gradients &amp; Directional Derivatives</li>
-<li><a href="../#pyq/q1:640653827360">07 Jul 2024 · Q12</a> Taylor Series: Linear &amp; Quadratic Approximations and Contours</li>
-<li><a href="../#pyq/q1:640653827361">07 Jul 2024 · Q13</a> Gradients &amp; Directional Derivatives</li>
-<li><a href="../#pyq/q1:640653995435">27 Oct 2024 · Q11</a> Gradients &amp; Directional Derivatives</li>
-<li><a href="../#pyq/q1:640653995431">27 Oct 2024 · Q12</a> Taylor Series: Linear &amp; Quadratic Approximations and Contours</li>
-<li><a href="../#pyq/q1:6406531104745">23 Feb 2025 · Q2</a> Taylor Series: Linear &amp; Quadratic Approximations and Contours</li>
-<li><a href="../#pyq/q1:6406531104747">23 Feb 2025 · Q4</a> Gradients &amp; Directional Derivatives</li>
-<li><a href="../#pyq/q1:6406531104754">23 Feb 2025 · Q11</a> Gradients &amp; Directional Derivatives</li>
-<li><a href="../#pyq/q1:6406531298192">13 Jul 2025 · Q15</a> Taylor Series: Linear &amp; Quadratic Approximations and Contours</li>
-<li><a href="../#pyq/q1:6406531527599">26 Oct 2025 · Q22</a> Taylor Series: Linear &amp; Quadratic Approximations and Contours</li>
-<li><a href="../#pyq/q1:6406531527600">26 Oct 2025 · Q23</a> Taylor Series: Linear &amp; Quadratic Approximations and Contours</li>
-<li><a href="../#pyq/q1:6406531527601">26 Oct 2025 · Q24</a> Taylor Series: Linear &amp; Quadratic Approximations and Contours</li>
-<li><a href="../#pyq/q1:6406531951391">15 Mar 2026 · Q11</a> Taylor Series: Linear &amp; Quadratic Approximations and Contours</li>
-<li><a href="../#pyq/q1:6406531951392">15 Mar 2026 · Q12</a> Gradients &amp; Directional Derivatives</li>
-<li><a href="../#pyq/q1:6406532158886">16 Jul 2026 · Q1</a> Taylor Series: Linear &amp; Quadratic Approximations and Contours</li>
-<li><a href="../#pyq/q1:6406532158887">16 Jul 2026 · Q2</a> Gradients &amp; Directional Derivatives</li></ul></section>
+<li><a href="../#topic/q1-optimization/lesson/gradient-descent">Gradient descent: walk downhill in steps</a> To find a lowest point, stand anywhere, find the steepest uphill direction, and step the opposite way. Repeat. The step size decides whether you arrive, crawl or overshoot.</li></ul></section>
 </main>
 <script defer src="/shared/analytics.js"></script>
 </body></html>

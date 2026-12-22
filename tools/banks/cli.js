@@ -11,6 +11,8 @@ const { buildBank, compareManifests } = require('./lib/build');
 const { checkCommitted } = require('./lib/check');
 const { checkContent } = require('./lib/content');
 const { checkEmitted, imagesIn, siteOf, solutionsTextOf } = require('./lib/check-emit');
+const { STUBS, PACK_PARTS, packsDir, manifestState, syncManifest } = require('../lib/packs');
+const { splitManifest } = require('../lib/page-data');
 const { emitSite, emitRecord } = require('./lib/emit');
 const { sourcesDir, loadSources, loadCommitted, formatManifest } = require('./lib/io');
 
@@ -22,11 +24,11 @@ function report(label, { issues, warnings }) {
   return issues.length === 0;
 }
 
-/* copy the pictures the packs show from <sources>/../papers/<bank>/images/ into the page's img/ folder, and drop unused ones */
+/* copy the pictures the packs show from <sources>/../papers/<bank>/images/ into the img/ folder the packs repository keeps for the page, and drop unused ones */
 function copyImages(bank, target, files) {
   const used = imagesIn(Object.values(files));
   const from = path.resolve(sourcesDir(), '..', 'papers', bank.id, 'images');
-  const to = path.join(target.outDir, '..', '..', 'img');
+  const to = target.imgDir;
   if (used.size) fs.mkdirSync(to, { recursive: true });
   for (const name of used) fs.copyFileSync(path.join(from, name), path.join(to, name));
   if (fs.existsSync(to)) for (const name of fs.readdirSync(to)) if (!used.has(name)) fs.rmSync(path.join(to, name));
@@ -34,18 +36,26 @@ function copyImages(bank, target, files) {
 
 function write(bank, target, files, bankFp, solutionsText) {
   copyImages(bank, target, files);
-  for (const [file, text] of Object.entries(files)) {
-    const full = path.join(target.outDir, file);
+  const put = (full, text) => {
     fs.mkdirSync(path.dirname(full), { recursive: true });
     fs.writeFileSync(full, text);
+  };
+  for (const [file, text] of Object.entries(files)) {
+    if (target.privateDir && file === 'manifest.js') {
+      const { publicText, parts } = splitManifest(text, file);
+      put(target.path(file), publicText);
+      put(target.path(PACK_PARTS), parts);
+    } else put(target.path(file), text);
+    // a page asks for counts.js in every build, so the public tree keeps an empty one
+    if (target.privateDir && STUBS[file]) put(path.join(target.outDir, file), STUBS[file]);
   }
   // a topic that was renamed or removed leaves no stale file behind
   for (const old of Object.keys((target.emitted && target.emitted.files) || {})) {
-    if (!files[old]) fs.rmSync(path.join(target.outDir, old), { force: true });
+    if (!files[old]) fs.rmSync(target.path(old), { force: true });
   }
   const record = emitRecord(bankFp, files, solutionsText, target.site);
   fs.writeFileSync(target.emittedFile, `${JSON.stringify(record, null, 2)}\n`);
-  if (!quiet) console.log(`wrote ${Object.keys(files).length} files to ${path.relative(process.cwd(), target.outDir)} (${bank.id})`);
+  if (!quiet) console.log(`wrote ${Object.keys(files).length} files to ${path.relative(process.cwd(), target.outDir)}${target.privateDir ? ` and ${path.relative(process.cwd(), target.privateDir)}` : ''} (${bank.id})`);
 }
 
 function run(argv) {
@@ -64,6 +74,10 @@ function run(argv) {
   }
   let code = 0;
   for (const bank of banks) {
+    if (cmd === 'check' && !packsDir() && !fs.existsSync(path.join(bank.dir, 'bank-manifest.json'))) {
+      if (!quiet) console.log(`skip  ${bank.id}: its pins and packs are private and NERDHUB_PACKS_DIR is not here`);
+      continue;
+    }
     const first = cmd === 'build' && update && !fs.existsSync(path.join(bank.dir, 'bank-manifest.json'));
     const committed = first ? { decisions: require(path.join(bank.dir, 'decisions.json')), dropped: require(path.join(bank.dir, 'dropped.json')) } : loadCommitted(bank);
     const target = siteOf(bank);
@@ -77,7 +91,7 @@ function run(argv) {
         code = 1;
       }
       if (!report(`${bank.id} committed outputs`, checkCommitted(committed))) code = 1;
-      if (target && !report(`${bank.id} emitted packs`, checkEmitted({ manifest: committed.manifest, emitted: target.emitted, outDir: target.outDir, solutionsText: solutionsTextOf(bank) }))) code = 1;
+      if (target && !report(`${bank.id} emitted packs`, checkEmitted({ manifest: committed.manifest, emitted: target.emitted, target, solutionsText: solutionsTextOf(bank) }))) code = 1;
       const text = solutionsTextOf(bank);
       if (!report(`${bank.id} content`, checkContent({ site: target.site, solutions: text ? JSON.parse(text) : null }))) code = 1;
       continue;
@@ -118,6 +132,14 @@ function run(argv) {
       if (!quiet) console.log(`wrote ${path.relative(process.cwd(), path.join(bank.dir, 'bank-manifest.json'))}`);
     }
   }
+  const packs = packsDir();
+  if (packs && cmd === 'check') {
+    const { old, want } = manifestState(packs);
+    if (old !== want) {
+      console.error('packs manifest.json does not match its files: run node tools/banks/cli.js emit');
+      code = 1;
+    }
+  } else if (packs && !code && syncManifest(packs) && !quiet) console.log('updated the packs manifest.json');
   return code;
 }
 

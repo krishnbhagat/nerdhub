@@ -23,20 +23,25 @@ function loadSources(bank, dir) {
 }
 
 /**
- * A bank's site: `site.json`, plus any `topics/<id>.json` files beside it (one topic each, so topics can be authored
- * in parallel without conflicts). A file replaces the inline topic with the same id, or is appended when the id is
- * new. Files are read in sorted file-name order, so the result never depends on the file system. A bank with no
- * `topics/` folder reads exactly as before.
+ * A bank's site: `site.json`, plus any `topics/<id>.json` files beside it or in the bank's private folder (one topic
+ * each, so topics can be authored in parallel without conflicts). A file replaces the inline topic with the same id, or
+ * is appended when the id is new. Files are read in sorted file-name order, so the result never depends on the file
+ * system. A bank with no `topics/` folder reads exactly as before.
  */
-function readSite(dir) {
+function readSite(dir, privateDir = dir) {
   const site = readJson(path.join(dir, 'site.json'));
-  const folder = path.join(dir, 'topics');
-  if (!fs.existsSync(folder)) return site;
-  const files = fs.readdirSync(folder).filter((f) => f.endsWith('.json')).sort();
-  if (!files.length) return site;
+  const found = new Map();
+  for (const folder of new Set([dir, privateDir].map((d) => path.join(d, 'topics')))) {
+    if (!fs.existsSync(folder)) continue;
+    for (const f of fs.readdirSync(folder).filter((x) => x.endsWith('.json'))) {
+      if (found.has(f)) throw Error(`topics/${f} is in both repositories; keep one copy`);
+      found.set(f, path.join(folder, f));
+    }
+  }
+  if (!found.size) return site;
   const topics = [...(site.topics || [])];
-  for (const f of files) {
-    const t = readJson(path.join(folder, f));
+  for (const f of [...found.keys()].sort()) {
+    const t = readJson(found.get(f));
     if (!t || typeof t !== 'object' || Array.isArray(t) || typeof t.id !== 'string') throw Error(`topics/${f}: expected one topic object with an "id"`);
     if (f !== t.id + '.json') throw Error(`topics/${f}: file name must be ${t.id}.json`);
     const at = topics.findIndex((x) => x.id === t.id);

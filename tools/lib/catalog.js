@@ -29,12 +29,14 @@ const codes = oppes.map(e => e.short.trim().toLowerCase());
 if (codes.includes("pdsa") || new Set(codes).size !== codes.length) throw Error("Duplicate OPPE display name");
 const additions = [...exams.filter(e => !e.pilot), ...oppes];
 const pages = additions.flatMap(e => [e.dir + "/", ...(e.subject ? [e.dir + "/study/"] : [])]);
+/** the sitemap with every catalog page in it; a page already listed keeps its place and date */
 function sitemap(xml) {
   const end = "</urlset>";
   const clean = xml.replace(/  <!-- catalog -->[\s\S]*?  <!-- end catalog -->\n/, "");
   if (!clean.includes(end)) throw Error("Invalid sitemap.xml");
-  if (!pages.length) return clean;
-  const entries = pages.map(p => "  <url><loc>https://nerdhub.tech/" + p + "</loc></url>");
+  const missing = pages.filter(p => !clean.includes("<loc>https://nerdhub.tech/" + p + "</loc>"));
+  if (!missing.length) return clean;
+  const entries = missing.map(p => "  <url><loc>https://nerdhub.tech/" + p + "</loc></url>");
   return clean.replace(end, ["  <!-- catalog -->", ...entries, "  <!-- end catalog -->", end].join("\n"));
 }
 if (require.main === module) console.log(JSON.stringify({ exams, oppes, legacy }));

@@ -7,8 +7,8 @@ const { spawnSync } = require('node:child_process');
 const { describe, labels } = require('./banks');
 const { loadSources, sourcesDir } = require('./lib/io');
 const { buildBank } = require('./lib/build');
-
-const REPO = path.resolve(__dirname, '..', '..');
+const { dataOf } = require('./lib/check-emit');
+const { REPO, STUBS, packsDir, isPrivate, syncManifest } = require('../lib/packs');
 
 function run(script, ...args) {
   const r = spawnSync(process.execPath, [path.join(REPO, 'tools', script), ...args], { encoding: 'utf8' });
@@ -38,7 +38,7 @@ APP.backtest = ${JSON.stringify({ exam, latest, items: [] })};
 function init(subject, exam, short, title) {
   const bank = describe(subject, exam);
   if (!short || !title) throw Error('init SUBJECT EXAM SHORT "Course title"');
-  if (fs.existsSync(bank.dir)) throw Error(bank.id + ' already exists; init never overwrites a bank');
+  if (fs.existsSync(bank.publicDir) || fs.existsSync(bank.dir)) throw Error(bank.id + ' already exists; init never overwrites a bank');
   const src = loadSources(bank, sourcesDir());
   if (!src) throw Error('Set NERDHUB_BANKS with ' + bank.bankFile + ' and ' + bank.sidecarFile);
   const dropped = { schema: 1, items: [] };
@@ -54,7 +54,7 @@ function init(subject, exam, short, title) {
     dropped.items.push({ id, kind: 'duplicate-parent-copy', copiesDropped, reason: 'Identical repeat of a parent passage, kept once. (Filled by init: review.)' });
   }
   const site = {
-    out: '' + bank.route + '/js/data',
+    out: bank.route + '/js/data',
     manifest: { slug: subject, subject: title, short, dataVersion: 1, defaultExam: exam,
       hubUrl: '../../', fullCourse: false, officialKeys: true, coming: ['proof', 'cheat'] },
     exams: { [exam]: { label: labels[exam], status: 'ready', weeks: [] } },
@@ -63,31 +63,38 @@ function init(subject, exam, short, title) {
     }))
   };
 
-  const route = path.join(REPO, 'nerdhub', bank.route), hadRoute = fs.existsSync(route);
-  fs.mkdirSync(bank.dir);
+  const packs = packsDir();
+  // The page and site.json go in this repository; pins, decisions, packs and pictures go in the packs repository when there is one.
+  const target = dataOf(site.out, bank.dir === bank.publicDir ? null : packs);
+  const pageOf = data => path.resolve(data, '..', '..');
+  const made = [bank.publicDir, bank.dir, pageOf(target.outDir), target.privateDir && pageOf(target.privateDir)].filter(d => d && !fs.existsSync(d));
   try {
     for (const [key, data] of Object.entries({ decisions, dropped, site })) {
-      fs.writeFileSync(path.join(bank.dir, key + '.json'), JSON.stringify(data, null, 2) + '\n', { flag: 'wx' });
+      const dir = key === 'site' ? bank.publicDir : bank.dir;
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(path.join(dir, key + '.json'), JSON.stringify(data, null, 2) + '\n', { flag: 'wx' });
     }
     run('banks/cli.js', 'build', bank.id, '--update', '--quiet');
     run('banks/cli.js', 'emit', bank.id, '--quiet');
     const newest = manifest.questions.reduce((a, q) => (q.paperDate > a.paperDate ? q : a));
     for (const [file, text] of Object.entries(handFiles(short + ' ' + labels[exam], exam, site.topics, newest.paper))) {
-      const full = path.join(REPO, site.out, file);
-      if (!fs.existsSync(full)) fs.writeFileSync(full, text);
+      if (!target.exists(file)) fs.writeFileSync(target.path(file), text);
+      const stub = path.join(target.outDir, file);
+      if (isPrivate(file) && !fs.existsSync(stub)) fs.writeFileSync(stub, STUBS[file]);
     }
+    if (target.privateDir) syncManifest(packs);
   } catch (err) {
     // A half-made bank fails "check" for every bank, so take back what this run created.
-    fs.rmSync(bank.dir, { recursive: true, force: true });
-    if (!hadRoute) {
-      fs.rmSync(route, { recursive: true, force: true });
-      const parent = path.dirname(route);
+    for (const dir of made) {
+      fs.rmSync(dir, { recursive: true, force: true });
+      const parent = path.dirname(dir);
       if (fs.existsSync(parent) && !fs.readdirSync(parent).length) fs.rmdirSync(parent);
     }
+    if (target.privateDir) syncManifest(packs);
     throw err;
   }
   run('entries.js', 'write');
-  console.log(`${bank.id} is ready at ${bank.route}/\nReview tools/banks/${bank.id}/ (topic ids, "why", dropped.json reasons) before committing; progress is saved against topic ids, so settle them first.`);
+  console.log(`${bank.id} is ready at ${bank.route}/\nReview ${path.relative(REPO, bank.publicDir)}/site.json (topic ids, "why") and ${path.relative(REPO, bank.dir)}/dropped.json (reasons) before committing; progress is saved against topic ids, so settle them first.`);
   if (decisions.shippedPapers.length < 2) console.log('Only one paper: add a second before publishing, so the newest can stay unseen.');
 }
 module.exports = { init };

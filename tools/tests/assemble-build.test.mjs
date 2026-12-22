@@ -12,7 +12,7 @@ const SCRIPT = path.join(REPO, "tools/assemble-build.mjs");
 
 function runBuild(env = {}, args = []) {
   const cleanEnv = { ...process.env };
-  delete cleanEnv.NERDHUB_PACKS_DIR;
+  cleanEnv.NERDHUB_PACKS_DIR = "";   // no packs, even with ../nerdhub-packs beside this checkout
   delete cleanEnv.NERDHUB_PACKS_REPO;
   delete cleanEnv.NERDHUB_PACKS_TOKEN;
   delete cleanEnv.NERDHUB_PACKS_BRANCH;

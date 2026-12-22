@@ -2,10 +2,19 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const packs = require("../lib/packs").packsDir();
+const pages = packs && path.join(packs, "packs/study-pyq");
+const needs = { skip: !packs && "NERDHUB_PACKS_DIR is not here" };
 
-for (const [site, total, shared] of [["mlf",140,54],["mad1",160,14],["java",135,0],["pdsa",159,0],["mlt",161,0]]) {
-  test(site + " public questions have complete passages and exact destinations", () => {
-    const dir = path.resolve(__dirname, "../../nerdhub", site, "study");
+/* the questions a public page may show: everything but the newest paper, which is reserved for the mock */
+const shown = site => {
+  const { rows, reserved } = require("../build-search").load(site, undefined, false);
+  return rows.flatMap(r => r.qs).filter(q => !reserved.has(String(q.id)));
+};
+
+for (const site of ["mlf", "mad1", "java", "pdsa", "mlt"]) {
+  test(site + " public questions have complete passages and exact destinations", needs, () => {
+    const dir = path.join(pages, site, "study");
     let count = 0, parents = 0;
     for (const page of fs.readdirSync(dir).filter(p => p.endsWith("-pyq"))) {
       const topic = page.slice(0,-4), ids = new Set();
@@ -24,12 +33,14 @@ for (const [site, total, shared] of [["mlf",140,54],["mad1",160,14],["java",135,
         if (id === "6406531025503") assert.match(body, /Consider the following dataset/);
       }
     }
-    assert.deepEqual([count,parents],[total,shared]);
+    const want = shown(site);
+    assert.ok(count > 100, site);
+    assert.deepEqual([count,parents],[want.length, want.filter(q => q.parent).length]);
   });
 }
 
-test("public PDSA questions retain diagrams, tree options and local marker references", () => {
-  const dir = path.resolve(__dirname, "../../pdsa/study");
+test("public PDSA questions retain diagrams, tree options and local marker references", needs, () => {
+  const dir = path.join(pages, "pdsa/study");
   let figures = 0, choices = 0;
   for (const page of fs.readdirSync(dir).filter(p => p.endsWith("-pyq"))) {
     const html = fs.readFileSync(path.join(dir, page, "index.html"), "utf8");
@@ -39,6 +50,8 @@ test("public PDSA questions retain diagrams, tree options and local marker refer
     figures += (html.match(/<figure>/g) || []).length;
     choices += (html.match(/aria-label="tree option"/g) || []).length;
   }
-  assert.equal(figures, 42);
-  assert.equal(choices, 11);
+  const want = shown("pdsa");
+  assert.equal(figures, want.filter(q => q.fig).length);
+  assert.equal(choices, want.flatMap(q => q.options || []).filter(o => o.tree).length);
+  assert.ok(figures > 30 && choices > 5);
 });

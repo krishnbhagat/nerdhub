@@ -14,7 +14,18 @@ node --test "tools/banks/tests/*.test.js"
 
 The private files (`mlt_categorized_practice_questions_endterm.md`, `mlt_endterm_official_keys.json`) are read from `$NERDHUB_BANKS`, default `~/dev/nerdhub-sources/banks` (the same variable as `tools/verify-nerdhub.sh`).
 
-Per bank, `tools/banks/<bank>/` holds three committed files:
+A bank is split over two repositories. `tools/lib/packs.js` finds the private one: `NERDHUB_PACKS_DIR`, or `../nerdhub-packs` when it is there (`NERDHUB_PACKS_DIR=` turns that off). Without it `check` reports each bank as skipped.
+
+| Where | What |
+|---|---|
+| `tools/banks/<bank>/site.json` (here) | the page's names, order and settings |
+| `<packs>/bank-sidecars/<bank>/` | decisions, pins, solutions, lesson topics, `emitted.json` |
+| `<route>/js/data/` (here) | `manifest.js` without its pack lists, `toc.js`, lesson topics, cheat sheet, empty `counts.js` and `backtest.js` |
+| `<packs>/packs/<route>/` | `pyqs/`, full `counts.js`, `backtest.js`, `manifest-packs.json`, `img/` |
+
+`emit` writes both halves and refreshes the packs `manifest.json`. The hash in `emitted.json` is of the file a page gets, with the halves joined.
+
+Per bank, the private folder holds these committed files:
 
 | File | What it is | Who edits it |
 |---|---|---|

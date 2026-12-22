@@ -2,11 +2,12 @@
 /**
  * Dual-mode build assembler for NerdHub.
  *
- * Standalone OSS mode (default when no packs env vars are set):
+ * Standalone OSS mode (default when there are no packs; NERDHUB_PACKS_DIR= turns the ../nerdhub-packs default off):
  *   node tools/assemble-build.mjs --mode oss
  *
  * Hybrid Production mode (merges private nerdhub-packs at deploy time):
- *   NERDHUB_PACKS_DIR=../nerdhub-packs node tools/assemble-build.mjs --mode hybrid
+ *   node tools/assemble-build.mjs                       (uses ../nerdhub-packs when it is there)
+ *   NERDHUB_PACKS_DIR=/path/to/nerdhub-packs node tools/assemble-build.mjs --mode hybrid
  *   NERDHUB_PACKS_REPO=owner/nerdhub-packs NERDHUB_PACKS_TOKEN=<pat> node tools/assemble-build.mjs --mode hybrid
  *
  * Optional env vars:
@@ -34,12 +35,19 @@ const requestedMode = cliMode !== null ? cliMode : (envMode || null);
 const cfPages = (process.env.CF_PAGES || "").trim();
 const cfPagesBranch = (process.env.CF_PAGES_BRANCH || "").trim();
 const isCfProduction = cfPagesBranch === "main";
-const rawLocal = (process.env.NERDHUB_PACKS_DIR || "").trim();
+const explicitDir = process.env.NERDHUB_PACKS_DIR !== undefined;
 const rawRepo = (process.env.NERDHUB_PACKS_REPO || "").trim();
 const rawToken = (process.env.NERDHUB_PACKS_TOKEN || "").trim();
-const hasLocalPacks = Boolean(rawLocal);
 const hasAnyRemoteVar = Boolean(rawRepo || rawToken);
 const hasRemotePacks = Boolean(rawRepo && rawToken);
+// The folder comes from the shared resolver: NERDHUB_PACKS_DIR, or ../nerdhub-packs beside this checkout. Remote variables, when
+// set, win over that default but not over an explicit folder.
+let localPacks = null;
+if (explicitDir || !hasAnyRemoteVar) {
+  try { localPacks = require("./lib/packs.js").packsDir(); }
+  catch (err) { console.error("assemble-build: " + err.message); process.exit(1); }
+}
+const hasLocalPacks = Boolean(localPacks);
 
 console.log(
   `assemble-build env: CF_PAGES=${cfPages || "(unset)"} CF_PAGES_BRANCH=${cfPagesBranch || "(unset)"} hasPacksDir=${hasLocalPacks} hasPacksRepo=${Boolean(rawRepo)} hasPacksToken=${Boolean(rawToken)} modeRequested=${requestedMode ?? "auto"}`
@@ -153,6 +161,9 @@ function shouldCopy(rel) {
   return !DENY.some(([re]) => re.test(rel));
 }
 
+const withStudyTools = (html) => html.includes("/shared/writing.js") ? html
+  : html.replace("</head>", '<script defer src="/shared/writing.js"></script>\n</head>');
+
 function copyTreeBase() {
   assertSafeOutDir(OUT);
   fs.rmSync(OUT, { recursive: true, force: true });
@@ -164,9 +175,7 @@ function copyTreeBase() {
     const dst = path.join(OUT, rel);
     fs.mkdirSync(path.dirname(dst), { recursive: true });
     if (rel.includes("/study/") && rel.endsWith(".html")) {
-      const html = fs.readFileSync(src, "utf8");
-      const tools = '<script defer src="/shared/writing.js"></script>';
-      fs.writeFileSync(dst, html.includes("/shared/writing.js") ? html : html.replace("</head>", tools + "\n</head>"));
+      fs.writeFileSync(dst, withStudyTools(fs.readFileSync(src, "utf8")));
     } else {
       fs.copyFileSync(src, dst);
     }
@@ -177,11 +186,7 @@ function copyTreeBase() {
 
 function resolvePacksDir() {
   if (hasLocalPacks) {
-    const dir = path.resolve(rawLocal);
-    if (!fs.existsSync(path.join(dir, "manifest.json"))) {
-      throw new Error("NERDHUB_PACKS_DIR is missing manifest.json: " + dir);
-    }
-    return { dir, cleanup: () => {} };
+    return { dir: localPacks, cleanup: () => {} };
   }
   if (hasRemotePacks) {
     const repo = rawRepo;
@@ -270,9 +275,7 @@ function overlayPacks(packsDir) {
     const dst = safeJoin(OUT, destRel);
     fs.mkdirSync(path.dirname(dst), { recursive: true });
     if (destRel.includes("/study/") && destRel.endsWith(".html")) {
-      const html = fs.readFileSync(src, "utf8");
-      const tools = '<script defer src="/shared/writing.js"></script>';
-      fs.writeFileSync(dst, html.includes("/shared/writing.js") ? html : html.replace("</head>", tools + "\n</head>"));
+      fs.writeFileSync(dst, withStudyTools(fs.readFileSync(src, "utf8")));
     } else {
       fs.copyFileSync(src, dst);
     }
@@ -333,6 +336,10 @@ function main() {
     try {
       const stats = overlayPacks(dir);
       console.log(`assemble-build [hybrid]: overlaid ${stats.pyqCopied} PYQ/extra files, ${stats.imgCopied} exam PNGs, ${stats.studyCopied} study pages (+${stats.sitemapAdded} sitemap URLs)`);
+      const full = require("./lib/tree.js").openTree(OUT);
+      for (const [file, html] of require("./lib/exam-pages.js").studyPages(require("./lib/catalog.js").exams, full, false)) {
+        fs.writeFileSync(path.join(OUT, file), withStudyTools(html));
+      }
       execFileSync(process.execPath, [path.join(REPO, "tools/build-search.js"), "--root", OUT], { stdio: "inherit", env: childEnvWithoutToken() });
     } finally {
       cleanup();

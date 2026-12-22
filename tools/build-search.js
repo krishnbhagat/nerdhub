@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Regenerate search-index.json.
- *   node tools/build-search.js --public-only                (0 PYQ rows, OSS mode)
- *   node tools/build-search.js --root dist                  (full mode, enforces newest-paper lock)
+ *   node tools/build-search.js --public-only                (0 PYQ rows: the index kept in this repository)
+ *   node tools/build-search.js --root dist                  (a finished build, enforces newest-paper lock)
  */
 "use strict";
 const fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
@@ -10,7 +10,9 @@ const publicOnly = args.includes("--public-only");
 const rootIdx = args.indexOf("--root");
 const ROOT = rootIdx >= 0 && args[rootIdx + 1] ? path.resolve(args[rootIdx + 1]) : path.resolve(__dirname, "..");
 
-const { paperTime } = require(path.join(ROOT, "engine/v1/core/select.js"));
+const { paperTime } = require("../engine/v1/core/select.js");
+const { packsDir } = require("./lib/packs");
+const { openTree } = require("./lib/tree");
 const { exams, oppes } = require("./lib/catalog");
 const v1 = new Set(exams.map(e => e.dir));
 const courses = {
@@ -22,7 +24,12 @@ const courses = {
   mad1: ["MAD 1", "Modern Application Development I"]
 };
 
-function load(dir, root = ROOT, noPyqs = publicOnly) {
+/* what the pages load: a finished build is complete; this repository needs the packs beside it */
+let opened;
+const siteTree = () => (opened ||= openTree(ROOT, rootIdx >= 0 || publicOnly ? null : packsDir()));
+
+/** one course as its page loads it, and the ids of its newest paper; noPyqs leaves every past question out */
+function load(dir, tree = siteTree(), noPyqs = publicOnly) {
   const topics = {}, packs = {};
   const api = {
     topics,
@@ -31,12 +38,9 @@ function load(dir, root = ROOT, noPyqs = publicOnly) {
   };
   const box = vm.createContext({ APP: api, PDSA: api });
   box.window = box;
-  const run = file => vm.runInContext(fs.readFileSync(path.join(root, dir, file), "utf8"), box, { filename: file });
+  const run = file => vm.runInContext(tree.read(dir + "/" + file), box, { filename: file });
   const data = "js/data/";
-  const list = sub => {
-    const full = path.join(root, dir, data + sub);
-    return fs.existsSync(full) ? fs.readdirSync(full).filter(f => f.endsWith(".js")).sort() : [];
-  };
+  const list = sub => tree.list((dir + "/" + data + sub).replace(/\/$/, "")).filter(f => f.endsWith(".js"));
   if (dir === "mlt") {
     run("js/manifest.js");
     run(data + "boards.js");
@@ -90,17 +94,15 @@ function load(dir, root = ROOT, noPyqs = publicOnly) {
   return { rows, reserved };
 }
 
-const root = ROOT;
-
 const clean = value => String(value || "")
   .replace(/!\[([^\]\n]*)\]\([^)\n]*\)/g, "$1")
   .replace(/<\/?[a-z][^>]*>|https?:\/\/\S+|\[ADDED\]/gi, " ")
   .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/[$*`\\{}]/g, "").replace(/\s+/g, " ").trim();
 
-function build() {
+function build(tree = siteTree(), noPyqs = publicOnly) {
   const index = [];
   for (const [dir, [name, full]] of Object.entries(courses)) {
-    const { rows, reserved } = load(dir);
+    const { rows, reserved } = load(dir, tree, noPyqs);
     const add = (kind, title, detail, hash) => index.push([name, kind, clean(title), clean(detail), dir + "/" + hash]);
     add("Subject", full, name, "");
     for (const { m, t, qs, board } of rows) {
@@ -118,7 +120,7 @@ function build() {
       }
       board.forEach((b, i) => add("Board", b.title || b.t || b.ask || b.plain, topic + " " + (b.plain || ""),
         (dir === "mlt" ? "#teach-" + m.id + "/" : base + "/teacher/") + (i + 1)));
-      if (!publicOnly) {
+      if (!noPyqs) {
         for (const q of qs) {
           if (reserved.has(String(q.id))) continue;
           const url = dir === "mlt"
@@ -140,7 +142,7 @@ function build() {
 const serialize = index => "[\n" + index.map(row => JSON.stringify(row)).join(",\n") + "\n]\n";
 if (require.main === module) {
   const index = build();
-  const outPath = path.join(root, "search-index.json");
+  const outPath = path.join(ROOT, "search-index.json");
   fs.writeFileSync(outPath, serialize(index));
   const pyqCount = index.filter(r => r[1] === "PYQ").length;
   console.log(`${index.length} search entries (${pyqCount} PYQ) -> ${outPath}`);
