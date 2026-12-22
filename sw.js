@@ -9,7 +9,7 @@
  *
  * Bump VERSION when a vendor file, font or icon changes, or when PRECACHE changes. */
 "use strict";
-var VERSION = "nerdhub-v36";
+var VERSION = "nerdhub-v37";
 var PREFIX = "nerdhub-";
 var NAV_WAIT = 3500;   /* a page that has not started arriving by then is answered from the saved copy, if there is one (slow data, a bad signal) */
 var PRECACHE = [
@@ -39,7 +39,6 @@ var PRECACHE = [
   "/assets/css/base.css",
   "/assets/css/nerdhub.css",
   "/assets/js/main.js",
-  "/assets/js/motion.js",
   "/assets/fonts/inter-latin-wght-normal.woff2",
   "/assets/fonts/source-serif-4-latin-wght-normal.woff2",
   "/assets/fonts/source-serif-4-latin-wght-italic.woff2",
@@ -73,14 +72,33 @@ function ours(href) {
 /* one saved copy per file: query strings and "index.html" do not make a new one */
 function keyOf(url) { return url.origin + url.pathname.replace(/\/index\.html$/, "/"); }
 function isFixed(path) { return /\/(vendor|fonts|icons)\//.test(path) || /\.(png|jpe?g|webp|gif|ico|woff2?|ttf)$/.test(path); }
+/* A missing file can be answered with an HTML page and status 200. Such a reply is never saved as, or served from the saved copy as,
+ * a script, style sheet, data file, font or image. */
+var TYPES = [
+  [/\.m?js$/i, /^(text|application)\/(x-)?(javascript|ecmascript)/],
+  [/\.css$/i, /^text\/css/],
+  [/\.(json|webmanifest)$/i, /^application\/([\w.-]+\+)?json/],
+  [/\.(woff2?|ttf|otf)$/i, /^(font\/|application\/(x-)?font|application\/octet-stream|application\/vnd\.ms-)/],
+  [/\.(png|jpe?g|webp|gif|ico|svg|avif)$/i, /^image\//]
+];
+function fits(key, res) {
+  var path = new URL(key, self.location.origin).pathname;
+  var rule = TYPES.filter(function (t) { return t[0].test(path); })[0];
+  if (!rule) return true;
+  var type = (res && res.headers && res.headers.get("content-type")) || "";
+  return rule[1].test(type.trim().toLowerCase());
+}
 function keepable(res) { return res && res.status === 200 && res.type === "basic" && !res.redirected; }
 function put(key, res) {
-  if (!keepable(res)) return Promise.resolve();
+  if (!keepable(res) || !fits(key, res)) return Promise.resolve();
   var copy = res.clone();
   /* a full disk must not break the page */
   return caches.open(VERSION).then(function (c) { return c.put(key, copy); }).catch(function () {});
 }
-function saved(key) { return caches.open(VERSION).then(function (c) { return c.match(key, { ignoreVary: true }); }); }
+function saved(key) {
+  return caches.open(VERSION).then(function (c) { return c.match(key, { ignoreVary: true }); })
+    .then(function (hit) { return hit && fits(key, hit) ? hit : undefined; });
+}
 
 /* what an older version had saved is fetched again into the new one, so an update never takes a subject offline */
 function carryOver(cache) {
@@ -90,12 +108,13 @@ function carryOver(cache) {
       return chain.then(function () { return caches.open(name); }).then(function (from) {
         return from.keys().then(function (reqs) {
           return reqs.reduce(function (p, req) {
+            var keepOld = function () { return from.match(req).then(function (o) { return o && fits(req.url, o) && cache.put(req.url, o); }); };
             return p.then(function () { return cache.match(req.url, { ignoreVary: true }); }).then(function (have) {
-              if (have) return;
+              if (have && fits(req.url, have)) return;
               return fetch(req.url, { cache: "no-cache" }).then(function (res) {
-                if (keepable(res)) return cache.put(req.url, res);
-                if (res.status !== 404) return from.match(req).then(function (o) { return o && cache.put(req.url, o); });
-              }, function () { return from.match(req).then(function (o) { return o && cache.put(req.url, o); }); }).catch(function () {});
+                if (keepable(res) && fits(req.url, res)) return cache.put(req.url, res);
+                if (res.status !== 404) return keepOld();
+              }, keepOld).catch(function () {});
             });
           }, Promise.resolve());
         });
@@ -106,8 +125,13 @@ function carryOver(cache) {
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) {
-    return c.addAll(PRECACHE.map(function (u) { return new Request(u, { cache: "reload" }); }))
-      .then(function () { return carryOver(c); });
+    /* like addAll, but a reply of the wrong type fails the install too */
+    return Promise.all(PRECACHE.map(function (u) {
+      return fetch(new Request(u, { cache: "reload" })).then(function (res) {
+        if (!res.ok || !fits(u, res)) throw new Error("precache: bad reply for " + u);
+        return c.put(u, res);
+      });
+    })).then(function () { return carryOver(c); });
   }).then(function () { return self.skipWaiting(); }));
 });
 
@@ -184,7 +208,7 @@ self.addEventListener("message", function (e) {
     return p.then(function () {
       return saved(key).then(function (hit) {
         if (hit) return true;
-        return fetch(key).then(function (res) { return keepable(res) ? put(key, res).then(function () { return true; }) : false; });
+        return fetch(key).then(function (res) { return keepable(res) && fits(key, res) ? put(key, res).then(function () { return true; }) : false; });
       }).catch(function () { return false; }).then(function (ok) { if (ok) done++; else failed++; tell("progress"); });
     });
   }, Promise.resolve()).then(function () { tell("done"); }));

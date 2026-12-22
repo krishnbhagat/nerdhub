@@ -23,7 +23,7 @@ function base(over) {
     "app.css": "body{}",
     "mlt/index.html": '<script src="../app.js"></script><a href="./?x=1#y">self</a>',
     "app.js": "",
-    "sw.js": 'var VERSION="nerdhub-v1"; var PRECACHE=["/","/app.css","/assets/logo.svg"];',
+    "sw.js": 'var VERSION="nerdhub-v1"; var PRECACHE=["/","/app.css","/assets/logo.svg"]; function fits(u,r){return !/html/.test(r.headers.get("content-type"));}',
     "privacy.html": "<p>privacy</p>",
     "demo/index.html": '<script src="js/main.js"></script>',
     "demo/js/main.js": 'import { x } from "../../../shared/ai/llmClient.js"; export default x;',
@@ -78,7 +78,7 @@ test("links: a script's src is checked even though its body is not read", () => 
 });
 
 test("precache: a file the service worker lists that is not in public/ fails (the worker would not install)", () => {
-  const r = run({ "sw.js": 'var PRECACHE=["/","/new-file.js","/assets/logo.svg","/favicon.ico"];' });
+  const r = run({ "sw.js": 'var PRECACHE=["/","/new-file.js","/assets/logo.svg","/favicon.ico"]; function fits(){return false;}' });
   assert.equal(r.errors.length, 2, r.errors.join("\n"));
   assert.ok(r.errors[0].includes("/new-file.js") && r.errors[0].includes("would fail to install"));
   assert.ok(run({ "sw.js": null }).errors.some(e => e.startsWith("precache: sw.js is not in public/")));
@@ -166,7 +166,8 @@ function throwawayRepo(over) {
     "assets/logo.svg": "<svg/>",
     "mlt/index.html": '<a href="/mlt/ok.html">ok</a>',
     "mlt/ok.html": "<p>ok</p>",
-    "sw.js": 'var VERSION="nerdhub-v1"; var PRECACHE=["/","/dashboard.css","/assets/logo.svg"];',
+    "sw.js": 'var VERSION="nerdhub-v1"; var PRECACHE=["/","/dashboard.css","/assets/logo.svg"]; function fits(){return false;}',
+    "404.html": "<p>gone</p>",
     "shared/ai/llmClient.js": AI_HOSTS.map(h => 'host: "' + h + '"').join(",\n"),
     "sitemap.xml": "<urlset><url><loc>https://nerdhub.tech/</loc></url><url><loc>https://nerdhub.tech/mlt/</loc></url></urlset>",
     "_headers": "/*\n  X-Frame-Options: DENY\n"
@@ -224,4 +225,9 @@ test("sitemap rejects empty lists, duplicate pages and noncanonical routes", () 
   for (const url of [home + "#lab", home + "?ref=hub", "http://nerdhub.tech/"]) {
     assert.match(check(url), /clean HTTPS/);
   }
+});
+
+test("404.html must exist and sw.js must refuse HTML for assets", () => {
+  assert.deepEqual(kinds(run({ "404.html": null })), ["404"]);
+  assert.deepEqual(kinds(run({ "sw.js": 'var VERSION="nerdhub-v1"; var PRECACHE=["/"];' })), ["sw types"]);
 });

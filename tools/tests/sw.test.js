@@ -10,7 +10,7 @@ const vm = require("node:vm");
 const SOURCE = fs.readFileSync(path.resolve(__dirname, "../../sw.js"), "utf8");
 const ORIGIN = "https://nerdhub.tech";
 const later = (ms, fn) => new Promise((res, rej) => setTimeout(() => { try { res(fn()); } catch (e) { rej(e); } }, ms));
-const reply = (body, o) => Object.assign({ body, status: 200, type: "basic", redirected: false, clone() { return Object.assign({}, this); } }, o);
+const reply = (body, o) => Object.assign({ body, status: 200, type: "basic", redirected: false, headers: { get: () => "text/javascript" }, clone() { return Object.assign({}, this); } }, o);
 
 /** the worker, its saved files (a Map), and a fetch that answers per URL: a function (returning a reply, or a promise) or a reply */
 function worker(net) {
@@ -126,4 +126,20 @@ test("the worker still names its version and keeps the 300 file limit per messag
   const urls = Array.from({ length: 350 }, (_, i) => ORIGIN + "/mlf/f" + i + ".js");
   const heard = await w.save(urls);
   assert.equal(heard[heard.length - 1].total, 300);
+});
+
+const typed = (body, type) => reply(body, { headers: { get: () => type } });
+test("an HTML reply is never saved or served as a script, style, data file, font or image", async () => {
+  for (const [file, type] of [["a.js", "text/javascript"], ["a.css", "text/css"], ["a.json", "application/json"], ["a.woff2", "font/woff2"], ["a.png", "image/png"]]) {
+    const url = ORIGIN + "/mlf/" + file, html = typed("<html>", "text/html; charset=utf-8");
+    const w = worker({ [url]: typed("good", type) });
+    w.store.set(url, html);
+    const heard = await w.save([url]);
+    assert.equal(w.store.get(url).body, "good", file + ": the poisoned copy is replaced");
+    assert.equal(heard[heard.length - 1].failed, 0);
+    const bad = worker({ [url]: html });
+    const failed = await bad.save([url]);
+    assert.ok(!bad.store.has(url), file + ": HTML is not saved");
+    assert.equal(failed[failed.length - 1].failed, 1);
+  }
 });

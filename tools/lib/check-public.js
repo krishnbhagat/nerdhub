@@ -8,6 +8,8 @@
  *   sitemap    every <loc> in sitemap.xml on this site is a page that is there
  *   headers    a page that can call an AI provider is not given a Content-Security-Policy connect-src that leaves one out
  *              (the provider hosts are read from shared/ai/llmClient.js, so adding a provider there fails here until _headers follows)
+ *   404        404.html exists (without it Cloudflare Pages answers unknown addresses with the homepage and status 200)
+ *   sw types   sw.js refuses an HTML reply for a script, style, data, font or image address
  *
  * check(dir) returns {errors: string[], stats}. Nothing is thrown for a problem in the site; only a missing public/ is an error to the caller. */
 const fs = require("fs"), path = require("path"), vm = require("vm");
@@ -182,11 +184,26 @@ function checkHeaders(files, dir, errors) {
   return pages;
 }
 
+/* ---------- the 404 page and the worker's type guard ---------- */
+function checkNotFound(files, errors) {
+  if (!files.has("404.html")) errors.push("404: 404.html is not in public/ (unknown addresses would get the homepage with status 200)");
+}
+function checkSwTypes(files, dir, errors) {
+  if (!files.has("sw.js")) return;   /* reported by the precache check */
+  const box = { self: { addEventListener() {}, location: { origin: "https://" + SITE } }, URL };
+  try { vm.runInNewContext(fs.readFileSync(path.join(dir, "sw.js"), "utf8"), box); } catch { return; }
+  const html = { headers: { get: () => "text/html; charset=utf-8" } };
+  const open = ["js", "mjs", "css", "json", "woff2", "png", "svg"].filter(x => typeof box.fits !== "function" || box.fits("/a." + x, html));
+  if (open.length) errors.push("sw types: sw.js would cache an HTML page as ." + open.join(", ."));
+}
+
 /** @param {string} dir the built site (public/) @returns {{errors: string[], stats: object}} */
 function check(dir) {
   if (!fs.existsSync(dir)) throw new Error("check-public: " + dir + " does not exist");
   const files = new Set(walk(dir).map(posix)), errors = [];
   const stats = { files: files.size, links: checkLinks(files, dir, errors), precache: checkPrecache(files, dir, errors), sitemap: checkSitemap(files, dir, errors), aiPages: checkHeaders(files, dir, errors) };
+  checkNotFound(files, errors);
+  checkSwTypes(files, dir, errors);
   return { errors, stats };
 }
 

@@ -27,7 +27,7 @@ if (args.includes("--scratch")) {
   process.on("exit", () => fs.rmSync(tmp, { recursive: true, force: true }));
   OUT = path.join(tmp, "public");
 }
-const ROOT_FILES = ["index.html", "dashboard.css", "dashboard.js", "search.js", "search-index.json", "study.css", "pwa.js", "sw.js", "manifest.webmanifest", "privacy.html", "favicon.ico", "robots.txt", "sitemap.xml", "_headers"];
+const ROOT_FILES = ["index.html", "404.html", "dashboard.css", "dashboard.js", "search.js", "search-index.json", "study.css", "pwa.js", "sw.js", "manifest.webmanifest", "privacy.html", "favicon.ico", "robots.txt", "sitemap.xml", "_headers"];
 const ROOT_DIRS = ["assets/", "engine/", "shared/", "guide/", "icons/", "oppe/", "mlt/", "mlf/", "pdsa/", "java/", "mad1/"];
 /* never published, even inside an allowed folder */
 const DENY = [

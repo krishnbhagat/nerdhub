@@ -121,7 +121,7 @@ function assertSafeOutDir(outDir) {
   }
 }
 
-const ROOT_FILES = ["index.html", "dashboard.css", "dashboard.js", "search.js", "study.css", "pwa.js", "sw.js", "manifest.webmanifest", "privacy.html", "favicon.ico", "robots.txt", "sitemap.xml", "_headers"];
+const ROOT_FILES = ["index.html", "404.html", "dashboard.css", "dashboard.js", "search.js", "study.css", "pwa.js", "sw.js", "manifest.webmanifest", "privacy.html", "favicon.ico", "robots.txt", "sitemap.xml", "_headers"];
 const ROOT_DIRS = ["assets/", "engine/", "shared/", "guide/", "icons/", "oppe/", "mlt/", "mlf/", "pdsa/", "java/", "mad1/"];
 const DENY = [
   [/(^|\/)tests\//, "tests"],
