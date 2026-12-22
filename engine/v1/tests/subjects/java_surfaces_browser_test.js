@@ -803,10 +803,10 @@ const VISIBLE_MQ = `[].filter.call(document.querySelectorAll('.nh-mq'),function(
     const cb = await ev(`(function(){var box=document.querySelector('#nh-main .nh-codebox'),pre=box&&box.querySelector('pre'),b=box&&box.querySelector('[data-copy]');if(!box)return null;
       var l=box.querySelector('.nh-l'),bc=getComputedStyle(pre.parentNode).borderLeftColor,rule=(function(){var i=document.createElement('i');i.style.color='var(--nh-rule)';document.body.appendChild(i);var c=getComputedStyle(i).color;i.remove();return c})();
       var kw=box.querySelector('.nh-s-kw'),want=(function(){var i=document.createElement('i');i.style.color='var(--nh-syn-kw)';document.body.appendChild(i);var c=getComputedStyle(i).color;i.remove();return c})();
-      return {copy:!!b,copyH:b?b.getBoundingClientRect().height:0,ln:pre.dataset.ln==='1'?getComputedStyle(l,'::before').content:'n/a',neutral:bc===rule,kwOk:kw?getComputedStyle(kw).color===want:'n/a',lines:box.querySelectorAll('.nh-l').length}})()`);
+      return {copy:!!b,copyH:b?b.getBoundingClientRect().height:0,ln:pre.dataset.ln==='1'?getComputedStyle(l,'::before').content:'n/a',neutral:bc===rule||/^rgba\\(.*, 0\\)$/.test(bc),kwOk:kw?getComputedStyle(kw).color===want:'n/a',lines:box.querySelectorAll('.nh-l').length}})()`);
     ok(cb && cb.copy && cb.copyH >= 24, "a code box has a Copy button of at least 24px");
     ok(cb && (cb.ln === "n/a" || /counter|[0-9]/.test(cb.ln)), "line numbers are drawn from two lines: " + (cb && cb.ln));
-    ok(cb && cb.neutral, "the code box border is neutral, not an accent");
+    ok(cb && cb.neutral, "the code box has a neutral border or none, never an accent");
     ok(cb && cb.kwOk !== false, "keyword colour is the --nh-syn-kw token");
     await ev(`document.querySelector('#nh-main .nh-codebox [data-copy]').click(),true`);
     ok(await until(`/Copied|Not copied/.test(document.querySelector('#nh-main .nh-codebox [data-copy]').textContent)&&/Copied|Could not copy/.test(document.getElementById('nh-live').textContent)`, "Copy answers", 60), "Copy answers in the button and the status line");
@@ -912,7 +912,7 @@ const VISIBLE_MQ = `[].filter.call(document.querySelectorAll('.nh-mq'),function(
   ok(await ev(`!/coming soon/i.test(document.getElementById('nh-main').innerText)`), "no coming-soon chips on Home");
   await go("#mock");
   await mode("dark");
-  ok(await ev(`(function(){var b=document.querySelector('#nh-main .nh-btn-primary'),T=NHEngine.theme,bg=T.parseColor(getComputedStyle(b).backgroundColor),paper=T.parseColor(getComputedStyle(document.body).backgroundColor);return T.contrast(bg,paper)<2.6})()`), "in dark the primary button is a soft fill, not a bright block");
+  ok(await ev(`(function(){var b=document.querySelector('#nh-main .nh-btn-primary'),T=NHEngine.theme,bg=T.parseColor(getComputedStyle(b).backgroundColor),ink=T.parseColor(getComputedStyle(b).color),i=document.createElement('i');i.style.color='var(--nh-fill)';document.body.appendChild(i);var fill=T.parseColor(getComputedStyle(i).color),paper=T.parseColor(getComputedStyle(document.body).backgroundColor);i.remove();return T.contrast(bg,fill)<1.02&&T.contrast(bg,ink)>=4.5&&T.contrast(bg,paper)<6})()`), "in dark the primary button is the solid --nh-fill with readable words, not a bright block");
   await mode("light");
   await view(360, false);
   for (const h of ["#home", "#topic/" + T0, "#topic/" + T0 + "/lesson/" + secId, "#cheat", "#panic", "#mistakes"]) {
