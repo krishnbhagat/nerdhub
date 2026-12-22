@@ -354,14 +354,18 @@
     /* the question at the top of the screen, and how far into it, noted while the student scrolls */
     const key = m.id + "|" + (sub || "");
     const top = () => { const bar = root.querySelector(".nh-qprog"); return bar ? bar.getBoundingClientRect().height + (parseFloat(win.getComputedStyle(bar).top) || 0) : 0; };
+    /* its number is the lit one in the strip */
+    const light = w => root.querySelectorAll(".nh-qmap [data-jump]").forEach(b => { if (w && wraps[+b.dataset.jump] === w) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
     const note = () => {
       const edge = top() + 8, at = wraps.find(w => !w.hidden && w.getBoundingClientRect().bottom > edge + 40);
       if (!at || !at.isConnected) return;
+      light(at);
       const off = at.getBoundingClientRect().top;
       if (off > edge) visit.place.delete(key);
       else visit.place.set(key, { uid: at.dataset.uid, off });
     };
     const was = visit.place.get(key);
+    light(wraps.find(w => !w.hidden && (!was || w.dataset.uid === was.uid)));
     let timer = 0;
     const onScroll = () => { win.clearTimeout(timer); timer = win.setTimeout(note, 120); };
     /* the shell scrolls a new page to its top after this returns; go back to the place just after that */
