@@ -15,13 +15,13 @@
  *     asked at sign-in, sign-out and account switch (inside the page, with a backup before anything is erased), two tabs of one site
  *     keeping each other's answers, and Save for offline (against a stand-in worker)
  *   the old Quiz 2 page: #endterm still works and links here
- * Usage: node nerdhub/engine/v1/tests/subjects/mlt_endterm_browser_test.js [--shots DIR] [--unseen-solve] [--reserved]     (Google Chrome or CHROME=; no npm)
+ * Usage: node engine/v1/tests/subjects/mlt_endterm_browser_test.js [--shots DIR] [--unseen-solve] [--reserved]     (Google Chrome or CHROME=; no npm)
  * Run it on its own: it drives one Chrome. */
 "use strict";
 const solveJourney = require("../../../../tests/solve-journey.js");
 const http = require("http"), fs = require("fs"), path = require("path"), os = require("os"), { spawn } = require("child_process");
 const NERDHUB = path.resolve(__dirname, "../../../..");   /* served as the site root, so the install/offline script stays out */
-const AI_FILES = path.resolve(NERDHUB, "../shared/ai");   /* the one folder the page needs from outside nerdhub/ */
+const AI_FILES = path.resolve(NERDHUB, "shared/ai");   /* the one folder the page needs from outside nerdhub/ */
 const AI_HOST = "https://generativelanguage.googleapis.com/";
 const PAGE = "/mlt/endterm/index.html";
 const arg = n => (process.argv.includes(n) ? process.argv[process.argv.indexOf(n) + 1] : null);

@@ -12,7 +12,9 @@
     "build:oss": "node tools/assemble-build.mjs --mode oss",
     "build:hybrid": "node tools/assemble-build.mjs --mode hybrid",
     "search:oss": "node tools/build-search.js --public-only",
-    "check": "node tools/assemble-build.mjs --mode oss && node tools/guards/check-sw-version.js HEAD",
+    "check": "node tools/gate.mjs",
+    "gate": "node tools/gate.mjs",
+    "ship": "node tools/ship.mjs",
     "lint": "npm --prefix tools/lint exec -- oxlint"
   }
 }

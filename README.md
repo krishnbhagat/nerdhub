@@ -54,6 +54,15 @@ This repository uses a clean **hybrid architecture** so the public codebase stay
   ```
   Merges question packs, generates every study page, the guide and the sitemap from that data, rebuilds `search-index.json` with the newest-paper lock enforced, and runs the deploy gate (`tools/lib/check-public.js`).
 
+## Check and Ship
+
+```sh
+npm run gate                  # every check that needs no browser, as a PASS/FAIL table (CI runs this too)
+node tools/ship.mjs mlf-q1    # one exam: validate, emit, study pages, search and sitemap, then the gate (needs the packs)
+```
+
+`catalog.json` is the only list of subjects and exams. After editing it, run `node tools/entries.js write`.
+
 ## Progress Export / Import
 
 Signed-out progress lives locally in `localStorage` (`nerdhub:*`, `pdsa-q2-v1`). You can export or import a JSON snapshot anytime via the **Move your progress** widget on `/` or `/privacy.html` (`shared/progress-transfer.js`).

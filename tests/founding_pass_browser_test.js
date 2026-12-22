@@ -2,7 +2,7 @@
 /* Founding Pass in headless Chrome, served from the repo root as in production: the hub and all five subjects, at 1280px and 360px, light and dark.
  * Checks: no console errors, no overflow, anonymous browsing makes no outside request, ?inv= and ?sub= survive reload and #hash links,
  * the in-app browser (WebView) fallback, the signed-in pill from the display cache, Share links, and the copy rules.
- * Usage: node nerdhub/tests/founding_pass_browser_test.js [--shots DIR]     (needs Google Chrome or CHROME=/path; no npm packages)
+ * Usage: node tests/founding_pass_browser_test.js [--shots DIR]     (needs Google Chrome or CHROME=/path; no npm packages)
  * Run it on its own: it drives one Chrome and does not mix with the other browser suites. */
 "use strict";
 const http = require("http"), fs = require("fs"), path = require("path"), os = require("os"), { spawn } = require("child_process");

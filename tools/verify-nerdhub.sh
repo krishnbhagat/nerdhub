@@ -3,14 +3,15 @@
 # out when they overlap, so this takes a lock and never starts anything in the background. It also replaces the
 # per-site tests/run_all.sh here, because some of those run browser tests in parallel.
 #
-#   sh tools/verify-nerdhub.sh --v1                quick checks and every Engine v1 browser suite (engine changes)
-#   sh tools/verify-nerdhub.sh --exam mlt-et       quick checks, that bank's check and its own v1 browser suite, if it has one
+#   sh tools/verify-nerdhub.sh --v1                npm run gate and every Engine v1 browser suite (engine changes)
+#   sh tools/verify-nerdhub.sh --exam mlt-et       npm run gate, that bank's check and its own v1 browser suite, if it has one
 #   sh tools/verify-nerdhub.sh                     everything (the pre-release check; long)
 #   sh tools/verify-nerdhub.sh mlt pdsa            only these (java mad1 mlf mlt pdsa hub)
+# The quick gate is npm run gate; this adds the browser and Python suites, and needs the private packs.
 #   sh tools/verify-nerdhub.sh --no-browser mad1   Node, Python and wording gates only
 #
 # Python: java mlf mlt pdsa use $NERDHUB_PY (default ~/dev/.venvs/nerdhub-checks, see tools/requirements-checks.txt);
-# mad1 uses its pinned nerdhub/mad1/tests/.venv. Question banks live in ~/dev/nerdhub-sources/banks (java: docs/).
+# mad1 uses its pinned mad1/tests/.venv. Question banks live in ~/dev/nerdhub-sources/banks (java: docs/, which is not in this repository).
 # Not here: Firestore rules tests (cd tools/rules-test && npm test) and the live video checks (check_videos.py).
 # Each step runs in its own process group with a time limit (quick 600s, browser suite 900s, other 300s; $STEP_TIMEOUT overrides all).
 # The group is killed when the step ends, times out or the run is interrupted, so no Chrome outlives it and no one else's is touched.
@@ -27,15 +28,16 @@ BANKS="${NERDHUB_BANKS:-$HOME/dev/nerdhub-sources/banks}"
 PY="${NERDHUB_PY:-$HOME/dev/.venvs/nerdhub-checks/bin/python}"
 export PYTHONDONTWRITEBYTECODE=1
 
+ALL=$(node -p 'require(process.argv[1]).legacy.map(e => e.dir).join(" ")' "$REPO/tools/lib/catalog.js") || exit 2
 BROWSER=1; V1=0; EXAM=""; SITES=""
-usage() { echo "usage: verify-nerdhub.sh [--no-browser] [--v1 | --exam <bank id> | java mad1 mlf mlt pdsa hub ...]"; exit 2; }
+usage() { echo "usage: verify-nerdhub.sh [--no-browser] [--v1 | --exam <bank id> | $ALL hub ...]"; exit 2; }
 while [ $# -gt 0 ]; do
   case $1 in
     --no-browser) BROWSER=0 ;;
     --v1) V1=1 ;;
     --exam) [ -n "$2" ] || usage; EXAM="$2"; shift ;;
-    java|mad1|mlf|mlt|pdsa|hub) SITES="$SITES $1" ;;
-    *) echo "unknown argument: $1"; usage ;;
+    hub) SITES="$SITES $1" ;;
+    *) case " $ALL " in *" $1 "*) SITES="$SITES $1" ;; *) echo "unknown argument: $1"; usage ;; esac ;;
   esac
   shift
 done
@@ -44,7 +46,7 @@ if [ $V1 -eq 1 ] || [ -n "$EXAM" ]; then
   [ -z "$SITES" ] || usage
   [ -z "$EXAM" ] || [ -f "$REPO/tools/banks/$EXAM/site.json" ] || { echo "no bank named $EXAM under tools/banks"; exit 2; }
 else
-  SITES="${SITES:-java mad1 mlf mlt pdsa hub}"
+  SITES="${SITES:-$ALL hub}"
 fi
 
 LOCK="${TMPDIR:-/tmp}/nerdhub-verify.lock"
@@ -55,9 +57,9 @@ if ! mkdir "$LOCK" 2>/dev/null; then
   rm -rf "$LOCK"; mkdir "$LOCK" || exit 3   # left over from a killed run
 fi
 echo $$ >"$LOCK/pid"
-STEP_PID=""
+STEP_PID=""; WORK=""
 # TERM to the running step's wrapper, which takes its whole process group down with it
-cleanup() { [ -n "$STEP_PID" ] && kill -TERM "$STEP_PID" 2>/dev/null && wait "$STEP_PID" 2>/dev/null; rm -rf "$LOCK"; }
+cleanup() { [ -n "$STEP_PID" ] && kill -TERM "$STEP_PID" 2>/dev/null && wait "$STEP_PID" 2>/dev/null; rm -rf "$LOCK"; case "$WORK" in */nh-workspace-*) rm -rf "$WORK" ;; esac; }
 trap cleanup EXIT
 trap 'exit 130' INT TERM HUP
 
@@ -100,26 +102,30 @@ step() { # name, then the command (run from the current directory)
 }
 missing() { fail=1; failed="$failed $1"; echo "FAIL  $1: $2"; }
 
-step quick sh "$REPO/tools/test-quick.sh"
+step quick node "$REPO/tools/gate.mjs"
+
+# The suites read a subject's folder as one tree, so they run in a merged copy: public files, packs and private tests together.
+WORK=$(cd "$REPO" && node -e 'const p = require("./tools/lib/packs").packsDir(); if (!p) throw Error("the private packs are not here: set NERDHUB_PACKS_DIR"); console.log(require("./tools/lib/workspace").makeWorkspace(p))') || exit 2
+export NERDHUB_PACKS_DIR=
 
 v1_suite() { [ $BROWSER -eq 1 ] && step "engine-$(basename "$1" .js)" node "$1"; }
 if [ $V1 -eq 1 ]; then
-  for f in "$REPO"/nerdhub/engine/v1/tests/subjects/*_browser_test.js; do v1_suite "$f"; done
+  for f in "$WORK"/engine/v1/tests/subjects/*_browser_test.js; do v1_suite "$f"; done
 elif [ -n "$EXAM" ]; then
   step "bank-check-$EXAM" node "$REPO/tools/banks/cli.js" check "$EXAM" --quiet
-  # the suite is named after the entry's folder: nerdhub/mlt/endterm -> mlt_endterm_browser_test.js
-  suite=$(node -p 'require(process.argv[1]).out.split("/").slice(1,3).join("_")' "$REPO/tools/banks/$EXAM/site.json")
-  f="$REPO/nerdhub/engine/v1/tests/subjects/${suite}_browser_test.js"
+  # the suite is named after the entry's folder: mlt/endterm -> mlt_endterm_browser_test.js
+  suite=$(node -p 'require(process.argv[1]).out.split("/").slice(0,2).join("_")' "$REPO/tools/banks/$EXAM/site.json")
+  f="$WORK/engine/v1/tests/subjects/${suite}_browser_test.js"
   if [ -f "$f" ]; then v1_suite "$f"
   else echo "NOTE  $EXAM has no browser suite of its own: check its page by hand, or run --v1 for the engine"; fi
 fi
 
 for site in $SITES; do
-  if [ "$site" = hub ]; then cd "$REPO/nerdhub" || exit 2; else cd "$REPO/nerdhub/$site" || exit 2; fi
+  if [ "$site" = hub ]; then cd "$WORK" || exit 2; else cd "$WORK/$site" || exit 2; fi
   echo "== $site"
 
   if [ "$site" != hub ]; then
-    py="$PY"; [ "$site" = mad1 ] && py="$PWD/tests/.venv/bin/python"
+    py="$PY"; [ "$site" = mad1 ] && py="$REPO/mad1/tests/.venv/bin/python"
     if [ ! -x "$py" ]; then
       missing "$site-python" "no interpreter at $py"
     else
@@ -148,8 +154,8 @@ for site in $SITES; do
       step "$site-$n" node "$f"
       case "$site-$n" in java-browser_test|mad1-browser_test) step "$site-$n-fixture" node "$f" --fixture ;; esac
     done
-    # engine v1 surfaces over this subject's real data: nerdhub/engine/v1/tests/subjects/<site>_*_browser_test.js (read only; no site file changes)
-    for f in "$REPO"/nerdhub/engine/v1/tests/subjects/"$site"_*_browser_test.js; do
+    # engine v1 surfaces over this subject's real data: engine/v1/tests/subjects/<site>_*_browser_test.js (read only; no site file changes)
+    for f in "$WORK"/engine/v1/tests/subjects/"$site"_*_browser_test.js; do
       [ -f "$f" ] && step "$site-engine-$(basename "$f" .js)" node "$f"
     done
     # PDSA's step transitions are tested from the MLT folder, which covers both sites

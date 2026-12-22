@@ -8,13 +8,13 @@
  *           stops before the progress and reports suite.                                                                        */
 "use strict";
 const fs = require("fs"), path = require("path"), crypto = require("crypto"), { createRequire } = require("module");
-const DEPS = process.env.NH_RULES_DEPS || path.resolve(__dirname, "../../tools/rules-test");
+const DEPS = process.env.NH_RULES_DEPS || path.resolve(__dirname, "../tools/rules-test");
 const req = createRequire(path.join(DEPS, "x.js"));
 const { initializeTestEnvironment, assertSucceeds, assertFails } = req("@firebase/rules-unit-testing");
 const F = req("firebase/firestore");
 const { doc, getDoc, getDocs, collection, setDoc, updateDoc, deleteDoc, writeBatch, runTransaction, serverTimestamp, Timestamp, increment } = F;
 const P = require("../shared/founding-pass.js");
-const RULES = path.resolve(process.env.NH_RULES || path.join(__dirname, "../../firestore.rules"));   /* NH_RULES=docs/firestore.rules.stage1 tests stage 1 */
+const RULES = path.resolve(process.env.NH_RULES || path.join(__dirname, "../firestore.rules"));   /* NH_RULES=docs/firestore.rules.stage1 tests stage 1 */
 const rand = n => crypto.randomBytes(n);
 const OWNER = "krishnbhagat01@gmail.com";
 

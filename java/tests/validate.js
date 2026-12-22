@@ -403,7 +403,7 @@ function hygiene(root) {
   if (has("index.html")) {
     const html = read("index.html");
     (html.match(/<link[^>]+rel="stylesheet"[^>]*>/g) || []).forEach(l => { const h = (l.match(/href="([^"]*)"/) || [])[1] || ""; if (!/^(theme\/(tokens|components)\.css|css\/cheat\.css|vendor\/katex\/katex\.min\.css)$/.test(h)) E("override-css", "index.html", "linked stylesheet outside this site's theme: " + h) });
-    if (/<(script|link)[^>]+(src|href)="(https?:)?\/\/(?!krishnbhagat\.dev)/.test(html)) E("external", "index.html", "a script or stylesheet comes from another host");
+    if (/<(script|link)[^>]+(src|href)="(https?:)?\/\/(?!nerdhub\.tech)/.test(html)) E("external", "index.html", "a script or stylesheet comes from another host");
     if (!/rel="icon" href="favicon\.svg"/.test(html)) E("missing-theme", "index.html", "favicon.svg is not linked");
   }
   const cssFiles = has("theme") ? fs.readdirSync(path.join(root, "theme")).filter(f => f.endsWith(".css")) : [];

@@ -12,7 +12,8 @@ const { etUids } = require("./realistic_store.js");
 const { createStore, memoryStorage } = require("../../core/store.js");
 
 globalThis.NH_SYNC_TIMING = { quiet: 1, max: 1, gap: 0 };
-const NHSync = require("../../../../shared/sync-core.js");
+require("../../../../shared/sync-core.js");   /* shared/ is an ES module folder, so the script sets the global, as on a page */
+const NHSync = globalThis.NHSync;
 const SYNC = require(path.join(MLT, "endterm/js/sync.js"));
 
 const settle = async () => { for (let i = 0; i < 12; i++) await new Promise(r => setImmediate(r)); };
@@ -61,7 +62,7 @@ test("signing in asks with the engine's dialog, says where progress goes, and co
   assert.equal(p.asked.length >= 1, true);
   assert.equal(p.asked[0].title, "Sign in with Google");
   assert.match(p.asked[0].body, /visible to him/);
-  assert.match(p.asked[0].body, /\/nerdhub\/privacy\.html/);
+  assert.match(p.asked[0].body, /href="\/privacy\.html"/);
   assert.equal(p.log.signIn, 1);
   const no = page({ ask: d => pick(d, "no") });
   await settle(); no.account().signIn(); await settle();

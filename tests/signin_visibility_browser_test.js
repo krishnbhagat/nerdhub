@@ -12,7 +12,7 @@
  * SHOTS=/some/folder also saves a screenshot of every state. */
 "use strict";
 const fs = require("fs"), os = require("os"), path = require("path"), http = require("http"), { spawn } = require("child_process");
-const REPO = path.resolve(__dirname, "../..");
+const REPO = path.resolve(__dirname, "..");
 const CHROME = process.env.CHROME || ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium"].find(p => fs.existsSync(p));
 const SITES = ["java", "mad1", "mlf", "mlt", "pdsa"];
 const ONLY = process.argv[2];

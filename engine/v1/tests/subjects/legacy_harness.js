@@ -1,7 +1,7 @@
 "use strict";
-/* Loads the REAL legacy MLT files (nerdhub/mlt/js, nerdhub/mlt/topics, nerdhub/dashboard.js, nerdhub/admin/admin.js)
+/* Loads the REAL legacy MLT files (mlt/js, mlt/topics, dashboard.js)
  * into a Node vm with a stubbed browser, so the Q11 sync gate runs the code students actually run, not a copy of it.
- * Nothing under nerdhub/mlt is modified. This folder names a subject on purpose (spec section 3: shared gates run
+ * Nothing under mlt is modified. This folder names a subject on purpose (spec section 3: shared gates run
  * against a named subject, never deployed); the rest of engine/v1 must not (see tests/no_subject_names.test.js). */
 const fs = require("node:fs");
 const path = require("node:path");
@@ -106,24 +106,13 @@ function loadLegacyMlt(o) {
       "\nstats(SUBJECTS.filter(function (s) { return s.slug === 'mlt'; })[0]);";
     return vm.runInNewContext(code, { localStorage: storage, Math, JSON, Object, Array, Date, Number, RegExp });
   }
-  const adminSrc = read(NERDHUB, "admin/admin.js");
-  function adminRow(stateObj) {
-    const at = adminSrc.indexOf("ml.forEach(function(d){");
-    let depth = 0, i = adminSrc.indexOf("{", at);
-    for (; i < adminSrc.length; i++) { if (adminSrc[i] === "{") depth++; if (adminSrc[i] === "}" && --depth === 0) break; }
-    const stmt = adminSrc.slice(at, i + 2);
-    const d = { data: () => ({ state: JSON.stringify(stateObj), email: "x@example.com", updatedAt: 1 }) };
-    const sb = { d, JSON, Object, out: null };
-    vm.runInNewContext("var rows=[],mtopic={};var ml=[d];" + stmt + ";out={rows:rows,mtopic:mtopic};", sb);
-    return sb.out;
-  }
   return {
     ctx: win, storage, api, Store, topics, q2ids, counts: win.COUNTS,
     topicStats: id => api.topicStats(id),
     readiness: id => win.Study.readiness(win.TOPICS[id]),
     hubHtml: () => html(() => win.COURSEX.view("hub")),
     homeHtml: mode => { const host = recorder(); win.HOMEX(host, { el: api.el, esc: api.esc, topics, M: api.M, renderMath() {}, Store, TS: api.TS, mode }); return host.innerHTML; },
-    dashboardMlt, adminRow
+    dashboardMlt
   };
 }
 

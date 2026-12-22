@@ -4,7 +4,7 @@
  * once; sets of questions kept together with their shared text; filters open the matching groups and hide the others;
  * the empty state and its reset; hide solved and pinned only; "Watch clip"; links to one question; Expand all;
  * no console errors, no failed local request, no sideways scroll on a phone.
- * Usage: node nerdhub/tests/pyq_filters_browser_test.js [--shots DIR] [--only mlt]   (needs Google Chrome or CHROME=; no npm)
+ * Usage: node tests/pyq_filters_browser_test.js [--shots DIR] [--only mlt]   (needs Google Chrome or CHROME=; no npm)
  * Run it on its own: it drives one Chrome. */
 "use strict";
 const solveJourney = require("./solve-journey.js");

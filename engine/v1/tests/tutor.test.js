@@ -149,8 +149,8 @@ test("what the card hands over is the answer that was actually given", () => {
 
 /* ---------- the live site ---------- */
 test("no header rule that covers the study pages stops them reaching the AI providers", async () => {
-  const { PROVIDERS } = await import("../../../../shared/ai/llmClient.js");
-  const blocks = fs.readFileSync(path.resolve(__dirname, "../../../../_headers"), "utf8").split("\n").filter(l => !/^\s*#/.test(l)).join("\n").split(/\n(?=\S)/);
+  const { PROVIDERS } = await import("../../../shared/ai/llmClient.js");
+  const blocks = fs.readFileSync(path.resolve(__dirname, "../../../_headers"), "utf8").split("\n").filter(l => !/^\s*#/.test(l)).join("\n").split(/\n(?=\S)/);
   const covering = blocks.filter(b => { const where = b.split("\n")[0].trim(); return where === "/*" || (where.startsWith("/") && !where.startsWith("/admin")); });
   assert.ok(covering.length >= 1, "the site-wide rule was found");
   for (const block of covering) for (const line of block.split("\n").filter(l => /^\s*Content-Security-Policy:/.test(l))) {

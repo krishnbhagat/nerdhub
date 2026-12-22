@@ -6,7 +6,7 @@
  * but home; what the open page saves afterwards is not lost; and PYQ filters and open groups survive a trip to another
  * tab of the topic until Reset filters. MLT, which only ever redrew home, is checked for the other half: answers,
  * mistake fixes and this device's settings survive a sync, and a reset made on another device still takes over.
- * Usage: node nerdhub/tests/tab_switch_state_test.js [--only mad1]   (needs Google Chrome or CHROME=; no npm) */
+ * Usage: node tests/tab_switch_state_test.js [--only mad1]   (needs Google Chrome or CHROME=; no npm) */
 "use strict";
 const http = require("http"), fs = require("fs"), path = require("path"), os = require("os"), { spawn } = require("child_process");
 const HUB = path.resolve(__dirname, "..");

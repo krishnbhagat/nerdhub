@@ -3,11 +3,11 @@
  * Checks: every card in every topic's list has one Share that names its own question; the copied or shared link follows the
  * page Share's rules (your code when signed in, utm_source=share otherwise, never the sender's ?inv= or ?sub=); opening
  * that link as a new visitor shows that question; no console errors; no sideways scroll on a phone.
- * Usage: node nerdhub/tests/question_share_test.js [--only mlt] [--shots DIR]   (needs Google Chrome or CHROME=; no npm)
+ * Usage: node tests/question_share_test.js [--only mlt] [--shots DIR]   (needs Google Chrome or CHROME=; no npm)
  * Run it on its own: it drives one Chrome. */
 "use strict";
 const http = require("http"), fs = require("fs"), path = require("path"), os = require("os"), { spawn } = require("child_process");
-const ROOT = path.resolve(__dirname, "../..");
+const ROOT = path.resolve(__dirname, "..");
 const arg = n => process.argv.includes(n) ? process.argv[process.argv.indexOf(n) + 1] : null;
 const ONLY = arg("--only"), SHOTS = arg("--shots");
 const CHROME = process.env.CHROME || ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser"].find(p => fs.existsSync(p));

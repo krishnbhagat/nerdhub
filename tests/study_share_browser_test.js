@@ -3,7 +3,7 @@
  * Checks: every study page loads founding-pass.js alone (no pwa.js, no service worker), the floating Share renders with no
  * overflow and no console errors, a signed-out visit makes no outside request, ?inv= is kept and passed on to the study
  * apps, and Share sends your own code or utm_source=share, never the inv/sub you arrived with.
- * Usage: node nerdhub/tests/study_share_browser_test.js     (needs Google Chrome or CHROME=/path; no npm packages)
+ * Usage: node tests/study_share_browser_test.js     (needs Google Chrome or CHROME=/path; no npm packages)
  * Run it on its own: it drives one Chrome and does not mix with the other browser suites. */
 "use strict";
 const http = require("http"), fs = require("fs"), path = require("path"), os = require("os"), { spawn } = require("child_process");

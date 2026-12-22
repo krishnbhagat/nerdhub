@@ -109,7 +109,7 @@ print(page.render())</code></pre>
 <div class="co analogy"><b>Picture it</b><p>Notes written on a rough sheet inside a loop are thrown away when the loop ends.</p></div>
 <div class="co warn"><b>Loop scope</b><p>A <code>{% for %}</code> loop has its own scope. <code>{% set x = i %}</code> inside the loop creates <code>x</code> only for that loop. After <code>{% endfor %}</code>, <code>x</code> is undefined, and an undefined variable renders as an <strong>empty string</strong>.</p></div>
 <pre><code>from jinja2 import Template
-t = Template(&quot;{% for i in range(3) %}{% set x = i %}{% endfor %}[{{ x }}]&quot;)
+t = Template(&quot;{% for c in ['red', 'blue'] %}{% set last = c %}{% endfor %}[{{ last }}]&quot;)
 print(t.render())</code></pre>
 <p><strong>Why it works this way.</strong> Each loop has its own private space. A <code>set</code> inside it creates a name that lives only there, so the outer template never sees it.</p>
 

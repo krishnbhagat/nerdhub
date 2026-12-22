@@ -24,11 +24,6 @@ jobs:
         run: npm ci --no-fund --no-audit
         working-directory: tools/lint
 
-      - name: Lint
-        run: npm run lint
-
-      - name: Core unit tests
-        run: node --test oppe/tests/bank.test.mjs oppe/tests/progress.test.mjs tools/tests/sw.test.js tools/tests/check-public.test.js tools/tests/build-scratch.test.js tools/tests/assemble-build.test.mjs tools/tests/progress-transfer.test.mjs
-
-      - name: Standalone OSS build & deploy gate
-        run: npm run build:oss
+      # Without the private packs, the rows that need them say SKIP.
+      - name: Gate
+        run: npm run gate

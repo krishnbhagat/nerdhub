@@ -6,7 +6,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
-const REPO = path.resolve(__dirname, "../../../../..");
+const REPO = path.resolve(__dirname, "../../../..");
 const ET_MANIFEST = path.join(REPO, "tools/banks/mlt-et/bank-manifest.json");
 
 function rng(seed) {   /* mulberry32 */

@@ -1,11 +1,11 @@
 # Bank pipeline (`tools/banks/`)
 
-[Start a subject or term](../../docs/AUTHORING.md) for the source naming convention and full workflow. Use a bank ID to limit each command.
+To start an exam: name its sources `<subject>-<exam>.md` and `<subject>-<exam>.keys.json`, then run `node tools/banks/cli.js init SUBJECT EXAM [SHORT "Course title" LEVEL]`, which also adds it to `catalog.json`. To take an exam from its bank to a checked build, run `node tools/ship.mjs <bank>`. Use a bank ID to limit each command below.
 
-Turns a Markdown **question bank** plus its **sidecar** (official keys and paper dates) into a pinned manifest, and fails loudly when anything does not add up. Spec: `docs/ENGINE_V1_SPEC.md` section 5; ADR 0003. Node only, no dependencies.
+Turns a Markdown **question bank** plus its **sidecar** (official keys and paper dates) into a pinned manifest, and fails loudly when anything does not add up. Node only, no dependencies.
 
 ```sh
-node tools/banks/cli.js check             # committed outputs only; what CI runs (through tools/test-quick.sh)
+node tools/banks/cli.js check             # committed outputs only; part of npm run gate
 node tools/banks/cli.js build             # re-parse the private sources and compare with the committed manifest
 node tools/banks/cli.js build --update    # same, then rewrite bank-manifest.json (a deliberate act: it re-pins every fingerprint)
 node tools/banks/cli.js emit              # re-parse the private sources, then write the subject page's data files
@@ -54,7 +54,7 @@ Two more files per bank:
 | `topics/<id>.json` (optional) | one topic object each, file named after its `id`. It replaces the inline topic of that id, or is added after the inline ones, in file-name order. Use it so topics can be authored in parallel | by hand. Inline `site.json` topics keep working unchanged; every reader goes through `readSite` in `lib/io.js` |
 | `emitted.json` | sha256 of every file the emitter wrote | generated. `check` fails on a hand-edited, missing or extra pack, and on any question whose type, marks, paper or key differs from the bank manifest |
 
-The emitter uses the official dates across the whole exam to set `counts.exams[exam].reservedPaper` when there are at least two sittings. The full packs and `topics` totals serve mocks and progress. Use `studyTopics` and the public concept marks in `toc.js` for recommendations, even after personal reveal.
+The emitter uses the official dates across the whole exam to set `counts.exams[exam].reservedPaper` when there are at least two sittings. `reservedPaper` in `catalog.json` names another paper to reserve instead. The full packs and `topics` totals serve mocks and progress. Use `studyTopics` and the public concept marks in `toc.js` for recommendations, even after personal reveal.
 
 Each `topic-<id>.js` carries the topic's revision notes, which Panic mode, the Revise tab, search and the last-night sheet read:
 
@@ -91,7 +91,7 @@ section IDs for lessons and existing concept IDs for tags.
 - Clips require `lang` (`hinglish` or `english`), an 11-character YouTube `videoId` and `title`. Replace the example ID with a verified clip. Times are whole seconds. Optional fields include `channel`, `label`, `about`, `trap` and `misses`. The same list works on a section.
 - Teacher mode loads the generated `teacher.js` on demand. Only topics with a board show its tab. Each slide requires `sec`, `title`, `ask`, `plain` and `rule`. The other slide fields and `opening` are optional. Details come from the lesson.
 - Marks and roadmap appear automatically for lessons with public PYQs. A question goes to the first matching lesson in roadmap order unless the topic has a `primaryLesson` entry such as `{"6406531862057":"weights"}`. Use the bare public question ID. Its lesson must cover the same concept. The emitter writes `q.sec` and preserves the official record and concept.
-- Use fresh examples. Keep the reserved paper and its derivatives out of all fields. Run `node tools/banks/cli.js emit mlt-et` and `node tools/entries.js write` for the End term pilot, then follow the [verification steps](../../docs/AUTHORING.md#verify).
+- Use fresh examples. Keep the reserved paper and its derivatives out of all fields. Then run `node tools/ship.mjs mlt-et`.
 
 ## Available blocks and visuals
 
@@ -112,7 +112,7 @@ A solution takes `figure` (beside the method) and `visual` (a `player` with plot
 
 ## Solutions sidecar
 
-Worked solutions are written by hand in `tools/banks/<bank>/mlt_endterm_solutions.json` (the file name is `solutionsFile` in `banks.js`) and
+Worked solutions are written by hand in `tools/banks/<bank>/mlt_endterm_solutions.json` (the file name is `files.solutions` in `catalog.json`, `solutions.json` unless it says otherwise) and
 joined to their questions by id when the packs are emitted. The file is optional, and so is every question in it: a question with no entry
 shows the official key and says that its solution is not written yet.
 

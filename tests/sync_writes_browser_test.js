@@ -8,7 +8,7 @@
  * Needs Google Chrome (or CHROME=/path). No npm packages. Usage: node tests/sync_writes_browser_test.js [site] */
 "use strict";
 const fs = require("fs"), os = require("os"), path = require("path"), http = require("http"), { spawn } = require("child_process");
-const REPO = path.resolve(__dirname, "../..");
+const REPO = path.resolve(__dirname, "..");
 const CHROME = process.env.CHROME || ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium"].find(p => fs.existsSync(p));
 const ONLY = process.argv[2];
 const SYNC = /^https:\/\/(www\.gstatic\.com\/firebasejs\/|apis\.google\.com\/|accounts\.google\.com\/|[\w-]+\.googleapis\.com\/|[\w-]+\.firebaseapp\.com\/)/;

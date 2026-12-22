@@ -59,6 +59,6 @@ Every problem must be original and tagged `"source": "original:nerdhub-oss"`:
 
 ## Before Opening a PR
 
-1. Verify your build passes in Standalone OSS mode: `npm run build:oss`.
+1. Run `npm run gate` and get a PASS. It needs no private files; rows that do say SKIP.
 2. Confirm no third-party URLs, exam images, or private tokens were introduced.
-3. Run the linter if installed: `npm run lint`.
+3. For the lint row, install the linter once: `npm ci --prefix tools/lint`.

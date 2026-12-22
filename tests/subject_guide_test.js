@@ -2,10 +2,10 @@
 /* The Subject Guide on all five subjects, in headless Chrome, served from the repo root as in production.
  * Layout (desktop and phone, light and dark), when it opens by itself, how it closes, that every control it
  * describes is really on that subject's screen, and that both quick-start buttons land on a real page.
- * Usage: node nerdhub/tests/subject_guide_test.js [--shots DIR] [--only mlt]   (Chrome or CHROME=/path; no npm packages) */
+ * Usage: node tests/subject_guide_test.js [--shots DIR] [--only mlt]   (Chrome or CHROME=/path; no npm packages) */
 "use strict";
 const http = require("http"), fs = require("fs"), path = require("path"), os = require("os"), { spawn } = require("child_process");
-const ROOT = path.resolve(__dirname, "..", "..");
+const ROOT = path.resolve(__dirname, "..");
 const arg = name => process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : null;
 const SHOTS = arg("--shots"), ONLY = arg("--only");
 const CHROME = process.env.CHROME || ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser"].find(p => fs.existsSync(p));

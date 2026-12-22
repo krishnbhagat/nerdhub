@@ -11,7 +11,7 @@
  *     good and bad at least 3:1 apart in luminance in both sets; text still readable with the WCAG 1.4.12 spacing overrides
  *   behaviour: theme and text-size toggles, More menu, "/" opens search, glossary note, answering a question, derived mistakes
  *     (the store never gets a mistakes[] or events[]), a plug-in block, offline pack failure -> Try again, the engine fixture
- * Usage: node nerdhub/engine/v1/tests/subjects/java_surfaces_browser_test.js [--shots DIR]     (Google Chrome or CHROME=; no npm)
+ * Usage: node engine/v1/tests/subjects/java_surfaces_browser_test.js [--shots DIR]     (Google Chrome or CHROME=; no npm)
  * Run it on its own: it drives one Chrome. */
 "use strict";
 const http = require("http"), fs = require("fs"), path = require("path"), os = require("os"), { spawn } = require("child_process");

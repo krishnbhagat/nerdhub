@@ -4,11 +4,11 @@
  * Founding Pass rules are covered by founding_rules_test.js. Both run with:  cd tools/rules-test && npm ci && npm test            */
 "use strict";
 const fs = require("fs"), path = require("path"), { createRequire } = require("module");
-const DEPS = process.env.NH_RULES_DEPS || path.resolve(__dirname, "../../tools/rules-test");
+const DEPS = process.env.NH_RULES_DEPS || path.resolve(__dirname, "../tools/rules-test");
 const req = createRequire(path.join(DEPS, "x.js"));
 const { initializeTestEnvironment, assertSucceeds, assertFails } = req("@firebase/rules-unit-testing");
 const { doc, getDoc, getDocs, collection, setDoc, deleteDoc, writeBatch, runTransaction } = req("firebase/firestore");
-const RULES = path.resolve(process.env.NH_RULES || path.join(__dirname, "../../firestore.rules"));   /* NH_RULES=docs/firestore.rules.stage1 tests stage 1 */
+const RULES = path.resolve(process.env.NH_RULES || path.join(__dirname, "../firestore.rules"));   /* NH_RULES=docs/firestore.rules.stage1 tests stage 1 */
 const OWNER = "krishnbhagat01@gmail.com", LIMIT = 20;
 
 let pass = 0; const bad = [];

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /* Fast classroom journeys. Isolated Chrome profile, real course data and graders.
- * node nerdhub/tests/workspace_browser_test.js [--shots DIR] */
+ * node tests/workspace_browser_test.js [--shots DIR] */
 "use strict";
 const http = require("http"), fs = require("fs"), path = require("path"), os = require("os"), { spawn } = require("child_process");
-const ROOT = path.resolve(process.env.NH_PREVIEW_ROOT || path.join(__dirname, "../.."));
+const ROOT = path.resolve(process.env.NH_PREVIEW_ROOT || path.join(__dirname, ".."));
 const arg = n => process.argv.includes(n) ? process.argv[process.argv.indexOf(n) + 1] : null;
 const SHOTS = arg("--shots");
 const CHROME = process.env.CHROME || ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser"].find(p => fs.existsSync(p));
@@ -301,7 +301,7 @@ class CDP {
         for (const [term, target] of [["java board constructors","java/#topic/oop-dispatch/teacher/1"],["mlt lesson street","mlt/endterm/#topic/et-svm/lesson/width"],["mlf","mlf/"],["pdsa","pdsa/"],["mad 1","mad1/"],["mlt quiz 2","mlt/"],["6406531862049","mlt/endterm/#pyq/et:6406531862049"]]) {
           ok(await ev(`queryWS("${term}").includes("/${target}")`), "search " + term);
         }
-        const { reserved } = require("../../tools/build-search.js").load("mlt/endterm");
+        const { reserved } = require("../tools/build-search.js").load("mlt/endterm");
         ok(await ev(`${JSON.stringify([...reserved])}.every(id=>queryWS(id).length===0) && queryWS("13 Sep 2026").length===0`), "all unseen IDs and paper return zero results");
         await ev('queryWS("svm")');
         await key("ArrowDown");

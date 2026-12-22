@@ -2,10 +2,10 @@
 /* Product analytics: the /e/ proxy, the wrapper, the service worker bypass and the public build in Node, then every
  * wired event in headless Chrome with the pages served AS https://nerdhub.tech from this folder. Nothing leaves the
  * machine: Chrome cannot resolve any name, the PostHog SDK and Firebase are small stand-ins written below.
- * Usage: node nerdhub/tests/analytics_test.js     (needs Google Chrome or CHROME=/path; no npm packages) */
+ * Usage: node tests/analytics_test.js     (needs Google Chrome or CHROME=/path; no npm packages) */
 "use strict";
 const fs = require("fs"), path = require("path"), os = require("os"), vm = require("vm"), { spawn, execFileSync } = require("child_process");
-const HUB = path.resolve(__dirname, ".."), ROOT = path.resolve(HUB, "..");
+const HUB = path.resolve(__dirname, ".."), ROOT = HUB;
 const CHROME = process.env.CHROME || ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser"].find(p => fs.existsSync(p));
 const SITE = "https://nerdhub.tech", KEY = "phc_testkey123";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -19,7 +19,7 @@ async function proxy() {
   const src = read("functions/e/[[path]].js");
   const m = await import("data:text/javascript;base64," + Buffer.from(src).toString("base64"));
   const r = m.REGION;
-  ok(read("nerdhub/shared/analytics.js").includes(`var REGION = "${r}";`), "REGION differs between the proxy and the wrapper");
+  ok(read("shared/analytics.js").includes(`var REGION = "${r}";`), "REGION differs between the proxy and the wrapper");
   const cases = [["/e/static/array.js", `${r}-assets.i.posthog.com`, "/static/array.js"], ["/e/array/phc_x/config.js", `${r}-assets.i.posthog.com`, "/array/phc_x/config.js"],
     ["/e/e/?ip=1&_=2", `${r}.i.posthog.com`, "/e/?ip=1&_=2"], ["/e/i/v0/e/", `${r}.i.posthog.com`, "/i/v0/e/"], ["/e/s/", `${r}.i.posthog.com`, "/s/"], ["/e/flags/?v=2", `${r}.i.posthog.com`, "/flags/?v=2"], ["/e", `${r}.i.posthog.com`, "/"]];
   for (const [from, host, to] of cases) {
@@ -54,7 +54,7 @@ async function proxy() {
 function worker() {
   where = "service worker";
   const on = {}, ctx = vm.createContext({ self: { addEventListener: (k, f) => { on[k] = f; }, location: { origin: SITE } }, URL, caches: {}, fetch() {}, Response, Request, Promise });
-  vm.runInContext(read("nerdhub/sw.js"), ctx);
+  vm.runInContext(read("sw.js"), ctx);
   for (const u of ["/e/static/array.js", "/e/array/k/config.js", "/e/flags/"]) {
     let touched = false;
     on.fetch({ request: { method: "GET", url: SITE + u, mode: "cors", headers: new Headers() }, respondWith() { touched = true; }, waitUntil() {} });
@@ -64,16 +64,16 @@ function worker() {
 
 function statics() {
   where = "build";
-  execFileSync("node", [path.join(ROOT, "tools/build-public.js")], { cwd: ROOT });
-  for (const d of ["functions", "docs", "tools", "nerdhub/tests"]) ok(!fs.existsSync(path.join(ROOT, "public", d)), "public/ holds " + d);
-  const wrapper = read("nerdhub/shared/analytics.js");
-  ok(/<script defer src="\/nerdhub\/shared\/analytics\.js"><\/script>/.test(read("index.html")), "homepage loads the wrapper");
-  const study = execFileSync("git", ["ls-files", "nerdhub/*/study/*.html"], { cwd: ROOT, encoding: "utf8" }).split("\n").filter(Boolean);
-  ok(study.length > 50 && study.every(p => read(p).includes('src="/shared/analytics.js"')), "every study page loads the wrapper");
-  ok(!/analytics\.js|pwa\.js/.test(read("nerdhub/admin/index.html")), "admin loads neither");
-  for (const s of ["pdsa", "mlt", "mlf", "mad1", "java"]) ok(read(`nerdhub/${s}/js/sync.js`).includes("nhIdentify(u ? u.uid : null"), s + " identifies on sign-in");
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), "nerdhub-an-build-"));
+  execFileSync("node", [path.join(ROOT, "tools/build-public.js")], { cwd: ROOT, env: { ...process.env, BUILD_PUBLIC_OUT: out } });
+  for (const d of ["functions", "docs", "tools", "tests"]) ok(!fs.existsSync(path.join(out, d)), "the build holds " + d);
+  const wrapper = read("shared/analytics.js");
+  ok(/<script defer src="\/shared\/analytics\.js"><\/script>/.test(read("index.html")), "homepage loads the wrapper");
+  const study = execFileSync("git", ["ls-files", "*/study/*.html"], { cwd: ROOT, encoding: "utf8" }).split("\n").filter(Boolean);
+  ok(study.length > 50 && study.every(p => fs.readFileSync(path.join(out, p), "utf8").includes('src="/shared/analytics.js"')), "every study page loads the wrapper");
+  for (const s of ["pdsa", "mlt", "mlf", "mad1", "java"]) ok(read(`${s}/js/sync.js`).includes("nhIdentify(u ? u.uid : null"), s + " identifies on sign-in");
   const region = (wrapper.match(/var REGION = "(eu|us)";/) || [])[1];
-  ok(read("nerdhub/privacy.html").includes(`its ${String(region).toUpperCase()} region`), "privacy page names the PostHog region in use");
+  ok(read("privacy.html").includes(`its ${String(region).toUpperCase()} region`), "privacy page names the PostHog region in use");
   ok(/var KEY = "(<YOUR_PHC_KEY>|phc_[A-Za-z0-9]+)";/.test(wrapper), "only a public project key may be committed");
 }
 
@@ -127,7 +127,7 @@ async function browser() {
   /* no service worker: its own requests would not pass through this harness */
   await send("Page.addScriptToEvaluateOnNewDocument", { source: "delete Navigator.prototype.serviceWorker;" });
   /* sync.js loads Firebase only where a sign-in is stored, so these pages get one for the stand-in SDK */
-  await send("Page.addScriptToEvaluateOnNewDocument", { source: "if(/^\\/nerdhub\\/(java|mad1|mlf|mlt|pdsa)\\/$/.test(location.pathname))localStorage.setItem('firebase:authUser:test','{}')" });
+  await send("Page.addScriptToEvaluateOnNewDocument", { source: "if(/^\\/(java|mad1|mlf|mlt|pdsa)\\/$/.test(location.pathname))localStorage.setItem('firebase:authUser:test','{}')" });
   const ev = async x => { const r = await send("Runtime.evaluate", { expression: x, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error((r.exceptionDetails.exception || {}).description + "\n in " + x.slice(0, 160)); return r.result.value; };
   const until = async (x, what) => { for (let i = 0; i < 100; i++) { try { if (await ev(x)) return true; } catch (e) {} await sleep(100); } ok(false, "timed out: " + what); return false; };
   let n = 0;

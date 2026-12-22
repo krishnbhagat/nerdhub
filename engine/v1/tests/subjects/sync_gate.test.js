@@ -14,7 +14,7 @@ const { loadLegacyMlt, extractFunction, MLT, NERDHUB } = require("./legacy_harne
 const { buildQuiz2Store, withEtEntries } = require("./realistic_store.js");
 
 const MERGE = require(path.join(MLT, "js/merge.js"));   /* the real legacy merge, loaded as a Node module */
-const REPO = path.resolve(NERDHUB, "..");
+const REPO = NERDHUB;
 const src = (...p) => fs.readFileSync(path.join(...p), "utf8");
 
 const L0 = loadLegacyMlt({});
@@ -34,7 +34,7 @@ function etEntries(state, bucket) {
 /* ---------- audit: every place that counts what is inside topics[t].pyq or topics[t].q ---------- */
 function sources() {
   const files = fs.readdirSync(path.join(MLT, "js")).filter(f => f.endsWith(".js")).map(f => path.join("mlt/js", f));
-  return files.concat(["dashboard.js", "admin/admin.js", "pwa.js", "shared/writing.js", "shared/solve.js", "shared/present.js", "shared/pyq-filters.js", "shared/subject-guide.js"]);
+  return files.concat(["dashboard.js", "pwa.js", "shared/writing.js", "shared/solve.js", "shared/present.js", "shared/pyq-filters.js", "shared/subject-guide.js"]);
 }
 /* lines that loop over, or count the keys of, a bucket: Object.keys(x.pyq), or Object.keys(y) where y was set from `.pyq` in the same file */
 function aggregateSites(bucket) {
@@ -57,7 +57,7 @@ function aggregateSites(bucket) {
 test("audit: the places that count topics[t].pyq are exactly the ones this gate runs; none count topics[t].q", () => {
   /* If this list changes, a counter was added or moved: audit it, add it to counters() below, then update the list. */
   assert.deepEqual(aggregateSites("pyq"), [
-    "mlt/js/courses.js:17", "mlt/js/engine.js:505", "mlt/js/home.js:46", "mlt/js/study.js:50", "dashboard.js:59", "admin/admin.js:33"
+    "mlt/js/courses.js:17", "mlt/js/engine.js:505", "mlt/js/home.js:46", "mlt/js/study.js:50", "dashboard.js:59"
   ], "pyq aggregate sites changed");
   assert.deepEqual(aggregateSites("q"), [], "something now counts the keys of topics[t].q");
 });
@@ -76,11 +76,6 @@ function counters(state) {
   c["home: progress block"] = (/Your progress (\d+)\/(\d+) sections read (\d+)\/(\d+) PYQs solved (\d+) PYQs attempted (\d+) in mistake review/.exec(home) || [])[0];
   c["home: per-topic bars"] = (homeRaw.match(/<span class="hbt"><i style="width:\d+%"><\/i><\/span><span class="hbv">[^<]*</g) || []).join("|");
   c["hub card (dashboard.js)"] = json((({ attempted, solved, total }) => ({ attempted, solved, total }))(L.dashboardMlt()));
-  const a = L.adminRow(state);
-  /* the owner-only table lists a row per topic key it finds: a new key adds an empty row, which is not a count (checked below) */
-  const mine = {}; L.q2ids.forEach(id => { mine[id] = a.mtopic[id]; });
-  c["admin row"] = json({ done: a.rows[0].done, ok: a.rows[0].ok, byTopic: mine });
-  c["admin: extra topic rows are empty"] = json(Object.keys(a.mtopic).filter(k => !L.q2ids.includes(k)).every(k => !a.mtopic[k].tried && !a.mtopic[k].solved && !a.mtopic[k].mis));
   return c;
 }
 function differences(base, now) {
@@ -200,13 +195,13 @@ for (const placement of PLACEMENTS) {
  * term answers under topics[t].q. These tests stay as the record of the failure and fail if the legacy counters ever change. */
 const group = c => c.replace(/^(topicStats|readiness) .*/, "$1");
 const PINNED = {
-  /* new End term topic keys: the per-topic pages are untouched, but the hub's MLT card and the admin table count every topic */
-  "pyq/newTopics": ["admin row", "admin: extra topic rows are empty", "hub card (dashboard.js)"],
+  /* new End term topic keys: the per-topic pages are untouched, but the hub's MLT card counts every topic */
+  "pyq/newTopics": ["hub card (dashboard.js)"],
   /* End term entries under Quiz 2's own topic keys: every counter moves */
-  "pyq/existingTopics": ["admin row", "home: per-topic bars", "home: progress block", "hub card (dashboard.js)", "hub: End-term card PYQs solved", "hub: Quiz 2 PYQs solved", "readiness", "topicStats"],
+  "pyq/existingTopics": ["home: per-topic bars", "home: progress block", "hub card (dashboard.js)", "hub: End-term card PYQs solved", "hub: Quiz 2 PYQs solved", "readiness", "topicStats"],
   /* a status that is not "correct" or "wrong" stops the solved counters, but every counter of "attempted" still counts the key */
-  "pyqNeutral/newTopics": ["admin row", "admin: extra topic rows are empty"],
-  "pyqNeutral/existingTopics": ["admin row", "home: progress block", "topicStats"]
+  "pyqNeutral/newTopics": [],
+  "pyqNeutral/existingTopics": ["home: progress block", "topicStats"]
 };
 for (const [id, expected] of Object.entries(PINNED)) {
   const [bucket, placement] = id.split("/");

@@ -63,6 +63,9 @@ for (const split of [false, true]) test("isolated exam, sibling term and program
     bank("init", subject, exam, ...names);
     assert.equal(bank("check", id, "--quiet"), "");
     assert.equal(entries("check"), "");
+    // A new exam is tier A: complete as it stands, with every unwritten tab marked coming.
+    const tier = run("-e", 'const c=require("./tools/lib/catalog"),t=require("./tools/lib/tiers"),{openTree}=require("./tools/lib/tree");console.log(JSON.stringify(t.checkTier(c.exam("' + id + '"),openTree(".",process.env.NERDHUB_PACKS_DIR||null))))');
+    assert.deepEqual(JSON.parse(tier).errors, []);
     const out = subject + "/" + exam + "/";
     assert.ok(read(out + "index.html").includes("engine/v1/boot.js"));
     const APP = {};

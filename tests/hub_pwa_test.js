@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 /* The / launcher and the installable offline app, in headless Chrome, served from the repo root as in production.
- * Usage: node nerdhub/tests/hub_pwa_test.js [--shots DIR]     (needs Google Chrome or CHROME=/path; no npm packages) */
+ * Usage: node tests/hub_pwa_test.js [--shots DIR]     (needs Google Chrome or CHROME=/path; no npm packages) */
 "use strict";
 const http = require("http"), fs = require("fs"), path = require("path"), os = require("os"), vm = require("vm"), { spawn } = require("child_process");
-const HUB = path.resolve(__dirname, ".."), ROOT = path.resolve(HUB, "..");
+const HUB = path.resolve(__dirname, ".."), ROOT = HUB;
 const SHOTS = process.argv.includes("--shots") ? process.argv[process.argv.indexOf("--shots") + 1] : null;
 const CHROME = process.env.CHROME || ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser"].find(p => fs.existsSync(p));
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf", ".webmanifest": "application/manifest+json" };
-const SUBJECTS = ["pdsa", "mlt", "mad1", "mlf", "java"];
+const SUBJECTS = require("../tools/lib/catalog").legacy.map(e => e.dir);
 const destinations = new Map(SUBJECTS.map(s => [s, "/" + s + "/"]));
-for (const e of require("../../tools/lib/catalog").exams) {
+for (const e of require("../tools/lib/catalog").exams) {
   if (!destinations.has(e.subject)) destinations.set(e.subject, "/" + e.dir + "/");
 }
 const cardsReady = "document.querySelectorAll('.card').length===" + destinations.size;

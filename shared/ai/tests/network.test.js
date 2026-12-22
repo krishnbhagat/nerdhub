@@ -8,10 +8,7 @@ const read = path => fs.readFileSync(new URL(path, import.meta.url), "utf8");
 const hosts = Object.values(PROVIDERS).map(p => p.host);
 const SOURCES = ["../keyStore.js", "../llmClient.js", "../aiModal.js", "../aiModal.css"];
 
-test("every provider host is in the spec's host table and on the privacy page", () => {
-  const row = read("../../../docs/NERDHUB_MASTER_SPEC_v6_DRAFT.md").split("\n").find(l => l.startsWith("|") && l.includes("/shared/ai/"));
-  assert.ok(row, "spec 2.9 has a row for /shared/ai/");
-  assert.deepEqual([...row.split("|")[1].matchAll(/`([^`]+)`/g)].map(m => m[1]), hosts);
+test("every provider host is on the privacy page", () => {
   const privacy = read("../../../privacy.html");
   const section = privacy.slice(privacy.indexOf('<h2 id="ai">'), privacy.indexOf("<p>Contact:"));
   for (const host of hosts) assert.ok(section.includes("<code>" + host + "</code>"), host + " is missing from privacy.html");
