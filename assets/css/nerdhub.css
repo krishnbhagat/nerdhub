@@ -1,10 +1,6 @@
-/* / landing page only. Calm and functional: one soft light over the title, no motion beyond hover.
+/* / landing page only. Calm and functional: a flat black page (ivory by day), no motion beyond hover.
    Each subject card shows a drawing made from its own content, in its own colours. Cards and Continue bar: /dashboard.css. */
 
-/* the light over the page: three faint colours and a fine dot grid, gone before the first row of cards ends */
-.hub { position: relative; }
-.hub::before { content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: min(680px, 100%); background: var(--nh-aura), var(--nh-grid) 50% 0 / 24px 24px; -webkit-mask: linear-gradient(#000 24%, transparent); mask: linear-gradient(#000 24%, transparent); pointer-events: none; }
-@media print { .hub::before { display: none; } }
 
 .hub-header { padding: var(--nh-space-3) 0; }
 .hub-header .nh-wrap { display: flex; align-items: center; justify-content: space-between; gap: var(--nh-space-4); }
@@ -28,12 +24,19 @@
 .hub .dash { stroke-dasharray: 3 4; }
 .hub .tx { fill: currentColor; font-family: var(--nh-font-mono); }
 .hub .tx .dim, .hub .tx.dim { opacity: 0.84; }
-/* the nodes hold light: their own colour, denser, with a firm edge */
+/* the nodes: their own colour, denser, with a firm edge */
 .hub .card__plate :is([fill-opacity=".22"], [fill-opacity=".18"]):not(text) { fill-opacity: .5; }
 .hub .world--mlt .card__plate [fill="#E8C547"][fill-opacity] { fill-opacity: .22; }   /* the highlighter: the words stay on top */
 .hub .card__plate [fill-opacity=".12"] { fill-opacity: .24; }
 .hub .card__plate :is(circle, rect, polyline)[stroke-width] { stroke-width: 2; }
 .hub :is(.c-frag, .c-draft) { color: var(--nh-ink); }
+/* linked ink: point at one node, bar or line of a plate, and it keeps its words while the rest step back */
+@media (hover: hover) {
+  .card__plate svg * { transition: opacity .16s var(--nh-ease); }
+  .card__plate .tx { pointer-events: none; }
+  .card__plate svg:has(.c-frag > :is(circle, rect):hover) .c-frag > :not(:hover, :is(circle, rect):hover + .tx, :is(circle, rect):hover + .tx + .tx) { opacity: .3; }
+  .card__plate svg:has(.nb-line:hover) .nb-line:not(:hover) { opacity: .4; }
+}
 /* the notebook plate is a page, so its paper and ruling follow the theme; its ink stays pen-blue */
 .world--mlt svg { filter: none !important; }
 .world--mlt [fill="#141A23"] { fill: none; stroke: none; }

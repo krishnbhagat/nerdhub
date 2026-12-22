@@ -73,9 +73,7 @@ h1,h2,h3,h4{font-family:var(--display);letter-spacing:-.01em;line-height:1.2}
 /* ---------- home ---------- */
 .home-head h1{font:800 clamp(1.9rem,4.4vw,2.9rem)/1.06 var(--display);letter-spacing:-.03em;max-width:16ch;margin:6px 0 10px}
 .home-head p{color:var(--ink2);font-size:1.05rem;max-width:58ch;margin:0}
-.mapcard{margin:26px 0 0;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 18px 10px;position:relative;
- background-image:radial-gradient(var(--line) 1px,transparent 1.2px);background-size:22px 22px;background-position:11px 11px}
-[data-theme=dark] .mapcard{background-image:radial-gradient(var(--line) 1px,transparent 1.2px)}
+.mapcard{margin:26px 0 0;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 18px 10px;position:relative}
 .mapwrap{overflow-x:auto}
 svg.course{display:block;width:100%;min-width:620px;height:auto}
 .cedge{fill:none;stroke:var(--ink2);stroke-width:2.2;stroke-dasharray:360;stroke-dashoffset:360;animation:draw .7s ease-out forwards;animation-delay:calc(var(--d)*.22s + .15s)}

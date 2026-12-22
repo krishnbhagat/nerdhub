@@ -45,7 +45,7 @@ The only list of subjects and exams. Never add a subject name to a script, page 
 which fills the `catalog:` blocks in `dashboard.js`, `pwa.js`, `sw.js`, `index.html`, `shared/*.js`, `firestore.rules` and the guide, and rewrites `.oxlintrc.json`.
 
 - Subject: `id`, `short`, `title`, `level` (`foundation`, `programming`, `data-science`, `degree`), `exams` (`q1`, `q2`, `et`).
-- `accent` (optional, default `sapphire`): the subject's jewel colour, one of `ACCENTS` in `tools/lib/catalog.js`. A hand-written page carries it as `data-accent` on `<html>`.
+- `accent` (optional, default `sapphire`): the subject's own colour, seen only on its front-page plate and `Open` button and on the logo tile, one of `ACCENTS` in `tools/lib/catalog.js`. A hand-written page carries it as `data-accent` on `<html>`.
 - Exam: `tier` is required. `route` defaults to `<subject>/<exam>`. `"status": "planned"` declares it with no page and no links.
 - The reserved paper is the newest by date. `"reservedPaper": "<paper label>"` names another one.
 - Progress sync needs nothing per exam: `shared/exam-sync.js` keeps each exam page's progress in `progress/{uid}/exams/<subject>-<exam>`, and the rules accept any such name.
@@ -86,13 +86,13 @@ and exact text; it cannot see a paraphrase, so you must.
 
 `assets/css/tokens.css` is the only place that sets a colour, a typeface or the reading size, for both themes; `assets/css/subjects.css` maps the older
 subjects' names onto it. Never add a hex colour or a `@font-face` to a page, a subject or the engine. Every verdict carries a mark and words, not only a
-colour. `tests/design_tokens.test.js` holds the rules (4.5:1 on all five surfaces). `--nh-level` is only for the breadcrumb dot, the active marker and
-progress fills.
+colour. `tests/design_tokens.test.js` holds the rules (4.5:1 on all five surfaces). `--nh-level` is only for the breadcrumb dot and the active marker.
 
-`DESIGN.md` describes the look and its bans; read it before any visual change. In short: midnight-obsidian (or ivory) surfaces in tiers, lit from above, and no grey outlines.
-`data-accent` on `<html>`, or on one part of a page, changes the accent (`--nh-accent`, ink) and its button (`--nh-fill`, `--nh-fill-ink`) and nothing else. Depth is a recipe in `tokens.css`; a rule elsewhere asks for one and never
-writes its own shadow or gradient: `--nh-sheen` (a card's face), `--nh-solid` (a solid button's face), `--nh-cut` (a well), `--nh-on` (the current tab), `--nh-shadow` (a card), `--nh-lift` (raised), `--nh-key`, `--nh-key-soft`, `--nh-key-down` (a control), `--nh-pick`, `--nh-pick-off` (chosen or not),
-`--nh-emit`, `--nh-absorb`, `--nh-absorb-off` (right, wrong, passed over). No halos around controls, no dyed surfaces, no floating buttons over content, no glyphs as icons.
+`DESIGN.md` describes the look and its bans; read it before any visual change. In short: true black (or ivory) surfaces parted by hairlines, no glow of any kind, and colour by what a thing is for, the same in every subject:
+`--nh-accent` cobalt for actions and what is chosen, `--nh-rule-c` cyan for lessons and tricks, `--nh-formula` amber, `--nh-pattern` violet for patterns and hints, `--nh-trap` orange, `--nh-example` teal for examples and progress; `--nh-good` and `--nh-bad` for verdicts only.
+`data-accent` sets a subject's jewel (`--nh-jewel`, `--nh-jewel-fill`, `--nh-jewel-ink`, its solid face `--nh-gem`) and nothing else. Depth is a recipe in `tokens.css`; a rule elsewhere asks for one and never
+writes its own shadow or gradient: `--nh-solid` (a solid button's face), `--nh-cut` (a well), `--nh-on` (the current tab), `--nh-shadow` (a card), `--nh-lift` (under the pointer, or a menu), `--nh-row`, `--nh-row-on` (a row or part of a card), `--nh-rise` (a numeral that fills), `--nh-key`, `--nh-key-soft`, `--nh-key-down` (a control), `--nh-pick`, `--nh-pick-off` (chosen or not),
+`--nh-emit`, `--nh-absorb`, `--nh-absorb-off` (right, wrong, passed over). No halos, spotlights or dot grids, no dyed surfaces, no floating buttons over content, no glyphs as icons.
 After a visual change run `node tests/design_look.js` and look at the pictures.
 
 ## Figures: inline SVG only

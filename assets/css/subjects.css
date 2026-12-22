@@ -11,7 +11,7 @@
 
   /* the accent, and "done" and "now" on a map or a drawing */
   --accent: var(--nh-accent); --ac: var(--nh-accent); --pen: var(--nh-accent); --tc: var(--nh-accent); --accent-ink: var(--nh-accent-ink); --accent-soft: var(--nh-accent-soft); --acbg: var(--nh-accent-soft); --pen-soft: var(--nh-accent-soft);
-  --visited: var(--nh-accent); --visited-soft: var(--nh-accent-soft); --frontier: var(--nh-hue-4); --frontier-soft: color-mix(in srgb, var(--nh-hue-4) 14%, var(--nh-card));
+  --visited: var(--nh-example); --visited-soft: var(--nh-example-wash); --frontier: var(--nh-accent); --frontier-soft: var(--nh-accent-soft);
 
   /* verdicts and warnings */
   --ok: var(--nh-good); --ok-c: var(--nh-good); --right: var(--nh-good); --ok-ink: var(--nh-good); --good-bd: var(--nh-good); --okbg: var(--nh-good-wash); --ok-bg: var(--nh-good-wash); --ok-soft: var(--nh-good-wash); --good-bg: var(--nh-good-wash);
@@ -21,13 +21,13 @@
   --hl: color-mix(in srgb, var(--nh-trap) 24%, var(--nh-card)); --mark: var(--hl); --hl-soft: var(--nh-trap-wash); --hlsoft: var(--nh-trap-wash); --markink: var(--nh-ink);
 
   /* boxes of a lesson */
-  --def-bg: var(--nh-panel); --def-bd: var(--nh-accent); --for-bg: var(--nh-formula-wash); --for-bd: var(--nh-formula); --ex-bg: var(--nh-example-wash); --ex-bd: var(--nh-example); --tip-bg: var(--nh-rule-wash); --tip-bd: var(--nh-rule-c);
-  --c-def: var(--nh-accent); --c-tip: var(--nh-hue-3); --c-warn: var(--nh-trap); --c-bad: var(--nh-bad); --c-ana: var(--nh-hue-2); --c-ex: var(--nh-example); --c-for: var(--nh-formula);
-  --k-def: var(--nh-accent); --k-tip: var(--nh-hue-3); --k-warn: var(--nh-trap); --k-ana: var(--nh-hue-2); --k-ex: var(--nh-example); --k-for: var(--nh-formula); --k-note: var(--nh-trap);
+  --def-bg: var(--nh-rule-wash); --def-bd: var(--nh-rule-c); --for-bg: var(--nh-formula-wash); --for-bd: var(--nh-formula); --ex-bg: var(--nh-example-wash); --ex-bd: var(--nh-example); --tip-bg: var(--nh-rule-wash); --tip-bd: var(--nh-rule-c);
+  --c-def: var(--nh-rule-c); --c-tip: var(--nh-rule-c); --c-warn: var(--nh-trap); --c-bad: var(--nh-bad); --c-ana: var(--nh-pattern); --c-ex: var(--nh-example); --c-for: var(--nh-formula);
+  --k-def: var(--nh-rule-c); --k-tip: var(--nh-rule-c); --k-warn: var(--nh-trap); --k-ana: var(--nh-pattern); --k-ex: var(--nh-example); --k-for: var(--nh-formula); --k-note: var(--nh-trap);
 
   /* pairs a drawing keeps apart: input and output, request and response, stack and heap */
-  --in: var(--nh-accent); --in-soft: var(--nh-accent-soft); --out: var(--nh-hue-6); --out-soft: color-mix(in srgb, var(--nh-hue-6) 12%, var(--nh-card));
-  --req: var(--nh-hue-4); --req-soft: color-mix(in srgb, var(--nh-hue-4) 12%, var(--nh-card)); --res: var(--nh-accent); --res-soft: var(--nh-accent-soft);
+  --in: var(--nh-rule-c); --in-soft: var(--nh-rule-wash); --out: var(--nh-hue-6); --out-soft: color-mix(in srgb, var(--nh-hue-6) 12%, var(--nh-card));
+  --req: var(--nh-hue-4); --req-soft: color-mix(in srgb, var(--nh-hue-4) 12%, var(--nh-card)); --res: var(--nh-example); --res-soft: var(--nh-example-wash);
   --stack: var(--nh-accent); --stack-soft: var(--nh-accent-soft); --on-stack: var(--nh-accent-ink); --edge-stack: color-mix(in srgb, var(--nh-accent) 40%, var(--nh-line));
   --heap: var(--nh-hue-3); --heap-soft: color-mix(in srgb, var(--nh-hue-3) 12%, var(--nh-card)); --on-heap: var(--nh-accent-ink); --edge-heap: color-mix(in srgb, var(--nh-hue-3) 40%, var(--nh-line));
 
@@ -50,20 +50,35 @@ html[data-large="on"], html[data-large="true"] { --nh-size: 20px; }
 
 /* ---------- depth and touch: the same recipes as the engine (tokens.css), for the controls all five sites share.
  * This file loads before a site's own, so each rule starts at html:root to win over it. ---------- */
-html:root :is(.box, .qcard, .tcard, .card, .tk) { border-color: transparent; border-radius: var(--nh-radius); background: var(--nh-sheen), var(--nh-card); box-shadow: var(--nh-shadow); }
+html:root :is(.box, .qcard, .tcard, .card, .tk) { border-color: transparent; border-radius: var(--nh-radius); background: var(--nh-card); box-shadow: var(--nh-shadow); }
 html:root .qcard { border-top-color: transparent; }
 html:root .qcard.ok { box-shadow: var(--nh-emit); }
 html:root .qcard.bad { box-shadow: var(--nh-absorb); }
 html:root a:is(.box, .tcard, .card, .tk) { transition: transform .18s var(--nh-ease), box-shadow .18s ease; }
 html:root a:is(.box, .tcard, .card, .tk):hover { transform: translateY(-2px); box-shadow: var(--nh-lift); }
-/* no grey outlines: a card stands by its light, a quiet control by its tone; a coloured edge that says something stays */
+/* a card has a hairline, a quiet control only its tone; a coloured edge that says something stays */
+/* the topic map, the path and the rings: teal is done, cobalt is where to go next */
+html:root :is(.mapcard, .route, .mring, .t-ready) { --in: var(--nh-example); --in-soft: var(--nh-example-wash); --out: var(--nh-accent); --out-soft: var(--nh-accent-soft); --wait: var(--nh-accent); --wait-soft: var(--nh-accent-soft); }
 html:root :is(.mapcard, .tool) { border-color: transparent; box-shadow: var(--nh-shadow); }
-html:root :is(.mk-quick, .qstrip) a { border-top-color: transparent; border-right-color: transparent; border-bottom-color: transparent; background: var(--nh-sheen), var(--nh-card); box-shadow: var(--nh-shadow); }
-html:root .trow > a { border-right-color: transparent; border-bottom-color: transparent; border-left-color: transparent; }
+/* the inked edge, as in the engine: the first 44px of a card's top line say what it is for */
+html:root :where(.mk-quick a, .qstrip a, .trow > a, .col.home .tc, .tcard) { --edge: var(--nh-rule-c); }
+html:root :is(.mk-quick a, .qstrip a, .trow > a, .col.home .tc, .tcard) { position: relative; border: 0; background: var(--nh-card); box-shadow: var(--nh-shadow); }
+html:root :is(.mk-quick a, .qstrip a, .trow > a, .col.home .tc, .tcard):hover { box-shadow: var(--nh-lift); }
+html:root :is(.mk-quick a, .qstrip a, .trow > a, .col.home .tc, .tcard)::before { content: ""; position: absolute; top: 0; left: 16px; width: 44px; height: 2px; background: var(--edge); }
+html:root :is(.mk-quick, .qstrip) :is(.mk-q-panic, .qs-panic, .panic-cta a) { --edge: var(--nh-trap); }
+html:root :is(.mk-quick, .qstrip) :is(.mk-q-pins, .qs-pins) { --edge: var(--nh-formula); }
+html:root .qstrip a :is(.ico, .ni-star) { color: var(--edge); }
+html:root :is(.trow, .tcard, .tc) { --tc: var(--nh-rule-c) !important; }
+html:root #app-top { background: var(--nh-canvas); }
+html:root #app-top [style*="--tc"] { --tc: var(--nh-example) !important; }
+html:root .tb-l.on { border-bottom-color: transparent; border-radius: 0; background: none; box-shadow: inset 0 -2px 0 var(--nh-accent); }
+html:root :is(.home-videos, .hh-vid) { color: var(--nh-rule-c); }
+html:root .vids { border: 0; box-shadow: var(--nh-shadow); }
+html:root .vids > summary { background: var(--nh-rule-wash); }
 html:root :is(.tb-search, .hsearch, .iconbtn, .sync-chip, .nh-guide-btn) { border-color: transparent; }
 html:root :is(.tb-search, .hsearch, .sync-chip, .nh-guide-btn) { background: var(--nh-hover); color: var(--nh-ink-2); }
 html:root :is(.tb-search, .hsearch, .sync-chip, .nh-guide-btn):hover { background: color-mix(in srgb, var(--nh-ink) 9%, var(--nh-hover)); color: var(--nh-ink); }
-html:root .videos-cta { border: 0; background: var(--nh-call), var(--nh-card); box-shadow: var(--nh-shadow); }
+html:root .videos-cta { border: 0; background: var(--nh-card); box-shadow: var(--nh-shadow); }
 html:root .btn { border-color: transparent; border-radius: var(--nh-radius-sm); background: var(--nh-solid), var(--nh-fill); color: var(--nh-fill-ink); box-shadow: var(--nh-key); transition: transform .12s var(--nh-ease), box-shadow .12s ease, background-color .12s ease; }
 html:root .btn:hover:not(:disabled) { background: var(--nh-solid), var(--nh-fill); color: var(--nh-fill-ink); filter: brightness(1.06); transform: translateY(-1px); }
 html:root .btn:is(.ghost, .light, .sec) { background: var(--nh-hover); color: var(--nh-ink); box-shadow: var(--nh-key-soft); }
@@ -75,15 +90,15 @@ html:root .topbar { background: var(--nh-canvas); border-bottom: 1px solid var(-
 html:root :is(.topbar .tb-cont, #top .hcont) { border: 0; border-radius: var(--nh-radius-sm); background: var(--nh-cta); color: var(--nh-cta-ink); box-shadow: var(--nh-key); font-weight: 650; }
 html:root :is(.topbar .tb-cont, #top .hcont):hover { background: color-mix(in srgb, var(--nh-cta) 88%, var(--nh-canvas)); color: var(--nh-cta-ink); }
 html:root .chip:is(button, a) { border-color: transparent; border-radius: var(--nh-radius-sm); background: var(--nh-hover); box-shadow: none; }
-html:root .chip:is(button, a).on { background: var(--nh-on); color: var(--nh-ink); box-shadow: var(--nh-key-soft); }
+html:root .chip:is(button, a).on { background: var(--nh-on); color: var(--nh-ink); }
 html:root .exseg { gap: 2px; padding: 3px; border-color: transparent; border-radius: 11px; background: var(--nh-well); box-shadow: var(--nh-cut); }
 html:root .exseg :is(button, a) { border-radius: 8px; background: none; box-shadow: none; }
-html:root .exseg :is(button, a).on, html:root #app-top .exseg a.on { border-radius: 8px; background: var(--nh-on); color: var(--nh-ink); box-shadow: var(--nh-key-soft); }
+html:root .exseg :is(button, a).on, html:root #app-top .exseg a.on { border-radius: 8px; background: var(--nh-on); color: var(--nh-ink); }
 html:root .exseg button.on small { color: inherit; }
 
 /* an answer: chosen, then right or wrong by its left edge */
-html:root .opt { border-color: transparent; border-radius: var(--nh-radius-sm); background: var(--nh-panel); box-shadow: var(--nh-pick-off); transition: box-shadow .12s ease, background-color .12s ease; }
-html:root .opt:hover:not(.locked) { background: var(--nh-hover); }
+html:root .opt { border-color: transparent; border-radius: var(--nh-radius-sm); background: var(--nh-panel); box-shadow: var(--nh-row); transition: box-shadow .12s ease, background-color .12s ease; }
+html:root .opt:hover:not(.locked, .sel) { background: var(--nh-panel); box-shadow: var(--nh-row-on); }
 html:root .opt.sel { background: var(--nh-accent-soft); box-shadow: var(--nh-pick); }
 html:root .opt.sel .k2 { background: var(--nh-solid), var(--nh-fill); border-color: transparent; color: var(--nh-fill-ink); }
 html:root .opt:is(.right, .xp-key) { background: var(--nh-good-wash); box-shadow: var(--nh-emit); }
@@ -92,8 +107,8 @@ html:root .opt .k2 { border-radius: 6px; font-family: var(--nh-font-mono); font-
 
 html:root :is(th, .tbl th, .cmp th) { background: var(--nh-panel); color: var(--nh-ink); }
 html:root pre { border-radius: var(--nh-radius-sm); }
-/* the lamp over a course's title, in the course's colour */
-html:root :is(.hero, .home-hero, .home-head, .home-top) { position: relative; isolation: isolate; }
-html:root :is(.hero, .home-hero, .home-head, .home-top)::before { content: ""; position: absolute; z-index: -1; inset: -32px 0 auto; height: 240px; background: var(--nh-head); pointer-events: none; }
+/* how much is learnt is teal in every course, and the logo is the one thing here in the subject's own colour */
+html:root :is(.bar, .bar-track, .hb-t, .hbt, .ptrack) i { background: var(--nh-example) !important; }
+html:root :is(.logo, .brand .logo, #brand .logo) { --visited: var(--nh-jewel); --frontier: var(--nh-jewel); --unvisited: var(--nh-jewel); --in: var(--nh-jewel); --out: var(--nh-jewel); --req: var(--nh-jewel); --res: var(--nh-jewel); --stack: var(--nh-jewel); --heap: var(--nh-jewel); --pen: var(--nh-jewel-fill); }
 html:root :is(h1, h2) { letter-spacing: -.021em; text-wrap: balance; }
 @media (prefers-reduced-motion: reduce) { html:root :is(.btn, .opt, .box, .tcard, .card, .tk) { transition: none; } }

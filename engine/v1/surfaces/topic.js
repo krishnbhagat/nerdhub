@@ -39,7 +39,7 @@
       .concat(hasTest ? [{ href: app.href("topic.test", { id: m.id }), label: "Topic test", current: tab === "test" }] : [])
       .concat(only && !hasRevise(t) ? [] : [{ href: app.href("topic.revise", { id: m.id }), label: "Revise", current: tab === "revise" }]);
     const at = S.examTopics(app.manifest, ctx.exam).findIndex(x => x.id === m.id);
-    const title = '<div class="nh-th ' + U.hueClass(app.manifest, m.id) + '">' + (at >= 0 ? '<span class="nh-num" aria-hidden="true">' + (at + 1) + "</span>" : "") + "<div>" + U.head(m.name, (t && t.tagline) || m.why) + "</div></div>";
+    const title = '<div class="nh-th ' + U.hueClass(app.manifest, m.id) + '">' + (at >= 0 ? '<span class="nh-num nh-rise" aria-hidden="true" style="--lit:' + (p ? p.pct : 0) + '%">' + (at + 1) + "</span>" : "") + "<div>" + U.head(m.name, (t && t.tagline) || m.why) + "</div></div>";
     return '<div class="nh-thead" data-tab="' + tab + '"' + (first ? ' data-first="1"' : "") + '><p class="nh-crumbs"><a href="' + esc(app.href("home")) + '">Course</a> / ' + esc(m.short || m.name) + "</p>" + title + ringHtml(p) + (tab === "lessons" || tab === "pyqs" ? U.learnFirst(m) : "") + U.scopePill(app, ctx.exam) + (tabs.length > 1 ? U.tabs(tabs, "Topic sections") : "") + "</div>";
   }
   const notBuilt = (ctx, m) => '<p class="nh-crumbs"><a href="' + esc(ctx.app.href("home")) + '">Course</a> / ' + esc(m.name) + "</p>" + U.head(m.name) + U.notice("This topic is coming soon. " + (m.why ? m.why : "")) + '<p><a class="nh-btn" href="' + esc(ctx.app.href("home")) + '">Back to the course</a></p>';
@@ -81,7 +81,7 @@
     if (i === 0) h += L.order(app, m);
     h += L.words(s, bctx);
     if (s.invariant) h += '<aside class="nh-co nh-co-formula"><div class="nh-co-title">What stays true</div><div class="nh-prose">' + rich(s.invariant, bctx) + "</div></aside>";
-    if (s.levers && s.levers.length) h += '<aside class="nh-co"><div class="nh-co-title">What an examiner can change</div><ul>' + s.levers.map(x => "<li>" + inline(x, bctx) + "</li>").join("") + "</ul></aside>";
+    if (s.levers && s.levers.length) h += '<aside class="nh-co nh-co-cue"><div class="nh-co-title">What an examiner can change</div><ul>' + s.levers.map(x => "<li>" + inline(x, bctx) + "</li>").join("") + "</ul></aside>";
     h += B.list(L.coreOf(app, m.id, s), bctx);
     if (s.deep && s.deep.length) h += '<details class="nh-fold nh-deep"><summary>Go deeper</summary>' + B.list(s.deep, bctx) + "</details>";
     if (s.remember && s.remember.length) h += '<aside class="nh-co nh-co-remember"><div class="nh-co-title">Remember</div><ul>' + s.remember.map(x => "<li>" + inline(x, bctx) + "</li>").join("") + "</ul></aside>";

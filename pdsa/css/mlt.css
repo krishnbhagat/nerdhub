@@ -58,7 +58,7 @@ body.railmin #app-top .exseg{display:none}
 @media (max-width:520px){.hbars li{grid-template-columns:1fr auto}.hbars i{grid-column:1/-1;grid-row:2}}
 
 /* ---------- pins, reports, 24h Panic Mode and the verification badge ---------- */
-html body{--mk-ink:var(--ink);--mk-mute:var(--mute);--mk-card:var(--surface);--mk-line:var(--line2);--mk-accent:var(--visited);--mk-soft:var(--visited-soft);--mk-on:var(--accent-ink);--mk-font:var(--sans)}
+html body{--mk-ink:var(--ink);--mk-mute:var(--mute);--mk-card:var(--surface);--mk-line:var(--line2);--mk-accent:var(--accent);--mk-soft:var(--accent-soft);--mk-on:var(--accent-ink);--mk-font:var(--sans)}
 html[data-theme=dark] body{--mk-on:var(--accent-ink)}
 .mk-acts{display:inline-flex;align-items:center;gap:6px}
 .mk-star,.mk-report,.mk-unpin,.mk-tab,.mk-btn,.pm-jb,.pm-paper{font-family:var(--mk-font);cursor:pointer;border-radius:8px;border:1px solid var(--mk-line);background:var(--mk-card);color:var(--mk-ink)}
@@ -297,7 +297,6 @@ html body .co.warn .ti,html body .co.analogy .ti{display:flex;align-items:center
 html body .co.warn .ti::before,html body .co.analogy .ti::before{content:"";flex:none;width:8px;height:8px;border-radius:2px;background:currentColor}
 /* ---------- dark mode: calm slate layers under the indigo and gold ---------- */
 
-html[data-theme=dark] .mapcard{background-image:radial-gradient(var(--line) 1px,transparent 1.2px)}
 html[data-theme=dark] body{--mk-on:var(--paper)}
 html[data-theme=dark] .qh,html[data-theme=dark] .ex>.eh,html[data-theme=dark] .stepper .sh{background:var(--panel-head)}
 html[data-theme=dark] .vz{border-color:var(--line2)}

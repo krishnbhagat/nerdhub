@@ -34,7 +34,7 @@
     (c.ex || []).forEach(e => { h += '<div class="nh-block">' + example(e) + "</div>"; });
     (c.tables || []).forEach(t => { h += '<div class="nh-block">' + (t.title ? "<h5>" + inline(t.title) + "</h5>" : "") + R.table(t.head, t.rows) + "</div>"; });
     if (c.svg) h += '<figure class="nh-fig">' + B.svgSafe(c.svg) + "</figure>";
-    if (c.unseen) h += '<aside class="nh-co"><div class="nh-co-title">Not asked yet</div><div class="nh-prose">' + rich(c.unseen) + "</div></aside>";
+    if (c.unseen) h += '<aside class="nh-co nh-co-cue"><div class="nh-co-title">Not asked yet</div><div class="nh-prose">' + rich(c.unseen) + "</div></aside>";
     if (c.trick) h += '<aside class="nh-co nh-co-tip"><div class="nh-co-title">Trick</div><div class="nh-prose">' + rich(c.trick) + "</div></aside>";
     if (c.trap) h += '<aside class="nh-co nh-co-warn"><div class="nh-co-title">Trap</div><div class="nh-prose">' + rich(c.trap) + "</div></aside>";
     return h + "</details>";

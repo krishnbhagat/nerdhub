@@ -14,16 +14,16 @@
   const U = surf("ui"), C = surf("charts"), N = surf("nudge");
   const { esc } = R;
 
-  /* the study toolkit: [route, name, what it is for]. A tool the manifest lists in `coming` says so. */
+  /* the study toolkit: [route, name, what it is for, its role (the colour of its edge and icon)]. A tool the manifest lists in `coming` says so. */
   const KIT = [
-    ["mock", "Mock test", "A timed paper of past questions that marks itself."],
-    ["practice", "Practice next", "The ideas worth the most marks to you, first."],
-    ["today", "Today's plan", "A short list for today, built from your exam date."],
-    ["mistakes", "Mistakes", "Redo what you got wrong, confident misses first."],
-    ["sheet", "Last-night A4 sheet", "One printable page of your weak spots and traps."],
-    ["cheat", "Cheat sheet and traps", "Every formula and trap in one place."],
-    ["proof", "PYQ Proof", "How much of the newest paper earlier ones had asked."],
-    ["search", "Search", "Find any past question, topic or term."]
+    ["mock", "Mock test", "A timed paper of past questions that marks itself.", "act"],
+    ["practice", "Practice next", "The ideas worth the most marks to you, first.", "pattern"],
+    ["today", "Today's plan", "A short list for today, built from your exam date.", "act"],
+    ["mistakes", "Mistakes", "Redo what you got wrong, confident misses first.", "error"],
+    ["sheet", "Last-night A4 sheet", "One printable page of your weak spots and traps.", "formula"],
+    ["cheat", "Cheat sheet and traps", "Every formula and trap in one place.", "formula"],
+    ["proof", "PYQ Proof", "How much of the newest paper earlier ones had asked.", "pattern"],
+    ["search", "Search", "Find any past question, topic or term.", "learn"]
   ];
 
   function countdown(app, exam, state) {
@@ -44,7 +44,7 @@
   const action = (href, cls, name, text, icon) => '<a class="nh-act ' + cls + '" href="' + esc(href) + '">' + U.icon(icon) + '<b>' + esc(name) + "</b><span>" + esc(text) + "</span></a>";
   function toolkit(app) {
     const coming = app.manifest.coming || [];
-    return '<h2>Study toolkit</h2><ul class="nh-kit">' + KIT.map(k => '<li><a href="' + esc(app.href(k[0])) + '">' + U.icon(k[0]) + '<b>' + esc(k[1]) + "</b><span>" + esc(coming.indexOf(k[0]) >= 0 ? "Not ready for this course yet." : k[2]) + "</span></a></li>").join("") + "</ul>";
+    return '<h2>Study toolkit</h2><ul class="nh-kit">' + KIT.map(k => '<li><a data-role="' + k[3] + '" href="' + esc(app.href(k[0])) + '">' + U.icon(k[0]) + '<b>' + esc(k[1]) + "</b><span>" + esc(coming.indexOf(k[0]) >= 0 ? "Not ready for this course yet." : k[2]) + "</span></a></li>").join("") + "</ul>";
   }
 
   return {

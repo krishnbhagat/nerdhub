@@ -616,7 +616,6 @@ body.quick .lesson .co.analogy,body.quick .lesson .co.extra,body.quick .lesson .
 .t-head .tmark{border-color:var(--tc);color:var(--tc)}
 .t-ready .fg{stroke:var(--tc)}
 .ttabs a.on{border-bottom-color:var(--tc)}
-.trow{border-top:3px solid var(--tc)!important}
 .trow .seg.on{stroke:var(--tc)}
 .trow .msg-line .tmark{color:var(--tc);border-color:var(--tc)}
 /* ---------- home: toolkit, heat map, guides ---------- */

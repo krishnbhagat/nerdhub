@@ -55,7 +55,7 @@
     panic: "M13 3L5 13.500h6L10 21l8-10.500h-6z", today: "M5 5.500h14v14H5zM5 10h14M9 3v4M15 3v4M9 14.500l2 2 4-4", sprint: "M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16zM12 8.500a3.500 3.500 0 1 1 0 7 3.500 3.500 0 0 1 0-7zM12 12h.01",
     practice: "M4 20l1-4L16 5l3 3L8 19zM14 7l3 3", mock: "M12 5.500a7.500 7.500 0 1 1 0 15 7.500 7.500 0 0 1 0-15zM12 9v4l2.500 2M9.500 2.500h5", cards: "M4 8h12v12H4zM8 8V4h12v12h-4", mistakes: "M5 9h9a5 5 0 0 1 0 10H9M5 9l4-4M5 9l4 4",
     board: "M4 5h16v11H4zM12 16v4M8 20h8M8 9h5M8 12h8", cheat: "M4 4h7v9H4zM15 4h5v5h-5zM15 13h5v7h-5zM4 17h7v3H4z", sheet: "M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6", proof: "M4 20h16M7 16v-5M12 16V5M17 16V9",
-    pinned: "M7 4h10v16l-5-4-5 4z", glossary: "M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12M9 8h6", go: "M5 12h14M13 6l6 6-6 6"
+    pinned: "M7 4h10v16l-5-4-5 4z", glossary: "M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12M9 8h6", go: "M5 12h14M13 6l6 6-6 6", search: "M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM16 16l4 4"
   };
   const icon = n => ICONS[n] ? '<svg class="nh-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + ICONS[n] + '"/></svg>' : "";
   const hueClass = (manifest, id) => "nh-hue-" + (Math.max(0, (manifest.topics || []).findIndex(t => t.id === id)) % 8 + 1);
@@ -100,7 +100,7 @@
     const here = S.examTopics(app.manifest, exam).findIndex(t => t.id === m.id);
     const num = (here >= 0 ? here : (app.manifest.topics || []).findIndex(t => t.id === m.id)) + 1;
     return '<li class="nh-card nh-tc ' + hueClass(app.manifest, m.id) + '" data-topic="' + esc(m.id) + '"' + (built ? "" : ' data-soon="true"') + ">"
-      + '<div class="nh-tc-top"><span class="nh-micro">Topic ' + num + "</span>" + (built ? ring(p.pct) : "") + "</div><h3>" + title + "</h3><p>" + R.inline(m.why || "") + "</p>"
+      + '<div class="nh-tc-top"><span class="nh-micro">Topic <b class="nh-rise" style="--lit:' + (built ? p.pct : 0) + '%">' + num + "</b></span></div><h3>" + title + "</h3><p>" + R.inline(m.why || "") + "</p>"
       + (built ? '<div class="nh-facts nh-tc-foot"><span>' + esc(facts) + "</span><b>" + p.pct + "% ready</b></div>" : '<div class="nh-facts nh-tc-foot">' + esc(facts) + "</div>") + "</li>";
   }
 

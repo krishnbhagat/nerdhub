@@ -9,7 +9,7 @@
     manifest: { ...manifest, exams, slug: manifest.slug + "-" + manifest.defaultExam },
     protectLatest: true, theme: { fonts },
     /* reports file under the subject's own name, so the sync pages' sender takes them; older ones kept under the exam's name move over */
-    reportSubject: manifest.slug, adoptReports: [manifest.slug + "-" + manifest.defaultExam], reportEmail: "krishnbhagat01@gmail.com"
+    reportSubject: manifest.slug, adoptReports: [manifest.slug + "-" + manifest.defaultExam], reportEmail: "support@nerdhub.tech"
   }).then(app => {
     window.nhApp = app;
     if (window.NHExamSync) window.NHExamSync.start(app, window, window.NHExamSync.wholeExam({

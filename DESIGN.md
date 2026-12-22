@@ -1,51 +1,59 @@
-# Design system: a midnight studio, lit from above
+# Design system: true black, hairlines, and colour with a job
 
-A page is a sheet of scientific notes on deep midnight obsidian, under one studio lamp. What stands up catches the light along its top edge; what is cut in
-falls dark. Colour lives in the ink, in the one solid button, and in the light on a figure. In the light theme the same sheet is ivory paper.
+At night a page is black. Cards are told from it by a crisp hairline, not by grey, and colour is kept for what means something: what to press, what is a formula,
+what is a trap. In the light theme the same page is ivory paper with soft shadows. Nothing glows in either.
 
 `assets/css/tokens.css` sets every value named here and is the only file that may. `tests/design_tokens.test.js` holds the numbers.
 
 ## Surfaces
 
-Five tiers of one blue-slate hue (OKLCH 262 to 278), never green, teal or brown. In the light theme they are warm paper, with chroma under 0.012.
+Neutral, with no hue (OKLCH chroma under 0.008), and never above `#0a0a0d`. In the light theme they are warm paper, with chroma under 0.012.
 
 | Token | Dark | Light | Holds |
 |---|---|---|---|
-| `--nh-canvas` | `#08090d` | L 96.8 | the page, the top bar |
-| `--nh-well` | `#0a0c12` | L 93.7 | what is cut into a card: code, formulas, inputs, tab tracks, figure plates |
-| `--nh-panel` | `#0e1118` | L 95.3 | the rail, and a part of a card: an answer choice, a worked box |
-| `--nh-card` | `#141822` | L 99.4 | a card, a menu, a dialog |
-| `--nh-hover` | `#1b2030` | L 92.8 | a quiet control, or what is under the pointer |
+| `--nh-canvas` | `#000000` | L 96.8 | the page, its bars, the rail |
+| `--nh-well` | `#000000` | L 93.7 | what is cut into a card: code, formulas, inputs, tab tracks, figure plates |
+| `--nh-card` | `#060608` | L 99.4 | a card, a menu, a dialog |
+| `--nh-panel` | `#0a0a0d` | L 95.3 | a part of a card: an answer row, a worked box |
+| `--nh-hover` | `#131316` | L 92.8 | small controls only: a chip, a letter tile, a track, a menu row under the pointer. Never a card |
+| `--nh-line`, `--nh-line-2` | `#1d1d21`, `#34343a` | | the hairline, and the same under the pointer |
 
-## Light
+## Depth
 
-One lamp, straight above. Depth is a recipe, never a new shadow or gradient:
+Depth is a recipe, never a new shadow or gradient:
 
-- **A card** is `background: var(--nh-sheen), var(--nh-card)` with `--nh-shadow`: a face lighter at the top, a line of light on the top edge, a soft shadow
-  under it. A menu or dialog uses `--nh-lift`.
+- **A card** is `--nh-card` with `--nh-shadow`: a hairline at night, a soft shadow on paper. Under the pointer, and for a menu, `--nh-lift`: the line brightens, the fill does not.
+- **A row** to choose from, or a part of a card, is `--nh-panel` with `--nh-row`, and `--nh-row-on` under the pointer.
+- **A well** is `--nh-well` with `--nh-cut`.
 - **A solid button** is `background: var(--nh-solid), var(--nh-fill)`, words in `--nh-fill-ink`, with `--nh-key`. A quiet one is `--nh-hover` with
   `--nh-key-soft`. Pressed is `--nh-key-down`.
-- **A well** is `--nh-well` with `--nh-cut`.
-- **Chosen** is `--nh-accent-soft` with `--nh-pick`; not chosen (`--nh-pick-off`) has no ring. The current tab of a row is `--nh-on`, never grey.
-- **Verdicts** are `--nh-emit`, `--nh-absorb`, `--nh-absorb-off` (right, wrong, wrong and passed over).
-- **Light that falls on something** is allowed in four places only: `--nh-aura` over the front page's title, `--nh-head` over an exam's title, `--nh-lamp` on a
-  figure plate, `--nh-call` across the Continue card. Each fades to nothing inside its own part.
+- **Chosen** is `--nh-accent-soft` with `--nh-pick`; a chip that is not chosen has no ring. The current tab of a row is `--nh-on`, never grey.
+- **Verdicts** on an answer row are `--nh-emit`, `--nh-absorb`, `--nh-absorb-off` (right, wrong, wrong and passed over).
 
-No grey boxes: a card stands by its light, a part of a card by its tone, a list by its hairlines. An outline is for a field to type in, a checkbox, a choice that is
-made, and focus.
+Hairlines go around containers: a card, a row, a well, a field, a button that stands alone. Tags, chips and tabs have none.
 
 ## Colour
 
-Colour sits in the foreground and always means something.
+One meaning, one colour, the same in every subject and on every `/study/` page.
 
-- **A subject's jewel** is `accent` in `catalog.json`: `sapphire` PDSA, `amethyst` MLT, `jade` MAD 1, `ruby` MLF, `aquamarine` Java, `peridot` free. `data-accent` on
-  `<html>`, or on one card, changes `--nh-accent` (ink: links, focus, where you are, how far you are) and `--nh-fill` with `--nh-fill-ink` (the body of a solid button),
-  and nothing else. Jewels are deep and saturated, never pastel.
-- **The way forward** (`Continue`, `Resume`) is `--nh-cta`: near-white on obsidian, near-black on paper, the same in every subject.
-- **Verdicts and callouts** have a deep wash, a 3px edge and a title in words: `good`, `bad`, `trap` (orange), `rule-c` (blue), `formula` (amber), `example` (emerald).
+| Role | Token | Dark | Used for |
+|---|---|---|---|
+| Actions | `--nh-accent` as ink, `--nh-fill` as a solid button | `#648eff`, `#2f5ff0` | links, buttons, what is chosen, where you are |
+| Lessons and tricks | `--nh-rule-c` | `#59c8fd` | lesson cards and links, ideas, exam tricks |
+| Formulas | `--nh-formula` | `#f6c343` | formula cards, the rule to remember, the cheat sheet |
+| Patterns and hints | `--nh-pattern` | `#ab8cff` | what papers ask, hints, how to spot it |
+| Traps | `--nh-trap` | `#ff9646` | the usual mistake, 24h Panic |
+| Examples and mastery | `--nh-example` | `#2dd4bf` | worked examples, and every progress bar, ring and numeral |
+| Verdicts | `--nh-good`, `--nh-bad` | `#35d87c`, `#ff6259` | right, wrong and errors only, always with a mark and words |
+
+- Cobalt as words or as a thin line is always `--nh-accent`; the deeper `--nh-fill` is only ever the body of a button.
+- A callout sits on the faint wash of its role (`--nh-*-wash`, 10% over the card at night), has a hairline tinted with it, the inked edge and a title in words.
+- **The way forward** (`Continue`, `Resume`) is `--nh-cta`: near-white on black, near-black on paper.
+- **A subject's jewel** is `accent` in `catalog.json`: `sapphire` PDSA, `amethyst` MLT, `jade` MAD 1, `ruby` MLF, `aquamarine` Java, `peridot` free. `data-accent` sets
+  `--nh-jewel`, `--nh-jewel-fill`, `--nh-jewel-ink`. It is seen in three places: the figure plate and the `Open` button on the front page, and the small logo tile.
 - **Terms of a formula** take `--nh-hue-1` to `-8`; a term has the same hue in the formula, in its line of explanation and in the figure.
 - **Code** uses the `--nh-syn-*` set, in a well.
-- Every text colour reaches 4.5:1 on all five surfaces. Body text is about 90% white, never pure white. No verdict is told by colour alone.
+- Every text colour reaches 4.5:1 on all five surfaces. Body text is about 92% white, never pure white. No verdict is told by colour alone.
 
 ## Type
 
@@ -57,16 +65,19 @@ upright, which saves a 50 KB font. Capitals are for small labels.
 
 - Inline SVG, `currentColor`, 1.5 to 2px strokes, sized in `em` so an icon sits on the words beside it. Never a text star, a text play sign or an emoji.
 - Figures follow the rules in `CLAUDE.md`. Arrowheads take the colour of their line. The five `fig.` plates and captions on the front page are originals: sharpen
-  the ink or the light if needed, never redraw them.
+  the ink if needed, never redraw them, and keep their ground flat.
 - A black-and-white exam picture lies on the card as ink. A coloured one keeps its white paper.
 
 ## Signature touches
 
 1. **The exam to scale**: a ruler on an exam's front page. Each topic is as wide as its past-paper marks, and fills as you get ready.
-2. **Linked ink**: point at one term of a cheat-sheet formula and the other terms step back.
+2. **Linked ink**: point at a term of a cheat-sheet formula, or at its line of explanation, and the rest step back. On the front page a node, bar or line of a plate
+   does the same.
 3. **The proof thread**: a worked method hangs on one line and closes with ∎.
+4. **The inked edge**: the first 44px of a card's top line, 2px high, in the colour of its role. You know a trap from a formula before you read a word.
+5. **The filling numeral**: a topic's number is an outline that fills with teal from the foot as the topic is learnt. The share stands beside it in words.
 
-There are three. A fourth has to replace one.
+There are five. A sixth has to replace one.
 
 ## Motion
 
@@ -86,9 +97,11 @@ formula, table or number strip inside its own box.
 
 ## Never
 
-- A background, sidebar or card dyed in the subject's colour.
-- A halo around a control, blurred glass, or light and gradients outside the recipes above.
-- A grey outline around a control, a tag or a part of a card.
+- A headlight, spotlight, aura, haze, blurred glass or dot grid, on a page, a header or a plate.
+- A grey or blue-slate card, or a surface dyed in any colour but the faint wash of a callout.
+- A subject's own colour inside the subject, beyond the logo tile. One colour for a whole subject, or colour with no meaning.
+- Red or green for anything but wrong and right.
+- An outline around a tag, a chip or a tab.
 - Stripes, barcodes or a many-coloured strip as decoration.
 - A floating button over content. The writing tools stay off the front page and study pages; the pass and share buttons stand at the foot of the page.
 - A box inside a box inside a box, or two rings around one thing.

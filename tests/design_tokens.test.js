@@ -58,56 +58,94 @@ for (const [name, set, ok] of [["light", light, blocks(okPart, ":root")[0]], ["d
   });
 }
 
-test("the surfaces stand in steps, and none is dyed: paper is neutral, the night is one blue-slate, never green or teal", () => {
-  const lch = (block, order) => order.map(k => /^oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)/.exec(block[k]).slice(1).map(Number));
-  const order = ["canvas", "well", "panel", "card", "hover"];
-  assert.deepEqual([...order].sort(), [...T.SURFACES].sort());
-  for (const [, chroma] of lch(blocks(okPart, ":root")[0], order)) assert.ok(chroma <= 0.012, "paper: chroma " + chroma);
-  const night = lch(blocks(okPart, ':root[data-theme="dark"]')[0], order);
-  for (const [l, chroma, hue] of night) {
-    assert.ok(hue >= 262 && hue <= 278, "night: hue " + hue);
-    assert.ok(chroma <= 0.034 && chroma <= l * 0.13, "night: chroma " + chroma);
+const lch = v => /^oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)/.exec(v).slice(1).map(Number);
+const okLight = blocks(okPart, ":root")[0], okDark = blocks(okPart, ':root[data-theme="dark"]')[0];
+test("the night is black and neutral, parted by hairlines, and paper is not dyed", () => {
+  for (const k of T.SURFACES) assert.ok(lch(okLight[k])[1] <= 0.012, "paper: chroma of " + k);
+  assert.equal(dark.canvas, "#000000");
+  assert.equal(dark.well, "#000000");
+  /* no grey and no blue-slate: whatever holds a page, a card or a part of one is #0a0a0d or darker, and never leans to a hue */
+  for (const k of T.SURFACES) assert.ok(lch(okDark[k])[1] <= 0.008, "night: chroma of " + k);
+  for (const k of ["canvas", "well", "card", "panel"]) assert.ok(T.parseColor(dark[k]).every((v, i) => v <= [10, 10, 13][i]), "night: " + k + " is not black");
+  assert.ok(lch(okDark.hover)[0] <= 0.2, "a small control is near black too");
+  const step = ["canvas", "card", "panel", "hover", "line", "line-2"].map(k => lch(okDark[k])[0]);
+  step.slice(1).forEach((l, i) => assert.ok(l > step[i], "night: the steps go up"));
+  /* the hairline is what parts them: seen on every surface, and quiet */
+  for (const k of ["canvas", "card", "panel"]) { const r = T.contrast(dark.line, dark[k]); assert.ok(r >= 1.15 && r <= 1.6, "hairline on " + k + ": " + r.toFixed(2)); }
+});
+test("nothing glows: no spotlight, haze or dot grid, in the recipes or on a page", () => {
+  assert.ok(!/radial-gradient|conic-gradient|blur\(/.test(css));
+  for (const f of ["assets/css/base.css", "assets/css/nerdhub.css", "assets/css/subjects.css", "dashboard.css", "engine/v1/theme/surfaces.css", "study.css", "guide/index.html"]) assert.ok(!/radial-gradient|--nh-(aura|lamp|head|grid|sheen|call)\b/.test(read(f)), f);
+});
+/* one meaning, one colour. --nh-fill is the solid button; the rest are ink */
+const ROLES = ["accent", "rule-c", "formula", "pattern", "trap", "example"];
+for (const [name, set, ok] of [["light", light, okLight], ["dark", dark, okDark]]) test(name + ": every role reads on every surface and on its own faint wash, and none is taken for right or wrong", () => {
+  const lab = k => { const [l, c, h] = lch(ok[k]), r = h * Math.PI / 180; return [l, c * Math.cos(r), c * Math.sin(r)]; };
+  const apart = (a, b) => Math.hypot(...lab(a).map((v, i) => v - lab(b)[i]));
+  for (const k of ROLES) {
+    for (const bg of T.SURFACES) assert.ok(T.contrast(set[k], set[bg]) >= 4.5, k + " on " + bg);
+    if (k !== "accent") for (const fg of [k, "ink", "ink-2"]) assert.ok(T.contrast(set[fg], set[(k === "rule-c" ? "rule" : k) + "-wash"]) >= 4.5, fg + " on the wash of " + k);
+    for (const v of ["good", "bad"]) assert.ok(apart(k, v) >= 0.065, k + " is too close to " + v + ": " + apart(k, v).toFixed(3));
+    for (const other of ROLES) if (other !== k) assert.ok(apart(k, other) >= 0.065, k + " is too close to " + other + ": " + apart(k, other).toFixed(3));
   }
-  for (let i = 1; i < night.length; i++) {
-    const up = night[i][0] - night[i - 1][0];
-    assert.ok(up >= 0.013 && up <= 0.045, order[i] + " is " + up.toFixed(3) + " above " + order[i - 1]);
+});
+test("a wash at night is 6 to 10% of its colour over the card", () => {
+  for (const k of ["good", "bad", "trap", "rule-c", "formula", "example", "pattern"]) {
+    const c = T.parseColor(dark[k]), base = T.parseColor(dark.card), w = T.parseColor(dark[(k === "rule-c" ? "rule" : k) + "-wash"]), i = c.indexOf(Math.max(...c)), share = (w[i] - base[i]) / (c[i] - base[i]);
+    assert.ok(share >= 0.06 && share <= 0.105, k + ": " + share.toFixed(3));
   }
-  /* a card is told from the page, and a part of a card from the card, by tone alone */
-  assert.ok(night[3][0] - night[0][0] >= 0.06 && night[3][0] - night[2][0] >= 0.028);
 });
 
 /* a subject's jewel: data-accent, set from catalog.json */
 const ACCENTS = require("../tools/lib/catalog").ACCENTS;
 const jewel = (id, before) => { const m = css.match(new RegExp("^ *" + before.replace(/[[\]().:]/g, "\\$&") + "\\[data-accent=\"" + id + "\"\\][^{}]*\\{([^{}]*)\\}", "m")); return decl(m ? m[1] : ""); };
-/* follows var() and color-mix() from the recipes that stand on :root and [data-accent] */
-const recipes = blocks(rest, ":root, [data-accent]")[0];
+/* the recipes: --nh-solid is the button's face, --nh-gem the same in a subject's jewel */
+const recipes = Object.assign({}, ...blocks(rest, ":root"), ...blocks(rest, ":root, [data-accent]"));
+/* a solid face runs from its fill down to 84% of it, and is a deep colour, not a pastel */
+const solid = (fill, ink, what) => {
+  const foot = "rgb(" + T.parseColor(fill).map(v => v * 0.84).join(", ") + ")";
+  for (const bg of [fill, foot]) assert.ok(T.contrast(ink, bg) >= 4.5, what + ": words on a button");
+  const c = T.parseColor(fill), hi = Math.max(...c);
+  assert.ok((hi - Math.min(...c)) / hi >= 0.6, what + ": a button is saturated");
+};
 for (const id of ACCENTS) {
-  test("accent " + id + ": changes the accent and its fill alone, and reads on every surface, on its own tints and on its button in both themes", () => {
+  test("accent " + id + ": sets the subject's jewel and nothing else, and reads as a line and as a button in both themes", () => {
     const day = jewel(id, ""), night = jewel(id, ':root[data-theme="dark"] '), system = jewel(id, ':root:not([data-theme="light"]) ');
     assert.deepEqual(system, night, "the two dark copies differ");
     for (const [theme, base, own] of [["light", light, day], ["dark", dark, night]]) {
-      assert.deepEqual(Object.keys(own), ["accent", "fill", "fill-ink"], theme + ": a jewel never touches a surface");
+      assert.deepEqual(Object.keys(own), ["jewel", "jewel-fill", "jewel-ink"], theme + ": a subject never recolours actions, words or surfaces");
       for (const v of Object.values(own)) assert.match(v, HEX);
-      const set = resolve({ ...base, ...own, "accent-soft": recipes["accent-soft"], on: recipes.on });
-      for (const bg of [...T.SURFACES, "accent-soft"]) assert.ok(T.contrast(set.accent, set[bg]) >= 4.5, theme + " accent on " + bg);
-      for (const fg of ["ink", "ink-2", "muted"]) assert.ok(T.contrast(set[fg], set["accent-soft"]) >= 4.5, theme + " " + fg + " on the accent's tint");
-      assert.ok(T.contrast(set["accent-ink"], set.accent) >= 4.5, theme + " words on the accent");
-      for (const fg of ["ink", "ink-2"]) assert.ok(T.contrast(set[fg], set.on) >= 4.5, theme + " " + fg + " on the current tab");
-      /* a solid button runs from fill down to 84% of it, and is a jewel, not a pastel */
-      const foot = "rgb(" + T.parseColor(own.fill).map(v => v * 0.84).join(", ") + ")";
-      for (const bg of [own.fill, foot]) assert.ok(T.contrast(own["fill-ink"], bg) >= 4.5, theme + " words on a button");
-      const [r, g, b] = T.parseColor(own.fill), hi = Math.max(r, g, b), lo = Math.min(r, g, b);
-      assert.ok((hi - lo) / hi >= 0.6, theme + " a button is saturated");
+      for (const bg of T.SURFACES) assert.ok(T.contrast(own.jewel, base[bg]) >= 4.5, theme + " jewel on " + bg);
+      solid(own["jewel-fill"], own["jewel-ink"], theme);
     }
   });
 }
+test("a subject's jewel is seen on the front page and on the logo tile, nowhere else", () => {
+  const bare = f => read(f).replace(/\/\*[\s\S]*?\*\//g, "");
+  for (const f of ["engine/v1/theme/surfaces.css", "assets/css/subjects.css"]) {
+    const sels = [...bare(f).matchAll(/([^{}]+)\{[^{}]*var\(--nh-(?:jewel|gem)[^{}]*\}/g)].map(m => m[1].trim());
+    assert.ok(sels.length, f);
+    for (const sel of sels) assert.match(sel, /logo/, f + ": " + sel);
+  }
+  for (const f of ["study.css", "guide/index.html", "assets/css/base.css", "shared/founding-pass.css"]) assert.ok(!/--nh-(jewel|gem)/.test(bare(f)), f);
+});
+for (const [theme, base, sel] of [["light", light, ":root"], ["dark", dark, ':root[data-theme="dark"]']]) test(theme + ": the button and its ink are one cobalt, and words read on every tint of it", () => {
+  const f = Object.assign({}, ...blocks(rest, sel).map(b => ({ ...(HEX.test(b.fill || "") && { fill: b.fill }) }))).fill;
+  solid(f, "#ffffff", theme);
+  const set = resolve({ ...base, "accent-soft": recipes["accent-soft"], on: recipes.on });
+  assert.ok(T.contrast(set.accent, set["accent-soft"]) >= 4.5);
+  for (const fg of ["ink", "ink-2", "muted"]) assert.ok(T.contrast(set[fg], set["accent-soft"]) >= 4.5, fg + " on the tint of what is chosen");
+  assert.ok(T.contrast(set["accent-ink"], set.accent) >= 4.5, "words on the accent");
+  for (const fg of ["ink", "ink-2"]) assert.ok(T.contrast(set[fg], set.on) >= 4.5, fg + " on the current tab");
+  if (theme === "dark") assert.ok(T.contrast(set.accent, set.canvas) >= 6 && T.contrast(set.accent, set.canvas) > T.contrast(f, set.canvas) * 1.4, "cobalt as ink is brighter than the button");
+});
 for (const [name, set] of [["light", light], ["dark", dark]]) test(name + ": callouts and the main action read", () => {
   for (const k of ["good", "bad", "trap", "formula", "example"]) for (const fg of [k, "ink", "ink-2"]) assert.ok(T.contrast(set[fg], set[k + "-wash"]) >= 4.5, fg + " on " + k + "-wash");
   for (const bg of T.SURFACES) for (const fg of ["formula", "example"]) assert.ok(T.contrast(set[fg], set[bg]) >= 4.5, fg + " on " + bg);
   assert.ok(T.contrast(set["cta-ink"], set.cta) >= 7);
 });
 test("a solid button's gradient is the one the contrast check above measures, and a page of no subject has a fill", () => {
-  assert.equal(recipes.solid, "linear-gradient(180deg, var(--nh-fill), color-mix(in srgb, var(--nh-fill) 84%, black))");
+  for (const [k, from] of [["solid", "fill"], ["gem", "jewel-fill"]]) assert.equal(recipes[k], "linear-gradient(180deg, var(--nh-" + from + "), color-mix(in srgb, var(--nh-" + from + ") 84%, black))");
   for (const sel of [":root", ':root[data-theme="dark"]', ':root:not([data-theme="light"])']) assert.ok(blocks(rest, sel).some(b => HEX.test(b.fill || "")), sel);
 });
 test("no colour or light token takes a name the engine uses for a measure, such as --nh-top, the height of its bar", () => {
@@ -121,12 +159,12 @@ test("every page of a subject carries that subject's accent", () => {
   for (const e of require("../tools/lib/catalog").ready) assert.match(read(e.dir + "/index.html"), new RegExp('<html[^>]* data-accent="' + e.accent + '"'), e.dir);
 });
 
-test("each degree level has a tint, and the engine uses the tint only for the breadcrumb dot, the active marker and progress fills", () => {
+test("each degree level has a tint, and the engine uses the tint only for the breadcrumb dot and the active marker", () => {
   for (const level of require("../tools/lib/catalog").levels) assert.ok(css.includes('[data-level="' + level + '"]'), level);
   const sheet = read("engine/v1/theme/surfaces.css").replace(/\/\*[\s\S]*?\*\//g, "");
   const uses = [...sheet.matchAll(/([^{}]+)\{[^{}]*var\(--nh-level\)[^{}]*\}/g)].map(m => m[1].trim());
   assert.ok(uses.length >= 4);
-  for (const sel of uses) assert.match(sel, /nh-crumbs::before|\[aria-current(="page")?\]::after|nh-meter i|nh-pace-bar i/, sel);
+  for (const sel of uses) assert.match(sel, /nh-crumbs::before|\[aria-current(="page")?\]::after/, sel);
 });
 
 test("every page loads the design system, and only assets/fonts holds typefaces", () => {

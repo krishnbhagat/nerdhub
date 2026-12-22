@@ -47,7 +47,7 @@
     if (document.getElementById("nh-update")) return;
     var box = document.createElement("div");
     box.id = "nh-update"; box.setAttribute("role", "status");
-    box.style.cssText = "position:fixed;z-index:2147483000;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);box-sizing:border-box;padding:8px 10px 8px 16px;border-radius:12px;background:#141822;color:#e6e9f1;border:1px solid #232938;box-shadow:0 20px 44px -18px rgba(0,0,0,.72);font:14px/1.4 system-ui,-apple-system,sans-serif;white-space:nowrap";
+    box.style.cssText = "position:fixed;z-index:2147483000;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);box-sizing:border-box;padding:8px 10px 8px 16px;border-radius:12px;background:#060608;color:#ececee;border:1px solid #1d1d21;box-shadow:0 20px 44px -18px rgba(0,0,0,.72);font:14px/1.4 system-ui,-apple-system,sans-serif;white-space:nowrap";
     var text = document.createElement("span"); text.textContent = "Update ready";
     function button(label, css, fn) {
       var b = document.createElement("button"); b.type = "button"; b.textContent = label;
@@ -57,7 +57,7 @@
     var close = button("×", "min-width:32px;background:transparent;color:#959dae", function () { box.remove(); });
     close.setAttribute("aria-label", "Dismiss");
     box.appendChild(text);
-    box.appendChild(button("Refresh", "padding:0 14px;background:#f6f8fc;color:#08090d", function () { location.reload(); }));
+    box.appendChild(button("Refresh", "padding:0 14px;background:#f7f7f8;color:#000000", function () { location.reload(); }));
     box.appendChild(close);
     document.body.appendChild(box);
   }
