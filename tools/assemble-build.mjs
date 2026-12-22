@@ -216,8 +216,7 @@ function resolvePacksDir() {
 }
 
 function overlayPacks(packsDir) {
-  const manifest = JSON.parse(fs.readFileSync(path.join(packsDir, "manifest.json"), "utf8"));
-  let pyqCopied = 0, imgCopied = 0, studyCopied = 0;
+  let pyqCopied = 0, imgCopied = 0;
   const put = (rel, data) => {
     const dst = safeJoin(OUT, rel);
     fs.mkdirSync(path.dirname(dst), { recursive: true });
@@ -230,25 +229,23 @@ function overlayPacks(packsDir) {
     if (/\/img\/[^/]+$/.test(rel)) imgCopied++;
     else if (rel.endsWith(".js")) pyqCopied++;
   }
-  const copyPackEntry = (packRel, destRel) => put(destRel, withStudyTools(fs.readFileSync(safeJoin(packsDir, packRel), "utf8")));
-  for (const entry of manifest.studyPyqPages || []) { copyPackEntry(entry.pack, entry.dest); studyCopied++; }
-  for (const entry of manifest.studyIndexOriginals || []) { copyPackEntry(entry.pack, entry.dest); studyCopied++; }
+  return { pyqCopied, imgCopied };
+}
 
-  // Append PYQ static pages to sitemap.xml
-  const sitemapEntries = manifest.sitemapPyqEntries || [];
-  if (sitemapEntries.length) {
-    const smPath = path.join(OUT, "sitemap.xml");
-    const xml = fs.readFileSync(smPath, "utf8");
-    const block = sitemapEntries.map((e) => {
-      if (typeof e === "string") return `  <url><loc>${e}</loc></url>`;
-      return e.lastmod
-        ? `  <url>\n    <loc>${e.loc}</loc>\n    <lastmod>${e.lastmod}</lastmod>\n  </url>`
-        : `  <url><loc>${e.loc}</loc></url>`;
-    }).join("\n");
-    fs.writeFileSync(smPath, xml.replace("</urlset>", `${block}\n</urlset>`));
+/* Every page under a study/ folder, the guide and the sitemap are made here from the data now in OUT; none is stored in either
+ * repository as a finished production page. */
+function writeStudyPages(noPyqs) {
+  const { buildStudy } = require("./build-study.js");
+  const { sitemap, sitemapPaths } = require("./lib/sitemap.js");
+  const { files, questions } = buildStudy(require("./lib/tree.js").openTree(OUT), noPyqs);
+  for (const [rel, text] of files) {
+    const dst = safeJoin(OUT, rel);
+    fs.mkdirSync(path.dirname(dst), { recursive: true });
+    fs.writeFileSync(dst, isStudyPage(rel) ? withStudyTools(text) : text);
   }
-
-  return { pyqCopied, imgCopied, studyCopied, sitemapAdded: sitemapEntries.length };
+  const map = path.join(OUT, "sitemap.xml"), paths = sitemapPaths(require("./lib/catalog.js"), files.keys());
+  fs.writeFileSync(map, sitemap(fs.readFileSync(map, "utf8"), paths));
+  console.log(`assemble-build [${mode}]: generated ${[...files.keys()].filter((f) => f.endsWith(".html")).length} study and guide pages (${questions} past questions), ${paths.length} sitemap URLs`);
 }
 
 function main() {
@@ -259,11 +256,7 @@ function main() {
     const { dir, cleanup } = resolvePacksDir();
     try {
       const stats = overlayPacks(dir);
-      console.log(`assemble-build [hybrid]: overlaid ${stats.pyqCopied} question and data files, ${stats.imgCopied} exam pictures, ${stats.studyCopied} study pages (+${stats.sitemapAdded} sitemap URLs)`);
-      const full = require("./lib/tree.js").openTree(OUT);
-      for (const [file, html] of require("./lib/exam-pages.js").studyPages(require("./lib/catalog.js").exams, full, false)) {
-        fs.writeFileSync(path.join(OUT, file), withStudyTools(html));
-      }
+      console.log(`assemble-build [hybrid]: overlaid ${stats.pyqCopied} question and data files, ${stats.imgCopied} exam pictures`);
       execFileSync(process.execPath, [path.join(REPO, "tools/build-search.js"), "--root", OUT], { stdio: "inherit", env: childEnvWithoutToken() });
     } finally {
       cleanup();
@@ -271,6 +264,8 @@ function main() {
   } else {
     execFileSync(process.execPath, [path.join(REPO, "tools/build-search.js"), "--root", OUT, "--public-only"], { stdio: "inherit", env: childEnvWithoutToken() });
   }
+
+  writeStudyPages(mode === "oss");
 
   if (process.env.NERDHUB_SKIP_DEPLOY_GATE === "1") {
     console.warn("assemble-build: deploy gate skipped via NERDHUB_SKIP_DEPLOY_GATE=1");

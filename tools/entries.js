@@ -6,9 +6,9 @@ const fs = require("node:fs"), path = require("node:path");
 const { spawnSync } = require("node:child_process");
 const root = path.resolve(__dirname, "..");
 const read = file => fs.readFileSync(path.join(root, file), "utf8");
-const { esc, marker, page, studyPages } = require("./lib/exam-pages");
+const { esc, marker, page } = require("./lib/exam-pages");
 const { generate } = require("./lib/generated");
-const { sitemap } = require("./lib/sitemap");
+const { sitemap, sitemapPaths } = require("./lib/sitemap");
 
 const SKIP_DIRS = new Set(["tools", "tests", "node_modules", "dist", "public", "docs"]);
 const NOT_SUBJECTS = new Set(require("./lib/catalog").SHARED_DIRS);
@@ -109,7 +109,8 @@ function run(write) {
       outputs.set(file, page(e, null, siblings));
     }
   }
-  for (const [file, html] of studyPages(exams, publicTree, true)) outputs.set(file, html);
+  const study = require("./build-study").buildStudy(publicTree, true);
+  for (const [file, text] of study.files) outputs.set(file, text);
   for (const file of targets) {
     if (!(outputs.get(file) || read(file)).trim()) throw Error(file + ": missing exam destination");
   }
@@ -118,16 +119,25 @@ function run(write) {
   outputs.set("search-index.json", search.serialize(index));
   for (const [file, text] of generate(catalog, read)) outputs.set(file, text);
   outputs.set("index.html", hub(outputs.get("index.html"), destinations, oppes));
-  outputs.set("sitemap.xml", sitemap(read("sitemap.xml"), pages));
   outputs.set("sw.js", serviceWorker(read("sw.js"), outputs.get("sw.js"), pages));
+  const current = file => (fs.existsSync(path.join(root, file)) ? read(file) : null);
+  const paths = sitemapPaths(catalog, study.files.keys());
+  const now = new Date(), today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, "0")).join("-");
+  outputs.set("sitemap.xml", sitemap(read("sitemap.xml"), paths, new Set(write ? paths.filter(p => outputs.has(p + "index.html") && outputs.get(p + "index.html") !== current(p + "index.html")) : []), today));
   const changed = [];
   for (const [file, text] of outputs) {
-    const old = fs.existsSync(path.join(root, file)) ? read(file) : null;
+    const old = current(file);
     if (old === text) continue;
     if (old !== null && text.includes(marker) && !old.includes(marker)) throw Error(file + ": refusing to overwrite hand-authored page");
     changed.push(file);
   }
   if (!write && changed.length) throw Error("Run node tools/entries.js write for " + changed.join(", "));
+  // a topic or an exam that is gone leaves no page behind
+  const stale = legacy.concat(exams).flatMap(e => {
+    const dir = path.join(root, e.dir, "study");
+    return fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => e.dir + "/study/" + d.name + "/index.html") : [];
+  }).filter(f => fs.existsSync(path.join(root, f)) && !outputs.has(f));
+  if (stale.length) throw Error("These pages are no longer generated; delete them: " + stale.join(", "));
   for (const file of changed) {
     const dest = path.join(root, file);
     fs.mkdirSync(path.dirname(dest), { recursive: true });

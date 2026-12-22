@@ -54,7 +54,7 @@ function buildManifest(dir, prev = {}) {
   const images = new Map();
   for (const rel of files) {
     const at = /^(.*)\/js\/data\/(.*)$/.exec(rel), overlay = /^(pdsa|mlt)\/pyqs-overlay\/(.*)\.json$/.exec(rel), img = /^(.*\/img)\/([^/]+)$/.exec(rel);
-    if (rel.startsWith("study-pyq/")) continue;   /* old stored pages: every page is now written by the build */
+    if (rel.startsWith("study-pyq/")) continue;   /* 35 unused copies of generated pages; the build writes every page itself */
     if (overlay) {
       const [, site, id] = overlay;
       out[site + "Overlays"].push({ id, ...entry(rel, site === "pdsa" ? "pdsa/js/data/topic-" + id + ".js" : "mlt/topics/" + id + ".js") });
@@ -69,7 +69,7 @@ function buildManifest(dir, prev = {}) {
     else if (rel.endsWith(".js")) out.extraPrivateJs.push(entry(rel));
     else throw new Error("packs/" + rel + ": no rule in tools/lib/packs.js says where this goes");
   }
-  delete out.mlfEtImages;
+  for (const old of ["mlfEtImages", "studyPyqPages", "studyIndexOriginals", "sitemapPyqEntries"]) delete out[old];   /* images has a new shape; study pages are not stored */
   out.images = [...images].map(([dest, list]) => ({ dir: "packs/" + dest, dest, count: list.length, totalBytes: list.reduce((n, f) => n + f.bytes, 0), files: list }));
   out.bankSidecars = walk(path.join(dir, "bank-sidecars")).map(rel => ({ bank: rel.split("/")[0], pack: "bank-sidecars/" + rel }));
   return out;

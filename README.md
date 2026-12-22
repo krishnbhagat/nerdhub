@@ -52,7 +52,7 @@ This repository uses a clean **hybrid architecture** so the public codebase stay
   # Env vars: NERDHUB_PACKS_REPO=owner/nerdhub-packs, NERDHUB_PACKS_TOKEN=<read-only PAT>
   npm run build:hybrid
   ```
-  Merges question packs, rebuilds `search-index.json` with the newest-paper lock enforced, and runs the deploy gate (`tools/lib/check-public.js`).
+  Merges question packs, generates every study page, the guide and the sitemap from that data, rebuilds `search-index.json` with the newest-paper lock enforced, and runs the deploy gate (`tools/lib/check-public.js`).
 
 ## Progress Export / Import
 

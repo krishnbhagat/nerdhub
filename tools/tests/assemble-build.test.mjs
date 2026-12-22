@@ -250,7 +250,7 @@ test("remote clone succeeds via insteadOf redirect, validates manifest.json, and
     execFileSync("git", ["-C", w, "commit", "-m", "init"], { stdio: "pipe" });
     execFileSync("git", ["-C", w, "push", "-u", "origin", "main"], { stdio: "pipe" });
   };
-  initRepo(bare, work, { "manifest.json": JSON.stringify({ schema: 1, sitemapPyqEntries: [] }) });
+  initRepo(bare, work, { "manifest.json": JSON.stringify({ schema: 1 }) });
   initRepo(bareEmpty, workEmpty, { "README.md": "no manifest" });
   fs.writeFileSync(gitcfg, `[url "file://${tmp}/"]\n\tinsteadOf = https://github.com/\n`);
 
@@ -263,7 +263,7 @@ test("remote clone succeeds via insteadOf redirect, validates manifest.json, and
     });
     assert.equal(r.status, 1);
     assert.match(r.stdout, /assemble-build \[hybrid\]: overlaid 0 question and data files/);
-    assert.match(r.stderr, /need two papers for unseen protection/);
+    assert.match(r.stderr, /Check newest paper for pdsa/);
 
     const rMissing = runBuild({
       GIT_CONFIG_GLOBAL: gitcfg,

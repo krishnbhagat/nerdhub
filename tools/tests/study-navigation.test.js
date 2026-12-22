@@ -3,7 +3,12 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const packs = require("../lib/packs").packsDir();
-const pages = packs && path.join(packs, "packs/study-pyq");
+const { openTree } = require("../lib/tree");
+const { buildStudy } = require("../build-study");
+/* the pages the full build publishes, made here from the public files and the packs */
+const root = path.resolve(__dirname, "../..");
+const pages = packs ? buildStudy(openTree(root, packs), false).files : new Map();
+const pyqPages = site => [...pages].filter(([f]) => f.startsWith(site + "/study/") && f.endsWith("-pyq/index.html")).map(([f, html]) => [f.split("/")[2], html]);
 const needs = { skip: !packs && "NERDHUB_PACKS_DIR is not here" };
 
 /* the questions a public page may show: everything but the newest paper, which is reserved for the mock */
@@ -14,11 +19,9 @@ const shown = site => {
 
 for (const site of ["mlf", "mad1", "java", "pdsa", "mlt"]) {
   test(site + " public questions have complete passages and exact destinations", needs, () => {
-    const dir = path.join(pages, site, "study");
     let count = 0, parents = 0;
-    for (const page of fs.readdirSync(dir).filter(p => p.endsWith("-pyq"))) {
+    for (const [page, html] of pyqPages(site)) {
       const topic = page.slice(0,-4), ids = new Set();
-      const html = fs.readFileSync(path.join(dir,page,"index.html"),"utf8");
       for (const [,id,body] of html.matchAll(/<article class="q" id="q-([^"]+)">([\s\S]*?)<\/article>/g)) {
         assert.ok(!ids.has(id), id);
         ids.add(id);
@@ -40,10 +43,8 @@ for (const site of ["mlf", "mad1", "java", "pdsa", "mlt"]) {
 }
 
 test("public PDSA questions retain diagrams, tree options and local marker references", needs, () => {
-  const dir = path.join(pages, "pdsa/study");
   let figures = 0, choices = 0;
-  for (const page of fs.readdirSync(dir).filter(p => p.endsWith("-pyq"))) {
-    const html = fs.readFileSync(path.join(dir, page, "index.html"), "utf8");
+  for (const [page, html] of pyqPages("pdsa")) {
     const ids = Array.from(html.matchAll(/\bid="([^"]+)"/g), m => m[1]);
     assert.equal(new Set(ids).size, ids.length, page);
     for (const [,ref] of html.matchAll(/url\(#([^)]+)\)/g)) assert.ok(ids.includes(ref), ref);
@@ -54,4 +55,21 @@ test("public PDSA questions retain diagrams, tree options and local marker refer
   assert.equal(figures, want.filter(q => q.fig).length);
   assert.equal(choices, want.flatMap(q => q.options || []).filter(o => o.tree).length);
   assert.ok(figures > 30 && choices > 5);
+});
+
+test("no page shows a reserved question, and a topic with nothing else says so", needs, () => {
+  for (const site of ["mlf", "mad1", "java", "pdsa", "mlt"]) {
+    const { reserved } = require("../build-search").load(site, undefined, false);
+    assert.ok(reserved.size > 0, site);
+    for (const [file, html] of pages) if (file.startsWith(site + "/study/")) for (const id of reserved) assert.ok(!html.includes(id), file + " shows " + id);
+    for (const [page, html] of pyqPages(site)) assert.equal(html.includes("kept for the mock test"), !html.includes('<article class="q"'), page);
+  }
+});
+
+test("the pages kept in this repository have no past questions and link to none", () => {
+  const { files } = buildStudy(openTree(root), true);
+  for (const [file, html] of files) {
+    assert.ok(!file.includes("-pyq/") && !/href="[^"]*-pyq\//.test(html), file);
+    assert.equal(html, fs.readFileSync(path.join(root, file), "utf8"), file + ": run node tools/entries.js write");
+  }
 });

@@ -29,7 +29,7 @@ for (const split of [false, true]) test("isolated exam, sibling term and program
   // Use the real public allow-list, then add only the authoring tools to this private copy.
   execFileSync(process.execPath, ["tools/build-public.js"], { cwd: root, env: { ...process.env, NERDHUB_PACKS_DIR: "", BUILD_PUBLIC_OUT: dir } });
   for (const f of ["catalog.json", ".oxlintrc.json", "firestore.rules"]) fs.copyFileSync(path.join(root, f), file(f));
-  for (const name of ["banks", "lib", "entries.js", "build-search.js", "oppe"]) {
+  for (const name of ["banks", "lib", "entries.js", "build-search.js", "build-study.js", "oppe"]) {
     const from = path.join(root, "tools", name);
     if (fs.existsSync(from)) fs.cpSync(from, file("tools/" + name), { recursive: true });
   }

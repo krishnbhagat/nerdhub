@@ -3,26 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MLF Week 4 notes and PYQ: Linear Algebra - Eigenvalues and eigenvectors (IITM BS)</title>
-<meta name="description" content="IIT Madras BS Machine Learning Foundations week 4 (Linear Algebra - Eigenvalues and eigenvectors): notes and past year questions on Eigenvalues and…">
+<title>MLF Week 4 notes: Linear Algebra - Eigenvalues and eigenvectors (IITM BS)</title>
+<meta name="description" content="IIT Madras BS Machine Learning Foundations week 4 (Linear Algebra - Eigenvalues and eigenvectors): notes on Eigenvalues and Diagonalisation.">
 <link rel="canonical" href="https://nerdhub.tech/mlf/study/week-4/">
-<meta property="og:type" content="article"><meta property="og:title" content="MLF Week 4 notes and PYQ: Linear Algebra - Eigenvalues and eigenvectors (IITM BS)"><meta property="og:description" content="IIT Madras BS Machine Learning Foundations week 4 (Linear Algebra - Eigenvalues and eigenvectors): notes and past year questions on Eigenvalues and…"><meta property="og:url" content="https://nerdhub.tech/mlf/study/week-4/">
+<meta property="og:type" content="article"><meta property="og:title" content="MLF Week 4 notes: Linear Algebra - Eigenvalues and eigenvectors (IITM BS)"><meta property="og:description" content="IIT Madras BS Machine Learning Foundations week 4 (Linear Algebra - Eigenvalues and eigenvectors): notes on Eigenvalues and Diagonalisation."><meta property="og:url" content="https://nerdhub.tech/mlf/study/week-4/">
 <meta property="og:image" content="https://nerdhub.tech/assets/og/nerdhub.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../../vendor/katex/katex.min.css">
 <link rel="stylesheet" href="../../../study.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"Week 4: Linear Algebra - Eigenvalues and eigenvectors","description":"IIT Madras BS Machine Learning Foundations week 4 (Linear Algebra - Eigenvalues and eigenvectors): notes and past year questions on Eigenvalues and…","url":"https://nerdhub.tech/mlf/study/week-4/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Weekly study guide","about":"Machine Learning Foundations","educationalLevel":"Undergraduate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"nerdhub","item":"https://nerdhub.tech/"},{"@type":"ListItem","position":2,"name":"MLF guide","item":"https://nerdhub.tech/mlf/study/"},{"@type":"ListItem","position":3,"name":"Week 4","item":"https://nerdhub.tech/mlf/study/week-4/"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"Week 4: Linear Algebra - Eigenvalues and eigenvectors","description":"IIT Madras BS Machine Learning Foundations week 4 (Linear Algebra - Eigenvalues and eigenvectors): notes on Eigenvalues and Diagonalisation.","url":"https://nerdhub.tech/mlf/study/week-4/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Weekly study guide","about":"Machine Learning Foundations","educationalLevel":"Undergraduate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"nerdhub","item":"https://nerdhub.tech/"},{"@type":"ListItem","position":2,"name":"MLF guide","item":"https://nerdhub.tech/mlf/study/"},{"@type":"ListItem","position":3,"name":"Week 4","item":"https://nerdhub.tech/mlf/study/week-4/"}]}]}</script>
 </head>
 <body>
 <header><nav aria-label="Breadcrumb"><a href="/">nerdhub</a> / <a href="/mlf/study/">MLF guide</a> / Week 4</nav><h1>Week 4: Linear Algebra - Eigenvalues and eigenvectors</h1></header>
 <main>
 
 
-<h2>Key points, notes and past questions</h2>
+<h2>Key points, notes</h2>
 <h3>Eigenvalues and Diagonalisation</h3><p>Eigen-pairs, trace, determinant and rank: every later topic computes with them.</p><ul><li>Finding eigenvalues and eigenvectors<ul><li>$Av=\lambda v$ with $v\ne0$.</li><li>$\det(A-\lambda I)=0$ gives the eigenvalues.</li><li>Eigenvectors are fixed only up to a non-zero multiple.</li><li>Triangular matrices show eigenvalues on the diagonal.</li></ul></li><li>Trace and determinant<ul><li>Trace = sum, determinant = product.</li><li>$\det(cA)=c^n\det A$.</li><li>$aa^T$ has eigenvalues $\lVert a\rVert^2$ and zeros.</li><li>$\operatorname{tr}(AA^T)$ is the sum of squared entries.</li></ul></li><li>Rank, nullity and invertibility<ul><li>Singular $\iff$ 0 is an eigenvalue.</li><li>rank + nullity = number of columns.</li><li>Singular and non-diagonalisable are unrelated.</li><li>$A^TA$ and $A$ have the same rank.</li></ul></li><li>Diagonalisation<ul><li>Diagonalisable needs $n$ independent eigenvectors.</li><li>Distinct eigenvalues are enough.</li><li>Hermitian: $A=U\Lambda U^*$.</li><li>Check with $AP=PD$.</li></ul></li></ul><p><a class="btn" href="../eigen-diagonalization-notes/">Notes</a></p>
-<p class="meta">10 past questions are linked to this week's topics. A topic taught over several weeks appears on each of them.</p>
+<p class="meta">A topic taught over several weeks appears on each of them.</p>
 <p><a class="btn" href="../week-5/">Week 5: Linear Algebra - Symmetric matrices</a><a class="btn" href="../">All MLF topics and weeks</a></p>
 </main>
-<footer><p>IITM BS · Quiz 2 · unofficial, not affiliated with IIT Madras.</p><p><a href="mailto:krishnbhagat01@gmail.com?subject=nerdhub%20feedback%3A%20nerdhub%2Fmlf%2Fstudy%2Fweek-4%2F">Report a mistake or ask for something</a> · <a href="/privacy.html">Privacy</a></p></footer>
+<footer><p>IITM BS · Quiz 2 · unofficial, not affiliated with IIT Madras.</p><p><a href="mailto:krishnbhagat01@gmail.com?subject=nerdhub%20feedback%3A%20mlf%2Fstudy%2Fweek-4%2F">Report a mistake or ask for something</a> · <a href="/privacy.html">Privacy</a></p></footer>
 <script defer src="../../vendor/katex/katex.min.js"></script>
 <script defer src="../../vendor/katex/auto-render.min.js"></script>
 <script>addEventListener("DOMContentLoaded",function(){window.renderMathInElement&&renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],ignoredClasses:["dollar"],throwOnError:false})})</script>

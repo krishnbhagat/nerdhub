@@ -1,12 +1,21 @@
 "use strict";
-/** the sitemap with every catalog page in it; a page already listed keeps its place and date */
-function sitemap(xml, pages) {
-  const end = "</urlset>";
-  const clean = xml.replace(/  <!-- catalog -->[\s\S]*?  <!-- end catalog -->\n/, "");
-  if (!clean.includes(end)) throw Error("Invalid sitemap.xml");
-  const missing = pages.filter(p => !clean.includes("<loc>https://nerdhub.tech/" + p + "</loc>"));
-  if (!missing.length) return clean;
-  const entries = missing.map(p => "  <url><loc>https://nerdhub.tech/" + p + "</loc></url>");
-  return clean.replace(end, ["  <!-- catalog -->", ...entries, "  <!-- end catalog -->", end].join("\n"));
+/* sitemap.xml: the hub, every exam in catalog.json, the guide, OPPE, and every generated study page. */
+const HOST = "https://nerdhub.tech/";
+
+/** the paths to list, in order. files: names of the generated study pages */
+function sitemapPaths(catalog, files) {
+  const study = [...files].filter(f => /\/study\/.*index\.html$|\/study\/index\.html$/.test(f)).map(f => f.slice(0, -"index.html".length)).sort();
+  return ["", ...catalog.ready.map(e => e.dir + "/"), "guide/", "oppe/", ...catalog.oppes.map(e => e.dir + "/"), ...study];
 }
-module.exports = { sitemap };
+
+/** the sitemap for these paths. A date is kept from the old one; today is given to paths in `changed`; a page with neither has none */
+function sitemap(old, paths, changed = new Set(), today = "") {
+  if (new Set(paths).size !== paths.length) throw Error("sitemap.xml: a page is listed twice");
+  const dates = new Map([...old.matchAll(/<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)].map(m => [m[1], m[2]]));
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + paths.map(p => {
+    const date = changed.has(p) ? today : dates.get(HOST + p);
+    return "  <url><loc>" + HOST + p + "</loc>" + (date ? "<lastmod>" + date + "</lastmod>" : "") + "</url>\n";
+  }).join("") + "</urlset>\n";
+}
+
+module.exports = { sitemap, sitemapPaths };

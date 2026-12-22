@@ -3,26 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Java Week 1 notes and PYQ: Java basics, memory, OOP ideas (IITM BS)</title>
-<meta name="description" content="IIT Madras BS Programming Concepts using Java week 1 (Java basics, memory, OOP ideas): notes and past year questions on Core Java and the Runtime Memory…">
+<title>Java Week 1 notes: Java basics, memory, OOP ideas (IITM BS)</title>
+<meta name="description" content="IIT Madras BS Programming Concepts using Java week 1 (Java basics, memory, OOP ideas): notes on Core Java and the Runtime Memory Model.">
 <link rel="canonical" href="https://nerdhub.tech/java/study/week-1/">
-<meta property="og:type" content="article"><meta property="og:title" content="Java Week 1 notes and PYQ: Java basics, memory, OOP ideas (IITM BS)"><meta property="og:description" content="IIT Madras BS Programming Concepts using Java week 1 (Java basics, memory, OOP ideas): notes and past year questions on Core Java and the Runtime Memory…"><meta property="og:url" content="https://nerdhub.tech/java/study/week-1/">
+<meta property="og:type" content="article"><meta property="og:title" content="Java Week 1 notes: Java basics, memory, OOP ideas (IITM BS)"><meta property="og:description" content="IIT Madras BS Programming Concepts using Java week 1 (Java basics, memory, OOP ideas): notes on Core Java and the Runtime Memory Model."><meta property="og:url" content="https://nerdhub.tech/java/study/week-1/">
 <meta property="og:image" content="https://nerdhub.tech/assets/og/nerdhub.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../../vendor/katex/katex.min.css">
 <link rel="stylesheet" href="../../../study.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"Week 1: Java basics, memory, OOP ideas","description":"IIT Madras BS Programming Concepts using Java week 1 (Java basics, memory, OOP ideas): notes and past year questions on Core Java and the Runtime Memory…","url":"https://nerdhub.tech/java/study/week-1/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Weekly study guide","about":"Programming Concepts using Java","educationalLevel":"Undergraduate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"nerdhub","item":"https://nerdhub.tech/"},{"@type":"ListItem","position":2,"name":"Java guide","item":"https://nerdhub.tech/java/study/"},{"@type":"ListItem","position":3,"name":"Week 1","item":"https://nerdhub.tech/java/study/week-1/"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"Week 1: Java basics, memory, OOP ideas","description":"IIT Madras BS Programming Concepts using Java week 1 (Java basics, memory, OOP ideas): notes on Core Java and the Runtime Memory Model.","url":"https://nerdhub.tech/java/study/week-1/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Weekly study guide","about":"Programming Concepts using Java","educationalLevel":"Undergraduate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"nerdhub","item":"https://nerdhub.tech/"},{"@type":"ListItem","position":2,"name":"Java guide","item":"https://nerdhub.tech/java/study/"},{"@type":"ListItem","position":3,"name":"Week 1","item":"https://nerdhub.tech/java/study/week-1/"}]}]}</script>
 </head>
 <body>
 <header><nav aria-label="Breadcrumb"><a href="/">nerdhub</a> / <a href="/java/study/">Java guide</a> / Week 1</nav><h1>Week 1: Java basics, memory, OOP ideas</h1></header>
 <main>
 <p>How a program is organised in memory and what an object is.</p>
 
-<h2>Key points, notes and past questions</h2>
+<h2>Key points, notes</h2>
 <h3>Core Java and the Runtime Memory Model</h3><p>References, the call stack and what <code>==</code> compares.</p><ul><li>Loops, step by step<ul><li><code>while</code> and <code>for</code> test first.</li><li><code>do</code>-<code>while</code> runs once before its first test.</li><li>A counter declared outside an inner loop is not reset.</li></ul></li><li>Arrays and references<ul><li>A parameter is a copy of the caller's value.</li><li>For arrays that value is a reference.</li><li>Writes through a reference are shared; reassignment is local.</li><li><code>clone()</code> of a 2-D array shares the rows.</li></ul></li><li>Activation records<ul><li>One record per unfinished call.</li><li>It holds parameters, locals and the links back.</li><li>Last called, first finished.</li><li>Recursion only means many records for the same method.</li></ul></li><li>Same object or same value<ul><li><code>==</code> on references asks &quot;one object?&quot;.</li><li>Equal literals are one object; <code>new</code> and run-time joining make others.</li><li>Boxes from -128 to 127 are shared.</li><li><code>Integer == int</code> compares numbers.</li></ul></li></ul><p><a class="btn" href="../java-core-notes/">Notes</a></p>
-<p class="meta">3 past questions are linked to this week's topics. A topic taught over several weeks appears on each of them.</p>
+<p class="meta">A topic taught over several weeks appears on each of them.</p>
 <p><a class="btn" href="../week-2/">Week 2: Data types, control flow, classes and objects</a><a class="btn" href="../">All Java topics and weeks</a></p>
 </main>
-<footer><p>IITM BS · Quiz 2 · unofficial, not affiliated with IIT Madras.</p><p><a href="mailto:krishnbhagat01@gmail.com?subject=nerdhub%20feedback%3A%20nerdhub%2Fjava%2Fstudy%2Fweek-1%2F">Report a mistake or ask for something</a> · <a href="/privacy.html">Privacy</a></p></footer>
+<footer><p>IITM BS · Quiz 2 · unofficial, not affiliated with IIT Madras.</p><p><a href="mailto:krishnbhagat01@gmail.com?subject=nerdhub%20feedback%3A%20java%2Fstudy%2Fweek-1%2F">Report a mistake or ask for something</a> · <a href="/privacy.html">Privacy</a></p></footer>
 <script defer src="../../vendor/katex/katex.min.js"></script>
 <script defer src="../../vendor/katex/auto-render.min.js"></script>
 <script>addEventListener("DOMContentLoaded",function(){window.renderMathInElement&&renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],ignoredClasses:["dollar"],throwOnError:false})})</script>
