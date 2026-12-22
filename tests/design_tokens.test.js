@@ -60,18 +60,20 @@ for (const [name, set, ok] of [["light", light, blocks(okPart, ":root")[0]], ["d
 
 const lch = v => /^oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)/.exec(v).slice(1).map(Number);
 const okLight = blocks(okPart, ":root")[0], okDark = blocks(okPart, ':root[data-theme="dark"]')[0];
-test("the night is black and neutral, parted by hairlines, and paper is not dyed", () => {
+test("the night is black with neutral grey boxes on it, each step told from the last, and paper is not dyed", () => {
   for (const k of T.SURFACES) assert.ok(lch(okLight[k])[1] <= 0.012, "paper: chroma of " + k);
   assert.equal(dark.canvas, "#000000");
-  assert.equal(dark.well, "#000000");
-  /* no grey and no blue-slate: whatever holds a page, a card or a part of one is #0a0a0d or darker, and never leans to a hue */
+  /* the greys never lean to a hue: no blue-slate, no brown */
   for (const k of T.SURFACES) assert.ok(lch(okDark[k])[1] <= 0.008, "night: chroma of " + k);
-  for (const k of ["canvas", "well", "card", "panel"]) assert.ok(T.parseColor(dark[k]).every((v, i) => v <= [10, 10, 13][i]), "night: " + k + " is not black");
-  assert.ok(lch(okDark.hover)[0] <= 0.2, "a small control is near black too");
-  const step = ["canvas", "card", "panel", "hover", "line", "line-2"].map(k => lch(okDark[k])[0]);
+  /* a box is seen without its hairline, on the page and inside another box, and is still a dark box */
+  assert.ok(T.contrast(dark.card, dark.canvas) >= 1.14, "a card on the page: " + T.contrast(dark.card, dark.canvas).toFixed(3));
+  assert.ok(T.contrast(dark.panel, dark.card) >= 1.08, "a box in a card: " + T.contrast(dark.panel, dark.card).toFixed(3));
+  assert.ok(T.contrast(dark.card, dark.well) >= 1.06, "a well in a card: " + T.contrast(dark.card, dark.well).toFixed(3));
+  assert.ok(lch(okDark.hover)[0] <= 0.29, "a small control is dark too");
+  const step = ["canvas", "well", "card", "panel", "hover", "line", "line-2"].map(k => lch(okDark[k])[0]);
   step.slice(1).forEach((l, i) => assert.ok(l > step[i], "night: the steps go up"));
-  /* the hairline is what parts them: seen on every surface, and quiet */
-  for (const k of ["canvas", "card", "panel"]) { const r = T.contrast(dark.line, dark[k]); assert.ok(r >= 1.15 && r <= 1.6, "hairline on " + k + ": " + r.toFixed(2)); }
+  /* the hairline is seen on every surface, and quiet */
+  for (const k of ["canvas", "card", "panel"]) { const r = T.contrast(dark.line, dark[k]); assert.ok(r >= 1.15 && r <= 1.65, "hairline on " + k + ": " + r.toFixed(2)); }
 });
 test("nothing glows: no spotlight, haze or dot grid, in the recipes or on a page", () => {
   assert.ok(!/radial-gradient|conic-gradient|blur\(/.test(css));
@@ -89,19 +91,27 @@ for (const [name, set, ok] of [["light", light, okLight], ["dark", dark, okDark]
     for (const other of ROLES) if (other !== k) assert.ok(apart(k, other) >= 0.065, k + " is too close to " + other + ": " + apart(k, other).toFixed(3));
   }
 });
-/* where you are: eight colours for topics, on a numeral, a ring and the line under an open tab. None may be taken for what a box means */
-const TOPICS = [1, 2, 3, 4, 5, 6, 7, 8].map(i => "topic-" + i);
+/* where you are: thirteen colours for topics, as many as the longest exam has, on a tile, a strip, a ring and the line under an open tab. None may be taken for what a box means */
+const STRIP = [...css.matchAll(/var\(--nh-topic\) (\d+)%/g)].map(m => m[1] / 100);
+assert.equal(STRIP.length, 2);
+const TOPICS = Array.from({ length: 13 }, (_, i) => "topic-" + (i + 1));
 for (const [name, set, ok] of [["light", light, okLight], ["dark", dark, okDark]]) test(name + ": a topic's colour reads on every surface, and is none of the roles and no other topic's", () => {
   const lab = k => { const [l, c, h] = lch(ok[k]), r = h * Math.PI / 180; return [l, c * Math.cos(r), c * Math.sin(r)]; };
   const apart = (a, b) => Math.hypot(...lab(a).map((v, i) => v - lab(b)[i]));
   for (const k of TOPICS) {
     for (const bg of T.SURFACES) assert.ok(T.contrast(set[k], set[bg]) >= 4.5, k + " on " + bg);
     for (const other of [...ROLES, "good", "bad", "ink-2", "muted", ...TOPICS]) if (other !== k) assert.ok(apart(k, other) >= 0.065, k + " is too close to " + other + ": " + apart(k, other).toFixed(3));
+    /* the words on a topic's strip, on its stronger part and on the rest */
+    const c = T.parseColor(set[k]), card = T.parseColor(set.card);
+    for (const share of STRIP) for (const fg of ["ink", "ink-2"]) assert.ok(T.contrast(set[fg], "rgb(" + c.map((v, i) => v * share + card[i] * (1 - share)).join(", ") + ")") >= 4.5, fg + " on the strip of " + k);
   }
+});
+test("no exam has more topics than there are topic colours", () => {
+  for (const f of ["mlf/et", "mlf/q1", "mlt/q1", "mlt/endterm"]) { const n = (read(f + "/js/data/manifest.js").match(/"id": ?"et-|"id": ?"q1-|id: ?"et-|id: ?"q1-/g) || []).length; assert.ok(n <= TOPICS.length, f + ": " + n); }
 });
 test("a topic's colour is only asked for by a topic", () => {
   const uses = f => [...read(f).replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{[^{}]*var\(--nh-topic-[^{}]*\}/g)].map(m => m[1].trim());
-  for (const sel of uses("engine/v1/theme/surfaces.css")) assert.match(sel, /^\.nh-topic-[1-8]$/);
+  for (const sel of uses("engine/v1/theme/surfaces.css")) assert.match(sel, /^\.nh-topic-([1-9]|1[0-3])$/);
   assert.deepEqual(uses("assets/css/subjects.css"), [":root"]);
   for (const f of ["study.css", "dashboard.css", "assets/css/base.css", "assets/css/nerdhub.css"]) assert.deepEqual(uses(f), [], f);
 });

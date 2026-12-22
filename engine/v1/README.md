@@ -33,7 +33,7 @@ The engine's stylesheet (`theme/surfaces.css`) carries no colour: it reads these
 | `--nh-radius` (optional, default `12px`, at most `16px`), `--nh-measure` (at most `70ch`) | corners; reading width |
 | `--nh-raised` (optional) | the card colour; text on it is held to 4.5:1 too. Without it cards use the page colour |
 | `--nh-hue-1` … `--nh-hue-8` (optional) | the terms of a formula and the parts of an overview |
-| `--nh-topic-1` … `--nh-topic-8` (optional, 1.30.0) | one colour per topic: its numeral, its ring and the line under its open tab. Falls back to `--nh-hue-*`; keep them apart from every role |
+| `--nh-topic-1` … `--nh-topic-13` (optional, 1.30.0) | one colour per topic: its tile, the strip of its card, its ring and the line under its open tab. Falls back to `--nh-hue-*`; keep them apart from every role |
 | `--nh-chart`, `--nh-cue`, `--nh-trap`, `--nh-passage` (optional) | chart bars; exam-cue edge; trap edge; question and passage edge |
 | `--nh-font-read`, `--nh-font-ui`, `--nh-font-mono` | font stacks |
 

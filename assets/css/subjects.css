@@ -32,7 +32,7 @@
   --heap: var(--nh-hue-3); --heap-soft: color-mix(in srgb, var(--nh-hue-3) 12%, var(--nh-card)); --on-heap: var(--nh-accent-ink); --edge-heap: color-mix(in srgb, var(--nh-hue-3) 40%, var(--nh-line));
 
   /* one colour per topic: where you are, never what a box means */
-  --t1: var(--nh-topic-1); --t2: var(--nh-topic-2); --t3: var(--nh-topic-3); --t4: var(--nh-topic-4); --t5: var(--nh-topic-5); --t6: var(--nh-topic-6); --t7: var(--nh-topic-7); --t8: var(--nh-topic-8);
+  --t1: var(--nh-topic-1); --t2: var(--nh-topic-2); --t3: var(--nh-topic-3); --t4: var(--nh-topic-4); --t5: var(--nh-topic-5); --t6: var(--nh-topic-6); --t7: var(--nh-topic-7); --t8: var(--nh-topic-8); --t9: var(--nh-topic-9); --t10: var(--nh-topic-10); --t11: var(--nh-topic-11); --t12: var(--nh-topic-12); --t13: var(--nh-topic-13);
 
   /* type and shape */
   --serif: var(--nh-font-read); --sans: var(--nh-font-ui); --ui: var(--nh-font-ui); --display: var(--nh-font-ui); --mono: var(--nh-font-mono);
@@ -66,13 +66,29 @@ html:root :is(.mk-quick a, .qstrip a, .trow > a, .col.home .tc, .tcard) { positi
 html:root :is(.mk-quick a, .qstrip a, .trow > a, .col.home .tc, .tcard):hover { box-shadow: var(--nh-lift); }
 /* a topic's own colour says where you are: on its badge, its ring or slots and the line under its open tab. Its card has no inked edge */
 html:root :is(.trow > a, .col.home .tc, .tcard)::before { content: none; }
-html:root :is(.tcard, .trow, .t-head, .tc) .tmark { border-color: var(--tc); background: color-mix(in srgb, var(--tc) 12%, var(--nh-card)); color: var(--tc); }
+/* a topic: its colour on a solid tile, and a strip across the top of its card that fills as it is learnt */
+html:root :is(.tcard, .trow, .t-head) .tmark, html:root .trow .tnode, html:root .trow .msg-line .verb, html:root .col.home .tc .tc-n { display: inline-grid; place-items: center; flex: none; width: auto; min-width: 30px; height: 30px; padding: 0 8px; border: 0; border-radius: 8px; background: var(--tc); color: var(--nh-canvas); font: 750 .85rem/1 var(--nh-font-ui); letter-spacing: 0; text-transform: none; align-self: center; }
+html:root .t-head .tmark { min-width: 42px; height: 38px; margin-right: 6px; font-size: 1.05rem; vertical-align: .12em; }
+html:root :is(.trow .msg-line, .tcard-top, .trow .th-row, .col.home .tc .tc-top) { min-height: 46px; padding: 0 12px 0 8px; border: 0; background: var(--nh-strip); color: var(--nh-ink-2); }
+html:root :is(.trow .msg-line, .tcard-top, .trow .th-row, .col.home .tc .tc-top) > * { color: var(--nh-ink-2); }
+html:root :is(.trow .msg-line, .tcard-top, .trow .th-row, .col.home .tc .tc-top) :is(.tmark, .tnode, .verb, .tc-n) { color: var(--nh-canvas); }
+html:root :is(.tcard, .trow > a, .col.home .tc) { overflow: hidden; }
+html:root .tcard-top { margin: -10px -12px 4px; }
+/* a box inside a box is one step lighter than it, as in the engine */
+html:root .pgroup { border-color: transparent; background: none; }   /* a list of questions is no box: each question is one */
+html:root :is(.qcard, .cs-card, .orient-more, .wi, .atlas, .vids-list, .vlist, .nhv) > * { --nh-card: var(--nh-panel); --card: var(--nh-panel); --surface: var(--nh-panel); }
+html:root .field { background: var(--nh-well); }
+html:root :is(.vid-trap, .vtrap, .nhv-miss) { border-left-color: var(--nh-trap); }
+html:root .home .trow .th-row { margin: -14px -16px 4px; }
+html:root .col.home .tc .tc-top { margin: -12px -14px 4px; }
+html:root .sring .ring circle:first-child { stroke: color-mix(in srgb, var(--tc) 32%, var(--nh-card)); }
+/* the way into 24h Panic is the colour of a trap in every subject, and what is pinned the colour of a formula card */
+html:root .hstrip .hs { border-left-color: var(--nh-formula); }
+html:root .hstrip .hs.panic-entry { border-left-color: var(--nh-trap); }
 html:root :is(.mring, .t-ready) .fg { stroke: var(--tc); }
 html:root .mring .tr { stroke: color-mix(in srgb, var(--tc) 32%, var(--nh-card)); }
 html:root .slots i { border-color: color-mix(in srgb, var(--tc) 60%, var(--nh-card)); }
 html:root :is(.slots, .tsegs) i.on { border-color: var(--tc); background: var(--tc); }
-html:root .trow .tnode { border: 1.5px solid var(--tc); background: color-mix(in srgb, var(--tc) 12%, var(--nh-card)); color: var(--tc); }
-html:root .trow.visited .tnode { background: var(--tc); color: var(--nh-accent-ink); }
 html:root .trow .segs i.on { background: var(--tc); }
 html:root .topic .ttabs { border-bottom: 1px solid var(--nh-line); }
 html:root .topic .ttabs a.on { border-bottom-color: var(--tc); background: none; box-shadow: inset 0 -2px 0 var(--tc); color: var(--nh-ink); }

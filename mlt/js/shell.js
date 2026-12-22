@@ -159,7 +159,7 @@
       if (a.querySelector('.sring')) return;
       const p = pct(m[1]); const sm = $('small', a); if (sm) sm.classList.add('blurb');
       $$('.badge', a).forEach(b => { if (b.classList.contains('ready')) b.remove(); });
-      a.insertAdjacentHTML('afterbegin', '<span class="sring" title="' + p + '% done">' + ring(p, 22, color(m[1])) + '</span>');
+      a.insertAdjacentHTML('afterbegin', '<span class="sring" style="--tc:' + color(m[1]) + '" title="' + p + '% done">' + ring(p, 22, color(m[1])) + '</span>');
       a.insertAdjacentHTML('beforeend', '<span class="spct">' + p + '%</span>');
     });
     $$('h4', s).forEach(h => { if (/^(Tools|Learn and revise)$/.test(h.textContent.trim())) h.classList.add('tool-link'); });
@@ -214,7 +214,7 @@
     const grid = mk('section', 'tgrid', '<h2>Topics</h2>'), g = mk('div', 'tg');
     function card(t) {
       const p = pct(t.id), C = (window.COUNTS || {})[t.id] || {};
-      return mk('a', 'tc' + (t.legacy ? ' leg' : ''), '<span class="tc-top"><span class="tc-n">' + (t.legacy ? 'Legacy' : 'Topic ' + t.n) + '</span>' + ring(p, 34, color(t.id)) + '</span><b>' + esc(t.title.replace(/^Legacy: /, '')) + '</b><small>' + esc(t.blurb) + '</small><span class="tc-ft"><span>' + (C.pyqs || 0) + ' PYQs</span><span>' + (C.marks || 0) + ' marks</span><span class="tc-p">' + p + '%</span></span>', { href: '#t-' + t.id, style: '--tc:' + color(t.id) });
+      return mk('a', 'tc' + (t.legacy ? ' leg' : ''), '<span class="tc-top"><span class="tc-n">' + (t.legacy ? 'Legacy' : t.n) + '</span>' + ring(p, 34, color(t.id)) + '</span><b>' + esc(t.title.replace(/^Legacy: /, '')) + '</b><small>' + esc(t.blurb) + '</small><span class="tc-ft"><span>' + (C.pyqs || 0) + ' PYQs</span><span>' + (C.marks || 0) + ' marks</span><span class="tc-p">' + p + '%</span></span>', { href: '#t-' + t.id, style: '--tc:' + color(t.id) + ';--lit:' + p + '%' });
     }
     const drawCards = () => { g.innerHTML = ''; ts.concat(leg).forEach(t => g.appendChild(card(t))); };
     grid.appendChild(g);

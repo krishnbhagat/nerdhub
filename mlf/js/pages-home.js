@@ -210,7 +210,7 @@ A.pages.home=function(root){
   root.innerHTML=h;if(A.marks)A.marks.paint();
   var cards=$("#home-cards",root);
   T.forEach(function(m){
-    var st=A.topicStats(m,ex),state=A.stateOf(m,st),li=el("li","trow "+state);li.style.setProperty("--tc",A.topicColor(m.id));
+    var st=A.topicStats(m,ex),state=A.stateOf(m,st),li=el("li","trow "+state);li.style.cssText="--tc:"+A.topicColor(m.id)+";--lit:"+(st.pct||0)+"%";
     var segs=A.isReady(m)?A.sectionsOf(m.id).map(function(sec){return '<i class="'+(S.read[m.id+":"+sec.id]?"on":"")+'"></i>'}).join(""):"";
     if(A.flavour&&A.flavour.topicCard){li.innerHTML='<a href="#topic/'+m.id+'">'+A.flavour.topicCard(m,st,state,A.isReady(m)?A.sectionsOf(m.id).length:(m.subs||[]).length)+"</a>";cards.appendChild(li);return}
     li.innerHTML='<a href="#topic/'+m.id+'"><span class="tnode">'+esc(m.mark||"")+'</span><span class="tmain"><b>'+esc(m.name)+(A.isReady(m)?"":' <span class="pill">'+esc(m.status)+"</span>")+'</b><span class="twhy">'+esc(m.why)+'</span><span class="segs" aria-label="'+st.read+" of "+st.secs+' lessons read">'+segs+'</span></span><span class="tnums"><span><b>'+st.solved+"/"+st.pyqs+'</b> PYQs</span><span><b>'+A.fmt(st.marks)+"</b> marks</span><span>weeks "+m.weeks.join(", ")+"</span></span></a>";

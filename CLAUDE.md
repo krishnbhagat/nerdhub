@@ -88,11 +88,11 @@ and exact text; it cannot see a paraphrase, so you must.
 subjects' names onto it. Never add a hex colour or a `@font-face` to a page, a subject or the engine. Every verdict carries a mark and words, not only a
 colour. `tests/design_tokens.test.js` holds the rules (4.5:1 on all five surfaces). `--nh-level` is only for the breadcrumb dot and the active marker.
 
-`DESIGN.md` describes the look and its bans; read it before any visual change. In short: true black (or ivory) surfaces parted by hairlines, no glow of any kind, and colour by what a thing is for, the same in every subject:
+`DESIGN.md` describes the look and its bans; read it before any visual change. In short: neutral grey boxes on true black (or white on ivory), each box inside another one step lighter, no glow of any kind, and colour by what a thing is for, the same in every subject:
 `--nh-accent` cobalt for actions and what is chosen, `--nh-rule-c` cyan for lessons and tricks, `--nh-formula` amber, `--nh-pattern` violet for patterns and hints, `--nh-trap` orange, `--nh-example` teal for examples and progress; `--nh-good` and `--nh-bad` for verdicts only.
-`--nh-topic-1` to `--nh-topic-8` say which topic this is, and only on its numeral or badge, its ring and the line under its open tab; a test keeps them apart from every colour above, so never use one for a box or a verdict. `<subject>/mark.svg` is the subject's logo on its exam pages.
+`--nh-topic-1` to `--nh-topic-13` say which topic this is, and only on its tile, the strip of its card, its ring and the line under its open tab; a test keeps them apart from every colour above, so never use one for a box or a verdict. `<subject>/mark.svg` is the subject's logo on its exam pages.
 `data-accent` sets a subject's jewel (`--nh-jewel`, `--nh-jewel-fill`, `--nh-jewel-ink`, its solid face `--nh-gem`) and nothing else. Depth is a recipe in `tokens.css`; a rule elsewhere asks for one and never
-writes its own shadow or gradient: `--nh-solid` (a solid button's face), `--nh-cut` (a well), `--nh-on` (the current tab), `--nh-shadow` (a card), `--nh-lift` (under the pointer, or a menu), `--nh-row`, `--nh-row-on` (a row or part of a card), `--nh-rise` (a numeral that fills), `--nh-key`, `--nh-key-soft`, `--nh-key-down` (a control), `--nh-pick`, `--nh-pick-off` (chosen or not),
+writes its own shadow or gradient: `--nh-solid` (a solid button's face), `--nh-cut` (a well), `--nh-on` (the current tab), `--nh-shadow` (a card), `--nh-lift` (under the pointer, or a menu), `--nh-row`, `--nh-row-on` (a row or part of a card), `--nh-strip` (the top of a topic's card), `--nh-key`, `--nh-key-soft`, `--nh-key-down` (a control), `--nh-pick`, `--nh-pick-off` (chosen or not),
 `--nh-emit`, `--nh-absorb`, `--nh-absorb-off` (right, wrong, passed over). No halos, spotlights or dot grids, no dyed surfaces, no floating buttons over content, no glyphs as icons.
 After a visual change run `node tests/design_look.js` and look at the pictures.
 

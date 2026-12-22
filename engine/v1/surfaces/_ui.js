@@ -49,7 +49,7 @@
     if (man.fullCourse !== false) list.push(item(app.href("exam", { exam: "all" }), "Full course", current === "all"));
     return '<nav class="nh-seg" aria-label="Exam">' + list.join("") + "</nav>";
   }
-  /** each topic keeps one of eight hues, by its place in the manifest, wherever it is drawn */
+  /** each topic keeps one of thirteen colours, by its place in the manifest, wherever it is drawn */
   /* line icons of the pages, on the same 24 px grid and stroke as the ones in boot.js */
   const ICONS = {
     panic: "M13 3L5 13.500h6L10 21l8-10.500h-6z", today: "M5 5.500h14v14H5zM5 10h14M9 3v4M15 3v4M9 14.500l2 2 4-4", sprint: "M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16zM12 8.500a3.500 3.500 0 1 1 0 7 3.500 3.500 0 0 1 0-7zM12 12h.01",
@@ -58,7 +58,7 @@
     pinned: "M7 4h10v16l-5-4-5 4z", glossary: "M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12M9 8h6", go: "M5 12h14M13 6l6 6-6 6", search: "M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM16 16l4 4"
   };
   const icon = n => ICONS[n] ? '<svg class="nh-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + ICONS[n] + '"/></svg>' : "";
-  const hueClass = (manifest, id) => "nh-topic-" + (Math.max(0, (manifest.topics || []).findIndex(t => t.id === id)) % 8 + 1);
+  const hueClass = (manifest, id) => "nh-topic-" + (Math.max(0, (manifest.topics || []).findIndex(t => t.id === id)) % 13 + 1);
   /** a small circular progress ring; the number is always written beside it */
   function ring(pct) {
     const C = 2 * Math.PI * 15, p = Math.max(0, Math.min(100, +pct || 0));
@@ -100,9 +100,8 @@
     const here = S.examTopics(app.manifest, exam).findIndex(t => t.id === m.id);
     const num = (here >= 0 ? here : (app.manifest.topics || []).findIndex(t => t.id === m.id)) + 1;
     return '<li class="nh-card nh-tc ' + hueClass(app.manifest, m.id) + '" data-topic="' + esc(m.id) + '"' + (built ? "" : ' data-soon="true"') + ">"
-      + '<div class="nh-tc-top"><span class="nh-micro">Topic <b class="nh-rise" style="--lit:' + (built ? p.pct : 0) + '%">' + num + "</b></span></div><h3>" + title + "</h3><p>" + R.inline(m.why || "") + "</p>"
-      + (built ? '<div class="nh-facts nh-tc-foot"><span>' + facts + "</span><b" + (p.pct ? "" : ' data-zero="1"') + ">" + p.pct + "% ready</b></div>" : '<div class="nh-facts nh-tc-foot">' + facts + "</div>") + "</li>";
-  }
+      + '<div class="nh-tc-top"' + (built && p.pct ? ' style="--lit:' + p.pct + '%"' : "") + '><span class="nh-tile"><span class="nh-sr">Topic </span>' + num + "</span>" + (built ? "<span><b>" + p.pct + "%</b> ready</span>" : "") + "</div><h3>" + title + "</h3><p>" + R.inline(m.why || "") + "</p>"
+      + '<div class="nh-facts nh-tc-foot"><span>' + facts + "</span></div></li>";  }
 
   /* ---------- questions on a page ---------- */
   const prep = S.prep;

@@ -132,7 +132,7 @@ P.pages.home=function(root){
    +"</div>";
   var cards=$("#home-cards",root);
   T.forEach(function(m,i){
-    var st=P.topicStats(m),t=P.topics[m.id],state=stateOf(st),li=el("li","trow "+state);li.style.setProperty("--tc",P.topicColor(m.id));
+    var st=P.topicStats(m),t=P.topics[m.id],state=stateOf(st),li=el("li","trow "+state);li.style.cssText="--tc:"+P.topicColor(m.id)+";--lit:"+(st.pct||0)+"%";
     var segs=t?t.sections.map(function(sec){return '<i class="'+(S.read[m.id+":"+sec.id]?"on":"")+'"></i>'}).join(""):"";
     li.innerHTML='<a href="#topic-'+m.id+'"><span class="th-row"><span class="tnode">'+(i+1)+'</span><span class="tpct">'+st.pct+'% ready</span></span><span class="tmain"><b>'+esc(m.name)+'</b><span class="twhy">'+esc(m.why)+'</span></span><span class="segs" role="img" aria-label="'+st.read+" of "+st.secs+' lessons read">'+segs+'</span><span class="tnums"><span><b>'+st.solved+"/"+st.pyqs+'</b> PYQs</span><span><b>'+st.marks+'</b> marks</span></span></a>';
     cards.appendChild(li);

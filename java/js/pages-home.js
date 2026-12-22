@@ -177,7 +177,7 @@ A.studyGuides=function(){return copy("studyGuides","")};
 function topicCard(m,i,ex,S){
   var st=A.topicStats(m,ex),state=A.stateOf(m,st),ready=A.isReady(m);
   var segs=ready?A.sectionsOf(m.id).map(function(s){return '<i class="'+(S.read[m.id+":"+s.id]?"on":"")+'"></i>'}).join(""):"";
-  return '<li class="tcard '+state+'" style="--tc:'+A.topicColor(m.id)+'"><a class="tcard-main" href="#topic/'+m.id+'"><span class="tcard-top"><span class="tmark">'+esc(m.mark||"")+'</span><span class="tcard-pct">'+(state==="visited"?"✓ ":"")+(ready?st.pct+"%":"coming soon")+"</span></span><b>"+(i+1)+". "+esc(m.name)+'</b><span class="tcard-why">'+A.inline(m.why)+"</span>"
+  return '<li class="tcard '+state+'" style="--tc:'+A.topicColor(m.id)+";--lit:"+(st.pct||0)+'%"><a class="tcard-main" href="#topic/'+m.id+'"><span class="tcard-top"><span class="tmark">'+esc(m.mark||"")+'</span><span class="tcard-pct">'+(state==="visited"?"✓ ":"")+(ready?st.pct+"%":"coming soon")+"</span></span><b>"+(i+1)+". "+esc(m.name)+'</b><span class="tcard-why">'+A.inline(m.why)+"</span>"
     +(ready?'<span class="tsegs" role="img" aria-label="'+st.read+" of "+st.secs+' lessons read">'+segs+"</span>":"")
     +'<span class="tcard-nums"><span><b>'+st.solved+"/"+st.pyqs+"</b> PYQs</span><span><b>"+A.fmt(st.marks)+"</b> marks</span><span>weeks "+esc(m.weeks.join(", "))+"</span></span></a>"
     +'<span class="tcard-acts"><a class="btn sm ghost" href="#topic/'+m.id+'">Open topic</a>'+(ready?'<a class="btn sm ghost" href="#topic/'+m.id+'/pyqs">Practice PYQs</a>':"")+"</span></li>";

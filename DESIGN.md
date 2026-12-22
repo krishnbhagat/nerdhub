@@ -1,28 +1,30 @@
-# Design system: true black, hairlines, and colour with a job
+# Design system: grey boxes on true black, and colour with a job
 
-At night a page is black. Cards are told from it by a crisp hairline, not by grey, and colour is kept for what means something: what to press, what is a formula,
+At night a page is black, and what belongs together lies in a neutral grey box on it, so the eye finds the parts of a page before it reads a word. Colour is kept for what means something: what to press, what is a formula,
 what is a trap. In the light theme the same page is ivory paper with soft shadows. Nothing glows in either.
 
 `assets/css/tokens.css` sets every value named here and is the only file that may. `tests/design_tokens.test.js` holds the numbers.
 
 ## Surfaces
 
-Neutral, with no hue (OKLCH chroma under 0.008), and never above `#0a0a0d`. In the light theme they are warm paper, with chroma under 0.012.
+Neutral, with no hue (OKLCH chroma under 0.008). Each step is seen without its hairline, and the test measures it. In the light theme they are warm paper, with chroma under 0.012.
+
+A box inside a box is one step lighter: every direct part of a card, a question or a panel gets `--nh-panel` where it asks for `--nh-card` (one rule in `surfaces.css`), so nothing has to choose. Two deep is the limit.
 
 | Token | Dark | Light | Holds |
 |---|---|---|---|
 | `--nh-canvas` | `#000000` | L 96.8 | the page, its bars, the rail |
-| `--nh-well` | `#000000` | L 93.7 | what is cut into a card: code, formulas, inputs, tab tracks, figure plates |
-| `--nh-card` | `#060608` | L 99.4 | a card, a menu, a dialog |
-| `--nh-panel` | `#0a0a0d` | L 95.3 | a part of a card: an answer row, a worked box |
-| `--nh-hover` | `#131316` | L 92.8 | small controls only: a chip, a letter tile, a track, a menu row under the pointer. Never a card |
-| `--nh-line`, `--nh-line-2` | `#1d1d21`, `#34343a` | | the hairline, and the same under the pointer |
+| `--nh-well` | `#0b0b0d` | L 93.7 | what is cut into a card: code, formulas, inputs, tab tracks, figure plates |
+| `--nh-card` | `#151518` | L 99.4 | a card, a menu, a dialog |
+| `--nh-panel` | `#1e1e22` | L 95.3 | a part of a card: an answer row, a worked box |
+| `--nh-hover` | `#28282c` | L 92.8 | small controls only: a chip, a letter tile, a track, a menu row under the pointer. Never a card |
+| `--nh-line`, `--nh-line-2` | `#2b2b30`, `#48484f` | | the hairline, and the same under the pointer |
 
 ## Depth
 
 Depth is a recipe, never a new shadow or gradient:
 
-- **A card** is `--nh-card` with `--nh-shadow`: a hairline at night, a soft shadow on paper. Under the pointer, and for a menu, `--nh-lift`: the line brightens, the fill does not.
+- **A card** is `--nh-card` with `--nh-shadow`: a grey box with a hairline at night, a soft shadow on paper. Under the pointer, and for a menu, `--nh-lift`: the line brightens, the fill does not.
 - **A row** to choose from, or a part of a card, is `--nh-panel` with `--nh-row`, and `--nh-row-on` under the pointer.
 - **A well** is `--nh-well` with `--nh-cut`.
 - **A solid button** is `background: var(--nh-solid), var(--nh-fill)`, words in `--nh-fill-ink`, with `--nh-key`. A quiet one is `--nh-hover` with
@@ -37,8 +39,9 @@ Hairlines go around containers: a card, a row, a well, a field, a button that st
 Colour answers three questions, each in its own place. Never let one answer another's.
 
 1. **What is this box?** Its role: a trap, a formula, an example. One meaning, one colour, the same in every subject and on every `/study/` page.
-2. **Where am I?** The topic: `--nh-topic-1` to `-8`, on the topic's numeral or badge, its ring or slots, and the line under its open tab. Nowhere else: not on a card's
-   edge, a button, a heading or a wash. The test keeps all eight apart from every role and from each other. They repeat after the eighth topic, so the number or tag is always there too.
+2. **Where am I?** The topic: `--nh-topic-1` to `-13`, one for each topic of the longest exam, so none repeats. It is on the topic's solid tile (its number or tag), the strip across the
+   top of its card, its ring or slots, and the line under its open tab. Nowhere else: not on a button, a heading or a box inside a lesson. The test keeps all of them apart from every role
+   and from each other.
 3. **Whose page is this?** The subject: its jewel on the logo tile, its own mark, words and drawings. Never a tint over the page.
 
 | Role | Token | Dark | Used for |
@@ -81,7 +84,7 @@ upright, which saves a 50 KB font. Capitals are for small labels.
 3. **The proof thread**: a worked method hangs on one line and closes with ∎.
 4. **The inked edge**: the first 44px of a card's top line, 2px high, in the colour of its role. You know a trap from a formula before you read a word.
    Topic cards have none: an edge that is the same on every card says nothing.
-5. **The filling numeral**: a topic's number is an outline in the topic's colour that fills from the foot as the topic is learnt. The share stands beside it in words.
+5. **The filling strip**: the top of a topic's card is a tint of its colour (`--nh-strip`) that grows stronger from the left as the topic is learnt. The share stands on it in words.
 
 There are five. A sixth has to replace one.
 
@@ -104,9 +107,9 @@ formula, table or number strip inside its own box.
 ## Never
 
 - A headlight, spotlight, aura, haze, blurred glass or dot grid, on a page, a header or a plate.
-- A grey or blue-slate card, or a surface dyed in any colour but the faint wash of a callout.
+- A blue-slate or brown card, or a surface dyed in any colour but the faint wash of a callout and the strip on a topic's card.
 - A subject's own colour as a tint inside the subject, beyond the logo tile. One colour for a whole subject, or colour with no meaning.
-- Topic colour on anything but a numeral, a badge, a ring, slots or an open tab.
+- Topic colour on anything but a tile, the strip of a card, a ring, slots or an open tab.
 - A thick coloured stripe down one side of a box, or the same stripe on every item of a list.
 - Red or green for anything but wrong and right.
 - An outline around a tag, a chip or a tab.
