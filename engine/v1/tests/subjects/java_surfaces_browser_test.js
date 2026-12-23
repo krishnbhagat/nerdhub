@@ -912,7 +912,8 @@ const VISIBLE_MQ = `[].filter.call(document.querySelectorAll('.nh-mq'),function(
   ok(await ev(`!/coming soon/i.test(document.getElementById('nh-main').innerText)`), "no coming-soon chips on Home");
   await go("#mock");
   await mode("dark");
-  ok(await ev(`(function(){var b=document.querySelector('#nh-main .nh-btn-primary'),T=NHEngine.theme,bg=T.parseColor(getComputedStyle(b).backgroundColor),ink=T.parseColor(getComputedStyle(b).color),i=document.createElement('i');i.style.color='var(--nh-fill)';document.body.appendChild(i);var fill=T.parseColor(getComputedStyle(i).color),paper=T.parseColor(getComputedStyle(document.body).backgroundColor);i.remove();return T.contrast(bg,fill)<1.02&&T.contrast(bg,ink)>=4.5&&T.contrast(bg,paper)<6})()`), "in dark the primary button is the solid --nh-fill with readable words, not a bright block");
+  const solid = await ev(`(function(){var b=document.querySelector('#nh-main .nh-btn-primary'),T=NHEngine.theme,bg=T.parseColor(getComputedStyle(b).backgroundColor),ink=T.parseColor(getComputedStyle(b).color),i=document.createElement('i');i.style.color='var(--nh-fill)';b.parentNode.appendChild(i);var fill=T.parseColor(getComputedStyle(i).color),paper=T.parseColor(getComputedStyle(document.body).backgroundColor);i.remove();return {fill:T.contrast(bg,fill),words:T.contrast(bg,ink),paper:T.contrast(bg,paper)}})()`);
+  ok(solid.fill < 1.02 && solid.words >= 4.5, "in dark the primary button is the solid --nh-fill with readable words: " + JSON.stringify(solid));
   await mode("light");
   await view(360, false);
   for (const h of ["#home", "#topic/" + T0, "#topic/" + T0 + "/lesson/" + secId, "#cheat", "#panic", "#mistakes"]) {

@@ -1826,7 +1826,7 @@ html[data-focus="on"] .nh-lwrap { grid-template-columns: minmax(0, 1fr); }
   .nh-rb li { padding: 4px 0; }
   .nh-rb-keys li > *, .nh-rb-tex { overflow: visible; }
 }
-@media (max-width: 400px) { .nh-tools .nh-guidebtn { min-width: 26px; padding: 0; } .nh-top > .nh-cta { padding: 0 7px; } }
+@media (max-width: 400px) { .nh-tools .nh-guidebtn { min-width: 26px; padding: 0; } .nh-top > .nh-cta { padding: 0 5px; } .nh-top > .nh-brand { flex: 0 1 auto; } .nh-brand-name { min-width: 0; } }
 
 /* a picture inside a question or a choice: its own size, shrinking to fit a narrow card */
 .nh-qimg { box-sizing: border-box; max-width: 100%; height: auto; vertical-align: middle; }
