@@ -154,6 +154,10 @@ html:root .nh-rdy li { display: grid; grid-template-columns: minmax(0, 1fr) auto
 .nh-rdy li > span:first-child { white-space: nowrap; }
 .nh-rdy li b { color: var(--nh-ink); font-weight: 650; font-variant-numeric: tabular-nums; }
 .nh-rdy li > :last-child { grid-column: 1 / -1; }
+/* in the head of a topic's page the battery lies between its name and its number, so the four rows are as tall as the ring */
+html:root .nh-thead .nh-rdy li { grid-template-columns: 5.9em minmax(0, 1fr) 3.5em; align-items: center; }
+.nh-thead .nh-rdy li b { grid-column: 3; text-align: right; }
+.nh-thead .nh-rdy li > :last-child { grid-area: 1 / 2; }
 .nh-rdy .nh-bat { height: 8px; }
 .nh-rdy .nh-bat::after { top: 2px; bottom: 2px; }
 @media (prefers-reduced-motion: reduce) { html:root .nh-tc { transition: none; } html:root .nh-tc:hover, html:root .nh-tc:hover .nh-art .m { transform: none; } .nh-art .m, .nh-arr { transition: none; } }
@@ -161,13 +165,15 @@ html:root .nh-rdy li { display: grid; grid-template-columns: minmax(0, 1fr) auto
 
 /* the highlighter: the topic's name, and the name of the lesson, are marked in the topic's own colour. An underline is painted behind
  * the letters and wraps with them, so the mark needs no extra element. */
-.nh-mark, .nh-in-topic :is(.nh-thead h1, header h1:not(:has(.nh-mark))) {
+h1 .nh-mark, .nh-in-topic :is(.nh-thead h1, header h1:not(:has(.nh-mark))) {
   text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--nh-topic, var(--tc)) 34%, transparent); text-decoration-thickness: .34em; text-underline-offset: -.16em; text-decoration-skip-ink: none;
 }
-@media print { .nh-in-topic h1, .nh-mark { text-decoration: none; } }
+@media print { .nh-in-topic h1, h1 .nh-mark { text-decoration: none; } }
 @media (max-width: 860px) { .nh-rdy { margin-top: 4px; } }
 .nh-rdy li { column-gap: 12px; }
 .nh-rdy + * { margin-top: 12px; }
+.nh-thead .nh-rdy { padding-block: 12px; }
+.nh-thead .nh-rdy + * { margin-top: 8px; }   /* the chips and the basics have no space of their own */
 
 /* a page about one exam: the exam's name stands in its title, and the same page of the other exams is one press away */
 .nh-h-exam { display: inline-block; margin-left: .3em; color: var(--nh-muted); font-weight: 500; }
