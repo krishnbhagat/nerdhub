@@ -5,6 +5,7 @@
 const { sha256 } = require('./hash');
 const { readSolutions } = require('./solutions');
 const { courseFields, refresherIds } = require('./course');
+const { readUpsolve } = require('./upsolve');
 const { unescapeMinus } = require('./text');
 
 const CHOICE = new Set(['MCQ', 'MSQ']);
@@ -265,6 +266,11 @@ function emitSite({ bank, built, sidecarRows, site, solutions, recordOf }) {
   if (Object.keys(boards).length) {
     manifest.teacher = { file: 'js/data/teacher.js', topics: Object.keys(boards) };
     files['teacher.js'] = head + 'APP.teacher = ' + js(boards) + ';\n';
+  }
+  const upsolve = readUpsolve(site.upsolve, topics.map((t) => t.id));
+  if (upsolve) {
+    manifest.upsolve = { file: 'js/data/upsolve.js', topics: upsolve.topics };
+    files['upsolve.js'] = head + 'APP.upsolve = ' + js({ problems: upsolve.problems }) + ';\n';
   }
   files['manifest.js'] = `${head}APP.manifest = ${JSON.stringify(manifest, null, 1)};\n`;
   if (refreshers.size) files['manifest.js'] += 'APP.refreshers = ' + js(site.refreshers) + ';\n';

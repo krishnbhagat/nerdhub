@@ -5,6 +5,7 @@
  *   assets/app/engine.<hash>.js   what every engine page needs: core, the shared writing tools, home, the question card, boot
  *   assets/app/topic.<hash>.js    the topic page's own parts, fetched the first time one opens
  *   assets/app/more.<hash>.js     every other page: practice, mock, mistakes, search, settings ...
+ *   assets/app/upsolve.<hash>.js  the Upsolve page alone
  *   assets/app/engine.<hash>.css  the design tokens and the engine's styles
  *   assets/app/<entry>.<hash>.js  one per entry page: its manifest, counts, contents, sync and start
  *
@@ -36,8 +37,10 @@ export function plan(bootSource) {
   const { CORE, FILES } = box.NHEngine, at = f => ENGINE + (f.includes("/") ? "" : "surfaces/") + f + ".js";
   const engine = [...new Set([...FILES.home, "_palette"])], first = new Set(engine);
   const topic = FILES.topic.filter(f => !first.has(f)), second = new Set(topic);
-  const more = [...new Set(Object.values(FILES).flat())].filter(f => !first.has(f) && !second.has(f));
-  return { core: ["data", ...CORE.filter(n => n !== "data")].map(n => ENGINE + "core/" + n + ".js"), engine, topic, more, at };
+  /* the harder set is its own file: a student who never opens it never fetches it */
+  const upsolve = FILES.upsolve.filter(f => !first.has(f) && !second.has(f)), own = new Set(upsolve);
+  const more = [...new Set(Object.values(FILES).flat())].filter(f => !first.has(f) && !second.has(f) && !own.has(f));
+  return { core: ["data", ...CORE.filter(n => n !== "data")].map(n => ENGINE + "core/" + n + ".js"), engine, topic, more, upsolve, at };
 }
 
 /** @param {string} out a finished build @returns {{entries: string[], files: Object<string, number>}} */
@@ -54,7 +57,7 @@ export function bundle(out) {
   };
   const p = plan(read(ENGINE + "boot.js"));
   const chunks = {};
-  for (const name of ["topic", "more"]) {
+  for (const name of ["topic", "more", "upsolve"]) {
     const file = write(name, "js", join(p[name].map(p.at)));
     for (const f of p[name]) chunks[f] = file;
   }

@@ -45,7 +45,7 @@
     const inflight = new Map(), done = new Set();
 
     const d = {
-      manifest: null, counts: { exams: {} }, toc: {}, backtest: null, cheat: null, teacher: null, videos: null,
+      manifest: null, counts: { exams: {} }, toc: {}, backtest: null, cheat: null, teacher: null, videos: null, upsolve: null,
       glossary: [], refreshers: [], topics: {}, patched: {}, errors: [],
       /** set (or change) where files live and how they are fetched; boot.js calls this before any data file loads */
       configure(c) {

@@ -2281,13 +2281,13 @@ html .nh-parts li { background: var(--nh-part); }
 /* the step's title already says it: no second title, no label for the kind of block */
 .nh-flow .nh-fs > h3 ~ .nh-co-analogy > .nh-co-title, .nh-flow .nh-live > .nh-row:first-child > .nh-badge { display: none; }
 .nh-flow .nh-co .nh-co-title { letter-spacing: 0; text-transform: none; }   /* a capital W is not w */
-.nh-flow .nh-calm > .nh-q-h:not(:has(b, .nh-badge, a)) { float: right; width: 44px; height: 32px; margin: 0 0 0 6px; padding: 0; }
-.nh-flow .nh-q-actions { margin-top: 16px; }
+:is(.nh-flow, .nh-up-one) .nh-calm > .nh-q-h:not(:has(b, .nh-badge, a)) { float: right; width: 44px; height: 32px; margin: 0 0 0 6px; padding: 0; }
+:is(.nh-flow, .nh-up-one) .nh-q-actions { margin-top: 16px; }
 /* the slider stands over the picture it moves, never under the fold */
 .nh-flow .nh-ia { display: flex; flex-direction: column; }
 .nh-flow .nh-ia-controls { order: -1; margin-bottom: 8px; }
 .nh-flow .nh-ia-key { order: 1; margin: 10px 0 0; }
-.nh-flow .nh-calm > .nh-q-h > .nh-q-more { top: -9px; right: 0; }
+:is(.nh-flow, .nh-up-one) .nh-calm > .nh-q-h > .nh-q-more { top: -9px; right: 0; }
 /* a guess is answered in words and a mark; the coloured boxes are kept for the trap and the final answer */
 .nh-flow .nh-live .nh-verdict[data-v] { margin: 14px 0 6px; padding: 0; border: 0; background: none; box-shadow: none; }
 .nh-flow .nh-live .nh-verdict[data-v]::before { content: none; }
@@ -2348,3 +2348,18 @@ html .nh-parts li { background: var(--nh-part); }
   .nh-app[data-qnav="on"][data-qsteps="read"] .nh-qnav [data-qnav-to="next"] { background: var(--nh-solid), var(--nh-fill); box-shadow: var(--nh-lift); --nh-lift: var(--nh-key); color: var(--nh-fill-ink); font-weight: 680; }
 }
 @media print { .nh-flow .nh-fs[hidden] { display: block; } .nh-flow-more[hidden] { display: none; } }
+
+/* ---------- Upsolve: one unseen problem at a time, and the line that leads to it ---------- */
+.nh-up-pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; max-width: 460px; margin: 0 0 6px; }
+.nh-up-f { display: grid; gap: 3px; min-width: 0; color: var(--nh-ink-2); font-size: var(--nh-t1); }
+.nh-up-f select { width: 100%; min-width: 0; min-height: 44px; color: var(--nh-ink); font-size: var(--nh-t3); }
+.nh-up-tag { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 14px 0 2px; font-size: var(--nh-t2); }
+.nh-up-tag b { color: var(--nh-pattern); font-weight: 650; }
+.nh-up-tag a { display: inline-block; padding: 3px 0; color: var(--nh-ink-2); }
+.nh-up-one h2 { margin: 0 0 8px; }
+.nh-up-go { display: flex; justify-content: space-between; gap: 10px; margin: 12px 0 0; }
+.nh-shortcut { margin: 14px 0 0; }
+.nh-shortcut b { margin-right: 4px; color: var(--nh-rule-c); }
+.nh-bridge { margin: 22px 0 0; color: var(--nh-ink-2); }
+.nh-bridge a { display: inline-block; padding: 6px 0; font-weight: 650; }
+@media (max-width: 720px) { .nh-app[data-qnav="on"] .nh-up-go { display: none; } }   /* the bar has it */

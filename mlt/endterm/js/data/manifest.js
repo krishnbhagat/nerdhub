@@ -545,6 +545,21 @@ APP.manifest = {
    "et-ensembles",
    "et-neural-nets"
   ]
+ },
+ "upsolve": {
+  "file": "js/data/upsolve.js",
+  "topics": {
+   "et-pca": 4,
+   "et-clustering": 3,
+   "et-estimation": 2,
+   "et-regression": 4,
+   "et-naive-bayes": 3,
+   "et-linear-classifiers": 4,
+   "et-svm": 4,
+   "et-trees-knn": 3,
+   "et-ensembles": 3,
+   "et-neural-nets": 3
+  }
  }
 };
 APP.refreshers = [{"id":"r-stump-sign","title":"Stumps, ±1 labels and sign","summary":"A **stump** asks one yes-or-no question, such as $x<7$, and answers $+1$ or $-1$. So $y\\,h(x)=+1$ when the stump is right and $-1$ when it is wrong. $\\text{sign}(s)$ keeps only the direction: $\\text{sign}(0.4)=+1$ and $\\text{sign}(-2)=-1$."},{"id":"r-spread","title":"Average, spread and shared miss","summary":"Guesses of 4, 6 and 11 average $21/3=7$. How far guesses move from one retraining to the next is **variance**. How far their long-run average sits from the truth is **bias**: a centre of 7 against a truth of 10 is a miss of 3."},{"id":"r-weights","title":"Weights that add to 1","summary":"A weight is a point's share of attention. To rescale raw scores 2, 1 and 1, divide each by their total 4 to get $\\tfrac12,\\tfrac14,\\tfrac14$. A **weighted error** adds the weights of the wrong points: if only the first is wrong, it is $\\tfrac12$, not $\\tfrac13$."},{"id":"r-ln-exp","title":"ln and e, only what AdaBoost needs","summary":"$\\ln$ is the natural logarithm and undoes $e$: $e^{\\ln 5}=5$. Also $\\ln 1=0$ and $e^{-a}=1/e^{a}$. A half in front becomes a square root: $e^{\\frac12\\ln 9}=\\sqrt9=3$."},{"id":"r-multiply-add","title":"Multiply in pairs, then add","summary":"For weights $(2,-1)$ and inputs $(3,4)$, multiply matching places and add: $2\\times3+(-1)\\times4=2$. A negative weight pulls the total down."},{"id":"r-exp","title":"e to a power, and ln","summary":"$e\\approx2.718$, $e^{0}=1$ and $e^{-a}=1/e^{a}$. So $1/(1+e^{0})=\\tfrac12$. The natural logarithm $\\ln$ undoes $e$; $\\ln p$ is negative for $p$ between 0 and 1, so $-\\ln p$ is positive."},{"id":"r-matrix-rows","title":"Which numbers belong to one neuron","summary":"A layer's weights may be written as a matrix. If each row is one neuron, $\\begin{bmatrix}1&2\\\\3&4\\end{bmatrix}$ gives neuron 1 the weights $(1,2)$ and neuron 2 the weights $(3,4)$. Questions differ, so read the definition of the indices."},{"id":"r-length","title":"Length of a vector","summary":"The length of $(3,4)$ is $\\|x\\|=\\sqrt{3^2+4^2}=5$: square each part, add, take the root. A **unit** vector has length 1. Dividing $(3,4)$ by 5 makes $(0.6,0.8)$."},{"id":"r-scaled-sum","title":"Scale vectors, then add them","summary":"To get $2(1,2)-3(2,-1)$, scale each vector and add part by part: $(2,4)+(-6,3)=(-4,7)$. A negative multiplier turns the arrow round."}];

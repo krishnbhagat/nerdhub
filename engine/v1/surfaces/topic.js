@@ -96,6 +96,9 @@
       + nextLink(app, m, secs, i) + "</nav>";
     return { html: wrap(h), checks, bctx, section: s, goal };
   }
+  /* at the foot of a topic's past questions, where the course has unseen problems for it: one quiet line, never in the way of the first question */
+  const upsolveBridge = (app, id) => ((((app.manifest.upsolve || {}).topics) || {})[id]
+    ? '<p class="nh-bridge nh-no-print">Finished the PYQs? <a href="' + esc(app.href("upsolve.topic", { id })) + '">Try an unseen twist →</a></p>' : "");
   const nextLink = (app, m, secs, i) => (i < secs.length - 1 ? '<a class="nh-btn nh-btn-primary" href="' + esc(lessonHref(app, m.id, secs[i + 1].id)) + '">Next: ' + esc(R.plain(secs[i + 1].title)) + "</a>" : '<a class="nh-btn nh-btn-primary" href="' + esc(app.href("topic.pyqs", { id: m.id })) + '">Past questions for this topic</a>');
   /** the same lesson one idea to a screen: the teaching first, and everything beside it under More */
   function inSteps(ctx, m, t, x) {
@@ -532,7 +535,7 @@
           /* a topic whose front page is its questions has nowhere else for its clips: folded, above them */
           title: "Past questions · " + m.name, html: header(ctx, m, t, "pyqs") + (questionsOnly(app, m, t, ctx.exam) ? V.drawer({ app, topicId: m.id, clips: V.clipsOf(app, m.id, t), pyqs: studyQuestions(app, m.id, ctx.exam), state: ctx.state }) : "") + '<div class="nh-pyq" data-pyq="1">' + (patterns ? '<details class="nh-fold nh-patfold"><summary>Patterns and your first move</summary>' + patterns + "</details>" : "") + pyqList(ctx, m, list, patterns ? "" : askedChips(app, m, list)) + "</div>"
             /* after the questions, so that on a phone the first one is on the first screen */
-            + notice + shareClass(app, m.id),
+            + notice + upsolveBridge(app, m.id) + shareClass(app, m.id),
           mount(root) {
             mountScope(root);
             V.mount(root, app);

@@ -19,7 +19,7 @@
  * Run it on its own: it drives one Chrome. */
 "use strict";
 const solveJourney = require("../../../../tests/solve-journey.js");
-const http = require("http"), fs = require("fs"), path = require("path"), os = require("os"), { spawn } = require("child_process");
+const http = require("http"), fs = require("fs"), path = require("path"), os = require("os"), zlib = require("zlib"), { spawn } = require("child_process");
 const NERDHUB = path.resolve(__dirname, "../../../..");   /* served as the site root, so the install/offline script stays out */
 const AI_FILES = path.resolve(NERDHUB, "shared/ai");   /* the one folder the page needs from outside nerdhub/ */
 const AI_HOST = "https://generativelanguage.googleapis.com/";
@@ -37,6 +37,8 @@ const ok = (c, m) => { checks++; if (!c) fail(m); };
 /* a stand-in service worker for the Save for offline button: it answers the "save" message the way nerdhub/sw.js does (progress, then done) */
 const STUB_SW = "self.addEventListener('install',function(){self.skipWaiting()});self.addEventListener('activate',function(e){e.waitUntil(self.clients.claim())});"
   + "self.addEventListener('message',function(e){var d=e.data,p=e.ports&&e.ports[0];if(!d||d.type!=='save'||!p)return;var n=d.urls.length;d.urls.forEach(function(u,i){p.postMessage({type:'progress',done:i+1,total:n,failed:0})});p.postMessage({type:'done',done:n,total:n,failed:0})})";
+/* what the server has sent, file by file, as a host that compresses would send it: text gzipped, fonts and pictures as they are */
+const SENT = new Map();
 function serve() {
   return new Promise(res => {
     const srv = http.createServer((req, rsp) => {
@@ -49,6 +51,7 @@ function serve() {
       const root = u.startsWith("/shared/ai/") ? AI_FILES : u.startsWith("/assets/") ? assets : NERDHUB;
       const f = path.join(root, root === AI_FILES ? u.slice("/shared/ai/".length) : root === assets ? u.slice("/assets/".length) : u);
       if (!f.startsWith(root + path.sep) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { if (u !== "/favicon.ico") fail("404 " + u); rsp.writeHead(404); return rsp.end("not found"); }
+      SENT.set(f, /\.(html|js|css|json|svg)$/.test(f) ? zlib.gzipSync(fs.readFileSync(f)).length : fs.statSync(f).size);
       rsp.writeHead(200, { "Content-Type": TYPES[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(rsp);
     });
     srv.listen(0, "127.0.0.1", () => res(srv));
@@ -297,6 +300,10 @@ const MATHS = `(function(){var m=document.getElementById('nh-main'),raw='',n;
   where = "start";
   await view(1280, false);
   if (!await open("?at=2026-12-10T10:00:00%2B05:30")) { ch.proc.kill(); srv.close(); console.log("could not start"); problems.forEach(p => console.log("  " + p)); process.exit(1); }
+  const LOADED = `performance.getEntriesByType('resource').map(function(r){return r.name})`;
+  ok(!(await ev(LOADED)).some(n => /upsolve/.test(n)), "the front page asks for Upsolve files");
+  const weight = [...SENT.values()].reduce((a, b) => a + b, 0);
+  ok(weight > 0 && weight < 1048576, "the front page sends " + weight + " bytes, over 1 MB");
   const all = await ev(`nhApp.ensureExam('et').then(function(){return nhApp.pyqsFor(null,'et').map(function(q){return {uid:q.uid,type:q.type,topic:q.topic,key:q.key,stem:q.stem,parent:q.parent||null,figureNote:!!q.figureNote,options:q.options||null,solved:!!q.sol}})})`);
   ok(all.length === 189, "189 past questions load, got " + all.length);
   const topics = await ev(`nhApp.manifest.topics.map(function(t){return t.id})`);
@@ -339,7 +346,7 @@ const MATHS = `(function(){var m=document.getElementById('nh-main'),raw='',n;
     console.log(protectedSet.length + " reserved questions across " + topics.length + " topics checked");
     return finish();
   }
-  const ROUTES = ["#home", "#exam/et", "#endterm", "#practice", "#mock", "#mistakes", "#today", "#panic", "#cheat", "#proof", "#search", "#settings", "#glossary"]
+  const ROUTES = ["#home", "#exam/et", "#endterm", "#practice", "#mock", "#mistakes", "#today", "#panic", "#cheat", "#proof", "#search", "#settings", "#glossary", "#upsolve"]
     .concat(["#topic/" + topics[0], "#topic/" + topics[0] + "/pyqs", "#pyq/" + all[0].uid]);
   for (const width of [360, 1280]) for (const dark of [false, true]) {
     await view(width, dark);
@@ -1236,25 +1243,41 @@ const MATHS = `(function(){var m=document.getElementById('nh-main'),raw='',n;
     await click(".nh-flow [data-flow=all]");
     await to(0);
 
-    /* the other lessons of the topic: they fit, and every wrong answer that is written down is recognised and explained */
-    for (const lesson of ["lagrange", "dual", "slack", "kkt"]) {
-      await go("#topic/et-svm/lesson/" + lesson);
-      ok(await until(`!!document.querySelector('.nh-flow .katex')`, lesson + " draws"), "no steps in " + lesson);
-      const count = await steps(lesson);
-      const typed = await ev(`[].reduce.call(document.querySelectorAll('.nh-fs'),function(out,s,i){if(i<${count}-1&&s.querySelector('.nh-q input:not([type=radio]):not([type=checkbox])'))out.push(i);return out},[])`);
-      ok(typed.length >= 1, lesson + " has a question to type");
-      for (const i of typed) {
-        await to(i);
-        const slip = await ev(`(function(){var s=nhApp.data.sectionsOf('et-svm').find(function(x){return x.id==='${lesson}'}),q=s.quiz.find(function(x){return x.id===s.flow[${i}].check});return q&&q.sol.slips[0].answer})()`);
-        ok(slip, lesson + ", step " + (i + 1) + ": no usual wrong answer to try");
-        await answer(slip || "0");
-        const text = await ev(`${STEP}.innerText`);
-        ok(/Where .+ comes from/.test(text) && /The step you missed/.test(text) && /Try one like it/.test(text), lesson + ", step " + (i + 1) + ": the usual wrong answer is not explained");
-        ok(await ev(BAR) === "read", lesson + ", step " + (i + 1) + ": the bar stays on Submit after an answer");
+    /* every other lesson in steps, of every topic: it fits a phone, and a wrong answer is explained where the student gave it */
+    for (const tid of topics) {
+      await go("#topic/" + tid);
+      const lessons = await ev(`nhApp.data.sectionsOf('${tid}').filter(function(s){return s.flow}).map(function(s){return s.id})`);
+      for (const lesson of lessons) {
+        if (tid === "et-svm" && lesson === "width") continue;   /* walked above */
+        const at = tid + "/" + lesson;
+        await go("#topic/" + tid + "/lesson/" + lesson);
+        ok(await until(`!!document.querySelector('.nh-flow .katex')`, at + " draws"), "no steps in " + at);
+        const count = await steps(at);
+        const asks = await ev(`(function(){var s=nhApp.data.sectionsOf('${tid}').find(function(x){return x.id==='${lesson}'});return s.flow.map(function(f,i){var q=f.check&&s.quiz.find(function(x){return x.id===f.check});
+          return q&&{i:i,type:q.type,slip:q.type==='SA'?q.sol.slips[0].answer:null}}).filter(Boolean)})()`);
+        ok(asks.length >= 1, at + " asks something");
+        for (const q of asks) {
+          const step = at + ", step " + (q.i + 1);
+          await to(q.i);
+          if (q.type === "SA") {
+            await answer(q.slip);
+            const said2 = await ev(`${STEP}.innerText`);
+            ok(/Where .+ comes from/.test(said2) && /The step you missed/.test(said2) && /Try one like it/.test(said2), step + ": the usual wrong answer is not explained");
+          } else {
+            /* the first choice on screen: right, or wrong and explained (the options are shuffled) */
+            await ev(`(function(){var s=${STEP};s.querySelector('.nh-q .nh-opt input').click();s.querySelector('[data-act=submit]').click();return true})()`);
+            if (q.type === "MSQ") await ev(`(${STEP}.querySelector('[data-act=submit]').click(),true)`);
+            ok(await until(`!!${STEP}.querySelector('.nh-q .nh-mark')`, step + " is marked"), step + ": not marked");
+            const said2 = await ev(`${STEP}.innerText`);
+            ok(!await ev(`!!${STEP}.querySelector('.nh-q [data-v=incorrect],.nh-q [data-v=partial]')`) || /The step you missed|The idea/.test(said2), step + ": a wrong choice is not explained");
+          }
+          ok(await ev(BAR) === "read", step + ": the bar stays on Submit after an answer");
+          ok(await ev(OVERFLOW) <= 0, step + ": scrolls sideways once answered");
+        }
+        ok(await click(".nh-flow [data-flow=all]") && await ev(`document.querySelectorAll('.nh-fs:not([hidden])').length`) === count, at + ": Read all shows every step");
+        ok(await ev(OVERFLOW) <= 0, at + ": Read all scrolls sideways");
+        await click(".nh-flow [data-flow=all]");
       }
-      ok(await click(".nh-flow [data-flow=all]") && await ev(`document.querySelectorAll('.nh-fs:not([hidden])').length`) === count, lesson + ": Read all shows every step");
-      ok(await ev(OVERFLOW) <= 0, lesson + ": Read all scrolls sideways");
-      await click(".nh-flow [data-flow=all]");
     }
     /* the slider is over the picture it moves, on a phone and on a laptop */
     for (const width of [360, 1280]) {
@@ -1273,6 +1296,65 @@ const MATHS = `(function(){var m=document.getElementById('nh-main'),raw='',n;
     ok(await until(`!!${STEP}.querySelector('.nh-q .nh-mark')`, "the options are marked") && await ev(`[].every.call(${STEP}.querySelectorAll('.nh-mark'),function(m){return getComputedStyle(m).textDecorationLine==='none'})`), "a tick is underlined like a title");
     ok(await ev(`/Why your choice is wrong/.test(${STEP}.innerText)`), "a wrong choice is explained");
     await to(0);
+  }
+
+  /* ======== Upsolve: every problem on a phone, a miss explained with its shortcut, and nothing counted ======== */
+  where = "upsolve";
+  {
+    const ONE = "document.querySelector('[data-up-q]')", UP = "NHEngine.surfaces.upsolve.pick(nhApp.manifest,nhApp.data.upsolve.problems,'','')";
+    const press = sel => ev(`(function(){var e=document.querySelector(${JSON.stringify(sel)});if(e)e.click();return !!e})()`).then(() => sleep(120));
+    await view(360, true);
+    await open("");
+    ok((await ev(LOADED)).every(n => !/upsolve/.test(n)), "Upsolve is fetched before it is opened");
+    await go("#upsolve");
+    ok(await until(`!!document.querySelector('[data-up-q] [data-act=submit]')`, "the first problem draws"), "no problem");
+    const list = await ev(`${UP}.map(function(p){return {id:p.id,topic:p.topic,type:p.type,slip:p.type==='SA'?p.sol.slips[0].answer:null}})`);
+    ok(list.length >= 20 && await ev(`document.querySelectorAll('.nh-qmap button').length`) === list.length, "a square for every problem");
+    const answers = await ev(`JSON.stringify(nhApp.store.get().ans)`);
+    for (let i = 0; i < list.length; i++) {
+      const at = "problem " + list[i].id;
+      await press('.nh-qmap [data-at="' + i + '"]');
+      if (list[i].type === "SA") await ev(`(function(){var q=${ONE},f=q.querySelector('input[type=text]');f.value=${JSON.stringify(list[i].slip || "")};f.dispatchEvent(new Event('input',{bubbles:true}));return true})()`);
+      else await ev(`(${ONE}.querySelector('.nh-opt input').click(),true)`);
+      await press("[data-up-q] [data-act=submit]");
+      if (list[i].type === "MSQ") await press("[data-up-q] [data-act=submit]");   /* one box ticked: it asks once before it counts */
+      ok(await until(`!!document.querySelector('.nh-qmap [aria-current=true][data-status]')`, at + " is marked on the strip"), at + ": not marked");
+      const wrong = await ev(`${ONE}.querySelector('[data-v=incorrect],[data-v=partial]')!==null`);
+      const said = await ev(`${ONE}.innerText`);
+      ok(/Shortcut/.test(said), at + ": no shortcut after the answer");
+      /* a multiple-select that only left a right choice out has no wrong pick to explain: it says the idea */
+      ok(!wrong || /The step you missed|The idea/.test(said), at + ": a miss without the step");
+      if (list[i].type === "SA") ok(wrong && /Where .+ comes from/.test(said), at + ": the usual wrong number is not explained");
+      const m = await ev(MATHS);
+      ok(!m.errors.length && !m.raw, at + ": maths not drawn (" + (m.errors[0] || m.raw) + ")");
+      ok(await ev(OVERFLOW) <= 0, at + " scrolls sideways at 360: " + (await ev(WIDE)).join(", "));
+      if (i === 0) await shot("upsolve-answered-360-dark");
+    }
+    ok(await ev(`JSON.stringify(nhApp.store.get().ans)`) === answers, "an Upsolve answer is counted with the past questions");
+    ok(await ev(`Object.keys(nhApp.pref('upsolve',{})).length`) === list.length, "solved and missed are kept on the device");
+
+    /* one topic, then one twist of it */
+    await go("#upsolve/et-svm");
+    const svm = list.filter(p => p.topic === "et-svm").length;
+    ok(svm > 0 && await until(`document.querySelectorAll('.nh-qmap button').length===${svm}`, "one topic"), "the topic filter");
+    const twist = await ev(`document.querySelector('[data-up=twist] option:nth-child(2)').value`);
+    await ev(`(function(){var s=document.querySelector('[data-up=twist]');s.value=${JSON.stringify(twist)};s.dispatchEvent(new Event('change',{bubbles:true}));return true})()`);
+    await sleep(150);
+    ok(await ev(`(function(){var n=${UP}.filter(function(p){return p.topic==='et-svm'&&p.twist===${JSON.stringify(twist)}}).length;return n?document.querySelectorAll('.nh-qmap button').length===n:/No problem has this twist/.test(document.querySelector('[data-up=body]').textContent)})()`), "the twist filter");
+    await ev(`(function(){var s=document.querySelector('[data-up=twist]');s.value='';s.dispatchEvent(new Event('change',{bubbles:true}));return true})()`);
+
+    /* the way in from a topic's past questions */
+    await go("#topic/et-pca/pyqs");
+    ok(await click('.nh-bridge a') && await until(`location.hash==='#upsolve/et-pca'&&!!document.querySelector('[data-up-q]')`, "the bridge"), "the way in from the past questions");
+
+    for (const width of [360, 1280]) for (const dark of [false, true]) {
+      await view(width, dark);
+      await open("");
+      await go("#upsolve");
+      await until(`!!document.querySelector('[data-up-q] [data-act=submit]')`, "the problem draws");
+      await checkPage("#upsolve", width + "px " + (dark ? "dark" : "light"), width);
+      await shot("upsolve-" + width + (dark ? "-dark" : "-light"));
+    }
   }
 
   where = "quiz 2 page";

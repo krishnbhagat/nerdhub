@@ -30,6 +30,9 @@ function loadSources(bank, dir) {
  */
 function readSite(dir, privateDir = dir) {
   const site = readJson(path.join(dir, 'site.json'));
+  /* the Upsolve problems are written apart from the lessons, and are part of the site all the same */
+  const upsolve = path.join(dir, 'upsolve.json');
+  if (fs.existsSync(upsolve)) site.upsolve = readJson(upsolve).problems;
   const found = new Map();
   for (const folder of new Set([dir, privateDir].map((d) => path.join(d, 'topics')))) {
     if (!fs.existsSync(folder)) continue;

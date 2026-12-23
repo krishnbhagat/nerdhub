@@ -76,6 +76,7 @@ and exact text; it cannot see a paraphrase, so you must.
 ## Authoring
 
 - **Solutions** (`solutions.json`): `steps` and `checkedBy` are required. Add `hint`, `idea`, `whyWrong` (letters in the bank's order), and always `trap` (the usual mistake) and `rule` (what to remember): they become the revision notes. Recompute every answer yourself; put a disagreement with the official key in `keyNote`, never change the key.
+- **Upsolve** (`tools/banks/<bank>/upsolve.json`): original problems only, public, every wrong answer explained. Format in `tools/banks/README.md`.
 - **Teacher `contrast`**: `{"head": ["A", "B"], "rows": [["criterion", "for A", "for B"]]}`. Every row has exactly three parts.
 - **`trace` and `handTrace`** cells and answers are printed as written: plain text and Unicode, no TeX.
 - **`predict`, `yourMove`, quizzes**: vary which choice is right; all-first-choice fails the check. Give a reason for each choice.

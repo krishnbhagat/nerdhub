@@ -131,6 +131,25 @@ A section with a `flow` is taught one idea to a screen, with Back, Continue, a R
 
 A solution takes `figure` (beside the method) and `visual` (a `player` with plot frames, or a `trace`, under the method). Both show only after the answer.
 
+## Upsolve
+
+`tools/banks/<bank>/upsolve.json` turns on the Upsolve page: original problems, harder than the past papers, for a student who has finished
+them. The file is public, so nothing in it may come from a past paper, the reserved one above all, or copy another course's question.
+
+```json
+{"problems": [{
+  "id": "up-kernel-rank", "topic": "svm", "twist": "rank", "title": "A Gram matrix that is all one direction",
+  "type": "MCQ", "stem": "...", "options": ["...", "...", "...", "..."], "key": "B", "hints": ["..."],
+  "shortcut": "The one line that would have cracked it fast.",
+  "sol": {"idea": "...", "steps": ["...", "..."], "trap": "...", "optionNotes": {"A": {"why": "...", "step": 1}}}
+}]}
+```
+
+- `twist` is one of `TWISTS` in `engine/v1/surfaces/upsolve.js`. `topic` is a topic id of the course.
+- `MCQ` and `MSQ` explain every wrong choice in `optionNotes`, with the `step` it missed. `SA` has `key` as numbers in text and the usual wrong numbers in `slips`: `{"answer", "why", "step"}`; a rounded key takes a `tolerance` such as `0.01`. Choices are shuffled, so no text names a letter.
+- `emit` checks all of that (`tools/banks/lib/upsolve.js`), writes `js/data/upsolve.js` and `manifest.upsolve`. The page asks for the file only when it is opened. Answers there are not recorded: only solved or missed, on the device.
+- Never rename an id: a student's marks are kept by it.
+
 ## Solutions sidecar
 
 Worked solutions are written by hand in `tools/banks/<bank>/mlt_endterm_solutions.json` (the file name is `files.solutions` in `catalog.json`, `solutions.json` unless it says otherwise) and

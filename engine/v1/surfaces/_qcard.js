@@ -340,6 +340,8 @@
       if (at && steps[at - 1]) h += "<h4>The step you missed" + (steps.length > 1 ? ' <span class="nh-muted">step ' + at + " of " + steps.length + "</span>" : "") + '</h4><div class="nh-prose nh-calm-step">' + flow(steps[at - 1]) + "</div>";
       else if (s.idea) h += '<h4>The idea</h4><div class="nh-prose nh-calm-step">' + rich(s.idea) + "</div>";
     }
+    /* the quick way through it, where the data names one: said after any answer, right or wrong */
+    if (s.shortcut) h += '<p class="nh-shortcut"><b>Shortcut</b> ' + inline(s.shortcut) + "</p>";
     const n = o.similar && st.phase === "done" ? o.similar(st.next ? st.next.uid : null) : null;
     if (n && !st.next) h += '<div class="nh-next"><button type="button" class="nh-btn' + (missed(st) ? " nh-btn-primary" : "") + '" data-act="similar">Try one like it</button></div>';
     const others = p.isText ? "" : p.options.map(x => ({ x, n: noteOf(q, x.index) })).filter(r => r.n && r.n.why)

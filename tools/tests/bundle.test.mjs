@@ -38,7 +38,7 @@ test("every engine script strips once and for all, and stays a script", () => {
 });
 
 test("every file a page can ask for is in exactly one bundle", () => {
-  const p = plan(read("engine/v1/boot.js")), all = [...p.engine, ...p.topic, ...p.more];
+  const p = plan(read("engine/v1/boot.js")), all = [...p.engine, ...p.topic, ...p.more, ...p.upsolve];
   assert.equal(new Set(all).size, all.length);
   const box = vm.createContext({});
   vm.runInContext(read("engine/v1/boot.js"), box);

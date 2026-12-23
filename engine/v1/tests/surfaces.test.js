@@ -26,7 +26,7 @@ function bootTables() {
 }
 
 const HASHES = ["#home", "#exam/e1", "#exam/all", "#week/1", "#topic/t1", "#topic/t1/sub/sa", "#topic/t1/lesson/s1", "#topic/t1/lesson/s2", "#topic/t1/lesson/zzz", "#topic/t1/pyqs", "#topic/t1/test", "#topic/t1/revise",
-  "#topic/t2", "#topic/nope", "#pyq/e1:1", "#pyq/e1:nope", "#practice", "#mock", "#mistakes", "#cards", "#glossary", "#search", "#settings", "#panic", "#proof", "#cheat", "#board", "#plan", "#things", "#traps", "#coverage", "#examday", "#pinned", "#nowhere", "#today", "#sheet", "#pack", "#sprint", "#tonight", "#paper/P1", "#paper/nope", "#paper/P1/t1", "#paper/P1/nope", "#share/v1.broken", "#share/" + H.mistakesToken([{ uid: "e1:1", topic: "t1" }, { uid: "e1:zz", topic: "t1" }], { exam: "e1", title: "Mine" }), "#share/" + H.routeToken("A route", ["#topic/t1", "#practice", "#nonsense"])];
+  "#topic/t2", "#topic/nope", "#pyq/e1:1", "#pyq/e1:nope", "#practice", "#mock", "#mistakes", "#cards", "#glossary", "#search", "#settings", "#panic", "#proof", "#cheat", "#board", "#plan", "#things", "#traps", "#coverage", "#examday", "#pinned", "#upsolve", "#upsolve/t1", "#upsolve/nope", "#nowhere", "#today", "#sheet", "#pack", "#sprint", "#tonight", "#paper/P1", "#paper/nope", "#paper/P1/t1", "#paper/P1/nope", "#share/v1.broken", "#share/" + H.mistakesToken([{ uid: "e1:1", topic: "t1" }, { uid: "e1:zz", topic: "t1" }], { exam: "e1", title: "Mine" }), "#share/" + H.routeToken("A route", ["#topic/t1", "#practice", "#nonsense"])];
 
 test("every route the router knows is drawn by a surface or stubbed, and every surface file in the map exists", () => {
   const { OWNER, MOVED, FILES: F } = bootTables();
