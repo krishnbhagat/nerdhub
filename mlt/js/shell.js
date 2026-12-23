@@ -16,6 +16,13 @@
     dots: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>',
     arrow: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
   };
+  /* the pages and tools in the menus, one line icon each */
+  const LINE = {
+    sheet: 'M6 3.500h8l4 4v13H6zM14 3.500v4h4M9 12h6M9 15.500h6', proof: 'M12 3l7.500 3v5.500c0 4.600-3.200 8-7.500 9.500-4.300-1.500-7.500-4.900-7.500-9.500V6zM8.500 12l2.500 2.500 4.500-5', plan: 'M3.500 5h17v15h-17zM3.500 10h17M8 3v4M16 3v4',
+    f: 'M14.500 4.500c-2.500-.6-4 .6-4.400 3L8.600 18c-.4 2.400-1.900 3.400-4.100 2.800M7 10h8', text: 'M3.500 18L8.500 6l5 12M5.200 14h6.600M15 9h6M18 6v6', tag: 'M4 4h7l9 9-7 7-9-9zM8 8h.01', reset: 'M5 12a7 7 0 1 0 2.200-5.100L5 9M5 4.500V9h4.500',
+    quick: 'M4 7h16M4 12h10M4 17h6', look: 'M20 14.500A8 8 0 0 1 9.500 4a8 8 0 1 0 10.500 10.500z', open: 'M8 9l4-4 4 4M8 15l4 4 4-4', grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'
+  };
+  const line = n => '<svg class="hm-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + LINE[n] + '"/></svg>';
   const Q2 = () => { const a = A(); return a ? a.M().topics.filter(t => t.course !== 'q1' && !t.legacy && t.status === 'ready') : []; };
   const color = id => ((window.GUIDE || {})[id] || {}).color || 'var(--pen)';
   function pct(id) { const a = A(); if (!a) return 0; const T = (window.TOPICS || {})[id]; if (T && window.Study && window.Guide && (window.GUIDE || {})[id]) { window.Guide.augment(T); return window.Study.readiness(T).pct; } const s = a.topicStats(id); const r = s.nSecs ? s.secs / s.nSecs : 0, p = s.nPyq ? s.solved / s.nPyq : 0; return Math.round(100 * (0.5 * Math.min(1, r) + 0.5 * Math.min(1, p))); }
@@ -26,7 +33,7 @@
 
   /* ================= header ================= */
   const MENUS = {
-    revise: { label: 'Revise', items: [['#cheatsheet', 'Cheatsheet & Traps', 'Formulas, trap bank, things to remember, glossary'], ['#plan', 'Study Plan & 90% Route', 'A plan for your time, highest-mark ideas first'], ['#analysis', 'PYQ Analysis & Coverage', 'Where the marks were and what you have covered'], ['#proof', 'PYQ Proof', 'Latest-paper backtest and your projected score']] }
+    revise: { label: 'Revise', items: [['#cheatsheet', 'Cheatsheet & Traps', 'Formulas, traps, things to remember, glossary', 'sheet'], ['#proof', 'PYQ Proof', 'What past papers asked, what came back, and your likely score', 'proof'], ['#plan', 'Study Plan', 'A plan for your time, and the ideas worth the most marks', 'plan']] }
   };
   function closeMenus(except) { $$('.hm.open').forEach(m => { if (m !== except) { m.classList.remove('open'); const b = $('button', m); if (b) b.setAttribute('aria-expanded', 'false'); } }); }
   function dropdown(key, def) {
@@ -34,7 +41,7 @@
     const b = mk('button', 'hm-b', esc(def.label) + ICON.chev, { 'aria-haspopup': 'true', 'aria-expanded': 'false', type: 'button' });
     const p = mk('div', 'hm-p', null, { role: 'menu' });
     def.items.forEach(it => {
-      const a = mk('a', 'hm-i', '<b>' + esc(it[1]) + '</b><small>' + esc(it[2]) + '</small>', { href: it[0], role: 'menuitem', 'data-route': it[0].slice(1) });
+      const a = mk('a', 'hm-i', line(it[3]) + '<span><b>' + esc(it[1]) + '</b><small>' + esc(it[2]) + '</small></span>', { href: it[0], role: 'menuitem', 'data-route': it[0].slice(1) });
       a.addEventListener('click', () => closeMenus());
       p.appendChild(a);
     });
@@ -60,17 +67,19 @@
     const more = mk('div', 'hm hmore');
     const mb = mk('button', 'hm-b icon-only', ICON.dots, { 'aria-label': 'More settings', 'aria-haspopup': 'true', 'aria-expanded': 'false', type: 'button' });
     const mp = mk('div', 'hm-p right', null, { role: 'menu' });
-    [['btn-formulas', 'Formula drawer'], ['btn-large', 'Larger text'], ['btn-tags', 'Show source tags'], ['btn-xp', 'Expand all'], ['btn-sync', 'Sign in to sync'], ['btn-reset', 'Reset progress']].forEach(x => {
+    [['btn-formulas', 'Formula drawer', 'f'], ['btn-large', 'Larger text', 'text'], ['btn-tags', 'Show source tags', 'tag'], ['btn-xp', 'Expand all', 'open'], ['btn-reset', 'Reset progress', 'reset']].forEach(x => {
       const n = document.getElementById(x[0]); if (!n) return;
-      // Keep privacy markers when moving account controls into the menu.
       n.classList.remove('chip');
       n.classList.add('hm-i', 'row');
-      n.innerHTML = '<b>' + x[1] + '</b>' + (x[0] === 'btn-large' || x[0] === 'btn-tags' || x[0] === 'btn-xp' ? '<span class="sw" aria-hidden="true"></span>' : '');
+      n.innerHTML = line(x[2]) + '<b>' + x[1] + '</b>' + (x[0] === 'btn-large' || x[0] === 'btn-tags' || x[0] === 'btn-xp' ? '<span class="sw" aria-hidden="true"></span>' : '');
       n.addEventListener('click', () => { if (x[0] !== 'btn-large' && x[0] !== 'btn-tags' && x[0] !== 'btn-xp') closeMenus(); });
       mp.appendChild(n);
     });
-    const look = mk('button', 'hm-i row hm-look', '<b>Light or dark</b>', { type: 'button' });   /* a phone's bar has no room for the button itself */
+    const look = mk('button', 'hm-i row hm-look', line('look') + '<b>Light or dark</b>', { type: 'button' });   /* a phone's bar has no room for the button itself */
     look.addEventListener('click', () => { theme.click(); closeMenus(); }); mp.insertBefore(look, mp.firstChild);
+    /* sign-in stands under the topics, where the other subjects have it. It keeps its privacy marker (ph-no-capture) */
+    const account = $('#btn-sync'), side = $('#side');
+    if (account && side) { account.classList.remove('chip'); account.classList.add('sync-chip'); account.textContent = 'Sign in to sync'; side.appendChild(account); }
     mb.addEventListener('click', e => { e.stopPropagation(); const open = !more.classList.contains('open'); closeMenus(more); more.classList.toggle('open', open); mb.setAttribute('aria-expanded', String(open)); });
     more.append(mb, mp);
     if (theme) { theme.className = 'hicon'; right.append(cont, theme, more); } else right.append(cont, more);
@@ -178,19 +187,19 @@
     tall: { w: 340, h: 530, at: { 'linear-regression': [170, 48], 'ridge-lasso-map': [62, 168], 'kernel-regression': [278, 168], 'cross-validation': [170, 298], 'knn': [62, 440], 'decision-trees': [170, 440], 'naive-bayes': [278, 440] } },
     edges: [['linear-regression', 'ridge-lasso-map', 'add a penalty'], ['linear-regression', 'kernel-regression', 'lift the features'], ['linear-regression', 'cross-validation', 'compare models'], ['ridge-lasso-map', 'cross-validation', 'choose λ'], ['kernel-regression', 'cross-validation', 'choose settings'], ['knn', 'cross-validation', 'choose k'], ['decision-trees', 'cross-validation', 'choose depth'], ['naive-bayes', 'cross-validation', 'compare models']]
   };
+  const nodesNow = () => Q2().map((t, i) => ({ id: t.id, num: i + 1, name: NAMES[t.id] || t.title, marks: ((window.COUNTS || {})[t.id] || {}).marks || 0, pct: pct(t.id), href: '#t-' + t.id, color: color(t.id) }));
   function graph() {
-    const nodes = Q2().map((t, i) => ({ id: t.id, num: i + 1, name: NAMES[t.id] || t.title, marks: ((window.COUNTS || {})[t.id] || {}).marks || 0, pct: pct(t.id), href: '#t-' + t.id, color: color(t.id) }));
-    const next = nodes.find(n => n.pct < 100);
+    const nodes = nodesNow(), next = nodes.find(n => n.pct < 100);
     return window.NHEngine.topicmap.draw({ nodes, edges: MAP.edges, wide: MAP.wide, tall: MAP.tall, keepAll: true, next: next && next.id, flag: nodes.some(n => n.pct > 0) ? 'Next' : 'Start here' });
   }
   function home(c) {
     const a = A(); if (!a || !c) return;
     const ts = Q2(), leg = a.M().topics.filter(t => t.course !== 'q1' && t.legacy && t.status === 'ready');
     const sum = k => ts.reduce((s, t) => s + (((window.COUNTS || {})[t.id] || {})[k] || 0), 0);
-    const head = mk('section', 'hhead', '<h1>MLT Quiz 2 study guide</h1><p>' + ts.length + ' topics, ' + sum('pyqs') + ' past questions (' + sum('marks') + ' marks), taught from zero. <a class="hh-vid ni-play" href="#videos">Watch videos</a></p>');
+    const head = mk('section', 'hhead', '<h1>MLT Quiz 2 study guide</h1><p>' + ts.length + ' topics, ' + sum('pyqs') + ' past questions (' + sum('marks') + ' marks), taught from zero. <a class="hh-vid ni-play" href="#videos">Watch videos</a></p><div class="scale-host"></div>');
     const strip = mk('div', 'hstrip', '<a class="hs panic-entry" href="#panic"><span class="hs-i" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></svg></span><b>24h Panic</b><small>Exam tomorrow? Start here.</small></a><a class="hs pinned" href="#pinned"><span class="hs-i ni-star" aria-hidden="true"></span><b>Pinned<em data-pin-count></em></b><small>Your starred questions, formulas and traps.</small></a>');
     const map = mk('section', 'hmap', '<h2>How the topics connect</h2><p>An arrow points to the topic that uses it. The ring fills as you learn. Click a circle to open it.</p><div class="dep-host"></div>');
-    const drawMap = () => { $('.dep-host', map).innerHTML = graph(); };
+    const drawMap = () => { $('.dep-host', map).innerHTML = graph(); $('.scale-host', head).innerHTML = window.NHEngine.topicmap.scale(nodesNow()); };
     const grid = mk('section', 'tgrid', '<h2>Topics</h2>'), g = mk('ol', 'nh-tcs');
     const card = (t, i) => {
       const C = (window.COUNTS || {})[t.id] || {}, full = (window.TOPICS || {})[t.id], done = full && window.Study ? window.Study.readiness(full) : null, seen = full ? a.TS(t.id).read : {};
@@ -198,7 +207,7 @@
     };
     const drawCards = () => { g.innerHTML = ts.map(card).join(''); };
     grid.appendChild(g);
-    c.append(head, strip, map, grid);
+    c.append(head, strip, map, grid, mk('p', 'more-link', '<a class="btn ghost" href="#proof">See how much of the last paper came back →</a>'));
     if (!a.persistent()) c.appendChild(mk('p', 'notice', 'Browser storage is blocked here, so progress lasts only for this session.'));
     drawMap(); drawCards();
     Promise.all(ts.concat(leg).map(t => a.loadTopic(t.id).catch(() => null))).then(() => {
@@ -224,5 +233,5 @@
   }
   function boot() { buildHeader(); phoneBar(); watchSide(); markActive(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
-  window.Shell = { home, openPalette, ring, pct, repaintSide };
+  window.Shell = { home, openPalette, ring, pct, repaintSide, icon: line };
 })();

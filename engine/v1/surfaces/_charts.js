@@ -31,19 +31,11 @@
       .sort((a, b) => b.marks - a.marks || (a.name < b.name ? -1 : 1));
   }
 
-  /**
-   * The marks rule: the exam drawn to scale on one hairline. Each topic is as wide as its past-paper marks, numbered as in the topic list,
-   * and inked from the left as it gets ready. Topics too narrow for a number go without; the bars further down name them all.
-   */
+  /** the marks rule: the exam drawn to scale on one hairline (core/topicmap.js draws it) */
   function marksRule(manifest, counts, toc, state, exam) {
-    const list = weights(manifest, counts, exam).filter(r => r.marks > 0);
-    if (list.length < 3) return "";
-    const order = S.examTopics(manifest, exam).map(m => m.id), top = list[0], total = list.reduce((a, r) => a + r.marks, 0);
-    const spans = list.slice().sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)).map(r =>
-      '<span title="' + esc(r.name) + '"' + (r === top ? ' data-top="1"' : "") + ' style="flex-grow:' + r.marks + ";--lit:" + S.topicProgress(state, r.id, { toc, counts, exam }).pct + '%">'
-      + (r.marks / total > 0.024 ? "<b" + (r.marks / total < 0.06 ? ' data-s="1"' : "") + ">" + (order.indexOf(r.id) + 1) + "</b>" : "") + "</span>");
-    return '<div class="nh-scale" aria-hidden="true">' + spans.join("") + '</div><p class="nh-scale-cap">The exam to scale: each topic is as wide as its past-paper marks, and fills as you get ready. Widest: '
-      + (order.indexOf(top.id) + 1) + ", " + R.inline(top.short) + ", " + Math.round(100 * top.marks / total) + "% of the marks.</p>";
+    const by = {}, all = manifest.topics || [];
+    weights(manifest, counts, exam).forEach(r => { by[r.id] = r; });
+    return T.scale(S.examTopics(manifest, exam).map((m, i) => ({ num: i + 1, name: R.plain(m.short || m.name), marks: (by[m.id] || {}).marks, pct: S.topicProgress(state, m.id, { toc, counts, exam }).pct, color: "var(--nh-topic-" + (Math.max(0, all.findIndex(x => x.id === m.id)) % 13 + 1) + ")" })));
   }
 
   /** horizontal bars, one per row, with marks, share and question count in words. rows: [{name, marks, pyqs, href?}] heaviest first */

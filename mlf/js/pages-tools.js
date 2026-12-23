@@ -242,18 +242,15 @@ A.pages.score=function(root){
   if(basics.length){p.appendChild(el("h2","h2","Weeks 1 to 3 basics"));p.appendChild(el("p","sub","Short refreshers. They are not full lessons and have no past questions here."));p.appendChild(el("div","rfs",basics.map(A.refresherCard).join("")))}
   A.math(p);
 };
-A.pages.things=function(root){
-  var p=wrap(root,"Things to remember","Facts, wording cues and exam moves from every topic, highest marks first.");
-  ranked().forEach(function(m){var r=A.topics[m.id].remember||{},h="<h2>"+esc(A.topics[m.id].name)+"</h2>";
+/* one page for both: what goes wrong in a topic, then what to keep in mind. #things is the older address */
+A.pages.traps=A.pages.things=function(root){
+  var p=wrap(root,"Traps and things to remember","For each topic, highest marks first: its traps, then its facts, wording cues and exam moves.");
+  ranked().forEach(function(m){var t=A.topics[m.id],r=t.remember||{},h="<h2>"+esc(t.name)+"</h2>";
+    if((r.traps||[]).length)h+="<h3>Traps</h3>"+A.tableHTML(["Trap","Why it happens"],r.traps.map(function(x){return [x.text,x.cause||""]}));
     if(r.facts)h+="<h3>Facts</h3><ul>"+r.facts.map(function(x){return "<li>"+A.inline(x)+"</li>"}).join("")+"</ul>";
     if(r.cues)h+="<h3>Wording and first move</h3>"+A.tableHTML(["If the question says","First move"],r.cues);
     if(r.examMoves)h+="<h3>Exam moves</h3>"+A.tableHTML(["Question type","Fast method","Time","Check"],r.examMoves);
     p.appendChild(el("section","box prose",h))});
-};
-A.pages.traps=function(root){
-  var p=wrap(root,"Trap bank","Every listed trap with the slip behind it.");
-  ranked().forEach(function(m){var t=A.topics[m.id],r=t.remember||{};
-    p.appendChild(el("section","box prose","<h2>"+esc(t.name)+"</h2>"+A.tableHTML(["Trap","Why it happens"],(r.traps||[]).map(function(x){return [x.text,x.cause||""]}))))});
 };
 A.pages.coverage=function(root){
   var ex=A.exam(),S=A.load(),p=wrap(root,"",""),prog=A.progressBlock(ex,A.examTopics(ex));

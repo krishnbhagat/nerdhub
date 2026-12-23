@@ -78,14 +78,14 @@
 
   function zones() {
     var phone = S.sideMenu
-      ? "On a phone, the bottom bar holds Learn, Videos, Practice, Revise and More. More opens the topics; the menu at the top right holds settings and sign-in."
+      ? "On a phone, the bottom bar holds Learn, Videos, Practice, Revise and More. More opens the topics; the menu at the top right holds settings."
       : "On a phone, the bottom bar holds Learn, Videos, Practice, Revise and More.";
     return [
       { key: "top", title: "Top bar", note: phone, items: [
         ["learn", "Learn", "The course home: every topic and your progress."],
         ["videos", "Videos", "Short clips for every topic, Hinglish or English."],
         ["practice", "Practice", "One page: the next question picked for you, your mistakes, and a timed paper."],
-        ["revise", "Revise menu", "Cheatsheet &amp; Traps, Study Plan &amp; 90% Route, PYQ Analysis and PYQ Proof."],
+        ["revise", "Revise menu", "Cheatsheet &amp; Traps, PYQ Proof and Study Plan."],
         ["panic", "24h Panic", "The night-before page."],
         ["pinned", "Pinned", "Everything you pinned."],
         ["search", "Search", "Notes, PYQs and terms. Ctrl/⌘ + K, or press /."],
@@ -140,7 +140,7 @@
       ["You both bank +1 Pass", "You can earn up to 25. Put passes on subjects; 3 different subjects in one calendar month gives an All-Access Pass."]
     ]) + '<p>Nothing is locked: every lesson and past question stays open with or without a pass. Founding Pass and Share stand at the foot of every page.</p>'
       + (window.NH_FP ? '<button type="button" class="nh-guide-alt" data-fp>Open Founding Pass</button>' : "") + "</section>"
-      + '<section class="nh-guide-card2"><h3>Progress and sync</h3><p>Everything works without an account and is saved in this browser. Sign in with Google (' + (S.sideMenu ? "under ⋯" : "<i>Sign in to sync</i>") + ") to carry solved PYQs, pins and Mistakes between laptop and phone.</p></section>"
+      + '<section class="nh-guide-card2"><h3>Progress and sync</h3><p>Everything works without an account and is saved in this browser. Sign in with Google (' + "<i>Sign in to sync</i>, under the topics" + ") to carry solved PYQs, pins and Mistakes between laptop and phone.</p></section>"
       + '<section class="nh-guide-card2"><h3>More help</h3><p><a href="/guide/">Read the full nerdhub guide</a>. Found a bad answer key? Press <i>Report</i> on that question. Reports reach us when you are signed in; otherwise they wait on this device.</p></section>';
   }
 

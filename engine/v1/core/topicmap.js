@@ -93,6 +93,20 @@
     return svg(opts, wide, false) + svg(opts, o.tall && o.tall.at ? o.tall : wide, true);
   }
 
+  /**
+   * The exam drawn to scale on one hairline. Each topic is as wide as its past-paper marks, numbered as in the topic list, and fills from the
+   * left in its own colour as it gets ready. Topics too narrow for a number go without; the cards name them all.
+   * list: [{num, name, marks, pct, color}] in the order of the topic list; "" with fewer than three topics that have marks
+   */
+  function scale(list) {
+    const rows = list.filter(r => +r.marks > 0), total = rows.reduce((a, r) => a + +r.marks, 0);
+    if (rows.length < 3) return "";
+    const top = rows.reduce((a, r) => (+r.marks > +a.marks ? r : a)), pct = r => Math.max(0, Math.min(100, Math.round(+r.pct || 0)));
+    return '<div class="nh-scale" aria-hidden="true">' + rows.map(r => '<span title="' + esc(r.name) + '"' + (r === top ? ' data-top="1"' : "") + ' style="--tc:' + esc(r.color) + ";flex-grow:" + +r.marks + ";--lit:" + pct(r) + '%">'
+      + (r.marks / total > 0.024 ? "<b" + (r.marks / total < 0.06 ? ' data-s="1"' : "") + ">" + esc(r.num) + "</b>" : "") + "</span>").join("") + '</div><p class="nh-scale-cap">The exam to scale: a topic is as wide as its past-paper marks, and fills as you get ready. Widest: '
+      + esc(top.num) + ", " + esc(top.name) + ", " + Math.round(100 * top.marks / total) + "%.</p>";
+  }
+
   /** one short bar per lesson, filled as they are read. read: true or false for each lesson */
   const slots = read => (read.length ? '<span class="nh-slots" role="img" aria-label="' + read.filter(Boolean).length + " of " + read.length + (read.length === 1 ? " lesson" : " lessons") + ' read">' + read.map(on => (on ? '<i class="on"></i>' : "<i></i>")).join("") + "</span>" : "");
   /**
@@ -129,5 +143,5 @@
     return "<h1>" + esc(title) + (here ? ' <span class="nh-h-exam">' + esc(here.label) + "</span>" : "") + "</h1>"
       + (list.length > 1 ? '<nav class="nh-exams noprint nh-no-print" aria-label="' + esc(title) + ' for another exam">' + list.map(e => (e.url ? '<a href="' + esc(e.url + page) + '">' : '<a href="' + esc(page) + '" aria-current="page">') + esc(e.label) + "</a>").join("") + "</nav>" : "");
   }
-  return { draw, reach, direct, lines, slots, card, panel, examHead };
+  return { draw, reach, direct, lines, scale, slots, card, panel, examHead };
 });

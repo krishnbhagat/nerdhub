@@ -56,7 +56,7 @@ function draw(root,parts,one){
   if(ex==="et"&&!one){var bt=A.blockTable(ex);if(bt)p.appendChild(el("div",null,bt))}
   var built=R.filter(function(m){return DATA[m.id]});
 
-  var bar=el("div","cs-bar",'<button type="button" class="cs-btn" data-hide aria-pressed="false">Hide answers</button><button type="button" class="cs-btn" data-all aria-pressed="false">Open all topics</button><button type="button" class="cs-btn" data-print>Print / save as PDF</button>');
+  var bar=el("div","cs-bar",'<button type="button" class="cs-btn" data-hide aria-pressed="false">Hide answers</button><button type="button" class="cs-btn" data-all aria-pressed="false">Open all topics</button>');
   p.appendChild(bar);
   var pills=el("nav","cs-pills");pills.setAttribute("aria-label","Cheatsheet topics");
   pills.innerHTML=(built.length?'<button type="button" data-go="cs-lookup">Lookup</button>':"")+R.map(function(m){return '<button type="button" data-topic="'+m.id+'">'+esc(m.short)+"</button>"}).join("");
@@ -95,7 +95,6 @@ function draw(root,parts,one){
     else if(b.classList.contains("cs-ans"))b.classList.toggle("shown");
     else if(b.hasAttribute("data-hide")){var on=!p.classList.contains("hide-ans");p.classList.toggle("hide-ans",on);b.setAttribute("aria-pressed",String(on));b.textContent=on?"Show answers":"Hide answers";$$(".cs-ans",p).forEach(function(a){a.classList.remove("shown")});labels()}
     else if(b.hasAttribute("data-all")){var o=b.getAttribute("aria-pressed")!=="true";R.forEach(function(m){setOpen(m.id,o)});allBtn(o)}
-    else if(b.hasAttribute("data-print"))window.print();
     if(b.classList.contains("cs-ans"))labels();
     mark();
   });

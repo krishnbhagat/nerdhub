@@ -6,12 +6,12 @@
   const mk = (tag, cls, inner) => { const n = document.createElement(tag); if (cls) n.className = cls; if (inner != null) n.innerHTML = inner; return n; };
   const GROUPS = {
     practice: { label: 'Practice', tabs: [['practice', 'Next question'], ['mistakes', 'My mistakes'], ['mock', 'Timed paper']] },
-    cheatsheet: { label: 'Cheatsheet & Traps', tabs: [['cheat', 'Cheatsheet'], ['traps', 'Trap bank'], ['things', 'Things to remember'], ['glossary', 'Glossary'], ['refresh', 'Maths refreshers']] },
+    cheatsheet: { label: 'Cheatsheet & Traps', tabs: [['cheat', 'Cheatsheet'], ['traps', 'Traps and things to remember'], ['glossary', 'Glossary'], ['refresh', 'Maths refreshers']] },
     panic: { label: '24h Panic', tabs: [['panic', 'Night-before sheet'], ['examday', 'Exam-day mode']] },
-    plan: { label: 'Study Plan & 90% Route', tabs: [['plan', 'Study plan'], ['score', '90% route'], ['backup', 'Backup']] },
-    analysis: { label: 'PYQ Analysis & Coverage', tabs: [['analysis', 'PYQ analysis'], ['coverage', 'Coverage']] }
+    plan: { label: 'Study Plan', tabs: [['plan', 'Study plan'], ['score', '90% route'], ['backup', 'Backup']] },
+    proof: { label: 'PYQ Proof', tabs: [['proof', 'Latest paper'], ['analysis', 'What was asked'], ['coverage', 'What you have covered']] }
   };
-  const page = h => { const p = (h || '').split('-')[0]; return p === 'cheatsheet' ? 'cheat' : p; };
+  const page = h => { const p = (h || '').split('-')[0]; return p === 'cheatsheet' ? 'cheat' : p === 'things' ? 'traps' : p; };
   const group = h => { const p = page(h); return Object.keys(GROUPS).find(g => GROUPS[g].tabs.some(t => t[0] === p)) || null; };
 
   /* exam date: a countdown and a daily target, at the top of the study plan */
@@ -53,7 +53,7 @@
   function decorate() {
     const h = location.hash.slice(1), g = group(h), m = $('#main');
     document.body.classList.toggle('on-super', !!g);
-    if (!g || !m || page(h) === 'panic') return;   /* 24h Panic draws its own title, with the exam in it, and asks for the tabs */
+    if (!g || !m || page(h) === 'panic' || page(h) === 'proof') return;   /* 24h Panic and PYQ Proof draw their own title, with the exam in it, and ask for the tabs */
     const col = m.querySelector(':scope > .col') || (m.firstElementChild && m.firstElementChild.matches('.cheat, div') ? m.firstElementChild : null);
     /* the page's own title says what the tab above it says */
     const own = col && (col.querySelector('.hero h1') || col.querySelector(':scope > h1'));

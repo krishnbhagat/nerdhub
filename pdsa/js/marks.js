@@ -182,7 +182,7 @@ function openReport(itemId,name){
 }
 /* a small row that both the home page and the pinned count use */
 function homeLinks(){
-  return '<nav class="mk-quick" aria-label="Last-day tools"><a class="mk-q-panic" href="#panic"><b>24h Panic</b><small>Top-weight topics, traps and the latest papers on one page</small></a><a class="mk-q-pins" href="#pinned"><b class="ni-star">Pinned <em class="mk-count">'+(list().length||"")+'</em></b><small>Questions and lesson cards you starred</small></a></nav>';
+  return '<nav class="mk-quick" aria-label="Last-day tools"><a class="mk-q-panic" href="#panic">'+P.ico("panic")+'<span><b>24h Panic</b><small>Exam tomorrow? Start here.</small></span></a><a class="mk-q-pins" href="#pinned"><span class="qs-star ni-star" aria-hidden="true"></span><span><b>Pinned <em class="mk-count">'+(list().length||"")+'</em></b><small>Your starred questions and cards.</small></span></a></nav>';
 }
 return {card:card,block:block,section:section,isOn:isOn,list:list,set:set,merge:merge,paint:paint,drawPins:drawPins,pinnedPage:pinnedPage,homeLinks:homeLinks,pending:pending,flush:flush,report:openReport,
   latestOpen:false,clearReports:function(){memQ=[];try{localStorage.removeItem(env.queueKey)}catch(e){}}};

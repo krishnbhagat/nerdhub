@@ -165,7 +165,7 @@
       h += '<div class="nh-chips nh-no-print" role="group" aria-label="Show"><button type="button" class="nh-chip" data-chip="all" aria-pressed="true">All topics</button>'
         + '<button type="button" class="nh-chip" data-chip="pinned" aria-pressed="false">Pinned (<span data-r="npin">' + ownPins(pins) + "</span>)</button>"
         + topics.map(m => '<button type="button" class="nh-chip" data-chip="' + esc(m.id) + '" aria-pressed="false">' + esc(m.short || m.name) + "</button>").join("") + "</div>";
-      h += '<div class="nh-row nh-no-print nh-gap"><button type="button" class="nh-btn nh-btn-sm" data-a="hide" aria-pressed="false">Hide answers</button><button type="button" class="nh-btn nh-btn-sm" data-a="open">Open all</button><button type="button" class="nh-btn nh-btn-sm" data-a="print">Print or save as PDF</button></div>';
+      h += '<div class="nh-row nh-no-print nh-gap"><button type="button" class="nh-btn nh-btn-sm" data-a="hide" aria-pressed="false">Hide answers</button><button type="button" class="nh-btn nh-btn-sm" data-a="open">Open all</button></div>';
       h += '<p class="nh-empty" data-r="none" hidden>Nothing matches. Clear the find box or pick another topic.</p>';
       if (lookup) h += '<section data-sec="lookup"><h2>Exam lookup</h2><ul class="nh-lookup">' + lookup + "</ul></section>";
       topics.forEach(m => { h += '<section data-sec="topic" data-topic="' + esc(m.id) + '" class="nh-in-topic ' + U.hueClass(app.manifest, m.id) + '"><h2><a href="' + esc(app.href("topic.revise", { id: m.id })) + '">' + esc(m.name) + "</a></h2>" + topicCards(app, m, ctx.exam, pins) + "</section>"; });
@@ -200,7 +200,6 @@
             if (!a) return;
             if (a.dataset.a === "hide") { const on = a.getAttribute("aria-pressed") !== "true"; a.setAttribute("aria-pressed", String(on)); a.textContent = on ? "Show answers" : "Hide answers"; page.classList.toggle("nh-hide-ans", on); }
             else if (a.dataset.a === "open") { const all = Array.from(root.querySelectorAll("details.nh-fold")), open = all.some(d => !d.open); all.forEach(d => { d.open = open; }); a.textContent = open ? "Close all" : "Open all"; }
-            else if (a.dataset.a === "print") app.print();
           });
           app.math(root);
           /* arriving from the Pinned page: bring the pinned row or card into view, once */

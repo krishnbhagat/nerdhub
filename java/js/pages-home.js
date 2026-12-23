@@ -139,8 +139,9 @@ A.progressBlock=function(ex,T){
 var MAP={wide:{w:900,h:480,at:{"oop-dispatch":[110,215],"java-core":[560,215],"packages-access":[330,215],"exceptions":[330,380],"generics":[330,50],"cloning":[560,380],"collections":[560,50],"streams-lambdas":[800,50]}},
   tall:{w:340,h:560,at:{"oop-dispatch":[170,48],"exceptions":[62,188],"packages-access":[170,188],"generics":[278,188],"cloning":[62,328],"java-core":[170,328],"collections":[278,328],"streams-lambdas":[278,468]}},
   edges:[["oop-dispatch","generics","types as inputs"],["oop-dispatch","exceptions","classes of errors"],["oop-dispatch","packages-access","who may call"],["exceptions","cloning","a checked one"],["java-core","cloning","references"],["java-core","collections","boxed values"],["generics","collections","typed lists"],["collections","streams-lambdas","one pipeline"]]};
+function mapNodes(T){return T.map(function(m,i){var st=A.topicStats(m);return {id:m.id,num:i+1,name:m.short,marks:st.marks,pct:st.pct,ready:A.isReady(m),href:"#topic/"+m.id,color:A.topicColor(m.id),title:m.name+": "+(A.isReady(m)?st.pct+"% ready":m.status)}})}
 A.topicGraph=function(T,nextId){
-  var nodes=T.map(function(m,i){var st=A.topicStats(m);return {id:m.id,num:i+1,name:m.short,marks:st.marks,pct:st.pct,ready:A.isReady(m),href:"#topic/"+m.id,color:A.topicColor(m.id),title:m.name+": "+(A.isReady(m)?st.pct+"% ready":m.status)}});
+  var nodes=mapNodes(T);
   return NHEngine.topicmap.draw({nodes:nodes,edges:MAP.edges,wide:MAP.wide,tall:MAP.tall,next:nextId,flag:nodes.some(function(n){return n.pct>0})?"Next":"Start here"});
 };
 A.countdown=function(ex){
@@ -161,13 +162,13 @@ A.pages.home=function(root){
     :C.pyqs?C.pyqs+" past questions from "+(C.papers||[]).length+" papers ("+A.fmt(C.marks)+" marks), taught from zero.":"Every topic of the course, taught from zero.";
   var bars=A.topicBars(ex,T),heat=A.paperTopicTable(ex,T),nid=nx.m&&nx.m.id;
   var p=el("div","page home");
-  p.innerHTML='<header class="home-top"><h1>'+esc(M.short+" "+(ex==="all"?"full course":E.label+" study guide"))+'</h1><p class="sub">'+esc(line)+' <a class="home-videos ni-play" href="#videos">Watch videos</a></p>'
+  p.innerHTML='<header class="home-top"><h1>'+esc(M.short+" "+(ex==="all"?"full course":E.label+" study guide"))+'</h1><p class="sub">'+esc(line)+' <a class="home-videos ni-play" href="#videos">Watch videos</a></p>'+NHEngine.topicmap.scale(mapNodes(T))
     +(A.openExams().length>1?'<div class="home-ex">'+A.examSelect("home-exam")+"</div>":"")
     +'<nav class="qstrip" aria-label="Last-day tools"><a class="qs-panic" href="#panic">'+A.ico("panic")+'<span><b>24h Panic</b><small>Exam tomorrow? Start here.</small></span></a>'
     +'<a class="qs-pins" href="#pinned"><span class="qs-star ni-star" aria-hidden="true"></span><span><b>Pinned <em class="mk-count"></em></b><small>Your starred questions.</small></span></a></nav></header>'
     +'<section class="mapcard" id="home-map" aria-labelledby="home-map-h"><h2 class="h2" id="home-map-h">How the topics connect</h2><p class="sub">An arrow points to the topic that builds on it. The ring fills as you learn. Click a circle to open it.</p><div class="mapwrap">'+A.topicGraph(T,nid)+'</div></section>'
     +'<section class="hsec" id="home-topics"><h2 class="h2">Topics</h2><ol class="nh-tcs">'+T.map(function(m,i){return A.topicCard(m,i,ex)}).join("")+"</ol></section>"
-    +(bars?'<section class="hsec" id="home-weight">'+bars+heat+'<p class="more-link"><a class="btn ghost" href="#analysis">View full PYQ analysis →</a></p></section>':"");
+    +(bars?'<section class="hsec" id="home-weight">'+bars+heat+'<p class="more-link"><a class="btn ghost" href="#proof">See how much of the last paper came back →</a></p></section>':"");
   root.appendChild(p);
 };
 A.pages.week=function(root,parts){

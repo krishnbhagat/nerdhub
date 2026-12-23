@@ -39,7 +39,7 @@ window.CHEAT = function (host, X) {
   if (!one) c.innerHTML = '<div class="hero"><div class="eyebrow">Exam mode</div><h1>Cheatsheet</h1><p class="lead">Find the wording in the lookup, jump to the card, read it in 20 seconds. ' + all.reduce((s, t) => s + t.pyqs.length, 0) + ' PYQs, ' + all.reduce((s, t) => s + marks(t), 0) + ' marks.</p></div>';
 
   const bar = el('div', { class: 'cs-bar2 noprint' },
-    '<button type="button" class="cs-btn" data-hide aria-pressed="false">Hide answers</button><button type="button" class="cs-btn" data-all aria-pressed="false">Open all topics</button><button type="button" class="cs-btn" data-print>Print / save as PDF</button>');
+    '<button type="button" class="cs-btn" data-hide aria-pressed="false">Hide answers</button><button type="button" class="cs-btn" data-all aria-pressed="false">Open all topics</button>');
   c.appendChild(bar);
 
   const pills = el('nav', { class: 'cs-pills noprint', 'aria-label': 'Cheatsheet topics' },
@@ -102,7 +102,6 @@ window.CHEAT = function (host, X) {
     else if (b.matches('.cs-ans')) b.classList.toggle('shown');
     else if (b.hasAttribute('data-hide')) { const on = !c.classList.contains('hide-ans'); c.classList.toggle('hide-ans', on); b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Show answers' : 'Hide answers'; $all('.cs-ans', c).forEach(a => a.classList.remove('shown')); }
     else if (b.hasAttribute('data-all')) { const on = b.getAttribute('aria-pressed') !== 'true'; all.forEach(t => setOpen(t.id, on)); allBtn(on); mark(); }
-    else if (b.hasAttribute('data-print')) { $all('details', c).forEach(d => d.open = true); window.print(); }
   });
 
   const filter = c.querySelector('.cs-filter');

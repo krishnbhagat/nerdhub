@@ -40,8 +40,9 @@ function nextStep(){
 var MAP={wide:{w:920,h:280,at:{"divide-conquer":[90,190],"trees":[275,60],"heaps":[460,190],"greedy":[645,60],"graphs":[830,190]}},
   tall:{w:340,h:560,at:{"divide-conquer":[85,48],"trees":[255,140],"heaps":[85,250],"greedy":[255,360],"graphs":[85,470]}},
   edges:[["divide-conquer","trees","recursion"],["trees","heaps","a tree in an array"],["heaps","greedy","the best one next"],["greedy","graphs","shortest paths"]]};
+function mapNodes(T){return T.map(function(m,i){var st=P.topicStats(m);return {id:m.id,num:i+1,name:m.short,marks:st.marks,pct:st.pct,href:"#topic-"+m.id,color:P.topicColor(m.id),title:m.name+": "+st.pct+"% done"}})}
 function courseGraph(T,nextId){
-  var nodes=T.map(function(m,i){var st=P.topicStats(m);return {id:m.id,num:i+1,name:m.short,marks:st.marks,pct:st.pct,href:"#topic-"+m.id,color:P.topicColor(m.id),title:m.name+": "+st.pct+"% done"}});
+  var nodes=mapNodes(T);
   return NHEngine.topicmap.draw({nodes:nodes,edges:MAP.edges,wide:MAP.wide,tall:MAP.tall,next:nextId,flag:nodes.some(function(n){return n.pct>0})?"Next":"Start here"});
 }
 /* ---------- past-paper figures, counted live from the past questions on this site ---------- */
@@ -116,10 +117,10 @@ P.guidesHTML=function(){
 P.pages.home=function(root){
   var M=P.manifest,S=P.load(),b=bank(),T=M.topics,nx=nextStep(),total=sum(b.all);
   root.innerHTML='<div class="page home">'
-   +'<header class="home-top"><h1>PDSA Quiz 2 study guide</h1><p class="sub">'+b.all.length+" past questions from "+M.papers.length+" papers ("+total+' marks), taught from zero. <a class="home-videos ni-play" href="#videos">Watch videos</a></p>'+(P.marks?P.marks.homeLinks():"")+"</header>"
+   +'<header class="home-top"><h1>PDSA Quiz 2 study guide</h1><p class="sub">'+b.all.length+" past questions from "+M.papers.length+" papers ("+total+' marks), taught from zero. <a class="home-videos ni-play" href="#videos">Watch videos</a></p>'+NHEngine.topicmap.scale(mapNodes(T))+(P.marks?P.marks.homeLinks():"")+"</header>"
    +'<section class="mapcard" id="home-map"><h2 class="h2">How the topics connect</h2><p class="sub">An arrow points to the topic that builds on it. The ring fills as you learn. Click a circle to open it.</p><div class="mapwrap">'+courseGraph(T,nx.m&&nx.m.id)+'</div></section>'
    +'<section class="hsec" id="home-topics"><h2 class="h2">Topics</h2><ol class="nh-tcs" id="home-cards"></ol></section>'
-   +'<section class="hsec" id="home-weight">'+topicBars(b)+heatmap(b)+'<p class="more-link"><a class="btn ghost" href="#analysis">View full PYQ analysis →</a></p></section>'
+   +'<section class="hsec" id="home-weight">'+topicBars(b)+heatmap(b)+'<p class="more-link"><a class="btn ghost" href="#proof">See how much of the last paper came back →</a></p></section>'
    +"</div>";
   $("#home-cards",root).innerHTML=T.map(function(m,i){
     var st=P.topicStats(m),t=P.topics[m.id];
@@ -262,7 +263,7 @@ P.pages.topic=function(root,id,sub,arg){
     +'<p class="t-facts"><span><b>'+secs.length+'</b> lessons</span><span><b>'+t.pyqs.length+'</b> past questions</span><span><b>'+st.marks+'</b> marks</span><span>about <b>'+dur+'</b></span></p>'
     +'<div class="t-cta"><a class="btn" href="'+contHref+'">'+contLab+'</a><a class="btn ghost" href="'+base+'/pyqs">Practise '+t.pyqs.length+' PYQs</a></div></div>'
     +'<aside class="t-ready '+state+'">'+readyInner(m,st)+'</aside></div>'
-    +'<nav class="ttabs" aria-label="Topic sections">'+tabs.map(function(x){return '<a href="'+x[2]+'" class="'+(x[0]===view?"on":"")+'"'+(x[0]===view?' aria-current="page"':"")+">"+x[1]+(x[3]!=null?" <small>"+x[3]+"</small>":"")+"</a>"}).join("")+"</nav>";
+    +'<nav class="ttabs" aria-label="Topic sections">'+tabs.map(function(x){return '<a href="'+x[2]+'" data-tab="'+x[0]+'" class="'+(x[0]===view?"on":"")+'"'+(x[0]===view?' aria-current="page"':"")+">"+x[1]+(x[3]!=null?" <small>"+x[3]+"</small>":"")+"</a>"}).join("")+"</nav>";
   wrap.appendChild(head);
   wrap.appendChild(videoSlot(id,{overview:view==="overview",lesson:cur>=0?secs[cur].id:null,closed:view==="teacher"||view==="pyqs"||rv||(view==="learn"&&window.innerWidth<600)}));
   var body=el("div","t-body "+(rv?"rr "+rv:view));wrap.appendChild(body);

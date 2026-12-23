@@ -199,7 +199,7 @@
       const a = document.createElement("a");
       a.href = "#"; a.className = "nh-pen-line" + (menu.matches(".hm-p") ? " hm-i" : ""); a.setAttribute("role", "menuitem");
       const words = "<b>Focus on the question</b><small>Hides everything around it</small>";
-      a.innerHTML = menu.matches(".hm-p") ? words : drawn(FOCUS, '<span class="lt">' + words + "</span>");
+      a.innerHTML = drawn(FOCUS, '<span class="lt">' + words + "</span>");
       a.addEventListener("click", e => { e.preventDefault(); act("focus"); });
       menu.prepend(a);
     }

@@ -43,8 +43,7 @@
     var c = el('div', 'cs' + (single ? ' cs-single' : ''));
     host.appendChild(c);
     c.appendChild(el('div', 'cs-bar noprint', '<button type="button" class="cs-btn" data-hide aria-pressed="false">Hide answers</button>'
-      + (single ? '' : '<button type="button" class="cs-btn" data-all aria-pressed="false">Open all topics</button>')
-      + '<button type="button" class="cs-btn" data-print>Print / save as PDF</button>'));
+      + (single ? '' : '<button type="button" class="cs-btn" data-all aria-pressed="false">Open all topics</button>')));
     var pills = null;
     if (!single) {
       pills = el('nav', 'cs-pills noprint', '<button type="button" data-go="cs-lookup">Lookup</button>' + list.map(function (m) { return '<button type="button" data-topic="' + m.id + '">' + esc(m.short) + '</button>'; }).join(''));
@@ -107,7 +106,6 @@
         $all('.cs-ans', c).forEach(function (a) { a.classList.remove('shown'); if (on) a.setAttribute('aria-label', 'Show the answer'); else a.removeAttribute('aria-label'); });
       }
       else if (b.hasAttribute('data-all')) { var open = b.getAttribute('aria-pressed') !== 'true'; list.forEach(function (m) { setOpen(m.id, open); }); allBtn(open); mark(); }
-      else if (b.hasAttribute('data-print')) window.print();
     });
 
     var filter = c.querySelector('.cs-filter');

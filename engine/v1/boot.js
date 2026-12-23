@@ -488,6 +488,13 @@
     const closeGroups = except => mount.querySelectorAll(".nh-dd[open]").forEach(d => { if (d !== except) d.removeAttribute("open"); });
     /* below the wide layout the rail is a drawer over the page: Tab stays inside it, Escape or a tap outside closes it */
     let untrap = null;
+    const roomy = () => win.matchMedia && win.matchMedia("(min-width: 1100px)").matches;
+    /* on a wide screen the same button folds the topic list away, and the choice is kept */
+    function foldRail(on) {
+      if (on) mount.setAttribute("data-rail", "off"); else mount.removeAttribute("data-rail");
+      mount.querySelector("[data-drawer]").setAttribute("aria-expanded", String(!on));
+    }
+    if (roomy()) foldRail(!!app.pref("railOff", false));
     function setDrawer(on) {
       const rail = mount.querySelector("#nh-rail"), scrim = mount.querySelector(".nh-scrim"), burger = mount.querySelector("[data-drawer]");
       if (!rail || on === mount.hasAttribute("data-drawer-open")) return;
@@ -509,7 +516,10 @@
       host.appendChild(docked);
     }
     if (win.MutationObserver && doc.body) new win.MutationObserver(dock).observe(doc.body, { childList: true });
-    if (wide && wide.addEventListener) wide.addEventListener("change", () => { setDrawer(false); dock(); });
+    if (wide && wide.addEventListener) wide.addEventListener("change", () => {
+      setDrawer(false); dock();
+      if (roomy()) foldRail(!!app.pref("railOff", false)); else mount.querySelector("[data-drawer]").setAttribute("aria-expanded", "false");
+    });
     /* search opens over the page (surfaces/_palette.js), so the student never loses their place; #search is still a page of its own */
     let opening = null;
     function openSearch() {
@@ -539,6 +549,7 @@
       const dd = t.closest && t.closest(".nh-dd");
       closeGroups(dd);
       if (dd && t.closest(".nh-dd-list a")) dd.removeAttribute("open");
+      if (t.closest && t.closest("[data-drawer]") && roomy()) { const off = !mount.hasAttribute("data-rail"); foldRail(off); setPref("railOff", off); return; }
       if (t.closest && t.closest("[data-drawer]")) { setDrawer(!mount.hasAttribute("data-drawer-open")); return; }
       if (t.closest && (t.closest("[data-drawer-close]") || t.closest("#nh-rail a"))) setDrawer(false);
       const op = t.closest && t.closest("[data-open]");

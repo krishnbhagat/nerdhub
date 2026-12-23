@@ -262,20 +262,16 @@ A.PHASE_E.forEach(function(k){
 });
 /* ---------- site-wide layers ---------- */
 function ranked(){var C=A.countsFor(A.exam()).topics;return readyTopics().slice().sort(function(a,b){return ((C[b.id]||{}).share||0)-((C[a.id]||{}).share||0)})}
-A.pages.things=function(root){
-  var p=wrap(root,"Things to remember","Facts, wording cues and exam moves from every topic, highest marks first.");
+/* one page for both: what goes wrong in a topic, then what to keep in mind. #things is the older address */
+A.pages.traps=A.pages.things=function(root){
+  var p=wrap(root,"Traps and things to remember","For each topic, highest marks first: its traps, then its facts, wording cues and exam moves.");
   if(!readyTopics().length)return none(p);
-  ranked().forEach(function(m){var r=A.topics[m.id].remember||{},h="<h2>"+esc(A.topics[m.id].name)+"</h2>";
+  ranked().forEach(function(m){var t=A.topics[m.id],r=t.remember||{},h="<h2>"+esc(t.name)+"</h2>";
+    if((r.traps||[]).length)h+="<h3>Traps</h3>"+A.tableHTML(["Trap","Why it happens"],r.traps.map(function(x){return [x.text,x.cause||""]}));
     if(r.facts)h+="<h3>Facts</h3><ul>"+r.facts.map(function(x){return "<li>"+A.inline(x)+"</li>"}).join("")+"</ul>";
     if(r.cues)h+="<h3>Wording and first move</h3>"+A.tableHTML(["If the question says","First move"],r.cues);
     if(r.examMoves)h+="<h3>Exam moves</h3>"+A.tableHTML(["Question type","Fast method","Time","Check"],r.examMoves);
     p.appendChild(el("section","box prose",h))});
-};
-A.pages.traps=function(root){
-  var p=wrap(root,"Trap bank","Every listed trap with the slip behind it.");
-  if(!readyTopics().length)return none(p);
-  ranked().forEach(function(m){var t=A.topics[m.id],r=t.remember||{};
-    p.appendChild(el("section","box prose","<h2>"+esc(t.name)+"</h2>"+A.tableHTML(["Trap","Why it happens"],(r.traps||[]).map(function(x){return [x.text,x.cause||""]}))))});
 };
 A.pages.coverage=function(root){
   var ex=A.exam(),S=A.load(),p=wrap(root,"Coverage","Past questions and ideas you have covered in "+esc(A.examLabel(ex))+". An idea with no past question is practised through written questions only.");

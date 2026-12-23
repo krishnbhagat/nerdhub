@@ -488,11 +488,11 @@
     const leg = topics.filter(t => t.legacy);
     h += '<details class="side-legacy"' + (leg.some(t => t.id === activeId) ? ' open' : '') + '><summary>Legacy (last)</summary>' + leg.map(withToc).join('') + '</details>';
     if (!q1first) h += q1h;
-    h += '<h4>Tools</h4><a class="tlink" href="#practice">Practice</a><a class="tlink" href="#panic">24h Panic</a><a class="tlink" href="#pinned">Pinned<em data-pin-count></em></a><h4>Revise</h4><a class="tlink" href="#cheatsheet">Cheatsheet &amp; Traps</a><a class="tlink" href="#plan">Study Plan &amp; 90% Route</a><a class="tlink" href="#analysis">PYQ Analysis &amp; Coverage</a><a class="tlink" href="#proof">PYQ Proof</a>';
+    h += '<h4>Tools</h4><a class="tlink" href="#practice">Practice</a><a class="tlink" href="#panic">24h Panic</a><a class="tlink" href="#pinned">Pinned<em data-pin-count></em></a><h4>Revise</h4><a class="tlink" href="#cheatsheet">Cheatsheet &amp; Traps</a><a class="tlink" href="#proof">PYQ Proof</a><a class="tlink" href="#plan">Study Plan</a>';
     return h;
   }
   function paintSide(activeId, topic) {
-    const s = $('#side'); s.innerHTML = sideHTML(activeId, topic);
+    const s = $('#side'), account = $('#btn-sync', s); s.innerHTML = sideHTML(activeId, topic); if (account) s.insertBefore(account, $$('h4', s).find(h => h.textContent === 'Tools') || null);
     $$('.toc a', s).forEach(a => a.addEventListener('click', e => { e.preventDefault(); scrollToId(a.getAttribute('data-sec')); document.body.classList.remove('menu'); }));
     $$('a.tlink', s).forEach(a => a.addEventListener('click', () => document.body.classList.remove('menu')));
   }

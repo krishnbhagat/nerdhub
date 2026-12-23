@@ -203,7 +203,7 @@
       '<p>' + (revealed ? 'Each question on the latest paper, its category and the earlier questions it builds on.' : 'Locked, so the ' + esc(date) + ' paper stays unseen for a timed paper. Revealing shows what each of its ' + S.n + ' questions repeats.') + '</p>' +
       '<button type="button" class="btn' + (revealed ? ' ghost' : '') + '" id="pqp-toggle" aria-expanded="' + revealed + '">' + (revealed ? 'Lock it again' : 'Reveal Latest Paper Breakdown') + '</button>' + detail + '</section>';
 
-    host.innerHTML = '<div class="pqp" data-state="' + (revealed ? 'open' : 'locked') + '">' + examHead('PYQ Proof', '#proof') + '<p>The ' + esc(date) + ' paper, checked against every earlier paper in this bank.</p>' + head + proj + next + lock + '</div>';
+    host.innerHTML = '<div class="pqp" data-state="' + (revealed ? 'open' : 'locked') + '">' + examHead('PYQ Proof', '#proof') + (W.SuperPages ? W.SuperPages.tabs('proof') : W.APP && W.APP.superTabs ? W.APP.superTabs('proof') : '') + '<p>The ' + esc(date) + ' paper, checked against every earlier paper in this bank.</p>' + head + proj + next + lock + '</div>';
     Array.prototype.forEach.call(host.querySelectorAll('a[data-k]'), function (a) {
       var go = actions[+a.getAttribute('data-k')];
       if (go) a.addEventListener('click', function (e) { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); go(); });

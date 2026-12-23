@@ -79,7 +79,9 @@ Every subject has the same pages under the same names, so a student learns the s
 
 - **Top bar**: Learn, Practice, Revise, 24h Panic, Pinned, Videos. **Phone bar**: Learn, Videos, Practice, Revise, More, with write, guide, Start and search above.
 - **Practice** is one page: the next question, my mistakes, a timed paper.
-- **A topic** has six tabs: Overview, Lessons, Teacher mode, PYQs, Test, Revise. No tabs inside a tab. The clips start folded on every tab where the student works.
+- **Revise** in the top bar has three pages: Cheatsheet & Traps, PYQ Proof, Study Plan. A page with more than one part shows the parts as tabs under its title. There is no print button: the site is read on a screen.
+- **Every line of a menu** has an icon, its name and, where the name is not enough, what is behind it.
+- **A topic** has six tabs: Overview, Lessons, Teacher mode, PYQs, Test, Revise. Each has its icon, except on a phone. No tabs inside a tab. The clips start folded on every tab where the student works.
 - **Revise in a topic** is one page. The topic's cheat cards come first, then the lookup, then folded parts: traps, things to remember, recall, every lesson in short.
 - **24h Panic and PYQ Proof** belong to one exam. The title says which, and a switch opens the same page for the others (`examHead` in `engine/v1/core/topicmap.js`).
 - **PYQ Proof** has four colours for how the newest paper relates to earlier ones: teal the same, violet a twist, orange two joined, grey new. None is a verdict, so none is green or red.
@@ -124,7 +126,7 @@ formula, table or number strip inside its own box.
 
 ## Never
 
-- A headlight, spotlight, aura, haze, blurred glass or dot grid, on a page, a header or a plate.
+- A headlight, spotlight, aura, haze or blurred glass, on a page, a header or a plate. Tiny dots, as on squared paper, lie under the topic map and nowhere else.
 - A blue-slate or brown card, or a surface dyed in any colour but the faint wash of a callout and the strip on a topic's card.
 - A subject's own colour as a tint inside the subject, beyond the logo tile. One colour for a whole subject, or colour with no meaning.
 - Topic colour on anything but a tile, the strip of a card, a ring, slots, an open tab, the open row of the side list, or a topic's row on 24h Panic.

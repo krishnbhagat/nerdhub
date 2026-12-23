@@ -72,3 +72,26 @@ html:root .nh-exams a:hover { color: var(--nh-ink); }
 html:root .nh-exams a[aria-current] { background: var(--nh-on); color: var(--nh-ink); }
 @media (max-width: 860px) { html:root .nh-exams { display: flex; } html:root .nh-exams a { flex: 1; justify-content: center; min-height: 44px; padding: 0 8px; } }
 @media print { html:root .nh-exams { display: none; } }
+
+/* the exam to scale: each topic as wide as its past-paper marks, filled in its own colour as it gets ready */
+html:root .nh-scale { display: flex; margin: 22px 0 8px; padding: 0; border-right: 1px solid var(--nh-line-2); }
+html:root .nh-scale > span { position: relative; display: block; flex: 1 1 0; min-width: 2px; height: 34px; margin: 0; padding: 0; border: 0; border-bottom: 1px solid var(--nh-line-2); border-left: 1px solid var(--nh-line-2); }
+.nh-scale > span::before { content: ""; position: absolute; bottom: 0; left: 0; width: var(--lit, 0%); height: 5px; background: var(--tc); }
+html:root .nh-scale b { position: absolute; top: -3px; left: 7px; color: var(--nh-ink-2); font: 600 .75rem/1.2 var(--nh-font-mono); }
+html:root .nh-scale > [data-top] b { color: var(--tc); }
+html:root .page p.nh-scale-cap, html:root p.nh-scale-cap { max-width: none; margin: 0 0 18px; color: var(--nh-muted); font: 400 .75rem/1.55 var(--nh-font-ui); }
+
+/* the map lies on squared-paper dots, faint enough to be felt and not read. The only place on the site that has them */
+html:root :is(.mapcard, .hmap, .nh-mapbox) { background-image: radial-gradient(circle, color-mix(in srgb, var(--nh-ink) 14%, transparent) .8px, transparent 1.1px); background-size: 14px 14px; }
+
+/* an icon for each part of a topic, drawn as a mask so it takes the colour of its word. A phone has room for the words only */
+@media (min-width: 861px) {
+  :is(.ttabs, .nh-tabs) [data-tab]::before { content: ""; flex: none; display: inline-block; width: 16px; height: 16px; margin-right: 7px; vertical-align: -3px; background: currentColor; -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat; }
+  [data-tab="overview"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v14H4zM4 10h16M10 10v9'/%3E%3C/svg%3E"); }
+  [data-tab="learn"], [data-tab="lessons"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 7c-2-1.600-4.500-2-8-2v13c3.500 0 6 .4 8 2 2-1.600 4.500-2 8-2V5c-3.500 0-6 .4-8 2zM12 7v13'/%3E%3C/svg%3E"); }
+  [data-tab="teacher"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.500 4.500h17v11h-17zM12 15.500v3M8 20.500l4-2 4 2M8 9h8M8 12h5'/%3E%3C/svg%3E"); }
+  [data-tab="pyqs"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3.500h12v17H6zM9 8h6M9 12h6M9 16h3'/%3E%3C/svg%3E"); }
+  [data-tab="test"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5.500a7.500 7.500 0 1 1 0 15 7.500 7.500 0 0 1 0-15zM12 9v4l2.500 2M9.500 2.500h5'/%3E%3C/svg%3E"); }
+  [data-tab="revise"], [data-tab="rr"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12a7 7 0 0 1 12-5l2 2M19 4.500V9h-4.500M19 12a7 7 0 0 1-12 5l-2-2M5 19.500V15h4.500'/%3E%3C/svg%3E"); }
+}
+@media print { html:root :is(.mapcard, .hmap, .nh-mapbox) { background-image: none; } }

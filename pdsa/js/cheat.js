@@ -70,7 +70,6 @@
     var bar = el("div", "cs-bar",
       '<button type="button" class="cs-btn" data-hide aria-pressed="' + hidden + '">' + (hidden ? "Show answers" : "Hide answers") + "</button>"
       + '<button type="button" class="cs-btn" data-all aria-pressed="false">Open all topics</button>'
-      + '<button type="button" class="cs-btn xt-print" data-print>Print this sheet</button>'
       + '<button type="button" class="cs-btn" data-copy>Copy summary text</button>');
     page.appendChild(bar);
 
@@ -125,7 +124,6 @@
         $$(".cs-ans.shown", page).forEach(function (a) { a.classList.remove("shown"); });
       }
       else if (b.hasAttribute("data-all")) { var on = b.getAttribute("aria-pressed") !== "true"; all.forEach(function (x) { setOpen(x.m.id, on); }); allBtn(on); mark(); }
-      else if (b.hasAttribute("data-print")) window.print();
       else if (b.hasAttribute("data-copy")) {
         try { navigator.clipboard.writeText(asText(all)).then(function () { P.toast("Copied"); }, function () { P.toast("Copy blocked here"); }); }
         catch (err) { P.toast("Copy blocked here"); }

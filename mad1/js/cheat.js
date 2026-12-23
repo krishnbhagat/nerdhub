@@ -87,7 +87,7 @@
     if (!R.length) { page.appendChild(el("div", "box", "<p>No topic is built for this exam yet.</p>")); return; }
 
     page.appendChild(el("div", "cs-bar noprint", '<button type="button" class="btn sm ghost" data-hide aria-pressed="false">Hide answers</button>'
-      + '<button type="button" class="btn sm ghost" data-all aria-pressed="false">Open all topics</button><button type="button" class="btn sm ghost" data-print>Print</button>'));
+      + '<button type="button" class="btn sm ghost" data-all aria-pressed="false">Open all topics</button>'));
     var pills = el("nav", "cs-pills noprint", '<button type="button" data-go="cs-lookup">Lookup</button>' + R.map(function (m) { return '<button type="button" data-topic="' + m.id + '">' + esc(m.short) + "</button>"; }).join(""));
     pills.setAttribute("aria-label", "Cheat sheet topics"); page.appendChild(pills);
 
@@ -145,7 +145,6 @@
         $$(".cs-ans", page).forEach(function (x) { x.classList.remove("shown"); });
       }
       else if (b === allBtn) { var all = allBtn.getAttribute("aria-pressed") !== "true"; R.forEach(function (m) { setOpen(m.id, all); }); setAll(all); mark(); }
-      else if (b.hasAttribute("data-print")) window.print();
     });
 
     var filter = $(".cs-filter", page);

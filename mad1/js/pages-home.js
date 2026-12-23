@@ -43,8 +43,9 @@ A.nextStep=function(){
 var MAP={wide:{w:910,h:460,at:{"web-arch":[110,200],"sys-perf":[330,50],"frontend":[330,200],"python-fund":[330,350],"flask-core":[560,200],"templating":[800,50],"rest-api":[800,200],"db-sql":[800,370]}},
   tall:{w:340,h:560,at:{"web-arch":[170,48],"sys-perf":[62,188],"frontend":[170,188],"python-fund":[278,188],"flask-core":[170,328],"templating":[62,468],"rest-api":[170,468],"db-sql":[278,468]}},
   edges:[["web-arch","sys-perf","how fast"],["web-arch","frontend","the browser side"],["frontend","flask-core","forms and routes"],["python-fund","flask-core","decorators"],["flask-core","templating","fill the page"],["flask-core","rest-api","send JSON"],["rest-api","db-sql","store it"]]};
+function mapNodes(T){return T.map(function(m,i){var st=A.topicStats(m);return {id:m.id,num:i+1,name:m.short,marks:st.marks,pct:st.pct,ready:A.isReady(m),href:"#topic/"+m.id,color:A.topicColor(m.id),title:m.name+": "+(A.isReady(m)?st.pct+"% ready":m.status)}})}
 A.topicGraph=function(T,nextId){
-  var nodes=T.map(function(m,i){var st=A.topicStats(m);return {id:m.id,num:i+1,name:m.short,marks:st.marks,pct:st.pct,ready:A.isReady(m),href:"#topic/"+m.id,color:A.topicColor(m.id),title:m.name+": "+(A.isReady(m)?st.pct+"% ready":m.status)}});
+  var nodes=mapNodes(T);
   return NHEngine.topicmap.draw({nodes:nodes,edges:MAP.edges,wide:MAP.wide,tall:MAP.tall,next:nextId,flag:nodes.some(function(n){return n.pct>0})?"Next":"Start here"});
 };
 function countdown(ex,tot){
@@ -182,13 +183,13 @@ A.pages.home=function(root){
   var planned=E.status&&E.status!=="ready"&&E.status!=="in-progress";
   var line=planned?E.label+" is "+E.status+": its past papers are not added yet.":C.pyqs?C.pyqs+" past questions from "+(C.papers||[]).length+" papers ("+A.fmt(C.marks)+" marks), taught from zero.":"Past questions are being added.";
   var bars=A.topicBars(ex,T),heat=A.paperTopicTable(ex,T);
-  var h='<div class="page home"><header class="home-top"><h1>'+esc((M.short||"MAD 1")+" "+(ex==="all"?"full course":E.label+" study guide"))+'</h1><p class="sub">'+esc(line)+' <a class="home-videos ni-play" href="#videos">Watch videos</a></p>'
+  var h='<div class="page home"><header class="home-top"><h1>'+esc((M.short||"MAD 1")+" "+(ex==="all"?"full course":E.label+" study guide"))+'</h1><p class="sub">'+esc(line)+' <a class="home-videos ni-play" href="#videos">Watch videos</a></p>'+NHEngine.topicmap.scale(mapNodes(T))
     +(A.openExams().length>1?'<div class="home-ex">'+A.examSelect("home-exam")+"</div>":"")
     +'<div class="qstrip"><div class="panic-cta"><a href="#panic">'+A.ico("bolt")+'<span><b>24h Panic</b><small>Exam tomorrow? Start here.</small></span></a></div>'
     +'<a class="qs-pins" href="#pinned"><span class="qs-star ni-star" aria-hidden="true"></span><span><b>Pinned <em class="pin-n"></em></b><small>Your starred questions.</small></span></a></div></header>'
     +'<section class="mapcard" id="home-map"><h2 class="h2">How the topics connect</h2><p class="sub">An arrow points to the topic that builds on it. The ring fills as you learn. Click a circle to open it.</p><div class="mapwrap">'+A.topicGraph(T,nx.m&&nx.m.id)+'</div></section>'
     +'<section class="hsec" id="home-topics"><h2 class="h2">Topics</h2><ol class="nh-tcs" id="home-cards">'+T.map(function(m,i){return A.topicCard(m,i,ex)}).join("")+'</ol></section>'
-    +(bars?'<section class="hsec" id="home-weight">'+bars+heat+'<p class="more-link"><a class="btn ghost" href="#analysis">View full PYQ analysis →</a></p></section>':"")
+    +(bars?'<section class="hsec" id="home-weight">'+bars+heat+'<p class="more-link"><a class="btn ghost" href="#proof">See how much of the last paper came back →</a></p></section>':"")
     +'<p class="trust"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.1 7.9-7.5 9.5-4.4-1.6-7.5-4.9-7.5-9.5V6z"/><path d="M8.5 12l2.6 2.6 4.6-5"/></svg><span>Routes, Jinja2 &amp; SQL Verified in Python &amp; SQLite</span></p>'
     +"</div>";
   root.innerHTML=h;

@@ -28,15 +28,15 @@ function ico(n){return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
 A.ico=ico;
 /* [route, label, icon, one-line description] */
 A.NAV=[["home","Course","map","The route through every topic and your progress"],["videos","Videos","videos","Short clips for every topic, Hinglish or English"],["panic","24h Panic","bolt","The night before: top marks, cheat cards, traps, recent papers"],["practice","Practice","practice","The next question, your mistakes, and a timed paper"],["pinned","Pinned","star","Your starred questions and traps"]];
-A.NAV2=[["cheatsheet","Cheatsheet & Traps","sheet","Methods, trap bank, things to remember, glossary"],["plan","Study Plan & 90% Route","plan","A plan for your time, and the highest-mark ideas"],["analysis","PYQ Analysis & Coverage","coverage","What past papers asked, and what you have covered"],["proof","PYQ Proof","proof","How much of the latest paper earlier papers covered, and your score"]];
+A.NAV2=[["cheatsheet","Cheatsheet & Traps","sheet","Methods, traps, things to remember, glossary"],["proof","PYQ Proof","proof","What past papers asked, what came back, and your likely score"],["plan","Study Plan","plan","A plan for your time, and the ideas worth the most marks"]];
 /* the super-pages: every old route stays a deep link into its tab */
 A.SUPERS={
  practice:{title:"Practice",tabs:[["practice","Next question"],["mistakes","My mistakes"],["mock","Timed paper"]]},
  panic:{title:"24h Panic",tabs:[["panic","Night-before sheet"],["examday","Exam-day mode"]]},
- cheatsheet:{title:"Cheatsheet & Traps",tabs:[["cheatsheet","Cheatsheet"],["traps","Trap bank"],["things","Things to remember"],["glossary","Glossary"]]},
- plan:{title:"Study Plan & 90% Route",tabs:[["plan","Study plan"],["score","90% route"]]},
- analysis:{title:"PYQ Analysis & Coverage",tabs:[["analysis","PYQ analysis"],["coverage","Coverage & progress"]]}};
-var TAB_ALIAS={cheat:"cheatsheet"};
+ cheatsheet:{title:"Cheatsheet & Traps",tabs:[["cheatsheet","Cheatsheet"],["traps","Traps and things to remember"],["glossary","Glossary"]]},
+ plan:{title:"Study Plan",tabs:[["plan","Study plan"],["score","90% route"]]},
+ proof:{title:"PYQ Proof",tabs:[["proof","Latest paper"],["analysis","What was asked"],["coverage","What you have covered"]]}};
+var TAB_ALIAS={cheat:"cheatsheet",things:"traps"};
 A.superOf=function(page){var t=TAB_ALIAS[page]||page;return Object.keys(A.SUPERS).filter(function(k){return A.SUPERS[k].tabs.some(function(x){return x[0]===t})})[0]||null};
 A.superTabs=function(page){var k=A.superOf(page);if(!k)return "";var cur=TAB_ALIAS[page]||page;
   return '<nav class="stabs" aria-label="'+esc(A.SUPERS[k].title)+' sections">'+A.SUPERS[k].tabs.map(function(x){var on=x[0]===cur;return '<a href="#'+x[0]+'" class="'+(on?"on":"")+'"'+(on?' aria-current="page"':"")+">"+esc(x[1])+"</a>"}).join("")+"</nav>"};

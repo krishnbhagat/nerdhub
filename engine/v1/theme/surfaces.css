@@ -148,7 +148,8 @@ mark { background: var(--nh-highlight); color: var(--nh-ink); padding: 0 .1em; }
 @media (min-width: 1100px) {
   .nh-shell { grid-template-columns: 272px minmax(0, 1fr); }
   .nh-rail { display: flex; position: sticky; top: var(--nh-top); align-self: start; height: calc(100vh - var(--nh-top)); border-right: 1px solid var(--nh-edge); }
-  .nh-top > .nh-burger { display: none; }
+  .nh-app[data-rail="off"] .nh-shell { grid-template-columns: minmax(0, 1fr); }
+  .nh-app[data-rail="off"] .nh-rail { display: none; }
   .nh-scrim { display: none !important; }
 }
 @media (max-width: 1099px) {
@@ -1948,12 +1949,6 @@ details.nh-fold[open] > summary { border-bottom-color: var(--nh-line); }
 .nh-act-panic { --c: var(--nh-trap, var(--nh-warn)); }
 .nh-act-today { --c: var(--nh-accent); }
 .nh-act-sprint { --c: var(--nh-pattern, var(--nh-accent)); }
-.nh-scale { display: flex; margin: 26px 0 8px; padding: 0; border-right: 1px solid var(--nh-line-2); }
-.nh-scale > span { position: relative; flex: 1 1 0; min-width: 2px; height: 34px; border-bottom: 1px solid var(--nh-line-2); border-left: 1px solid var(--nh-line-2); }
-.nh-scale > span::before { content: ""; position: absolute; bottom: 0; left: 0; width: var(--lit, 0%); height: 4px; background: var(--nh-example, var(--nh-accent)); }
-.nh-scale b { position: absolute; top: -3px; left: 7px; color: var(--nh-ink-2, var(--nh-muted)); font: 600 var(--nh-t1)/1.2 var(--nh-font-mono); }
-.nh-scale > [data-top] b { color: var(--nh-pattern, var(--nh-ink)); }
-.nh-scale-cap { margin: 0 0 18px; color: var(--nh-muted); font: var(--nh-t1)/1.55 var(--nh-font-ui); }
 @media screen and (prefers-reduced-motion: no-preference) {
   .nh-scale > span::before { transform-origin: left; animation: nh-ink-in .6s var(--nh-ease) .15s both; }
 }

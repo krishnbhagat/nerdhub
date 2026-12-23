@@ -14,16 +14,11 @@ function block(title,items){
   return "<h3>"+title+"</h3><ul>"+items.map(function(x){return "<li>"+cell(typeof x==="string"?x:x.text||x.name||"")+"</li>"}).join("")+"</ul>";
 }
 
-P.pages.things=function(root){
-  var p=wrap(root,"Things to remember","Facts, wording cues and exam moves from every topic, highest marks first.");
+/* one page for both: what goes wrong in a topic, then what to keep in mind. #things is the older address */
+P.pages.traps=P.pages.things=function(root){
+  var p=wrap(root,"Traps and things to remember","For each topic, highest marks first: its traps, then its facts, wording cues and exam moves.");
   ranked().forEach(function(m){var r=P.topics[m.id].remember||{};
-    p.appendChild(el("section","box prose","<h2>"+esc(m.name)+"</h2>"+block("Facts",r.facts)+block("Wording and first move",r.triggers)+block("Exam moves",r.moves)+block("Memory hooks",r.hooks)))});
-  P.math(p);
-};
-P.pages.traps=function(root){
-  var p=wrap(root,"Trap bank","Every listed trap, highest-mark topics first.");
-  ranked().forEach(function(m){var r=P.topics[m.id].remember||{};
-    p.appendChild(el("section","box prose","<h2>"+esc(m.name)+"</h2>"+(block("Traps",r.traps)||"<p>No traps listed.</p>")))});
+    p.appendChild(el("section","box prose","<h2>"+esc(m.name)+"</h2>"+block("Traps",r.traps)+block("Facts",r.facts)+block("Wording and first move",r.triggers)+block("Exam moves",r.moves)+block("Memory hooks",r.hooks)))});
   P.math(p);
 };
 P.pages.coverage=function(root){
@@ -79,16 +74,17 @@ window.addEventListener("hashchange",function(){setTimeout(examSwitch,0)});
 function topbar(){
   if($(".topbar")||!$("#b-search"))return;
   function item(a){return '<a role="menuitem" href="'+a.getAttribute("href")+'" data-n="'+a.dataset.n+'">'+a.innerHTML+"</a>"}
-  function menu(label,links){return '<div class="tmenu"><button type="button" class="tm-b" aria-expanded="false">'+label+" ▾</button><div class='tm-p' role='menu'>"+links+"</div></div>"}
+  function line(attrs,icon,name,say){return '<a role="menuitem" '+attrs+">"+P.ico(icon)+'<span class="lt"><b>'+name+"</b><small>"+say+"</small></span></a>"}
+  function menu(label,links,name){return '<div class="tmenu'+(name?" tm-r":"")+'"><button type="button" class="tm-b'+(name?" iconbtn":"")+'" aria-expanded="false"'+(name?' aria-label="'+name+'"':"")+">"+label+(name?"":" ▾")+"</button><div class='tm-p' role='menu'>"+links+"</div></div>"}
   var more=$$("#app-top .nav2 a").filter(function(a){return a.id!=="b-f"});
   var logo=$("#app-top .brand .logo").outerHTML,bar=el("div","topbar");
   bar.innerHTML='<button class="iconbtn" id="tb-rail" type="button" aria-label="Show or hide the topic list"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><a class="brand" href="#home">'+logo+'<span><b>PDSA</b></span><span class="tb-sub">Study</span></a>'
-    +'<nav class="tb-nav" aria-label="Main"><a href="#home" data-n="home" class="tb-l">Learn</a><a href="#practice" data-n="practice" class="tb-l">Practice <em class="mc"></em></a>'+menu("Revise",more.map(item).join(""))+'<a href="#panic" data-n="panic" class="tb-l tb-panic" title="24h Panic">24h Panic</a><a href="#pinned" data-n="pinned" class="tb-l tb-pins" title="Pinned" aria-label="Pinned items">★<em class="mk-count"></em></a><a href="#videos" data-n="videos" class="tb-l tb-videos ni-play">Videos</a></nav>'
+    +'<nav class="tb-nav" aria-label="Main"><a href="#home" data-n="home" class="tb-l">Learn</a><a href="#practice" data-n="practice" class="tb-l">Practice <em class="mc"></em></a>'+menu("Revise",more.map(item).join(""))+'<a href="#panic" data-n="panic" class="tb-l tb-panic" title="24h Panic">24h Panic</a><a href="#pinned" data-n="pinned" class="tb-l tb-pins" title="Pinned" aria-label="Pinned items"><span class="ni-star" aria-hidden="true"></span><em class="mk-count"></em></a><a href="#videos" data-n="videos" class="tb-l tb-videos ni-play">Videos</a></nav>'
     +'<button class="tb-search" id="tb-search" type="button"><span>Search notes, PYQs, terms</span><kbd>Ctrl K</kbd></button>'
     +'<a class="cont tb-cont" href="#home"><span class="lt"><b>Start learning →</b><small class="cl"></small></span></a>'
     +'<button class="xpbtn" type="button" title="Open every solution, step and answer">Expand all</button>'
     +'<button class="iconbtn" id="tb-theme" type="button" aria-label="Switch dark mode"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>'
-    +menu("⋯",'<a role="menuitem" href="#" id="tb-f"><b>All formulas</b></a><a role="menuitem" href="#backup"><b>Backup</b></a><a role="menuitem" href="/"><b>All courses</b></a>');
+    +menu(P.ico("more"),line('href="#" id="tb-f"',"f","All formulas","Every formula, in a drawer")+line('href="#backup"',"save","Backup","Copy your progress out or in")+line('href="/"',"map","All courses","Back to nerdhub"),"More");
   document.body.insertBefore(bar,$("#app-top"));
   function shut(){$$(".tmenu.open",bar).forEach(function(m){m.classList.remove("open");$(".tm-b",m).setAttribute("aria-expanded","false")})}
   $$(".tmenu",bar).forEach(function(m){var b=$(".tm-b",m);b.onclick=function(e){e.stopPropagation();var o=!m.classList.contains("open");shut();m.classList.toggle("open",o);b.setAttribute("aria-expanded",o)}});
@@ -103,14 +99,6 @@ function topbar(){
   var page=document.body.dataset.page;page=P.superOf(page)||page;$$("[data-n]",bar).forEach(function(a){a.classList.toggle("on",a.dataset.n===page)});
 }
 window.addEventListener("load",function(){setTimeout(topbar,0)});
-
-/* print button on the last-night sheet, as on the MLF cheatsheet */
-function printButton(){
-  if(!/^#(sheet|cheatsheet)$/.test(location.hash))return;var h=$("#main h1");if(!h||$("#main .xt-print"))return;
-  var b=el("button","btn sm xt-print","Print this sheet");b.type="button";b.onclick=function(){window.print()};h.insertAdjacentElement("afterend",b);
-}
-window.addEventListener("load",function(){setTimeout(printButton,60)});
-window.addEventListener("hashchange",function(){setTimeout(printButton,60)});
 
 /* the cheatsheet is the last-night sheet; the study plan carries the countdown and the how-to-study notes; coverage opens with progress */
 P.pages.cheatsheet=function(root){P.pages.sheet(root)};

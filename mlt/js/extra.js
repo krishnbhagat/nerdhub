@@ -60,13 +60,13 @@
   }
   const bullets = xs => '<ul>' + (xs || []).map(x => '<li>' + x + '</li>').join('') + '</ul>';
   const table = (head, rows) => '<div class="xt-tw"><table><tr>' + head.map(h => '<th>' + h + '</th>').join('') + '</tr>' + rows.map(r => '<tr>' + r.map(x => '<td>' + x + '</td>').join('') + '</tr>').join('') + '</table></div>';
-  function things(c, ts) {
+  /* one page for both: what goes wrong in a topic, then what to keep in mind. #things is the older address */
+  function traps(c, ts) {
     byMarks(ts).forEach(t => {
       const e = (G()[t.id] || {}).end || {};
-      c.appendChild(mk('section', 'xt-card', '<h2>' + esc(t.title) + '</h2><h3>Facts</h3>' + table(['Property', 'What to remember'], e.props || []) + '<h3>Wording and first move</h3>' + table(['If the question says', 'First move'], e.cues || []) + '<h3>Memory hooks</h3>' + bullets(e.hooks)));
+      c.appendChild(mk('section', 'xt-card', '<h2>' + esc(t.title) + '</h2><h3>Traps</h3>' + bullets(e.traps) + '<h3>Facts</h3>' + table(['Property', 'What to remember'], e.props || []) + '<h3>Wording and first move</h3>' + table(['If the question says', 'First move'], e.cues || []) + '<h3>Memory hooks</h3>' + bullets(e.hooks)));
     });
   }
-  function traps(c, ts) { byMarks(ts).forEach(t => c.appendChild(mk('section', 'xt-card', '<h2>' + esc(t.title) + '</h2>' + bullets(((G()[t.id] || {}).end || {}).traps)))); }
   function coverage(c, ts) {
     byMarks(ts).forEach(t => {
       const state = A().TS(t.id).pyq, by = {};
@@ -96,8 +96,8 @@
 
   const PAGES = {
     score: ['90% route', 'Ideas ordered by the marks they carried in past papers. Work from the top.', score],
-    things: ['Things to remember', 'Facts, wording cues and memory hooks, highest marks first.', things],
-    traps: ['Trap bank', 'Every listed trap, highest-mark topics first.', traps],
+    things: ['Traps and things to remember', 'For each topic, highest marks first: its traps, then its facts, wording cues and memory hooks.', traps],
+    traps: ['Traps and things to remember', 'For each topic, highest marks first: its traps, then its facts, wording cues and memory hooks.', traps],
     coverage: ['Coverage', 'Past questions you have covered: ○ new, ✓ solved, ✕ missed, – solution viewed.', coverage],
     examday: ['Exam-day mode', 'A short, calm routine for the last hour.', examday],
     backup: ['Backup', 'Copy your progress out, or paste it back in on another device.', backup]
@@ -109,7 +109,7 @@
   /* menu entries, the visible Expand all button and Quick read, once the header has been built */
   function chrome() {
     const menu = $('.hmore .hm-p');
-    if (menu && !$('.xt-home', menu)) { const a = mk('a', 'hm-i xt-home', '<b>All courses</b><small>Back to nerdhub</small>'); a.href = '/'; menu.appendChild(a); }
+    if (menu && !$('.xt-home', menu)) { const a = mk('a', 'hm-i xt-home', window.Shell.icon('grid') + '<span><b>All courses</b><small>Back to nerdhub</small></span>'); a.href = '/'; menu.appendChild(a); }
     const xp = $('#btn-xp'), right = $('#top .hright');
     if (xp && right && !$('.xpbtn', right)) {
       const b = mk('button', 'xpbtn', 'Expand all'); b.type = 'button';
@@ -123,7 +123,7 @@
     }
     const more = $('.hmore .hm-p');
     if (more && !$('#btn-quick', more)) {
-      const q = mk('button', 'hm-i row', '<b>Quick read</b><span class="sw" aria-hidden="true"></span>'); q.type = 'button'; q.id = 'btn-quick';
+      const q = mk('button', 'hm-i row', window.Shell.icon('quick') + '<b>Quick read</b><span class="sw" aria-hidden="true"></span>'); q.type = 'button'; q.id = 'btn-quick';
       let on = false; try { on = window.localStorage.getItem('mltq.quick') === '1'; } catch (e) { /* ignore */ }
       const set = () => { document.body.classList.toggle('quick', on); q.setAttribute('aria-pressed', String(on)); };
       q.addEventListener('click', () => { on = !on; try { window.localStorage.setItem('mltq.quick', on ? '1' : '0'); } catch (e) { /* ignore */ } set(); });

@@ -43,8 +43,9 @@ A.nextStep=function(){
 var MAP={wide:{w:940,h:330,at:{"eigen-diagonalization":[95,60],"complex-matrices":[285,60],"quadratic-forms":[475,60],"svd":[665,60],"pca":[850,60],"optimization":[475,240]}},
   tall:{w:340,h:510,at:{"eigen-diagonalization":[62,48],"complex-matrices":[278,48],"quadratic-forms":[170,178],"optimization":[62,318],"svd":[278,318],"pca":[170,418]}},
   edges:[["eigen-diagonalization","complex-matrices","complex entries"],["complex-matrices","quadratic-forms","real symmetric"],["quadratic-forms","svd","the matrix AᵀA"],["svd","pca","centred data"],["quadratic-forms","optimization","the curvature"]]};
+function mapNodes(T){return T.map(function(m,i){var st=A.topicStats(m);return {id:m.id,num:i+1,name:m.short,marks:st.marks,pct:st.pct,ready:A.isReady(m),href:"#topic/"+m.id,color:A.topicColor(m.id),title:m.name+": "+(A.isReady(m)?st.pct+"% ready":m.status)}})}
 A.topicGraph=function(T,nextId){
-  var nodes=T.map(function(m,i){var st=A.topicStats(m);return {id:m.id,num:i+1,name:m.short,marks:st.marks,pct:st.pct,ready:A.isReady(m),href:"#topic/"+m.id,color:A.topicColor(m.id),title:m.name+": "+(A.isReady(m)?st.pct+"% ready":m.status)}});
+  var nodes=mapNodes(T);
   return NHEngine.topicmap.draw({nodes:nodes,edges:MAP.edges,wide:MAP.wide,tall:MAP.tall,next:nextId,flag:nodes.some(function(n){return n.pct>0})?"Next":"Start here"});
 };
 function countdown(ex,tot){
@@ -182,13 +183,13 @@ A.pages.home=function(root){
   var planned=E.status&&E.status!=="ready"&&E.status!=="in-progress";
   var line=planned?E.label+" is "+E.status+": its past papers are not added yet.":C.pyqs?C.pyqs+" past questions from "+(C.papers||[]).length+" papers ("+A.fmt(C.marks)+" marks), taught from zero.":"Past questions are being added.";
   var bars=A.topicBars(ex,T),heat=A.paperTopicTable(ex,T);
-  var h='<div class="page home"><header class="home-top"><h1>'+esc((M.short||"MLF")+" "+(ex==="all"?"full course":E.label+" study guide"))+'</h1><p class="sub">'+esc(line)+' <a class="home-videos ni-play" href="#videos">Watch videos</a></p>'
+  var h='<div class="page home"><header class="home-top"><h1>'+esc((M.short||"MLF")+" "+(ex==="all"?"full course":E.label+" study guide"))+'</h1><p class="sub">'+esc(line)+' <a class="home-videos ni-play" href="#videos">Watch videos</a></p>'+NHEngine.topicmap.scale(mapNodes(T))
     +'<div class="home-ex">'+A.examSeg()+"</div>"
     +'<div class="qstrip"><div class="panic-cta"><a href="#panic">'+A.ico("bolt")+'<span><b>24h Panic</b><small>Exam tomorrow? Start here.</small></span></a></div>'
     +'<a class="qs-pins" href="#pinned"><span class="qs-star ni-star" aria-hidden="true"></span><span><b>Pinned<em data-pin-count></em></b><small>Your starred questions, formulas and traps.</small></span></a></div></header>'
     +'<section class="mapcard" id="home-map"><h2 class="h2">How the topics connect</h2><p class="sub">An arrow points to the topic that builds on it. The ring fills as you learn. Click a circle to open it.</p><div class="mapwrap">'+A.topicGraph(T,nx.m&&nx.m.id)+'</div></section>'
     +'<section class="hsec" id="home-topics"><h2 class="h2">Topics</h2><ol class="nh-tcs" id="home-cards">'+T.map(function(m,i){return A.topicCard(m,i,ex)}).join("")+'</ol></section>'
-    +(bars?'<section class="hsec" id="home-weight">'+bars+heat+'<p class="more-link"><a class="btn ghost" href="#analysis">View full PYQ analysis →</a></p></section>':"")
+    +(bars?'<section class="hsec" id="home-weight">'+bars+heat+'<p class="more-link"><a class="btn ghost" href="#proof">See how much of the last paper came back →</a></p></section>':"")
 
     +"</div>";
   root.innerHTML=h;if(A.marks)A.marks.paint();

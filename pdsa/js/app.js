@@ -17,25 +17,27 @@ var ICON={
  panic:'<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>',
  pin:'<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 16.9l-5.3 2.8 1.1-5.9-4.3-4.1 5.9-.8z"/>',
  proof:'<path d="M12 3l7.5 3v5.5c0 4.6-3.2 8-7.5 9.5-4.3-1.5-7.5-4.9-7.5-9.5V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+ save:'<path d="M12 4v11M7.5 11l4.500 4.500L16.500 11M5 20h14"/>',
  f:'<path d="M14.5 4.5c-2.5-.6-4 .6-4.4 3L8.6 18c-.4 2.4-1.9 3.4-4.1 2.8M7 10h8"/>'
 };
 function ico(n){return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">'+ICON[n]+"</svg>"}
 P.ico=ico;
 var NAV=[["home","Course map","map","All five topics and your progress"],["videos","Videos","videos","Short clips for every topic, Hinglish or English"],["practice","Practice","practice","The next question, your mistakes, and a timed paper"],["panic","24h Panic","panic","The night-before view: weight, traps, latest papers"],["pinned","Pinned","pin","Questions and lesson cards you starred"]];
-var NAV2=[["cheatsheet","Cheatsheet & Traps","sheet","Formulas, trap bank, things to remember, glossary"],["plan","Study Plan & 90% Route","plan","A plan for your time, and the highest-mark patterns"],["analysis","PYQ Analysis & Coverage","map","What past papers asked, and what you have covered"],["proof","PYQ Proof","proof","The latest paper against earlier ones, and your likely score"]];
+var NAV2=[["cheatsheet","Cheatsheet & Traps","sheet","Formulas, traps, things to remember, glossary"],["proof","PYQ Proof","proof","What past papers asked, what came back, and your likely score"],["plan","Study Plan","plan","A plan for your time, and the patterns worth the most marks"]];
 /* the super-pages: every older address stays a deep link into its tab */
 var SUPERS={
  practice:{title:"Practice",tabs:[["practice","Next question"],["mistakes","My mistakes"],["mock","Timed paper"]]},
  panic:{title:"24h Panic",tabs:[["panic","Night-before view"],["examday","Exam-day mode"]]},
- cheatsheet:{title:"Cheatsheet & Traps",tabs:[["cheatsheet","Cheatsheet"],["traps","Trap bank"],["things","Things to remember"],["glossary","Glossary"],["refresh","Refreshers"]]},
- plan:{title:"Study Plan & 90% Route",tabs:[["plan","Study plan"],["score","90% route"]]},
- analysis:{title:"PYQ Analysis & Coverage",tabs:[["analysis","PYQ analysis"],["coverage","Coverage & progress"]]}};
-var ALIAS={sheet:"cheatsheet"};
+ cheatsheet:{title:"Cheatsheet & Traps",tabs:[["cheatsheet","Cheatsheet"],["traps","Traps and things to remember"],["glossary","Glossary"],["refresh","Refreshers"]]},
+ plan:{title:"Study Plan",tabs:[["plan","Study plan"],["score","90% route"]]},
+ proof:{title:"PYQ Proof",tabs:[["proof","Latest paper"],["analysis","What was asked"],["coverage","What you have covered"]]}};
+var ALIAS={sheet:"cheatsheet",things:"traps"};
 P.superOf=function(page){var t=ALIAS[page]||page;return Object.keys(SUPERS).filter(function(k){return SUPERS[k].tabs.some(function(x){return x[0]===t})})[0]||null};
 function superTabs(root,page){
   var k=P.superOf(page),box=$(".page",root);if(!k||!box)return;var S_=SUPERS[k],cur=ALIAS[page]||page,h=$("h1",box);if(!h)return;
   var name=(S_.tabs.filter(function(x){return x[0]===cur})[0]||[])[1];
-  if(page!=="panic")h.textContent=S_.title;
+  if(page!=="panic"&&page!=="proof")h.textContent=S_.title;
   var nav=el("nav","stabs",S_.tabs.map(function(x){var on=x[0]===cur;return '<a href="#'+x[0]+'" class="'+(on?"on":"")+'"'+(on?' aria-current="page"':"")+">"+esc(x[1])+"</a>"}).join(""));
   nav.setAttribute("aria-label",S_.title+" sections");
   var at=h;while(at.parentElement!==box)at=at.parentElement;at.insertAdjacentElement("afterend",nav);

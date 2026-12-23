@@ -107,7 +107,7 @@ function breakdown(M){
 }
 A.pages.proof=function(root){
   var M=model();
-  root.innerHTML='<div class="page pf"><nav class="crumb"><a href="#home">Course</a><span>PYQ Proof</span></nav>'+NHEngine.topicmap.examHead("PYQ Proof",[{label:A.examLabel(A.exam())}],"#proof")+''
+  root.innerHTML='<div class="page pf"><nav class="crumb"><a href="#home">Course</a><span>PYQ Proof</span></nav>'+NHEngine.topicmap.examHead("PYQ Proof",[{label:A.examLabel(A.exam())}],"#proof")+A.superTabs("proof")+''
     +'<p class="sub">A backtest on the latest Quiz 2 paper, <b data-pf="paper">'+esc(A.backtest.paper)+"</b>: how much of it could earlier papers have prepared you for? It looks backwards; it does not say what your paper will ask.</p>"
     +proofCard(M)+forecast(M)+nextList(M)
     +'<section class="pf-sec" id="pf-reveal" aria-labelledby="pf-h4"><h2 class="h2" id="pf-h4">Question-by-question matches</h2>'

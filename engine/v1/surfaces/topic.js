@@ -34,11 +34,11 @@
     const app = ctx.app, p = S.topicProgress(ctx.state, m.id, { toc: app.data.toc, counts: app.data.counts, exam: ctx.exam });
     const pyqN = studyQuestions(app, m.id, ctx.exam).length, hasTest = !!(t && t.test && t.test.length);
     const only = questionsOnly(app, m, t || {}, ctx.exam);
-    const tabs = (only ? [] : [{ href: app.href("topic", { id: m.id }), label: "Lessons", current: tab === "lessons" }])
-      .concat(T.file(app.manifest, m.id) ? [{ href: app.href("topic.teacher", { id: m.id }), label: "Teacher", more: " mode", current: tab === "teacher" }] : [])
-      .concat([{ href: app.href("topic.pyqs", { id: m.id }), label: "PYQs", more: " " + pyqN, current: tab === "pyqs" }])
-      .concat(hasTest ? [{ href: app.href("topic.test", { id: m.id }), label: "Test", current: tab === "test" }] : [])
-      .concat(only && !hasRevise(t) ? [] : [{ href: app.href("topic.revise", { id: m.id }), label: "Revise", current: tab === "revise" }]);
+    const tabs = (only ? [] : [{ href: app.href("topic", { id: m.id }), key: "learn", label: "Lessons", current: tab === "lessons" }])
+      .concat(T.file(app.manifest, m.id) ? [{ href: app.href("topic.teacher", { id: m.id }), key: "teacher", label: "Teacher", more: " mode", current: tab === "teacher" }] : [])
+      .concat([{ href: app.href("topic.pyqs", { id: m.id }), key: "pyqs", label: "PYQs", more: " " + pyqN, current: tab === "pyqs" }])
+      .concat(hasTest ? [{ href: app.href("topic.test", { id: m.id }), key: "test", label: "Test", current: tab === "test" }] : [])
+      .concat(only && !hasRevise(t) ? [] : [{ href: app.href("topic.revise", { id: m.id }), key: "revise", label: "Revise", current: tab === "revise" }]);
     const at = S.examTopics(app.manifest, ctx.exam).findIndex(x => x.id === m.id);
     const title = '<div class="nh-th">' + (at >= 0 ? '<span class="nh-tile" aria-hidden="true">' + (at + 1) + "</span>" : "") + "<div>" + U.head(m.name, (t && t.tagline) || m.why) + "</div></div>";
     return '<div class="nh-thead ' + U.hueClass(app.manifest, m.id) + '" data-tab="' + tab + '"' + (first ? ' data-first="1"' : "") + '><p class="nh-crumbs"><a href="' + esc(app.href("home")) + '">Course</a> / ' + esc(m.short || m.name) + "</p>" + title + ringHtml(p, app.data.sectionsOf(m.id).map(x => Object.prototype.hasOwnProperty.call(ctx.state.read || {}, S.readKey(m.id, x.id)))) + (tab === "lessons" || tab === "pyqs" ? U.learnFirst(m, false, !!(t && t.sections && t.sections.length)) : "") + U.scopePill(app, ctx.exam) + (tabs.length > 1 ? U.tabs(tabs, "Topic sections") : "") + "</div>";

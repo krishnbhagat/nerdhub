@@ -351,7 +351,6 @@ function buildBoard(box,t,T){
 }
 function rvSec(box,title,html){box.appendChild(el("div","rv",'<h3 class="h3">'+title+"</h3>"+html))}
 function markRevised(id){var S=A.load(),stp=S.steps[id]=S.steps[id]||{};if(!stp.revise){stp.revise=1;A.save()}}
-function printButton(box){var pr=el("button","btn ghost noprint","Print this page");pr.type="button";pr.onclick=function(){A.$$("details",box).forEach(function(d){d.open=true});window.print()};box.appendChild(pr)}
 /* Revise is one page: this topic's cheat cards, then parts that open when they are wanted */
 function part(box,id,title,line,build,open){
   var d=el("details","rv-part",'<summary><span><b>'+title+"</b><small>"+line+"</small></span></summary>"),b=el("div","rv-in");
@@ -405,7 +404,7 @@ function buildRevise(sr,t,m,at){
   part(sr,"remember","Things to remember","Facts, wording cues and exam moves",function(b){buildRemember(b,t,m)},at==="remember");
   part(sr,"recall","Recall","Answer from memory, then look",function(b){buildRecall(b,t)});
   part(sr,"short","Every lesson in short","And what the questions test, by marks",function(b){buildShort(b,t)});
-  markRevised(t.id);printButton(sr);
+  markRevised(t.id);
   A.math(sr);
 }
 /* ---------- single PYQ ---------- */
