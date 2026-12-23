@@ -23,7 +23,7 @@
   function readyHTML(t) {
     if (!window.Study) return '';
     const r = window.Study.readiness(t), seen = A().TS(t.id).read;
-    return window.NHEngine.topicmap.panel(r.pct, [{ label: 'Lessons read', done: r.read, total: r.nSec, read: t.sections.map(s => !!seen[s.id]) }, { label: 'Checks right and sure', done: r.secure, total: r.nQ }, { label: 'PYQs solved', done: r.solved, total: r.np }]);
+    return window.NHEngine.topicmap.panel(r.pct, [{ label: 'Lessons read', done: r.read, total: r.nSec, read: t.sections.map(s => !!seen[s.id]) }, { label: 'Checks right', done: r.secure, total: r.nQ }, { label: 'PYQs solved', done: r.solved, total: r.np }]);
   }
   function header(t, meta, active, pick) {
     const c = ((window.GUIDE || {})[t.id] || {}).color || 'var(--pen)';

@@ -213,7 +213,7 @@ A.pages.topic=function(root,parts){
   var body=el("div","t-body "+tabView);
   /* on the revision board the clip strip starts folded to its title, so a whole slide fits one laptop screen;
    * in a lesson it sits inside the lesson, under its first lines */
-  var slot=videoSlot(id,{overview:tabView==="overview",lesson:cur>=0?secs[cur].id:null,closed:/^(teacher|test|revise)$/.test(tabView)});
+  var slot=videoSlot(id,{overview:tabView==="overview",lesson:cur>=0?secs[cur].id:null,closed:/^(teacher|pyqs|test|revise)$/.test(tabView)});
   if(tabView!=="learn")wrap.appendChild(slot);
   wrap.appendChild(body);
   if(tabView==="overview"){

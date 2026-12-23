@@ -264,7 +264,7 @@ P.pages.topic=function(root,id,sub,arg){
     +'<aside class="t-ready '+state+'">'+readyInner(m,st)+'</aside></div>'
     +'<nav class="ttabs" aria-label="Topic sections">'+tabs.map(function(x){return '<a href="'+x[2]+'" class="'+(x[0]===view?"on":"")+'"'+(x[0]===view?' aria-current="page"':"")+">"+x[1]+(x[3]!=null?" <small>"+x[3]+"</small>":"")+"</a>"}).join("")+"</nav>";
   wrap.appendChild(head);
-  wrap.appendChild(videoSlot(id,{overview:view==="overview",lesson:cur>=0?secs[cur].id:null,closed:view==="teacher"||rv||(view==="learn"&&window.innerWidth<600)}));
+  wrap.appendChild(videoSlot(id,{overview:view==="overview",lesson:cur>=0?secs[cur].id:null,closed:view==="teacher"||view==="pyqs"||rv||(view==="learn"&&window.innerWidth<600)}));
   var body=el("div","t-body "+(rv?"rr "+rv:view));wrap.appendChild(body);
   if(view==="overview"){
     var ov=el("article","lesson overview");body.appendChild(ov);

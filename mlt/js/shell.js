@@ -43,7 +43,7 @@
   }
   function buildHeader() {
     const top = $('#top'); if (!top || top.dataset.shell) return; top.dataset.shell = '1';
-    const brand = $('#brand'); if (brand) brand.innerHTML = '<span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="2" y="2" width="20" height="20" rx="6" fill="var(--pen)"/><path d="M7 16.5 10 9l3 5 4-7" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>MLT</b><span class="bname">Study</span>';
+    const brand = $('#brand'); if (brand) brand.innerHTML = '<span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="2" y="2" width="20" height="20" rx="6" fill="var(--pen)"/><path d="M7 16.5 10 9l3 5 4-7" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>MLT</b>';
     const nav = mk('nav', 'hnav', null, { 'aria-label': 'Main' });
     const learn = mk('a', 'hl', 'Learn', { href: '#home', 'data-route': 'home' });
     nav.append(learn, mk('a', 'hl', 'Practice <span class="mcnt" id="mc2"></span>', { href: '#practice', 'data-route': 'practice' }), dropdown('revise', MENUS.revise), mk('a', 'hl', '24h Panic', { href: '#panic', 'data-route': 'panic', title: '24h Panic' }), mk('a', 'hl hstar ni-star', '<em data-pin-count></em>', { href: '#pinned', 'data-route': 'pinned', title: 'Pinned items', 'aria-label': 'Pinned items' }));
@@ -53,7 +53,7 @@
     sbtn.addEventListener('click', openPalette);
     const right = mk('div', 'hright');
     const cont = mk('a', 'hcont', '', { href: '#home' });
-    const paintCta = () => { const L = ls.get('mltq.last', null), on = !!(L && L.topic); cont.innerHTML = '<span>' + (on ? 'Continue' : 'Start learning') + '</span>' + ICON.arrow; cont.title = on ? 'Continue where you left off' : 'Start with the first lesson'; };
+    const paintCta = () => { const L = ls.get('mltq.last', null), on = !!(L && L.topic); cont.innerHTML = '<span>' + (on ? 'Continue' : 'Start<i> learning</i>') + '</span>' + ICON.arrow; cont.title = on ? 'Continue where you left off' : 'Start with the first lesson'; };
     cont.addEventListener('click', e => { const L = ls.get('mltq.last', null), first = Q2()[0]; if (!A()) return; e.preventDefault(); if (L && L.topic) A().go(L.topic, L.sec); else if (first) A().go(first.id, 'sec-orient'); });
     paintCta(); window.addEventListener('hashchange', paintCta); window.addEventListener('mltq-saved', paintCta);
     const theme = $('#btn-theme');
@@ -156,6 +156,7 @@
       const m = /#t-(.+)$/.exec(a.getAttribute('href') || '');
       if (!m) { a.classList.add('tool-link'); return; }
       if (a.querySelector('.sring')) return;
+      a.style.setProperty('--tc', color(m[1]));
       const p = pct(m[1]); const sm = $('small', a); if (sm) sm.classList.add('blurb');
       $$('.badge', a).forEach(b => { if (b.classList.contains('ready')) b.remove(); });
       a.insertAdjacentHTML('afterbegin', '<span class="sring" style="--tc:' + color(m[1]) + '" title="' + p + '% done">' + ring(p, 22, color(m[1])) + '</span>');

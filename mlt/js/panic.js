@@ -235,7 +235,7 @@
           '</div></li>';
       }).join('') + '</ul><div class="nhp-paper" data-nhp-paper></div><div class="nhp-links"><a class="nhp-btn" href="#proof">PYQ Proof: what the latest paper repeated</a></div></section>';
 
-    host.innerHTML = '<div class="nhp" data-state="' + (unlocked ? 'open' : 'locked') + '">' + examHead('24h Panic', '#panic') + '<p>A night-before sheet built from this site’s topics and ' + m.qs.length + ' past questions.</p>' +
+    host.innerHTML = '<div class="nhp" data-state="' + (unlocked ? 'open' : 'locked') + '">' + examHead('24h Panic', '#panic') + (W.SuperPages ? W.SuperPages.tabs('panic') : '') + '<p>A night-before sheet built from this site’s topics and ' + m.qs.length + ' past questions.</p>' +
       '<div class="nhp-jump" role="group" aria-label="Jump to">' + [['pinned', 'Pinned'], ['top', 'Top topics'], ['formulas', 'Formulas'], ['traps', 'Traps'], ['papers', 'Latest papers']].map(function (x) { return '<button type="button" class="nhp-btn" data-to="' + x[0] + '"' + (x[0] === 'pinned' ? ' hidden' : '') + '>' + x[1] + (x[0] === 'pinned' ? '<em data-pin-count></em>' : '') + '</button>'; }).join('') + '</div>' +
       '<section class="nhp-card" data-nhp="pinned" id="nhp-pinned" hidden><div class="nhp-top"><h2>My pinned items <em data-pin-count></em></h2><a class="nhp-btn" href="#pinned">Pinned page</a></div><div data-nhp-pins></div></section>' +
       top + formulas + traps + papers + '</div>';

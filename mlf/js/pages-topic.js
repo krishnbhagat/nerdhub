@@ -235,7 +235,7 @@ A.pages.topic=function(root,parts){
     readWatch(t,secs[cur],se.querySelector(".sec-end"));
   } else {
     wrap.appendChild(body);
-    var pane=el("div","pane");body.appendChild(pane);mountVideos(pane,null,id,{closed:/^(teacher|test|revise)$/.test(view)});   /* folded above the board, so a slide still fits one screen */
+    var pane=el("div","pane");body.appendChild(pane);mountVideos(pane,null,id,{closed:/^(teacher|pyqs|test|revise)$/.test(view)});   /* folded above the board, so a slide still fits one screen */
     pane.insertAdjacentHTML("beforeend",secReport(id,tabView));
     if(view==="test")buildTest(pane,t,m);
     else if(view==="revise")buildRevise(pane,t,m,parts[1]);

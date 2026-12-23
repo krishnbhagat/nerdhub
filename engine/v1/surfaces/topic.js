@@ -36,8 +36,8 @@
     const only = questionsOnly(app, m, t || {}, ctx.exam);
     const tabs = (only ? [] : [{ href: app.href("topic", { id: m.id }), label: "Lessons", current: tab === "lessons" }])
       .concat(T.file(app.manifest, m.id) ? [{ href: app.href("topic.teacher", { id: m.id }), label: "Teacher", more: " mode", current: tab === "teacher" }] : [])
-      .concat([{ href: app.href("topic.pyqs", { id: m.id }), label: "Past questions", more: " (" + pyqN + ")", current: tab === "pyqs" }])
-      .concat(hasTest ? [{ href: app.href("topic.test", { id: m.id }), label: "Topic test", current: tab === "test" }] : [])
+      .concat([{ href: app.href("topic.pyqs", { id: m.id }), label: "PYQs", more: " " + pyqN, current: tab === "pyqs" }])
+      .concat(hasTest ? [{ href: app.href("topic.test", { id: m.id }), label: "Test", current: tab === "test" }] : [])
       .concat(only && !hasRevise(t) ? [] : [{ href: app.href("topic.revise", { id: m.id }), label: "Revise", current: tab === "revise" }]);
     const at = S.examTopics(app.manifest, ctx.exam).findIndex(x => x.id === m.id);
     const title = '<div class="nh-th">' + (at >= 0 ? '<span class="nh-tile" aria-hidden="true">' + (at + 1) + "</span>" : "") + "<div>" + U.head(m.name, (t && t.tagline) || m.why) + "</div></div>";

@@ -112,7 +112,7 @@ html:root :is(.tb-search, .hsearch, .sync-chip, .nh-guide-btn) { background: var
 html:root :is(.tb-search, .hsearch, .sync-chip, .nh-guide-btn):hover { background: color-mix(in srgb, var(--nh-ink) 9%, var(--nh-hover)); color: var(--nh-ink); }
 /* inside a topic its videos, their play buttons, chips and tags are in its colour too */
 html:root .nh-in-topic :is(.vids, .nhv, .vlist, .videos-cta, .cs-card) { --visited: var(--nh-topic); --visited-soft: var(--nh-accent-soft); --frontier: var(--nh-topic); --frontier-soft: var(--nh-accent-soft); --in: var(--nh-topic); --in-soft: var(--nh-accent-soft); --res: var(--nh-topic); --res-soft: var(--nh-accent-soft); --stack: var(--nh-topic); --heap: var(--nh-topic); --heap-soft: var(--nh-accent-soft); }
-html:root .nh-in-topic :is(.vids, .nhv) > summary { background: var(--nh-accent-soft); }
+html:root .nh-in-topic :is(.vids, .nhv, .vstrip) > summary { background: var(--nh-accent-soft); }
 html:root .videos-cta { border: 0; background: var(--nh-card); box-shadow: var(--nh-shadow); }
 html:root .btn { border-color: transparent; border-radius: var(--nh-radius-sm); background: var(--nh-solid), var(--nh-fill); color: var(--nh-fill-ink); box-shadow: var(--nh-key); transition: transform .12s var(--nh-ease), box-shadow .12s ease, background-color .12s ease; }
 html:root .btn:hover:not(:disabled) { background: var(--nh-solid), var(--nh-fill); color: var(--nh-fill-ink); filter: brightness(1.06); transform: translateY(-1px); }
@@ -152,8 +152,8 @@ html:root :is(h1, h2) { letter-spacing: -.021em; text-wrap: balance; }
  * tokens.css already prints in its light set, whatever the theme on screen. Every sheet and box of a printed page is the paper itself. */
 @media print { html:root:root { color-scheme: light; --nh-card: Canvas; --nh-sheet: Canvas; --nh-part: Canvas; } }
 html:root .t-ready { padding: 0; border: 0; background: none; box-shadow: none; }
-html:root .nh-in-topic :is(.vids, .nhv) > summary { list-style: none; }
-html:root .nh-in-topic :is(.vids, .nhv) > summary::-webkit-details-marker { display: none; }
+html:root .nh-in-topic :is(.vids, .nhv, .vstrip) > summary { list-style: none; }
+html:root .nh-in-topic :is(.vids, .nhv, .vstrip) > summary::-webkit-details-marker { display: none; }
 html:root .nh-in-topic .nhv button:is([aria-pressed="true"], .nhv-play) { border-color: transparent; background: var(--nh-fill); color: var(--nh-fill-ink); }
 
 /* the phone's "go on" button is the same pale key as the wide one */
@@ -246,14 +246,50 @@ html:root .mt-r > .cont { display: inline-flex; align-items: center; margin: 0 2
 /* where a line came from is an editor's mark: it shows only when "Show source tags" is on. What a student needs of it is said in words */
 html:root body:not(.showtags) .tag { display: none; }
 /* the clips' box: one play mark at its start, and one mark at its end that turns when it opens */
-html:root :is(.vids, .nhv) > summary::before { content: none; }
-html:root :is(.vids, .nhv) > summary::after { content: ""; flex: none; align-self: center; order: 9; width: 8px; height: 8px; margin: 0 4px 0 auto; border-right: 2px solid var(--nh-muted); border-bottom: 2px solid var(--nh-muted); transform: translateY(-2px) rotate(45deg); transition: transform var(--nh-dur-fast, .15s); }
-html:root :is(.vids, .nhv)[open] > summary::after { transform: translateY(2px) rotate(225deg); }
-html:root :is(.vids, .nhv) > summary { display: flex; flex-wrap: wrap; align-items: center; }
-html:root :is(.vids, .nhv) { border-radius: 12px; overflow: clip; }
-@media (prefers-reduced-motion: reduce) { html:root :is(.vids, .nhv) > summary::after { transition: none; } }
+html:root :is(.vids, .nhv, .vstrip) > summary::before { content: none; }
+html:root :is(.vids, .nhv, .vstrip) > summary::after { content: ""; flex: none; align-self: center; order: 9; width: 8px; height: 8px; margin: 0 4px 0 auto; border-right: 2px solid var(--nh-muted); border-bottom: 2px solid var(--nh-muted); transform: translateY(-2px) rotate(45deg); transition: transform var(--nh-dur-fast, .15s); }
+html:root :is(.vids, .nhv, .vstrip)[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+html:root :is(.vids, .nhv, .vstrip) > summary { display: flex; flex-wrap: wrap; align-items: center; }
+html:root :is(.vids, .nhv, .vstrip) { border-radius: 12px; overflow: clip; }
+@media (prefers-reduced-motion: reduce) { html:root :is(.vids, .nhv, .vstrip) > summary::after { transition: none; } }
 /* the home page's exam tabs, on a phone */
 html:root .home-ex { max-width: none; margin: 10px 0 0; }
 /* the map card says its name once, without a rule under it */
 html:root .mapcard :is(h2, .h2) { border-bottom: 0; padding-bottom: 0; }
 html:root .mapcard > :first-child, html:root .mapcard > :first-child > :first-child { margin-top: 0; }
+
+/* the side list, the same in every subject: a ring in the topic's colour, its number and name, its percent. The open one is tinted */
+html:root #app-top .rtopics a:not(.rsecs a), html:root #side .tlink { position: relative; border: 0; border-radius: 8px; }
+html:root #app-top .rtopics a .lt { flex: 1; min-width: 0; }
+html:root #app-top .rtopics a > i { flex: none; padding-left: 8px; }
+html:root #app-top .rtopics a .mring .tr { stroke: color-mix(in srgb, var(--tc) 45%, var(--nh-rule)); stroke-dasharray: none; }
+html:root #app-top .rtopics a .mring .fg { stroke: var(--tc); }
+html:root #app-top .rtopics a .slots { display: none; }
+html:root #app-top .rtopics a.on:not(.rsecs a), html:root #side .tlink.cur { background: color-mix(in srgb, var(--tc, var(--nh-accent)) 14%, transparent); color: var(--nh-ink); box-shadow: none; }
+html:root #app-top .rtopics a.on:not(.rsecs a)::before, html:root #side .tlink.cur::before { content: ""; position: absolute; top: 9px; bottom: 9px; left: 0; width: 3px; height: auto; border-radius: 2px; background: var(--tc, var(--nh-accent)); }
+/* MLT's exam tabs are the same control as the others' */
+html:root #side .ctabs { gap: 2px; padding: 3px !important; border: 0 !important; border-radius: 11px !important; background: var(--nh-well) !important; box-shadow: var(--nh-cut); }
+html:root #side .ctabs a { display: grid; place-items: center; min-height: 34px; border-radius: 8px !important; }
+html:root #side .ctabs a.cur { background: var(--nh-on) !important; box-shadow: none; color: var(--nh-ink) !important; font-weight: 650 !important; }
+/* the brand is the subject's mark and name, nothing after it */
+html:root :is(.topbar .tb-sub, #top .hsub) { display: none; }
+html:root #side .ctabs { display: grid !important; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; }
+html:root #app-top .rh { font: 600 .72rem/1.4 var(--nh-font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--nh-muted); }
+
+/* one line under a topic's tabs, not two */
+html:root .t-head:has(> .ttabs) { border-bottom: 0; padding-bottom: 0; }
+/* MLT's top bar on a phone: its mark, and Start, as on the others */
+html:root #top .hcont i { font-style: normal; }
+@media (max-width: 860px) {
+  html:root #top .hcont { display: inline-flex; height: 40px; padding: 0 10px; font-size: .86rem; order: 5; }
+  html:root #top .hcont i, html:root #top .hcont svg { display: none; }
+  html:root #top :is(.hsearch, .nh-guide-btn) { border: 0; background: none; box-shadow: none; }
+  html:root #brand .logo { display: flex; }
+  html:root #brand { gap: 6px; }
+}
+/* a label and its number field stay together */
+html:root label:has(> input[type="number"]) { white-space: nowrap; }
+/* a long topic name keeps clear of its number: the second line starts under the first, not under the tile */
+html:root .t-head h1:has(> .tmark) { display: flex; align-items: flex-start; gap: 10px; }
+html:root .t-head h1 > .tmark { flex: none; }
+html:root #btn-menu { display: inline-grid; place-items: center; }

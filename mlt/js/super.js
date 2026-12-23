@@ -6,7 +6,8 @@
   const mk = (tag, cls, inner) => { const n = document.createElement(tag); if (cls) n.className = cls; if (inner != null) n.innerHTML = inner; return n; };
   const GROUPS = {
     practice: { label: 'Practice', tabs: [['practice', 'Next question'], ['mistakes', 'My mistakes'], ['mock', 'Timed paper']] },
-    cheatsheet: { label: 'Cheatsheet & Traps', tabs: [['cheat', 'Cheatsheet'], ['traps', 'Trap bank'], ['things', 'Things to remember'], ['glossary', 'Glossary'], ['refresh', 'Maths refreshers'], ['examday', 'Exam day']] },
+    cheatsheet: { label: 'Cheatsheet & Traps', tabs: [['cheat', 'Cheatsheet'], ['traps', 'Trap bank'], ['things', 'Things to remember'], ['glossary', 'Glossary'], ['refresh', 'Maths refreshers']] },
+    panic: { label: '24h Panic', tabs: [['panic', 'Night-before sheet'], ['examday', 'Exam-day mode']] },
     plan: { label: 'Study Plan & 90% Route', tabs: [['plan', 'Study plan'], ['score', '90% route'], ['backup', 'Backup']] },
     analysis: { label: 'PYQ Analysis & Coverage', tabs: [['analysis', 'PYQ analysis'], ['coverage', 'Coverage']] }
   };
@@ -24,7 +25,7 @@
       const today = new Date(); today.setHours(0, 0, 0, 0);
       const days = Math.round((new Date(input.value + 'T00:00:00') - today) / 864e5);
       if (days < 0) { out.textContent = 'That date has passed.'; return; }
-      out.textContent = days === 0 ? 'The exam is today. Open Exam day under Cheatsheet & Traps.' : days + ' day' + (days === 1 ? '' : 's') + ' left.';
+      out.textContent = days === 0 ? 'The exam is today. Open Exam-day mode under 24h Panic.' : days + ' day' + (days === 1 ? '' : 's') + ' left.';
       const A = window.MLTQ.api;
       Promise.all(A.M().topics.filter(t => t.status === 'ready' && !t.legacy).map(t => A.loadTopic(t.id))).then(ts => {
         let left = 0;
@@ -48,10 +49,11 @@
     });
   }
 
+  const tabRow = (g, now) => '<span>' + GROUPS[g].tabs.map(t => '<a href="#' + t[0] + '"' + (t[0] === now ? ' class="on" aria-current="page"' : '') + '>' + t[1] + '</a>').join('') + '</span>';
   function decorate() {
     const h = location.hash.slice(1), g = group(h), m = $('#main');
     document.body.classList.toggle('on-super', !!g);
-    if (!g || !m) return;
+    if (!g || !m || page(h) === 'panic') return;   /* 24h Panic draws its own title, with the exam in it, and asks for the tabs */
     const col = m.querySelector(':scope > .col') || (m.firstElementChild && m.firstElementChild.matches('.cheat, div') ? m.firstElementChild : null);
     /* the page's own title says what the tab above it says */
     const own = col && (col.querySelector('.hero h1') || col.querySelector(':scope > h1'));
@@ -59,7 +61,7 @@
     if (!col || m.querySelector('.stabs')) return;
     /* wait for the page itself, so the tabs never sit on a bare loading line */
     if (col.children.length < 2) return;
-    const nav = mk('nav', 'stabs', '<span>' + GROUPS[g].tabs.map(t => '<a href="#' + t[0] + '"' + (t[0] === page(h) ? ' class="on" aria-current="page"' : '') + '>' + t[1] + '</a>').join('') + '</span>');
+    const nav = mk('nav', 'stabs', tabRow(g, page(h)));
     nav.setAttribute('aria-label', GROUPS[g].label);
     const top = mk('div', 'sp-head', '<h1>' + GROUPS[g].label + '</h1>'); top.appendChild(nav);
     m.insertBefore(top, m.firstChild);
@@ -74,6 +76,6 @@
     window.addEventListener('hashchange', () => { const old = $('.sp-head', m); if (old) old.remove(); soon(); });
     soon();
   }
-  window.SuperPages = { group, GROUPS };
+  window.SuperPages = { group, GROUPS, tabs: g => '<nav class="stabs" aria-label="' + GROUPS[g].label + '">' + tabRow(g, g) + '</nav>' };
   init();
 })();

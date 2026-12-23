@@ -2226,3 +2226,14 @@ html .nh-parts li { background: var(--nh-part); }
 .nh-byhue .nh-meter.nh-held i { background: var(--hue); }
 .nh-more-lines > summary { width: fit-content; min-height: 36px; padding: 6px 12px; border-radius: var(--r-sm); color: var(--nh-accent); font-family: var(--nh-font-ui); font-size: var(--nh-t2); font-weight: 600; cursor: pointer; }
 .nh-more-lines > summary:hover { background: var(--nh-accent-soft); }
+/* the open topic in the side list, and the links to what comes before it, wear the topic's colour */
+.nh-toprows li a[aria-current]::after { background: var(--hue, var(--nh-accent)); }
+.nh-toprows li a[aria-current] { background: color-mix(in srgb, var(--hue, var(--nh-accent)) 14%, transparent); }
+.nh-learn a { border: 0; border-radius: var(--r-sm); background: var(--nh-hover); color: var(--nh-ink); }
+.nh-thead .nh-tabs a[href$="/pyqs"] > span { font-size: var(--nh-t1); font-weight: 500; color: var(--nh-muted); }
+@media (max-width: 560px) {
+  /* a phone's bar has room for the pencil or the account: writing is used while studying, signing in once, so it waits under More > Settings */
+  .nh-top .nh-penbtn { display: inline-flex; }
+  .nh-top .nh-account { display: none; }
+  .nh-thead[data-tab="pyqs"] .nh-learn { display: none; }   /* each question links its own lesson */
+}
