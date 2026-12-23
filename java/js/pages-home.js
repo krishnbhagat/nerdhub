@@ -162,7 +162,7 @@ A.pages.home=function(root){
   var bars=A.topicBars(ex,T),heat=A.paperTopicTable(ex,T),nid=nx.m&&nx.m.id;
   var p=el("div","page home");
   p.innerHTML='<header class="home-top"><h1>'+esc(M.short+" "+(ex==="all"?"full course":E.label+" study guide"))+'</h1><p class="sub">'+esc(line)+' <a class="home-videos ni-play" href="#videos">Watch videos</a></p>'
-    +'<div class="home-ex">'+A.examSelect("home-exam")+"</div>"
+    +(A.openExams().length>1?'<div class="home-ex">'+A.examSelect("home-exam")+"</div>":"")
     +'<nav class="qstrip" aria-label="Last-day tools"><a class="qs-panic" href="#panic">'+A.ico("panic")+'<span><b>24h Panic</b><small>Exam tomorrow? Start here.</small></span></a>'
     +'<a class="qs-pins" href="#pinned"><span class="qs-star ni-star" aria-hidden="true"></span><span><b>Pinned <em class="mk-count"></em></b><small>Your starred questions.</small></span></a></nav></header>'
     +'<section class="mapcard" id="home-map" aria-labelledby="home-map-h"><h2 class="h2" id="home-map-h">How the topics connect</h2><p class="sub">An arrow points to the topic that builds on it. The ring fills as you learn. Click a circle to open it.</p><div class="mapwrap">'+A.topicGraph(T,nid)+'</div></section>'

@@ -77,21 +77,19 @@
   function mountWidget(container) {
     if (!container) return;
     container.innerHTML =
-      '<section class="nh-transfer" aria-label="Import or export local progress" style="margin:1.5rem 0;padding:1rem;border:1px solid var(--line,#2a3340);border-radius:10px;background:var(--card,rgba(255,255,255,0.03));">' +
-      '<h2 style="margin:0 0 .35rem;font-size:1rem;">Move your progress (local JSON)</h2>' +
-      '<p style="margin:0 0 .75rem;max-width:70ch;font-size:.9rem;text-wrap:pretty;opacity:.85;">Studying signed out? Export your saved answers, MLT/PDSA progress, and OPPE drafts to JSON, or import a file from another device or domain. BYO AI keys and sign-in tokens are excluded for security. Signed-in learners sync automatically via Google sign-in.</p>' +
-      '<div style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;">' +
-      '<button type="button" data-nh-export class="nh-btn">Export progress</button>' +
-      '<label class="nh-btn" style="cursor:pointer;">Import JSON<input type="file" accept="application/json,.json" data-nh-import hidden></label>' +
-      '</div>' +
-      '<p data-nh-status aria-live="polite" style="margin:.6rem 0 0;font-size:.85rem;"></p>' +
+      '<section class="nh-transfer" aria-labelledby="nh-transfer-h">' +
+      '<div><h2 id="nh-transfer-h">Move your progress</h2>' +
+      '<p>If you sign in, your progress follows you by itself. Without an account, save it to a file here and open that file on the other device. Your sign-in and your AI keys are never in it.</p></div>' +
+      '<div class="nh-transfer-do"><button type="button" data-nh-export class="nh-btn">Save to a file</button>' +
+      '<label class="nh-btn">Open a file<input type="file" accept="application/json,.json" data-nh-import class="nh-transfer-file"></label></div>' +
+      '<p data-nh-status aria-live="polite"></p>' +
       '</section>';
 
     var card = container.querySelector(".nh-transfer");
     var status = container.querySelector("[data-nh-status]");
     container.querySelector("[data-nh-export]").addEventListener("click", function () {
       var data = downloadExport();
-      status.textContent = "Exported " + data.keyCount + " saved key(s).";
+      status.textContent = "Saved. Open the file on your other device with “Open a file”.";
     });
     container.querySelector("[data-nh-import]").addEventListener("change", function (ev) {
       var file = ev.target.files && ev.target.files[0];
@@ -101,10 +99,10 @@
         try {
           var parsed = JSON.parse(String(reader.result || ""));
           var res = importPayload(parsed);
-          status.textContent = "Imported " + res.imported + " key(s). Reloading…";
+          status.textContent = "Your progress is here. Reloading…";
           setTimeout(function () { root.location.reload(); }, 700);
         } catch (err) {
-          status.textContent = "Import failed: " + (err && err.message ? err.message : "invalid JSON");
+          status.textContent = "That file could not be read: " + (err && err.message ? err.message : "it is not a progress file");
         }
       };
       reader.readAsText(file);
@@ -112,8 +110,7 @@
 
     try {
       if (root.location && new URLSearchParams(root.location.search).get("import") === "1" && card) {
-        card.style.borderColor = "#60a5fa";
-        card.style.boxShadow = "0 0 0 2px rgba(96,165,250,0.35)";
+        card.setAttribute("data-asked", "");
         status.textContent = "Choose the nerdhub-progress JSON file you downloaded from krishnbhagat.dev.";
         setTimeout(function () {
           if (card.scrollIntoView) card.scrollIntoView({ behavior: "smooth", block: "center" });

@@ -226,7 +226,7 @@ const PAGE = `window.T={
         if(T.said(c)!==T.letters(c,".right"))return "verdict names "+T.said(c)+" but green is "+T.letters(c,".right")}
       var rec=A.load().ans[q.uid];if(!rec||!rec.ok)return "answer not stored under its uid";
       if(q.sol&&q.sol.transfer){var tc=c.querySelector(".sol .qcard");if(!tc)return "transfer is not a playable card";
-        if(!/\\[TWIST: (FLIP|REVERSE|BOUNDARY|REP-SHIFT)\\]/.test(tc.querySelector(".qh").textContent))return "transfer has no twist badge";
+        if(!/Twist: (the answer flips|asked backwards|edge case|shown another way)/.test(tc.querySelector(".qh").textContent))return "transfer has no twist badge";
         var tq=tc.q;if(tc.dataset.uid!=="x:"+q.id+"-transfer")return "transfer uid is "+tc.dataset.uid;
         if(A.qType(tq)==="SA"||A.qType(tq)==="NUM")T.type(tc,String([].concat(tq.key)[0]));else T.answer(tc,A.keyIdx(tq));
         T.submit(tc);if(!tc.classList.contains("ok"))return "transfer not scored correct";

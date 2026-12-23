@@ -65,7 +65,7 @@ node tools/ship.mjs mlf-q1    # one exam: validate, emit, study pages, search an
 
 ## Progress Export / Import
 
-Signed-out progress lives locally in `localStorage` (`nerdhub:*`, `pdsa-q2-v1`). You can export or import a JSON snapshot anytime via the **Move your progress** widget on `/` or `/privacy.html` (`shared/progress-transfer.js`).
+Signed-out progress lives locally in `localStorage` (`nerdhub:*`, `pdsa-q2-v1`). You can export or import a JSON snapshot anytime via the **Move your progress** box on `/` or `/privacy.html` (`shared/progress-transfer.js`).
 
 ## Contributing & License
 

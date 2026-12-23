@@ -51,6 +51,8 @@ function examSeg(){
   return '<div class="exseg" role="group" aria-label="Exam">'+A.examIds().map(function(k){var e=A.manifest.exams[k];return '<button type="button" data-ex="'+k+'" class="'+(k===cur?"on":"")+'" aria-pressed="'+(k===cur)+'" title="'+esc(e.label+(e.status!=="ready"&&e.status!=="in-progress"?" ("+e.status+")":""))+'">'+esc(e.label.replace("End Term","End-term"))+"</button>"}).join("")+"</div>";
 }
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".exseg button");if(!b)return;A.setExam(b.dataset.ex);$$(".exseg button").forEach(function(x){var on=x.dataset.ex===b.dataset.ex;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)});$$(".exsel").forEach(function(s){s.value=b.dataset.ex});location.hash="#exam/"+b.dataset.ex});
+/* the exams a student can open now; with one there is nothing to choose, so the home page has no menu for it */
+A.openExams=function(){return A.examIds().filter(function(k){return /^(ready|in-progress)$/.test(A.manifest.exams[k].status)})};
 function examSelect(id){
   var cur=A.exam();
   return '<label class="exsw" for="'+id+'"><span>Exam</span><select id="'+id+'" class="field exsel">'+A.examIds().map(function(k){var e=A.manifest.exams[k];return '<option value="'+k+'"'+(k===cur?" selected":"")+">"+esc(e.label)+(e.status!=="ready"&&e.status!=="in-progress"?" ("+esc(e.status)+")":"")+"</option>"}).join("")+'<option value="all"'+(cur==="all"?" selected":"")+'>Full course</option></select></label>';

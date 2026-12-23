@@ -242,3 +242,18 @@ html:root .mt-r > * { flex: none; margin: 0; height: 40px; min-height: 40px; box
 html:root .mt-r > .iconbtn { width: 40px; min-width: 40px; padding: 0; border: 0; background: none; }
 html:root .mt-r > button.nh-guide-btn { width: 36px; min-width: 36px; border: 0; background: none; font-size: 16px; }
 html:root .mt-r > .cont { display: inline-flex; align-items: center; margin: 0 2px; padding: 0 12px; border-radius: 10px; font-size: .86rem; white-space: nowrap; }
+
+/* where a line came from is an editor's mark: it shows only when "Show source tags" is on. What a student needs of it is said in words */
+html:root body:not(.showtags) .tag { display: none; }
+/* the clips' box: one play mark at its start, and one mark at its end that turns when it opens */
+html:root :is(.vids, .nhv) > summary::before { content: none; }
+html:root :is(.vids, .nhv) > summary::after { content: ""; flex: none; align-self: center; order: 9; width: 8px; height: 8px; margin: 0 4px 0 auto; border-right: 2px solid var(--nh-muted); border-bottom: 2px solid var(--nh-muted); transform: translateY(-2px) rotate(45deg); transition: transform var(--nh-dur-fast, .15s); }
+html:root :is(.vids, .nhv)[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+html:root :is(.vids, .nhv) > summary { display: flex; flex-wrap: wrap; align-items: center; }
+html:root :is(.vids, .nhv) { border-radius: 12px; overflow: clip; }
+@media (prefers-reduced-motion: reduce) { html:root :is(.vids, .nhv) > summary::after { transition: none; } }
+/* the home page's exam tabs, on a phone */
+html:root .home-ex { max-width: none; margin: 10px 0 0; }
+/* the map card says its name once, without a rule under it */
+html:root .mapcard :is(h2, .h2) { border-bottom: 0; padding-bottom: 0; }
+html:root .mapcard > :first-child, html:root .mapcard > :first-child > :first-child { margin-top: 0; }

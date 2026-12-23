@@ -92,8 +92,8 @@ A.qcard=function(q,opt){
   if(q.figureNote)extra.appendChild(el("p","fignote",'<b>Note on the printed question:</b> '+A.inline(q.figureNote)));
   /* the full flag note can name the right option, so it appears only once the answer is shown */
   var flagBox=null;
-  if(q.tag==="[FLAG]"&&q.tagNote){flagBox=el("div","flagbox","<b>[FLAG]</b> "+(A.unscored(q)?"This question has a problem and is not scored.":"This question or its listed key has a problem.")+" Try it first. The full note appears with the answer.");extra.appendChild(flagBox)}
-  function showFlagNote(){if(flagBox){flagBox.innerHTML="<b>[FLAG]</b> "+A.inline(q.tagNote);A.math(flagBox)}}
+  if(q.tag==="[FLAG]"&&q.tagNote){flagBox=el("div","flagbox","<b>Flagged.</b> "+(A.unscored(q)?"This question has a problem and is not scored.":"This question or its listed key has a problem.")+" Try it first. The full note appears with the answer.");extra.appendChild(flagBox)}
+  function showFlagNote(){if(flagBox){flagBox.innerHTML="<b>Flagged.</b> "+A.inline(q.tagNote);A.math(flagBox)}}
   var ans=card.querySelector("[data-slot=ans]"),optEls=[],inp=null;
   if(isText){
     ans.innerHTML='<div class="numin"><label>Your answer <input type="text" '+(t==="NUM"?'inputmode="decimal"':"")+' autocomplete="off" spellcheck="false" placeholder="'+(t==="NUM"||q.range?"a number":"type the exact text")+'"></label>'+(q.range?'<small>Enter a number as a decimal.</small>':t==="SA"?'<small>Exact text (spaces at the ends are ignored).</small>':q.tolerance?"<small>Accepted within ± "+esc(q.tolerance)+".</small>":"")+"</div>";

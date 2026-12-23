@@ -34,13 +34,14 @@
 .card__exam, .card__done { order: 3; display: inline-flex; align-items: center; min-height: 28px; padding: 0 8px; border-radius: 6px; font: 560 var(--nh-text-xs) / 1 var(--nh-font-sans); color: var(--nh-text-dim); white-space: nowrap; }
 .card__exam { background: var(--nh-hover); color: var(--nh-text); text-decoration: none; }
 a.card__exam:hover { background: var(--nh-on); }
-.card__done { order: 4; margin-left: auto; padding: 0; color: var(--nh-example); font-variant-numeric: tabular-nums; }
+/* what you have done: a chip of its own, in the colour of progress */
+.card__done { order: 4; margin-left: auto; background: var(--nh-example-wash); color: var(--nh-example); font-weight: 650; font-variant-numeric: tabular-nums; }
 .card__line { margin-top: 12px; color: var(--nh-text-dim); font-size: 0.9rem; line-height: 1.5; }
 /* once every course is begun their progress stands where they said what they are about; until then the cards of a row stay alike */
 .cards:not(:has(.card__meter[hidden])) .card__line { display: none; }
 .card__facts { margin-top: 10px; margin-bottom: 8px; letter-spacing: -0.01em; font: 400 0.765rem / 1.5 var(--nh-font-sans); font-variant-numeric: tabular-nums; color: var(--nh-text-faint); }
 .card__facts b { color: var(--nh-text); font-weight: 620; }
-.card__meter { position: relative; height: 4px; margin-bottom: 14px; overflow: hidden; border-radius: 2px; background: var(--nh-hover); }
+.card__meter { position: relative; height: 6px; margin-bottom: 14px; overflow: hidden; border-radius: 3px; background: var(--nh-hover); }
 .card__meter i { position: absolute; inset: 0 auto 0 0; font-style: normal; }
 .card__tried { background: color-mix(in srgb, var(--nh-example) 38%, var(--nh-hover)); }
 .card__solved { background: var(--nh-example); }
@@ -89,11 +90,12 @@ a.card__exam:hover { background: var(--nh-on); }
 .card__pin[aria-pressed="true"] { color: var(--nh-text-dim); }
 .card__pin[aria-pressed="true"]::before { background: var(--nh-accent); box-shadow: none; }
 
-/* a phone lists courses, so thirty of them stay a short scroll: no drawings, one line of facts */
+/* a phone shows each course's drawing on a lower plate, without its caption, so the list stays a short scroll */
 @media (max-width: 639px) {
+  .card__facts { text-wrap: balance; }
   .cards { gap: 12px; }
-  .cards .card { padding: 0 2px; }
-  #subjects :is(.card__plate, .card__fig, .card__line) { display: none; }
+  #subjects .card__plate { height: 138px; }
+  #subjects :is(.card__fig, .card__line) { display: none; }
   .card__facts { margin-top: 10px; margin-bottom: 12px; }
   .card__actions { gap: 4px 6px; }
   .card__actions a:not(.card__go) { font-size: 0.76rem; letter-spacing: -0.01em; }

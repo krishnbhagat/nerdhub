@@ -161,7 +161,7 @@
       const reserved = app.reservedPaper?.(exam);
       const papers = S.papersOf((app.searchable || app.pyqsFor)(null, exam)), latest = !reserved && papers[0] && papers[0].paper;
       let h = U.examHead(app, exam, "24h Panic", "panic", info.label + " in a day: where the marks have been, what goes wrong, the methods, and the newest papers. Past weight is no promise about the next paper, and these ranks describe our question bank, not official exam weight.") + U.scopePill(app, exam);
-      if (!W.rows.length) return { title: "Panic mode", html: h + U.notice("Nothing is ready for this exam yet."), mount: root => U.bindScope(root, app) };
+      if (!W.rows.length) return { title: "24h Panic", html: h + U.notice("Nothing is ready for this exam yet."), mount: root => U.bindScope(root, app) };
       const doneSet = (app.pref("panicDone", {})[exam] || []), days = app.examClock(exam).days;
       const locked = app.pref("panicLock", undefined) === undefined ? days === 0 : !!app.pref("panicLock");
       const covered = W.rows.filter(r => doneSet.indexOf(r.id) >= 0).reduce((a, r) => a + r.marks, 0);
@@ -189,7 +189,7 @@
       else h += '<div class="nh-paper-bar" role="group" aria-label="Choose a paper">' + papers.slice(0, PAPERS).map(p => '<button type="button" class="nh-chip" data-paper="' + esc(p.paper) + '" aria-pressed="false">' + esc(p.paper) + " · " + (p.paper === latest ? (isOpen(ctx.state, exam) ? "latest, unlocked" : "latest, locked") : R.plural(p.n, "question") + ", " + R.plural(p.marks, "mark")) + "</button>").join("") + '</div><div data-r="sprint"><p class="nh-muted">Pick a paper to work through it here, question by question.</p></div>';
       h += "</div></div>";
       return {
-        title: "Panic mode", html: h,
+        title: "24h Panic", html: h,
         mount(root) {
           U.bindScope(root, app);
           const win = app.win, wrap = root.querySelector(".nh-panic");

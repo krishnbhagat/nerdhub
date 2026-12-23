@@ -1,0 +1,12 @@
+/* carrying progress to another device by a file, at the foot of the page */
+.nh-transfer { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 28px; margin: 8px 0 40px; padding: 18px 20px; border-radius: 14px; background: var(--nh-card); box-shadow: var(--nh-shadow); }
+.nh-transfer[data-asked] { outline: 2px solid var(--nh-accent); outline-offset: 2px; }
+.nh-transfer h2 { margin: 0 0 4px; font: 650 1rem/1.4 var(--nh-font-ui); }
+.nh-transfer p { max-width: 68ch; margin: 0; color: var(--nh-muted); font-size: 0.9rem; line-height: 1.5; text-wrap: pretty; }
+.nh-transfer-do { display: flex; flex-wrap: wrap; gap: 8px; }
+.nh-transfer .nh-btn { position: relative; display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 0; border-radius: var(--nh-radius, 10px); background: var(--nh-hover); box-shadow: var(--nh-key-soft); color: var(--nh-ink); font: 600 0.88rem/1 var(--nh-font-ui); cursor: pointer; }
+.nh-transfer .nh-btn:hover { background: var(--nh-on); }
+.nh-transfer-file { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.nh-transfer label:focus-within { outline: 2px solid var(--nh-accent); outline-offset: 2px; }
+.nh-transfer [data-nh-status]:empty { display: none; }
+@media (max-width: 639px) { .nh-transfer { grid-template-columns: minmax(0, 1fr); gap: 12px; } }

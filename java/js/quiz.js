@@ -6,6 +6,8 @@ var A=window.APP,esc=A.esc,el=A.el,L="ABCDEFGH";
 A.TWISTS=["FLIP","REVERSE","BOUNDARY","REP-SHIFT"];
 A.ERROR_TAGS=["PREREQ","CONCEPT","RECOGNITION","METHOD","EXECUTION","ARITHMETIC","READING","EDGE CASE","MEMORY","TIME","TRACE","OFF-BY-ONE"].concat(A.TWISTS,["COMPILE-VS-RUN"]);
 var TAGINFO={"[SRC]":["SRC","Key from the bank, checked independently"],"[DERIVED]":["DERIVED","Key worked out for this site (the bank has none)"],"[FLAG]":["FLAG","Flagged: the bank or question has an error or ambiguity; read the note"],"[ADDED]":["ADDED","Exam-style question written for this site, not a PYQ"]};
+/* what a question changes, in a student's words */
+var TWISTS={FLIP:"the answer flips",REVERSE:"asked backwards",BOUNDARY:"edge case","REP-SHIFT":"shown another way"};
 var OUTCOMES={COMPILE_ERROR:["does not compile","bad"],RUN_OK:["runs","ok"],RUN_THROWS:["throws","warn"],NO_END:["never ends","warn"]};
 function copyText(k,d){var c=(A.flavour&&A.flavour.copy)||{};return c[k]||d}
 /* a flagged question with no valid option is never scored */
@@ -75,7 +77,7 @@ function head(q){
   return '<div class="qh"><b>'+lab+"</b>"+(q.pyq?'<span class="qid" title="Bank id">id '+esc(q.id)+"</span>":"")
     +(q.marks!=null?'<span class="pill">'+A.fmt(q.marks)+" mark"+(+q.marks===1?"":"s")+"</span>":"")
     +'<span class="pill">'+esc(q.type==="COMP"?"Comprehension · "+t:t)+"</span>"
-    +(q.twist?'<span class="pill twist" title="The kind of change this question tests">[TWIST: '+esc(q.twist)+"]</span>":"")
+    +(q.twist?'<span class="pill twist" title="The kind of change this question tests">Twist: '+esc(TWISTS[q.twist]||q.twist)+"</span>":"")
     +(q.seconds?'<span class="pill" title="Time budget">'+Math.round(q.seconds/60*10)/10+" min</span>":"")
     +badgeFor(q)+'<span class="push status"></span></div>';
 }
@@ -107,8 +109,8 @@ A.qcard=function(q,opt){
   if(q.figureNote)extra.appendChild(el("p","fignote",'<b>Picture in the paper:</b> '+A.inline(q.figureNote)));
   /* the full flag note can name the right option, so it appears only once the answer is shown */
   var flagBox=null;
-  if(q.tag==="[FLAG]"&&q.tagNote){flagBox=el("div","flagbox","<b>[FLAG]</b> "+(A.unscored(q)?"This question has a problem and is not scored.":"This question or its listed key has a problem.")+" Try it first. The full note appears with the answer.");extra.appendChild(flagBox)}
-  function showFlagNote(){if(flagBox){flagBox.innerHTML="<b>[FLAG]</b> "+A.inline(q.tagNote);A.math(flagBox)}}
+  if(q.tag==="[FLAG]"&&q.tagNote){flagBox=el("div","flagbox","<b>Flagged.</b> "+(A.unscored(q)?"This question has a problem and is not scored.":"This question or its listed key has a problem.")+" Try it first. The full note appears with the answer.");extra.appendChild(flagBox)}
+  function showFlagNote(){if(flagBox){flagBox.innerHTML="<b>Flagged.</b> "+A.inline(q.tagNote);A.math(flagBox)}}
   if(q.assumed)extra.appendChild(el("div","assumed","<h4>Assumed code</h4><p>The paper leaves this part out. The working here uses:</p>"+A.codeHTML(q.assumed,q.assumedLang||null,{compact:true})));
   var ans=card.querySelector("[data-slot=ans]"),optEls=[],inp=null;
   var multiline=t==="SA"&&[].concat(q.key).some(function(k){return String(k).indexOf("\n")>=0});
