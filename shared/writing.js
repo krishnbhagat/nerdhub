@@ -98,18 +98,23 @@
     const b = e.target.closest("button");
     if (b) act(b.dataset.nw);
   });
-  window.addEventListener("keydown", e => {
+  /* D and F open the canvas and focus mode, but A to H also answer a question: one that is waiting for an answer takes its letter first, so
+   * these open last, and only when nothing on the page has used the key. What is open is closed first, before the page sees the key. */
+  const shortcut = closing => e => {
     if (e.defaultPrevented || e.isComposing || e.ctrlKey || e.metaKey || e.altKey ||
-        e.target.isContentEditable || e.target.closest?.("input,textarea,select,[role=textbox],[contenteditable]")) return;
+        e.target.isContentEditable || e.target.closest?.("input:not([type=radio],[type=checkbox]),textarea,select,[role=textbox],[contenteditable]")) return;
     const key = e.key.toLowerCase();
     let name = key === "d" ? "draw" : key === "f" ? "focus" : null;
     if (key === "escape" && !canvas.hidden) name = "draw";
     else if (key === "escape" && root.classList.contains("nw-focus")) name = "focus";
-    if (!name || document.querySelector("dialog[open]:not(.nh-solve),.nh-modal,.nh-palette.is-open,[data-drawer-open]")) return;
+    const open = name === "draw" ? !canvas.hidden : root.classList.contains("nw-focus");
+    if (!name || open !== closing || document.querySelector("dialog[open]:not(.nh-solve),.nh-modal,.nh-palette.is-open,[data-drawer-open]")) return;
     e.preventDefault();
-    e.stopImmediatePropagation(); // D and F must never also pick quiz options.
+    e.stopImmediatePropagation();
     if (!e.repeat) act(name);
-  }, true);
+  };
+  window.addEventListener("keydown", shortcut(true), true);
+  window.addEventListener("keydown", shortcut(false));
 
   function line(x, y) {
     ctx.beginPath();

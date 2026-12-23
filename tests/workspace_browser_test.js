@@ -139,12 +139,17 @@ class CDP {
         const t=document.createElement(tag);ink.parentNode.parentNode.append(t);t.focus({preventScroll:true});
         const pass=keyWS("d",t)&&keyWS("f",t);t.remove();return pass;
       }) && ink.hidden && !document.documentElement.classList.contains("nw-focus")`),"typing leaves shortcuts alone");
-    await ev('window.pickedWS=document.querySelectorAll(".nh-opt input:checked").length; window.quizCardWS=$ws(".ns-page .nh-q")||$ws(".nh-q");quizCardWS?.setAttribute("tabindex","-1");quizCardWS?.focus({preventScroll:true});true');
-    for (const key of ["d","f"]) {
-      await send("Input.dispatchKeyEvent",{type:"keyDown",key});
-      await send("Input.dispatchKeyEvent",{type:"keyUp",key});
-    }
-    ok(await ev('pickedWS===document.querySelectorAll(".nh-opt input:checked").length'),"no option picked by shortcuts");
+    /* D and F with no question in focus. An older subject's page gives a letter to the question in view, so there D may be an answer; it is
+     * never an answer and the canvas at once */
+    await ev('window.picksWS=()=>document.querySelectorAll("input:checked,.opt.sel").length; window.pickedWS=picksWS(); document.activeElement?.blur(); true');
+    await send("Input.dispatchKeyEvent",{type:"keyDown",key:"d"}); await send("Input.dispatchKeyEvent",{type:"keyUp",key:"d"});
+    const took = await ev("({ink:!ink.hidden,answer:picksWS()!==pickedWS})");
+    ok(took.ink !== took.answer, "D did one thing: " + JSON.stringify(took));
+    if (!took.ink) await ev('window.boundsWS=posWS();watchWS();tool("draw");true');   /* an answer may add a line to its card: measure from here */
+    await send("Input.dispatchKeyEvent",{type:"keyDown",key:"f"}); await send("Input.dispatchKeyEvent",{type:"keyUp",key:"f"});
+    /* the canvas is open: D belongs to it even with a question in focus, so it closes and answers nothing */
+    ok(await ev(`(()=>{ const n=picksWS(), card=$ws(".ns-page :is(.nh-q,.qcard,article)")||$ws(".nh-q"); if(card){card.setAttribute("tabindex","-1"); card.focus({preventScroll:true})}
+      keyWS("d"); const shut=ink.hidden; document.activeElement?.blur(); tool("draw"); return shut && !ink.hidden && n===picksWS(); })()`),"D closes the canvas before a question sees it");
     ok(await ev(`fitsWS() && !ink.hidden && ink.width===Math.round(document.documentElement.clientWidth*devicePixelRatio) &&
       ink.height===Math.round(innerHeight*devicePixelRatio) && getComputedStyle(ink).pointerEvents==="auto" &&
       document.documentElement.classList.contains("nw-focus") && (!$ws(".nh-rail")||getComputedStyle($ws(".nh-rail")).visibility==="hidden") &&
@@ -359,6 +364,10 @@ class CDP {
       [...document.querySelectorAll("[data-q-wrap]:not([hidden])")].every(w=>w.dataset.year===$ws("[data-f=year]").value)`),"filters restored on return");
     await ev('clickWS("[data-act=clear]");true');
     await overlay("pyq-"+width);
+    /* a question in focus is waiting: D is its fourth choice, not the drawing tool */
+    ok(await ev(`(()=>{ const card=[...document.querySelectorAll(".nh-q")].find(c=>c.checkVisibility() && c.querySelector('.nh-opt[data-pos="3"] input:not(:disabled):not(:checked)')); if(!card)return false;
+      card.setAttribute("tabindex","-1"); card.focus({preventScroll:true}); keyWS("d"); const right=card.querySelector('.nh-opt[data-pos="3"] input').checked && $ws("#nw canvas").hidden;
+      card.querySelector('.nh-opt[data-pos="3"] input').checked=false; return right; })()`),"D answers the question in focus and opens no canvas");
     for (const theme of ["light","dark"]) {
       const name=width+"-"+theme;
       await visit(engine, start);

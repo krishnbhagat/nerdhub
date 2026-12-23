@@ -306,7 +306,8 @@ const PAGE = `window.T={
       c.querySelector(".ct-go").click();return !a.hidden&&/The difference:[\\s\\S]*Rule:/.test(a.textContent)?"ok":"reveal failed"`);
     await expect("every canvas preset", `var kinds={};[].forEach.call(T.main().querySelectorAll(".player"),function(p){p._frames.forEach(function(f){kinds[f.canvas.kind]=1})});var miss=["stackHeap","erasure","pipeline","unwind"].filter(function(k){return !kinds[k]});return miss.length?"no fixture player for "+miss:"ok"`);
     await expect("stage highlight", `var p=T.main().querySelector(".player");p.querySelector(".vs-next").click();if(!p.querySelector(".vs-canvas .on"))return "nothing highlighted on the canvas";if(!p.querySelector(".vs-sync .vs-it.on"))return "nothing highlighted in the strip";
-      var a=getComputedStyle(p.querySelector("path.vs-action")).stroke;if(a!=="rgb(138, 80, 0)")return "action edge colour "+a;if(!/Object b1 of class Badge/.test(p.querySelector("svg").getAttribute("aria-label")))return "no text equivalent";p.querySelector(".vs-reset").click();return "ok"`);
+      var x=document.createElement("i");x.style.color="var(--nh-trap)";document.body.appendChild(x);var want=getComputedStyle(x).color;x.remove();
+      var a=getComputedStyle(p.querySelector("path.vs-action")).stroke;if(!want||a!==want)return "action edge colour "+a+", not the design's "+want;if(!/Object b1 of class Badge/.test(p.querySelector("svg").getAttribute("aria-label")))return "no text equivalent";p.querySelector(".vs-reset").click();return "ok"`);
     for (const dark of [false, true]) await expect("stage contrast " + (dark ? "dark" : "light"), `APP.setTheme(${dark});
       var cv=document.createElement("canvas").getContext("2d",{willReadFrequently:true});function rgb(c){cv.clearRect(0,0,1,1);cv.fillStyle=c;cv.fillRect(0,0,1,1);return [].slice.call(cv.getImageData(0,0,1,1).data,0,3)}function lum(c){var v=rgb(c).map(function(x){x/=255;return x<=0.03928?x/12.92:Math.pow((x+0.055)/1.055,2.4)});return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2]}
       function ratio(a,b){var x=lum(a),y=lum(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05)}
@@ -469,7 +470,7 @@ const PAGE = `window.T={
     expecting = false;
     await load(qs); requests.length = 0;
     await ev(`Promise.all([APP.ensure("fixture"),APP.ensure("fixture"),APP.ensureExam("q2")]).then(function(){return true})`);
-    checks++; const per = {}; requests.forEach(u => { per[u] = (per[u] || 0) + 1 }); if (Object.keys(per).length !== 3 || Object.values(per).some(n => n !== 1)) fail("shared promise", "parallel callers fetched " + JSON.stringify(per));
+    checks++; const per = {}; requests.filter(u => u.includes("/fixture/data/")).forEach(u => {   /* the service worker may be saving the site's own files meanwhile */ per[u] = (per[u] || 0) + 1 }); if (Object.keys(per).length !== 3 || Object.values(per).some(n => n !== 1)) fail("shared promise", "parallel callers fetched " + JSON.stringify(per));
     await expect("no double registration", `return APP.topics.fixture.sections.length===3&&APP.packs.q2.fixture.pyqs.length===3?"ok":"data registered twice"`);
     await ev(`(APP.resetState(),true)`);
     for (const u of uids) { await go("#pyq/" + u); await ev(`(function(){var c=T.card();T.answer(c,APP.keyIdx(c.q));T.submit(c);return true})()`); }
