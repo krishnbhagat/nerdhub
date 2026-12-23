@@ -29682,72 +29682,76 @@
           ],
           "core": [
             {
-              "t": "predict",
-              "title": "Which question tells you more?",
-              "prompt": "A bag holds 8 red and 8 blue balls. Question A sorts them into groups of (6 red, 2 blue) and (2 red, 6 blue). Question B gives (4 red, 4 blue) and (4 red, 4 blue). Which one helped?",
-              "choices": [
-                "Question A",
-                "Question B",
-                "Both equally"
-              ],
-              "key": 0,
-              "answer": "Question A",
-              "why": "After B each group is as mixed as the bag was. After A you can guess right 3 times out of 4."
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 122\" role=\"img\" aria-label=\"Question C makes two groups, each with 4 dots and 4 squares. Question A makes a group of 6 dots and 2 squares and a group of 2 dots and 6 squares.\"><text x=\"20\" y=\"14\" text-anchor=\"start\" font-size=\"13\" font-weight=\"700\" fill=\"var(--nh-ink)\">Question C</text><rect x=\"20\" y=\"22\" width=\"132\" height=\"28\" rx=\"4\" fill=\"none\" stroke=\"var(--nh-ink-2)\" stroke-width=\"1.5\"/><circle cx=\"33.5\" cy=\"36\" r=\"5\" fill=\"var(--nh-accent)\"/><circle cx=\"48.5\" cy=\"36\" r=\"5\" fill=\"var(--nh-accent)\"/><circle cx=\"63.5\" cy=\"36\" r=\"5\" fill=\"var(--nh-accent)\"/><circle cx=\"78.5\" cy=\"36\" r=\"5\" fill=\"var(--nh-accent)\"/><rect x=\"89\" y=\"31.5\" width=\"9\" height=\"9\" fill=\"var(--nh-ink-2)\"/><rect x=\"104\" y=\"31.5\" width=\"9\" height=\"9\" fill=\"var(--nh-ink-2)\"/><rect x=\"119\" y=\"31.5\" width=\"9\" height=\"9\" fill=\"var(--nh-ink-2)\"/><rect x=\"134\" y=\"31.5\" width=\"9\" height=\"9\" fill=\"var(--nh-ink-2)\"/><rect x=\"168\" y=\"22\" width=\"132\" height=\"28\" rx=\"4\" fill=\"none\" stroke=\"var(--nh-ink-2)\" stroke-width=\"1.5\"/><circle cx=\"181.5\" cy=\"36\" r=\"5\" fill=\"var(--nh-accent)\"/><circle cx=\"196.5\" cy=\"36\" r=\"5\" fill=\"var(--nh-accent)\"/><circle cx=\"211.5\" cy=\"36\" r=\"5\" fill=\"var(--nh-accent)\"/><circle cx=\"226.5\" cy=\"36\" r=\"5\" fill=\"var(--nh-accent)\"/><rect x=\"237\" y=\"31.5\" width=\"9\" height=\"9\" fill=\"var(--nh-ink-2)\"/><rect x=\"252\" y=\"31.5\" width=\"9\" height=\"9\" fill=\"var(--nh-ink-2)\"/><rect x=\"267\" y=\"31.5\" width=\"9\" height=\"9\" fill=\"var(--nh-ink-2)\"/><rect x=\"282\" y=\"31.5\" width=\"9\" height=\"9\" fill=\"var(--nh-ink-2)\"/><text x=\"20\" y=\"76\" text-anchor=\"start\" font-size=\"13\" font-weight=\"700\" fill=\"var(--nh-ink)\">Question A</text><rect x=\"20\" y=\"84\" width=\"132\" height=\"28\" rx=\"4\" fill=\"none\" stroke=\"var(--nh-ink-2)\" stroke-width=\"1.5\"/><circle cx=\"33.5\" cy=\"98\" r=\"5\" fill=\"var(--nh-accent)\"/><circle cx=\"48.5\" cy=\"98\" r=\"5\" fill=\"var(--nh-accent)\"/><circle cx=\"63.5\" cy=\"98\" r=\"5\" fill=\"var(--nh-accent)\"/><circle cx=\"78.5\" cy=\"98\" r=\"5\" fill=\"var(--nh-accent)\"/><circle cx=\"93.5\" cy=\"98\" r=\"5\" fill=\"var(--nh-accent)\"/><circle cx=\"108.5\" cy=\"98\" r=\"5\" fill=\"var(--nh-accent)\"/><rect x=\"119\" y=\"93.5\" width=\"9\" height=\"9\" fill=\"var(--nh-ink-2)\"/><rect x=\"134\" y=\"93.5\" width=\"9\" height=\"9\" fill=\"var(--nh-ink-2)\"/><rect x=\"168\" y=\"84\" width=\"132\" height=\"28\" rx=\"4\" fill=\"none\" stroke=\"var(--nh-ink-2)\" stroke-width=\"1.5\"/><circle cx=\"181.5\" cy=\"98\" r=\"5\" fill=\"var(--nh-accent)\"/><circle cx=\"196.5\" cy=\"98\" r=\"5\" fill=\"var(--nh-accent)\"/><rect x=\"207\" y=\"93.5\" width=\"9\" height=\"9\" fill=\"var(--nh-ink-2)\"/><rect x=\"222\" y=\"93.5\" width=\"9\" height=\"9\" fill=\"var(--nh-ink-2)\"/><rect x=\"237\" y=\"93.5\" width=\"9\" height=\"9\" fill=\"var(--nh-ink-2)\"/><rect x=\"252\" y=\"93.5\" width=\"9\" height=\"9\" fill=\"var(--nh-ink-2)\"/><rect x=\"267\" y=\"93.5\" width=\"9\" height=\"9\" fill=\"var(--nh-ink-2)\"/><rect x=\"282\" y=\"93.5\" width=\"9\" height=\"9\" fill=\"var(--nh-ink-2)\"/></svg>"
             },
             {
-              "t": "co",
-              "kind": "analogy",
-              "title": "A story first: guessing a card with yes/no questions",
-              "text": "A friend holds a card and you may ask yes/no questions. A good question makes you much surer whichever answer comes. A useless one leaves you as unsure as before.\n\nEntropy puts a number on *unsure*. If half the cards are red, you are fully unsure of the colour: 1. If 3 out of 4 are red, you would bet on red and be a bit less unsure: 0.811. If all are red, there is nothing left to ask: 0.\n\nWhere it stops fitting: your friend's cards are fixed. A tree chooses its questions from training points, and those can mislead it."
+              "t": "predict",
+              "title": "Which question helped?",
+              "prompt": "After which question is a shape easier to guess?",
+              "choices": [
+                "Question C",
+                "Question A",
+                "Both the same"
+              ],
+              "key": 1,
+              "answer": "Question A",
+              "why": "After C each group is still half and half. After A you guess right 6 times in 8. **A good question leaves its groups less mixed.**"
             },
             {
               "t": "p",
-              "text": "**Entropy of a node** with a share $p$ of class 1:\n\n$$H(p)=-p\\log_2p-(1-p)\\log_2(1-p)$$\n\nUse shares, never raw counts. Swapping the classes changes nothing: $H(0.25)=H(0.75)$."
+              "text": "**Entropy** puts a number on the mix. One class only (**pure**): $0$. Half and half: $1$."
+            },
+            {
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 182\" role=\"img\" aria-label=\"Entropy against the share of one class. It is 0 at both ends, 0.811 at a quarter and 1 at one half.\"><path d=\"M40 140L300 140\" fill=\"none\" stroke=\"var(--nh-ink-2)\" stroke-width=\"1.2\"/><polyline points=\"40,140 46.5,121.8 53,109.1 59.5,98.5 66,89.3 72.5,81.3 79,74.1 85.5,67.7 92,62 98.5,56.9 105,52.4 111.5,48.4 118,44.8 124.5,41.7 131,39.1 137.5,36.9 144,35.1 150.5,33.8 157,32.8 163.5,32.2 170,32 176.5,32.2 183,32.8 189.5,33.8 196,35.1 202.5,36.9 209,39.1 215.5,41.7 222,44.8 228.5,48.4 235,52.4 241.5,56.9 248,62 254.5,67.7 261,74.1 267.5,81.3 274,89.3 280.5,98.5 287,109.1 293.5,121.8 300,140\" fill=\"none\" stroke=\"var(--nh-accent)\" stroke-width=\"2.6\"/><circle cx=\"40\" cy=\"140\" r=\"4.5\" fill=\"var(--nh-accent)\"/><circle cx=\"105\" cy=\"52.4\" r=\"4.5\" fill=\"var(--nh-accent)\"/><circle cx=\"170\" cy=\"32\" r=\"4.5\" fill=\"var(--nh-accent)\"/><circle cx=\"300\" cy=\"140\" r=\"4.5\" fill=\"var(--nh-accent)\"/><path d=\"M105 52.4L105 140\" fill=\"none\" stroke=\"var(--nh-ink-2)\" stroke-width=\"1\" stroke-dasharray=\"5 4\"/><path d=\"M170 32L170 140\" fill=\"none\" stroke=\"var(--nh-ink-2)\" stroke-width=\"1\" stroke-dasharray=\"5 4\"/><text x=\"170\" y=\"18\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"var(--nh-ink)\">half and half: 1</text><text x=\"97\" y=\"49.4\" text-anchor=\"end\" font-size=\"13\" fill=\"var(--nh-ink)\">0.811</text><text x=\"235\" y=\"122\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--nh-ink)\">pure ends: 0</text><text x=\"40\" y=\"157\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--nh-ink)\">0</text><text x=\"105\" y=\"157\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--nh-ink)\">1/4</text><text x=\"170\" y=\"157\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--nh-ink)\">1/2</text><text x=\"300\" y=\"157\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--nh-ink)\">1</text><text x=\"170\" y=\"176\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--nh-ink-2)\">share of one class</text></svg>"
+            },
+            {
+              "t": "p",
+              "text": "$$H=-p\\log_2p-(1-p)\\log_2(1-p)$$\n\n$p$ is the **share** of one class, never the count. For 2 of 8, $p=\\tfrac14$ and $H=0.5+0.311=0.811$."
             },
             {
               "t": "table",
               "head": [
-                "Class counts",
-                "Share",
+                "Share of one class",
                 "Entropy"
               ],
               "rows": [
                 [
-                  "8 and 8",
-                  "1/2",
-                  "1"
+                  "0 or 1",
+                  "0"
                 ],
                 [
-                  "4 and 8",
-                  "1/3",
-                  "0.918"
-                ],
-                [
-                  "4 and 12",
-                  "1/4",
-                  "0.811"
-                ],
-                [
-                  "2 and 8",
-                  "1/5",
+                  "1/5 or 4/5",
                   "0.722"
                 ],
                 [
-                  "1 and 7",
-                  "1/8",
-                  "0.544"
+                  "1/4 or 3/4",
+                  "0.811"
                 ],
                 [
-                  "0 and 8",
-                  "0",
-                  "0"
+                  "1/3 or 2/3",
+                  "0.918"
+                ],
+                [
+                  "1/2",
+                  "1"
                 ]
               ]
             },
             {
+              "t": "p",
+              "text": "**Information gain** is the mix a question removes: parent minus children, **each weighted by its share of the points**.\n\n$$\\text{gain}=H(\\text{parent})-\\tfrac{n_L}{n}H(L)-\\tfrac{n_R}{n}H(R)$$"
+            },
+            {
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 128\" role=\"img\" aria-label=\"A parent with 8 dots and 8 squares, entropy 1, splits into two children of 8 points each: 6 and 2, and 2 and 6, both with entropy 0.811.\"><rect x=\"115\" y=\"4\" width=\"90\" height=\"40\" rx=\"4\" fill=\"none\" stroke=\"var(--nh-ink-2)\" stroke-width=\"1.5\"/><circle cx=\"129\" cy=\"17\" r=\"4.5\" fill=\"var(--nh-accent)\"/><text x=\"138\" y=\"21\" text-anchor=\"start\" font-size=\"13\" fill=\"var(--nh-ink)\">8</text><rect x=\"159\" y=\"13\" width=\"8\" height=\"8\" fill=\"var(--nh-ink-2)\"/><text x=\"172\" y=\"21\" text-anchor=\"start\" font-size=\"13\" fill=\"var(--nh-ink)\">8</text><text x=\"160\" y=\"38\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--nh-ink)\">H = 1</text><path d=\"M140 44L70 82\" fill=\"none\" stroke=\"var(--nh-ink-2)\" stroke-width=\"1.5\"/><path d=\"M180 44L250 82\" fill=\"none\" stroke=\"var(--nh-ink-2)\" stroke-width=\"1.5\"/><rect x=\"25\" y=\"82\" width=\"90\" height=\"40\" rx=\"4\" fill=\"none\" stroke=\"var(--nh-ink-2)\" stroke-width=\"1.5\"/><circle cx=\"39\" cy=\"95\" r=\"4.5\" fill=\"var(--nh-accent)\"/><text x=\"48\" y=\"99\" text-anchor=\"start\" font-size=\"13\" fill=\"var(--nh-ink)\">6</text><rect x=\"69\" y=\"91\" width=\"8\" height=\"8\" fill=\"var(--nh-ink-2)\"/><text x=\"82\" y=\"99\" text-anchor=\"start\" font-size=\"13\" fill=\"var(--nh-ink)\">2</text><text x=\"70\" y=\"116\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--nh-ink)\">H = 0.811</text><rect x=\"205\" y=\"82\" width=\"90\" height=\"40\" rx=\"4\" fill=\"none\" stroke=\"var(--nh-ink-2)\" stroke-width=\"1.5\"/><circle cx=\"219\" cy=\"95\" r=\"4.5\" fill=\"var(--nh-accent)\"/><text x=\"228\" y=\"99\" text-anchor=\"start\" font-size=\"13\" fill=\"var(--nh-ink)\">2</text><rect x=\"249\" y=\"91\" width=\"8\" height=\"8\" fill=\"var(--nh-ink-2)\"/><text x=\"262\" y=\"99\" text-anchor=\"start\" font-size=\"13\" fill=\"var(--nh-ink)\">6</text><text x=\"250\" y=\"116\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--nh-ink)\">H = 0.811</text><text x=\"94\" y=\"62\" text-anchor=\"end\" font-size=\"13\" fill=\"var(--nh-ink)\">8 of 16</text><text x=\"226\" y=\"62\" text-anchor=\"start\" font-size=\"13\" fill=\"var(--nh-ink)\">8 of 16</text></svg>",
+              "caption": "Question A: $1-\\left(\\tfrac12(0.811)+\\tfrac12(0.811)\\right)=0.189$."
+            },
+            {
               "t": "player",
               "printAll": true,
-              "title": "A split, seen on the entropy curve",
+              "title": "Question A against question B",
               "ax": {
                 "x": [
                   0,
@@ -29772,7 +29776,7 @@
                 "yl": "entropy",
                 "h": 240
               },
-              "data": "Fresh data: 16 points, 8 of each class, and two possible questions A and B.",
+              "data": "16 points, 8 of each class.",
               "frames": [
                 {
                   "el": [
@@ -29780,8 +29784,8 @@
                       "t": "path",
                       "p": [
                         [
-                          0.0,
-                          0.0
+                          0,
+                          0
                         ],
                         [
                           0.017,
@@ -29901,7 +29905,7 @@
                         ],
                         [
                           0.5,
-                          1.0
+                          1
                         ],
                         [
                           0.517,
@@ -30020,8 +30024,8 @@
                           0.122
                         ],
                         [
-                          1.0,
-                          0.0
+                          1,
+                          0
                         ]
                       ],
                       "c": "hi",
@@ -30048,11 +30052,11 @@
                       "dy": -10
                     }
                   ],
-                  "say": "The parent sits at the top: half and half, entropy 1.",
+                  "say": "The parent: half and half.",
                   "math": [
                     [
-                      "parent",
-                      "8 and 8, entropy 1"
+                      "parent entropy",
+                      "1"
                     ]
                   ]
                 },
@@ -30062,8 +30066,8 @@
                       "t": "path",
                       "p": [
                         [
-                          0.0,
-                          0.0
+                          0,
+                          0
                         ],
                         [
                           0.017,
@@ -30183,7 +30187,7 @@
                         ],
                         [
                           0.5,
-                          1.0
+                          1
                         ],
                         [
                           0.517,
@@ -30302,8 +30306,8 @@
                           0.122
                         ],
                         [
-                          1.0,
-                          0.0
+                          1,
+                          0
                         ]
                       ],
                       "c": "hi",
@@ -30359,7 +30363,7 @@
                       "dy": 0
                     }
                   ],
-                  "say": "Question A slides one child to each side. Both are lower on the curve, so both are less mixed.",
+                  "say": "A: both children are less mixed.",
                   "math": [
                     [
                       "children",
@@ -30375,8 +30379,8 @@
                       "t": "path",
                       "p": [
                         [
-                          0.0,
-                          0.0
+                          0,
+                          0
                         ],
                         [
                           0.017,
@@ -30496,7 +30500,7 @@
                         ],
                         [
                           0.5,
-                          1.0
+                          1
                         ],
                         [
                           0.517,
@@ -30615,8 +30619,8 @@
                           0.122
                         ],
                         [
-                          1.0,
-                          0.0
+                          1,
+                          0
                         ]
                       ],
                       "c": "hi",
@@ -30682,12 +30686,8 @@
                       "r": 5
                     }
                   ],
-                  "say": "The weighted average lies on the dashed line, straight below the parent. The solid gap is the information gain.",
+                  "say": "The solid gap is the gain.",
                   "math": [
-                    [
-                      "average",
-                      "½(0.811) + ½(0.811) = 0.811"
-                    ],
                     [
                       "gain of A",
                       "1 − 0.811 = 0.189",
@@ -30702,8 +30702,8 @@
                       "t": "path",
                       "p": [
                         [
-                          0.0,
-                          0.0
+                          0,
+                          0
                         ],
                         [
                           0.017,
@@ -30823,7 +30823,7 @@
                         ],
                         [
                           0.5,
-                          1.0
+                          1
                         ],
                         [
                           0.517,
@@ -30942,8 +30942,8 @@
                           0.122
                         ],
                         [
-                          1.0,
-                          0.0
+                          1,
+                          0
                         ]
                       ],
                       "c": "hi",
@@ -31031,12 +31031,8 @@
                       "dy": -2
                     }
                   ],
-                  "say": "Question B makes a pure group of 6 and a group of 10 with entropy 0.722. The gap is far larger, so the tree asks B first.",
+                  "say": "B: a far bigger gap. Ask B first.",
                   "math": [
-                    [
-                      "average",
-                      "6/16(0) + 10/16(0.722) = 0.451"
-                    ],
                     [
                       "gain of B",
                       "1 − 0.451 = 0.549",
@@ -31048,14 +31044,47 @@
               ]
             },
             {
-              "t": "p",
-              "text": "**The weights are the sizes of the children**, as shares of the parent:\n\n$$\\text{gain}=H(\\text{parent})-\\frac{n_L}{n}H(L)-\\frac{n_R}{n}H(R)$$\n\nIn question B the plain average of 0 and 0.722 would be 0.361. That gives the wrong gain, because 10 of the 16 points sit in the mixed child."
+              "t": "co",
+              "kind": "warn",
+              "title": "Trap: the plain average",
+              "text": "Question B makes groups of **6** and **10** points, with $H=0$ and $0.722$.\n\nPlain average $0.361$, so gain $0.639$: **wrong**.\n\nBy size: $\\tfrac{6}{16}(0)+\\tfrac{10}{16}(0.722)=0.451$, so gain $\\mathbf{0.549}$."
             },
             {
-              "t": "co",
-              "kind": "extra",
-              "title": "Why a logarithm?",
-              "text": "A yes/no question that splits the possibilities in half is worth one bit. With 8 equally likely cards you need 3 questions, and $\\log_2 8=3$. Something with probability $p$ is worth $\\log_2(1/p)$ questions: rare things need more.\n\nEntropy is the average number of questions. For shares $\\tfrac14$ and $\\tfrac34$ it is $\\tfrac14\\log_2 4+\\tfrac34\\log_2\\tfrac43=0.5+0.311=0.811$."
+              "t": "p",
+              "text": "The exam often gives the parent and **one** child. Subtract to get the other."
+            },
+            {
+              "t": "table",
+              "head": [
+                "Node",
+                "Points, of them class 1",
+                "H"
+              ],
+              "rows": [
+                [
+                  "Parent",
+                  "24, of them 12",
+                  "1"
+                ],
+                [
+                  "Left",
+                  "8, of them 8",
+                  "0"
+                ],
+                [
+                  "Right = parent − left",
+                  "16, of them 4",
+                  "0.811"
+                ]
+              ]
+            },
+            {
+              "t": "p",
+              "text": "$$1-\\tfrac{8}{24}(0)-\\tfrac{16}{24}(0.811)=0.459$$"
+            },
+            {
+              "t": "p",
+              "text": "Two splits of the **same parent**? The parent cancels. The one that leaves **less** weighted entropy has the **larger gain**.\n\nB leaves $0.451$, A leaves $0.811$. The tree asks B first."
             },
             {
               "t": "handTrace",
@@ -31152,6 +31181,12 @@
                   "why": "Entropy measures the mix. It does not care which class is which."
                 }
               ]
+            },
+            {
+              "t": "co",
+              "kind": "extra",
+              "title": "Why a logarithm?",
+              "text": "A yes/no question that splits the possibilities in half is worth one bit. With 8 equally likely cards you need 3 questions, and $\\log_2 8=3$. Something with probability $p$ is worth $\\log_2(1/p)$ questions: rare things need more.\n\nEntropy is the average number of questions. For shares $\\tfrac14$ and $\\tfrac34$ it is $\\tfrac14\\log_2 4+\\tfrac34\\log_2\\tfrac43=0.5+0.311=0.811$."
             }
           ],
           "quiz": [
@@ -31166,11 +31201,60 @@
                 "Average the children first."
               ],
               "sol": {
-                "idea": "Parent minus weighted average.",
+                "idea": "Parent minus the size-weighted average of the children.",
                 "steps": [
-                  "Average: $0.5(0.6)+0.5(0.2)=0.4$.",
+                  "Each child gets half the points: $0.5(0.6)+0.5(0.2)=0.4$.",
                   "Gain: $1-0.4=$ **0.6**."
+                ],
+                "trap": "Stopping at the average of the children. The gain is what was removed from the parent.",
+                "slips": [
+                  {
+                    "answer": "0.4",
+                    "step": 2,
+                    "why": "That is the weighted average of the children: what is still mixed. Take it away from the parent’s entropy."
+                  },
+                  {
+                    "answer": "0.2",
+                    "step": 1,
+                    "why": "That is $1-0.6-0.2$: both children were taken away in full. Each counts only for its share of the points."
+                  }
                 ]
+              },
+              "again": {
+                "id": "tk-ent-gain2",
+                "type": "SA",
+                "stem": "A parent has entropy 0.9. A quarter of its points go to a child of entropy 0.8, the rest to a child of entropy 0.4. What is the information gain?",
+                "key": [
+                  "0.4"
+                ],
+                "hints": [
+                  "The two children are not the same size."
+                ],
+                "sol": {
+                  "idea": "Parent minus the size-weighted average of the children.",
+                  "steps": [
+                    "The weights are $\\tfrac14$ and $\\tfrac34$: $0.25(0.8)+0.75(0.4)=0.5$.",
+                    "Gain: $0.9-0.5=$ **0.4**."
+                  ],
+                  "trap": "Averaging the children equally when one holds more points.",
+                  "slips": [
+                    {
+                      "answer": "0.5",
+                      "step": 2,
+                      "why": "That is the weighted average of the children: what is still mixed. Subtract it from the parent."
+                    },
+                    {
+                      "answer": "0.3",
+                      "step": 1,
+                      "why": "That is $0.9-0.6$: a plain average of the children. Weigh them by $\\tfrac14$ and $\\tfrac34$."
+                    },
+                    {
+                      "answer": "-0.3",
+                      "step": 1,
+                      "why": "That is $0.9-0.8-0.4$: both children were taken away in full. Weigh each by its share first."
+                    }
+                  ]
+                }
               }
             },
             {
@@ -31189,24 +31273,208 @@
               "sol": {
                 "idea": "The closer the shares are to a half, the higher the entropy.",
                 "steps": [
-                  "5 and 5 is half and half, with entropy 1: **5 and 5**."
+                  "Turn counts into shares of one class: $\\tfrac14$, $\\tfrac12$ and $\\tfrac1{10}$.",
+                  "Their entropies are $0.811$, $1$ and $0.469$, so **5 and 5** wins."
                 ],
+                "trap": "Judging by the size of the counts. Only the shares matter.",
                 "optionNotes": {
                   "A": {
-                    "why": "Shares ¾ and ¼ give 0.811."
+                    "why": "Shares ¾ and ¼ give 0.811: mixed, but less than half and half.",
+                    "step": 2
                   },
                   "C": {
-                    "why": "Nine tenths belong to one class, so it is quite pure."
+                    "why": "Big counts do not mean more mix. Nine in ten are one class, so it is quite pure.",
+                    "step": 1
+                  }
+                }
+              },
+              "again": {
+                "id": "tk-ent-mix2",
+                "type": "MCQ",
+                "stem": "Which node has the lowest entropy?",
+                "options": [
+                  "7 and 7",
+                  "30 and 10",
+                  "95 and 5"
+                ],
+                "key": "C",
+                "hints": [
+                  "Which node would you be surest about when guessing?"
+                ],
+                "sol": {
+                  "idea": "The more one class takes over, the lower the entropy.",
+                  "steps": [
+                    "Turn counts into shares of one class: $\\tfrac12$, $\\tfrac14$ and $\\tfrac1{20}$.",
+                    "Their entropies are $1$, $0.811$ and $0.286$, so **95 and 5** is lowest."
+                  ],
+                  "trap": "Judging by the size of the counts. Only the shares matter.",
+                  "optionNotes": {
+                    "A": {
+                      "why": "Half and half is the most mixed a node can be: entropy 1.",
+                      "step": 2
+                    },
+                    "B": {
+                      "why": "Three in four are one class, giving 0.811. A node with 19 in 20 of one class is far less mixed.",
+                      "step": 2
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": "tk-ent-count",
+              "type": "MCQ",
+              "stem": "A node has 30 points, 6 of them positive. Its left child has 12 points, 6 of them positive. The right child gets the rest. What is the information gain?",
+              "options": [
+                "0.222",
+                "0.400",
+                "0.322",
+                "0.722"
+              ],
+              "key": "C",
+              "hints": [
+                "What is left over for the right child?"
+              ],
+              "sol": {
+                "idea": "Fill in the right child, then subtract the size-weighted entropies.",
+                "steps": [
+                  "Right child: $30-12=18$ points with $6-6=0$ positives, so it is pure and $H=0$.",
+                  "The parent has share $\\tfrac15$, so $H=0.722$. The left child is half and half, so $H=1$.",
+                  "Gain: $0.722-\\tfrac{12}{30}(1)-\\tfrac{18}{30}(0)=$ **0.322**."
+                ],
+                "trap": "Averaging the two children equally when they hold different numbers of points.",
+                "optionNotes": {
+                  "A": {
+                    "why": "That is 0.722 − 0.5: the two children were averaged equally. They hold 12 and 18 of the 30 points.",
+                    "step": 3
+                  },
+                  "B": {
+                    "why": "That is the weighted entropy of the children: what is still mixed. Subtract it from the parent.",
+                    "step": 3
+                  },
+                  "D": {
+                    "why": "That is the entropy of the parent alone. The children still have to be taken away.",
+                    "step": 3
+                  }
+                }
+              },
+              "again": {
+                "id": "tk-ent-count2",
+                "type": "MCQ",
+                "stem": "A node has 40 points, 10 of them positive. Its left child has 30 points, 10 of them positive. The right child gets the rest. What is the information gain?",
+                "options": [
+                  "0.352",
+                  "0.123",
+                  "0.689",
+                  "0.811"
+                ],
+                "key": "B",
+                "hints": [
+                  "What is left over for the right child?"
+                ],
+                "sol": {
+                  "idea": "Fill in the right child, then subtract the size-weighted entropies.",
+                  "steps": [
+                    "Right child: $40-30=10$ points with $10-10=0$ positives, so $H=0$.",
+                    "The parent has share $\\tfrac14$, so $H=0.811$. The left child has share $\\tfrac13$, so $H=0.918$.",
+                    "Gain: $0.811-\\tfrac34(0.918)-\\tfrac14(0)=$ **0.123**."
+                  ],
+                  "trap": "Averaging the two children equally when they hold different numbers of points.",
+                  "optionNotes": {
+                    "A": {
+                      "why": "That is 0.811 − 0.459: a plain average of the children. The left one holds three quarters of the points.",
+                      "step": 3
+                    },
+                    "C": {
+                      "why": "That is the weighted entropy of the children: what is still mixed. Subtract it from the parent.",
+                      "step": 3
+                    },
+                    "D": {
+                      "why": "That is the entropy of the parent alone. The children still have to be taken away.",
+                      "step": 3
+                    }
                   }
                 }
               }
             }
           ],
           "remember": [
-            "Entropy: 0 when pure, 1 at half and half.",
-            "Gain = parent − children weighted by size.",
-            "Shares only: multiplying every count changes nothing.",
-            "Ask first the question with the largest gain."
+            "Entropy: 0 if pure, 1 at half and half. Use shares and log base 2.",
+            "Gain = parent − children weighted by size. Largest gain goes first."
+          ],
+          "flow": [
+            {
+              "title": "A good question un-mixes",
+              "core": [
+                0,
+                1
+              ]
+            },
+            {
+              "title": "Entropy: the mix as a number",
+              "core": [
+                2,
+                3
+              ],
+              "plain": true
+            },
+            {
+              "title": "Shares in, entropy out",
+              "core": [
+                4,
+                5
+              ]
+            },
+            {
+              "title": "Your turn: most mixed",
+              "check": "tk-ent-mix"
+            },
+            {
+              "title": "Gain: what a question removes",
+              "core": [
+                6,
+                7
+              ]
+            },
+            {
+              "title": "Bigger gap, better question",
+              "core": [
+                8
+              ]
+            },
+            {
+              "title": "Weigh each child by its size",
+              "core": [
+                9
+              ]
+            },
+            {
+              "title": "Your turn: find the gain",
+              "check": "tk-ent-gain"
+            },
+            {
+              "title": "One child given? Subtract",
+              "core": [
+                10,
+                11,
+                12
+              ]
+            },
+            {
+              "title": "Your turn: from counts",
+              "check": "tk-ent-count"
+            },
+            {
+              "title": "Same parent? Compare leftovers",
+              "core": [
+                13
+              ],
+              "remember": true
+            },
+            {
+              "title": "Now a real one",
+              "goal": true
+            }
           ]
         },
         {
@@ -31237,23 +31505,21 @@
           ],
           "core": [
             {
-              "t": "predict",
-              "title": "What shape is a leaf?",
-              "prompt": "A tree asks only questions like “is $x_1\\le4$?”. What do its regions look like?",
-              "choices": [
-                "Boxes with sides along the axes",
-                "Any shape, if the tree is deep enough",
-                "Circles around the data"
-              ],
-              "key": 0,
-              "answer": "Boxes with sides along the axes",
-              "why": "Each question fixes one side of a box. A deep tree can only imitate a slanted border with many small steps."
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 154\" role=\"img\" aria-label=\"A square with one upright dashed cut. Points left of the cut answer yes to x1 at most 4, points right of it answer no.\"><rect x=\"100\" y=\"8\" width=\"120\" height=\"120\" rx=\"2\" fill=\"none\" stroke=\"var(--nh-ink-2)\" stroke-width=\"1.5\"/><path d=\"M148 8L148 128\" fill=\"none\" stroke=\"var(--nh-accent)\" stroke-width=\"2.6\" stroke-dasharray=\"5 4\"/><text x=\"124\" y=\"72\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--nh-ink)\">yes</text><text x=\"184\" y=\"72\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--nh-ink)\">no</text><text x=\"148\" y=\"146\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"var(--nh-ink)\">x₁ ≤ 4 ?</text></svg>"
             },
             {
-              "t": "co",
-              "kind": "analogy",
-              "title": "A story first: cutting a cake with a ruler",
-              "text": "You have a square cake and a ruler, and you may cut only straight across or straight down. The first cut goes through the whole cake. Every later cut goes through **one piece only**, and you choose which.\n\nWhen you stop, each piece gets one flag: chocolate or vanilla. A crumb belongs to the piece it lies in.\n\n| The cake | The tree |\n| --- | --- |\n| a cut | a question |\n| the piece you cut | a node |\n| a piece with a flag | a leaf |\n\nWhere it stops fitting: with ten features the cake has ten directions, and you follow the questions instead of the picture."
+              "t": "predict",
+              "title": "What shape can it draw?",
+              "prompt": "A tree asks “$x_1\\le4$?” and the like. Its regions are?",
+              "choices": [
+                "Circles around the data",
+                "Any slanted shape",
+                "Boxes along the axes"
+              ],
+              "key": 2,
+              "answer": "Boxes along the axes",
+              "why": "Each question adds one straight side. A slanted border can only be copied with many small steps."
             },
             {
               "t": "player",
@@ -31282,7 +31548,7 @@
                 "xl": "x₁",
                 "yl": "x₂"
               },
-              "data": "Fresh tree. First: x₁ ≤ 4? Yes gives class 1. No asks: x₂ ≤ 5? Yes gives class 0, no gives class 1.",
+              "data": "x₁ ≤ 4: class 1. Else x₂ ≤ 5: class 0, or 1.",
               "frames": [
                 {
                   "el": [
@@ -31331,7 +31597,7 @@
                       "w": 1.5
                     }
                   ],
-                  "say": "No question yet. The whole square is one region with 100 units of area.",
+                  "say": "One region: 100 units of area.",
                   "math": [
                     [
                       "regions",
@@ -31441,7 +31707,7 @@
                       "dy": 0
                     }
                   ],
-                  "say": "x₁ ≤ 4 cuts the whole square from top to bottom. The left box is finished.",
+                  "say": "First cut: the left box is finished.",
                   "math": [
                     [
                       "left box",
@@ -31619,14 +31885,10 @@
                       "dy": 0
                     }
                   ],
-                  "say": "x₂ ≤ 5 cuts only the right part. The left box never hears this question.",
+                  "say": "Second cut: only the right part.",
                   "math": [
                     [
-                      "below the cut",
-                      "6 × 5 = 30"
-                    ],
-                    [
-                      "above the cut",
+                      "each right box",
                       "6 × 5 = 30",
                       "on"
                     ]
@@ -31789,16 +32051,12 @@
                       "dy": -13
                     }
                   ],
-                  "say": "Follow a point: 8 is more than 4, so go right. 3 is at most 5, so class 0. A random point gets class 1 with chance 0.7.",
+                  "say": "(8, 3): right, then class 0.",
                   "math": [
                     [
-                      "class 1 area",
-                      "40 + 30 = 70",
-                      "on"
-                    ],
-                    [
                       "chance of class 1",
-                      "70 ÷ 100 = 0.7"
+                      "(40 + 30) ÷ 100 = 0.7",
+                      "on"
                     ]
                   ],
                   "ask": "Where does (8, 3) end? And what share of the square is class 1?"
@@ -31806,59 +32064,80 @@
               ]
             },
             {
-              "t": "p",
-              "text": "**Area questions** need no data. Draw the boxes, add the areas of the class you want, and divide by the whole area. This works only when every place is equally likely."
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 192\" role=\"img\" aria-label=\"A 10 by 10 square. The left strip of area 40 is class 1. The right part is cut at height 5: class 1 of area 30 above, class 0 of area 30 below.\"><rect x=\"80\" y=\"8\" width=\"64\" height=\"160\" rx=\"0\" fill=\"var(--nh-accent)\" fill-opacity=\"0.18\"/><rect x=\"144\" y=\"8\" width=\"96\" height=\"80\" rx=\"0\" fill=\"var(--nh-accent)\" fill-opacity=\"0.18\"/><rect x=\"80\" y=\"8\" width=\"160\" height=\"160\" rx=\"2\" fill=\"none\" stroke=\"var(--nh-ink-2)\" stroke-width=\"1.5\"/><path d=\"M144 168L144 8\" fill=\"none\" stroke=\"var(--nh-ink)\" stroke-width=\"2\"/><path d=\"M144 88L240 88\" fill=\"none\" stroke=\"var(--nh-ink)\" stroke-width=\"2\"/><text x=\"112\" y=\"85\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--nh-ink)\">class 1</text><text x=\"112\" y=\"102\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"var(--nh-ink)\">40</text><text x=\"192\" y=\"45\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--nh-ink)\">class 1</text><text x=\"192\" y=\"62\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"var(--nh-ink)\">30</text><text x=\"192\" y=\"125\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--nh-ink)\">class 0</text><text x=\"192\" y=\"142\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"var(--nh-ink)\">30</text><text x=\"80\" y=\"185\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--nh-ink)\">0</text><text x=\"144\" y=\"185\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--nh-ink)\">4</text><text x=\"240\" y=\"185\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--nh-ink)\">10</text><text x=\"72\" y=\"92\" text-anchor=\"end\" font-size=\"13\" fill=\"var(--nh-ink)\">5</text><text x=\"72\" y=\"18\" text-anchor=\"end\" font-size=\"13\" fill=\"var(--nh-ink)\">10</text></svg>"
             },
             {
               "t": "p",
-              "text": "**Choosing a threshold.** Sort the points by the feature. Sliding the threshold between two neighbours changes nothing, so only the **gaps** matter. A few points on one feature:"
+              "text": "Points spread evenly? Then **chance = area ÷ whole area**. Class 1: $(40+30)/100=0.7$."
             },
             {
-              "t": "trace",
-              "title": "Points 1 (A), 2 (A), 4 (A), 7 (B), 8 (B): where to cut?",
-              "cols": [
-                "Cut between",
-                "Left side",
-                "Right side"
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 110\" role=\"img\" aria-label=\"A number line with class A at 1, 2 and 4 and class B at 7 and 8. The gap from 4 to 7 is shaded, with a cut inside it.\"><rect x=\"148\" y=\"26\" width=\"96\" height=\"36\" rx=\"4\" fill=\"var(--nh-example)\" fill-opacity=\"0.22\"/><path d=\"M14 44L306 44\" fill=\"none\" stroke=\"var(--nh-ink-2)\" stroke-width=\"1.2\"/><circle cx=\"52\" cy=\"44\" r=\"6\" fill=\"var(--nh-accent)\"/><text x=\"52\" y=\"78\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--nh-ink)\">1</text><circle cx=\"84\" cy=\"44\" r=\"6\" fill=\"var(--nh-accent)\"/><text x=\"84\" y=\"78\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--nh-ink)\">2</text><circle cx=\"148\" cy=\"44\" r=\"6\" fill=\"var(--nh-accent)\"/><text x=\"148\" y=\"78\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--nh-ink)\">4</text><rect x=\"238.5\" y=\"38.5\" width=\"11\" height=\"11\" fill=\"var(--nh-ink-2)\"/><text x=\"244\" y=\"78\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--nh-ink)\">7</text><rect x=\"270.5\" y=\"38.5\" width=\"11\" height=\"11\" fill=\"var(--nh-ink-2)\"/><text x=\"276\" y=\"78\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--nh-ink)\">8</text><path d=\"M196 26L196 62\" fill=\"none\" stroke=\"var(--nh-ink)\" stroke-width=\"2\" stroke-dasharray=\"5 4\"/><text x=\"196\" y=\"17\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--nh-ink)\">any cut here: same tree</text><circle cx=\"78\" cy=\"98\" r=\"5\" fill=\"var(--nh-accent)\"/><text x=\"90\" y=\"102\" text-anchor=\"start\" font-size=\"13\" fill=\"var(--nh-ink)\">class A</text><rect x=\"189\" y=\"93\" width=\"10\" height=\"10\" fill=\"var(--nh-ink-2)\"/><text x=\"206\" y=\"102\" text-anchor=\"start\" font-size=\"13\" fill=\"var(--nh-ink)\">class B</text></svg>"
+            },
+            {
+              "t": "p",
+              "text": "Sort the points by the feature. Sliding the cut inside a gap moves no point, so **only the gaps matter**. Both sides are pure only in the gap where the class changes."
+            },
+            {
+              "t": "table",
+              "head": [
+                "Question (yes → A)",
+                "Whole θ that work"
               ],
               "rows": [
                 [
-                  "1 and 2",
-                  "A",
-                  "A A B B"
+                  "x ≤ θ",
+                  "4, 5, 6"
                 ],
                 [
-                  "2 and 4",
-                  "A A",
-                  "A B B"
-                ],
-                [
-                  "4 and 7",
-                  "A A A",
-                  "B B"
-                ],
-                [
-                  "7 and 8",
-                  "A A A B",
-                  "B"
+                  "x < θ",
+                  "5, 6, 7"
                 ]
-              ],
-              "notes": [
-                "Four points stay mixed.",
-                "Better, still one A among the B's.",
-                "Both sides pure. Any number in this gap makes the same tree.",
-                "One cut too late."
               ]
             },
             {
               "t": "p",
-              "text": "**Counting the thresholds that work.** Here the class changes between 4 and 7. With the question $x\\le\\theta$, 4 must say yes and 7 must say no, so $4\\le\\theta<7$: the whole numbers 4, 5 and 6. With $x<\\theta$ it is $4<\\theta\\le7$: 5, 6 and 7. Same count, different numbers. Check the two ends one by one."
+              "text": "Neighbours 4 and 7 give $7-4=3$ whole thresholds either way. For whole numbers: **right neighbour minus left neighbour**."
             },
             {
               "t": "co",
-              "kind": "extra",
-              "title": "What trees are good and bad at",
-              "text": "- **Units do not matter.** Metres or centimetres give the same order, so the same splits.\n- **Yes/no and named features work too**: “is the colour red?” is a question like any other.\n- **Small changes in the data can change the tree.** If another question becomes slightly better at the top, everything below it changes as well.\n- **A question is chosen because it helps now**, not because it helps two steps later. The tree is good, but not promised to be the best."
+              "kind": "warn",
+              "title": "Trap: the two ends",
+              "text": "With $x\\le\\theta$, $\\theta$ may equal the **left** neighbour, 4. With $x<\\theta$, it may equal the **right** one, 7. Never count both ends."
+            },
+            {
+              "t": "table",
+              "head": [
+                "About a tree",
+                "What is true"
+              ],
+              "rows": [
+                [
+                  "Too shallow",
+                  "underfits"
+                ],
+                [
+                  "Very deep",
+                  "can overfit"
+                ],
+                [
+                  "A few points change",
+                  "the tree can change a lot"
+                ],
+                [
+                  "Numbers or categories",
+                  "both work"
+                ],
+                [
+                  "cm changed to mm",
+                  "same splits"
+                ]
+              ]
+            },
+            {
+              "t": "p",
+              "text": "Each question is picked for the gain **now**, not two steps later. So the tree is good, but not promised to be the best."
             },
             {
               "t": "handTrace",
@@ -31931,7 +32210,7 @@
             {
               "t": "whatIf",
               "title": "Turn one knob",
-              "base": "The tree above gives class 1 to 0.7 of the square.",
+              "base": "The tree $x_1\\le4$, then $x_2\\le5$, gives class 1 to 0.7 of the 10 by 10 square.",
               "twists": [
                 {
                   "change": "The first question becomes $x_1\\le6$.",
@@ -31962,9 +32241,78 @@
               "sol": {
                 "idea": "Area of the class 1 box over the whole area.",
                 "steps": [
-                  "Above $x_2=2$ the height is 8, and the class 1 box is 5 wide.",
-                  "$40/100=$ **0.4**."
+                  "Above $x_2=2$ the height is $8$, and the class 1 box is $5$ wide: its area is $40$.",
+                  "Divide by the whole square: $40/100=$ **0.4**."
+                ],
+                "trap": "Counting leaves in place of adding areas.",
+                "slips": [
+                  {
+                    "answer": "0.5",
+                    "step": 1,
+                    "why": "That is a box 5 wide over the whole height, $50/100$. The first cut already gave the strip $x_2\\le2$ to class 0."
+                  },
+                  {
+                    "answer": "0.8",
+                    "step": 1,
+                    "why": "That is everything above the first cut, $80/100$. The second question splits that part again."
+                  },
+                  {
+                    "answer": "0.6",
+                    "step": 2,
+                    "why": "That is the chance of class 0. Class 1 is what is left."
+                  },
+                  {
+                    "answer": "0.333",
+                    "step": 2,
+                    "why": "That is 1 leaf out of 3. Leaves differ in size, so use their areas."
+                  }
                 ]
+              },
+              "again": {
+                "id": "tk-cut-area2",
+                "type": "SA",
+                "stem": "Points fall evenly on the square $0\\le x_1,x_2\\le10$. The tree: $x_1\\le3$ gives class 0; otherwise $x_2\\le6$ gives class 1, and the rest is class 0. What is the chance of class 1?",
+                "key": [
+                  "0.42"
+                ],
+                "hints": [
+                  "Draw the first cut through the whole square."
+                ],
+                "sol": {
+                  "idea": "Area of the class 1 box over the whole area.",
+                  "steps": [
+                    "Right of $x_1=3$ the width is $7$, and the class 1 box is $6$ high: its area is $42$.",
+                    "Divide by the whole square: $42/100=$ **0.42**."
+                  ],
+                  "trap": "Forgetting that the second cut only works inside one side of the first.",
+                  "slips": [
+                    {
+                      "answer": "0.6",
+                      "step": 1,
+                      "why": "That is a box 6 high over the whole width, $60/100$. The first cut already gave the strip $x_1\\le3$ to class 0."
+                    },
+                    {
+                      "answer": "0.7",
+                      "step": 1,
+                      "why": "That is everything right of the first cut, $70/100$. The second question splits that part again."
+                    },
+                    {
+                      "answer": "0.18",
+                      "step": 1,
+                      "why": "That is $3\\times6$: the second question was used on the yes side. It belongs to the no side."
+                    },
+                    {
+                      "answer": "0.58",
+                      "step": 2,
+                      "why": "That is the chance of class 0. Class 1 is what is left."
+                    },
+                    {
+                      "answer": "0.333",
+                      "step": 2,
+                      "why": "That is 1 leaf out of 3. Leaves differ in size, so use their areas."
+                    }
+                  ]
+                }
               }
             },
             {
@@ -31994,13 +32342,224 @@
                   }
                 }
               }
+            },
+            {
+              "id": "tk-cut-count",
+              "type": "MCQ",
+              "stem": "Class 1 sits at $x=-4,1,3$ and class 0 at $x=8,9,12$. The question is $x\\le p$, and yes means class 1. How many whole numbers $p$ leave both leaves pure?",
+              "options": [
+                "6",
+                "4",
+                "5",
+                "16"
+              ],
+              "key": "C",
+              "hints": [
+                "Which two points stand next to each other with different classes?"
+              ],
+              "sol": {
+                "idea": "The threshold lives in the gap where the class changes.",
+                "steps": [
+                  "The class changes between $3$ and $8$.",
+                  "$3$ must answer yes and $8$ must answer no, so $3\\le p<8$.",
+                  "That is $p=3,4,5,6,7$: **5** numbers."
+                ],
+                "trap": "Counting both ends of the gap.",
+                "optionNotes": {
+                  "A": {
+                    "why": "That counts both 3 and 8. At p = 8 the point 8 answers yes and joins the class 1 leaf.",
+                    "step": 3
+                  },
+                  "B": {
+                    "why": "That drops both ends. p = 3 works, because 3 ≤ 3 is true.",
+                    "step": 2
+                  },
+                  "D": {
+                    "why": "That uses the outermost points, −4 and 12. Only the two neighbours where the class changes matter.",
+                    "step": 1
+                  }
+                }
+              },
+              "again": {
+                "id": "tk-cut-count2",
+                "type": "MCQ",
+                "stem": "Class 1 sits at $x=-6,-2,0$ and class 0 at $x=9,11,15$. The question is $x<p$, and yes means class 1. How many whole numbers $p$ leave both leaves pure?",
+                "options": [
+                  "21",
+                  "10",
+                  "8",
+                  "9"
+                ],
+                "key": "D",
+                "hints": [
+                  "Which two points stand next to each other with different classes?"
+                ],
+                "sol": {
+                  "idea": "The threshold lives in the gap where the class changes.",
+                  "steps": [
+                    "The class changes between $0$ and $9$.",
+                    "$0$ must answer yes and $9$ must answer no, so $0<p\\le9$.",
+                    "That is $p=1,2,\\ldots,9$: **9** numbers."
+                  ],
+                  "trap": "Counting both ends of the gap.",
+                  "optionNotes": {
+                    "A": {
+                      "why": "That uses the outermost points, −6 and 15. Only the two neighbours where the class changes matter.",
+                      "step": 1
+                    },
+                    "B": {
+                      "why": "That counts both 0 and 9. At p = 0 the point 0 answers no, because 0 < 0 is false.",
+                      "step": 3
+                    },
+                    "C": {
+                      "why": "That drops both ends. p = 9 works, because 9 < 9 is false, so 9 goes to the other leaf.",
+                      "step": 2
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": "tk-cut-habit",
+              "type": "MSQ",
+              "stem": "Decision trees: what is true?",
+              "options": [
+                "A fully grown tree can fit noise",
+                "Changing cm to mm changes the leaves",
+                "A few points can change the first question",
+                "One question can draw a slanted border"
+              ],
+              "key": [
+                "A",
+                "C"
+              ],
+              "hints": [
+                "What does one question look like on the plane, and what does a new unit do to the order?"
+              ],
+              "sol": {
+                "idea": "Deep and greedy makes a tree touchy; each question is one cut along an axis.",
+                "steps": [
+                  "A very deep tree can memorise noise, and a small change in the data can change which first split wins.",
+                  "New units keep the order of the values, and one question draws only one upright or level cut."
+                ],
+                "trap": "Carrying over habits from distance methods or linear classifiers.",
+                "optionNotes": {
+                  "B": {
+                    "why": "The order of the values is the same, so only the number in the question changes. The same points fall on each side.",
+                    "step": 2
+                  },
+                  "D": {
+                    "why": "One question compares one feature with one number. Its border is upright or level, never slanted.",
+                    "step": 2
+                  }
+                }
+              },
+              "again": {
+                "id": "tk-cut-habit2",
+                "type": "MSQ",
+                "stem": "Which statements about decision trees are true?",
+                "options": [
+                  "The features must be scaled to the same range before a tree can choose a split.",
+                  "A tree with only one or two questions is likely to underfit a wavy border.",
+                  "A tree can ask about a category, such as a colour.",
+                  "Picking the best question at each step guarantees the smallest possible tree."
+                ],
+                "key": [
+                  "B",
+                  "C"
+                ],
+                "hints": [
+                  "Does a split ever compare two features with each other?"
+                ],
+                "sol": {
+                  "idea": "A tree only compares one feature at a time, and chooses greedily.",
+                  "steps": [
+                    "Too few questions give too few boxes to follow a wavy border, and a yes/no question about a category is allowed.",
+                    "A split only needs the order or the group of one feature, and a greedy choice looks just one step ahead."
+                  ],
+                  "trap": "Carrying over habits from distance methods.",
+                  "optionNotes": {
+                    "A": {
+                      "why": "A split looks at one feature on its own, so the ranges of the other features do not matter.",
+                      "step": 2
+                    },
+                    "D": {
+                      "why": "A greedy choice is best for this step only. A worse first question can lead to a smaller tree.",
+                      "step": 2
+                    }
+                  }
+                }
+              }
             }
           ],
           "remember": [
-            "One question, one cut along an axis, through one box only.",
-            "Threshold: anywhere in the gap between two neighbours. Test both ends.",
-            "Chance of a class on even ground = its area over the whole area.",
-            "Units do not matter to a tree."
+            "One question = one straight cut through one box. Chance = area ÷ whole area.",
+            "Thresholds: test both ends. Too shallow underfits, too deep overfits."
+          ],
+          "flow": [
+            {
+              "title": "One question, one cut",
+              "core": [
+                0,
+                1
+              ]
+            },
+            {
+              "title": "Each cut splits one box only",
+              "core": [
+                2
+              ]
+            },
+            {
+              "title": "Even points: chance is area",
+              "core": [
+                3,
+                4
+              ],
+              "plain": true
+            },
+            {
+              "title": "Your turn: how likely?",
+              "check": "tk-cut-area"
+            },
+            {
+              "title": "Only the gaps matter",
+              "core": [
+                5,
+                6
+              ]
+            },
+            {
+              "title": "Test both ends",
+              "core": [
+                7,
+                8,
+                9
+              ]
+            },
+            {
+              "title": "Your turn: count thresholds",
+              "check": "tk-cut-count"
+            },
+            {
+              "title": "Claims the exam tests",
+              "core": [
+                10,
+                11
+              ]
+            },
+            {
+              "title": "Your turn: true or not",
+              "check": "tk-cut-habit"
+            },
+            {
+              "title": "The short version",
+              "remember": true
+            },
+            {
+              "title": "Now a real one",
+              "goal": true
+            }
           ]
         },
         {
@@ -32027,22 +32586,24 @@
           ],
           "core": [
             {
-              "t": "predict",
-              "title": "Does the vote change?",
-              "prompt": "The nearest point says +. The next two both say −. What does 3-NN answer?",
-              "choices": [
-                "+, the nearest one decides",
-                "−"
-              ],
-              "key": 1,
-              "answer": "−",
-              "why": "With $k=3$ each neighbour has one vote: one + against two −."
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 146\" role=\"img\" aria-label=\"A new point with a dashed circle round its three nearest neighbours: one plus very close and two minuses a little farther out.\"><circle cx=\"160\" cy=\"76\" r=\"64\" fill=\"none\" stroke=\"var(--nh-ink-2)\" stroke-width=\"1.4\" stroke-dasharray=\"5 4\"/><path d=\"M154 70L166 82M166 70L154 82\" fill=\"none\" stroke=\"var(--nh-ink)\" stroke-width=\"2.6\"/><text x=\"160\" y=\"100\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--nh-ink)\">new</text><path d=\"M177 66h14M184 59v14\" fill=\"none\" stroke=\"var(--nh-accent)\" stroke-width=\"3\"/><path d=\"M109 94h14\" fill=\"none\" stroke=\"var(--nh-ink-2)\" stroke-width=\"3.6\"/><path d=\"M189 118h14\" fill=\"none\" stroke=\"var(--nh-ink-2)\" stroke-width=\"3.6\"/><path d=\"M45 36h14\" fill=\"none\" stroke=\"var(--nh-ink-2)\" stroke-width=\"3.6\"/><path d=\"M261 34h14M268 27v14\" fill=\"none\" stroke=\"var(--nh-accent)\" stroke-width=\"3\"/><path d=\"M275 118h14M282 111v14\" fill=\"none\" stroke=\"var(--nh-accent)\" stroke-width=\"3\"/></svg>"
             },
             {
-              "t": "co",
-              "kind": "analogy",
-              "title": "A story first: is this area noisy at night?",
-              "text": "You are about to rent a room and want to know if the street is noisy. You knock on the nearest doors and ask.\n\n**One door**: quick, but perhaps that person has a barking dog. **Five doors**: one strange answer no longer matters. **The whole city**: now you hear the city's average, and it says nothing about this street.\n\n| The street | k-NN |\n| --- | --- |\n| a door | a training point |\n| how many doors | $k$ |\n| walking distance | the distance you chose |\n| going by the majority | the vote |\n\nWhere it stops fitting: neighbours in a street are a short walk away. With many features, *near* can mean nearly everybody, or nobody."
+              "t": "predict",
+              "title": "Who wins the vote?",
+              "prompt": "The nearest point says **+**. The next two say **−**. You ask the **3** nearest. What is the answer?",
+              "choices": [
+                "−",
+                "+, because the nearest one decides"
+              ],
+              "key": 0,
+              "answer": "−",
+              "why": "Each of the 3 neighbours has one vote: one + against two −. Closer does not mean louder."
+            },
+            {
+              "t": "p",
+              "text": "1. Distance from the new point to **every** point.\n2. Sort.\n3. Take the first $k$.\n4. **Vote**. To predict a number, **average** their labels instead."
             },
             {
               "t": "player",
@@ -32264,7 +32825,7 @@
                         0,
                         0
                       ],
-                      "r": 2.0,
+                      "r": 2,
                       "c": "hi",
                       "w": 2
                     },
@@ -32478,73 +33039,107 @@
             },
             {
               "t": "p",
-              "text": "**The recipe.** Measure the distance from the new point to **every** training point. Sort. Take the first $k$. Vote. To predict a number instead of a class, take the average of their labels."
+              "text": "New point $(2,3)$. Square roots do not change the order, so **compare squared distances**."
             },
             {
-              "t": "p",
-              "text": "**Nothing is fitted beforehand.** The training points *are* the model, so they must be kept, and the work is done when a new point comes in."
-            },
-            {
-              "t": "trace",
-              "title": "The same points, two ways to measure. The new point is (0, 0)",
-              "cols": [
-                "Point",
-                "Euclidean",
-                "Manhattan"
+              "t": "table",
+              "head": [
+                "Point, class",
+                "Squared distance"
               ],
               "rows": [
                 [
-                  "P = (2, 2)",
-                  "√8 ≈ 2.83",
-                  "4"
+                  "(3, 3) −",
+                  "1 + 0 = 1"
                 ],
                 [
-                  "Q = (3, 0)",
-                  "3",
-                  "3"
+                  "(2, 5) +",
+                  "0 + 4 = 4"
+                ],
+                [
+                  "(1, 1) −",
+                  "1 + 4 = 5"
+                ],
+                [
+                  "(5, 4) +",
+                  "9 + 1 = 10"
                 ]
-              ],
-              "notes": [
-                "Straight across the block.",
-                "Along one axis both ways agree. P is nearer by Euclid, Q is nearer by Manhattan: read which distance is asked."
               ]
             },
             {
               "t": "p",
-              "text": "**Scale decides who is near.** Fruits are described by sweetness (0 to 10) and weight. The new fruit is (8, 150 g). A is (2, 152 g) and B is (8, 160 g)."
+              "text": "3 nearest: 1, 4, 5. Two − and one +, so **−**."
+            },
+            {
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 156\" role=\"img\" aria-label=\"From the origin, P at (2, 2) is 2.83 in a straight line and 4 in steps along the axes. Q at (3, 0) is 3 both ways.\"><path d=\"M40 128L120 48\" fill=\"none\" stroke=\"var(--nh-accent)\" stroke-width=\"2.6\"/><path d=\"M40 128L40 48\" fill=\"none\" stroke=\"var(--nh-ink-2)\" stroke-width=\"2\" stroke-dasharray=\"5 4\"/><path d=\"M40 48L120 48\" fill=\"none\" stroke=\"var(--nh-ink-2)\" stroke-width=\"2\" stroke-dasharray=\"5 4\"/><path d=\"M40 128L160 128\" fill=\"none\" stroke=\"var(--nh-accent)\" stroke-width=\"2.6\"/><path d=\"M35 123L45 133M45 123L35 133\" fill=\"none\" stroke=\"var(--nh-ink)\" stroke-width=\"2.6\"/><circle cx=\"120\" cy=\"48\" r=\"6\" fill=\"var(--nh-accent)\"/><circle cx=\"160\" cy=\"128\" r=\"6\" fill=\"var(--nh-accent)\"/><text x=\"132\" y=\"50\" text-anchor=\"start\" font-size=\"13\" fill=\"var(--nh-ink)\">P (2, 2)</text><text x=\"160\" y=\"148\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--nh-ink)\">Q (3, 0)</text><text x=\"40\" y=\"148\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--nh-ink)\">(0, 0)</text><text x=\"90\" y=\"100\" text-anchor=\"start\" font-size=\"13\" fill=\"var(--nh-ink)\">2.83</text><text x=\"80\" y=\"40\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--nh-ink)\">steps: 2 + 2 = 4</text><text x=\"140\" y=\"121\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--nh-ink)\">3</text><text x=\"196\" y=\"60\" text-anchor=\"start\" font-size=\"12\" font-weight=\"700\" fill=\"var(--nh-ink)\">straight: P wins</text><text x=\"196\" y=\"82\" text-anchor=\"start\" font-size=\"12\" font-weight=\"700\" fill=\"var(--nh-ink)\">steps: Q wins</text></svg>"
+            },
+            {
+              "t": "p",
+              "text": "**Euclidean**: $\\sqrt{\\Delta x^2+\\Delta y^2}$. **Manhattan**: $|\\Delta x|+|\\Delta y|$. Read which one is asked."
+            },
+            {
+              "t": "p",
+              "text": "New fruit: sweetness 8, weight 150 g. A is (sweetness 2, 152 g). B is (sweetness 8, 160 g)."
             },
             {
               "t": "table",
               "head": [
                 "Weight in",
-                "Distance to A",
-                "Distance to B",
-                "Nearest"
+                "To A",
+                "To B"
               ],
               "rows": [
                 [
                   "grams",
-                  "√(36 + 4) ≈ 6.3",
-                  "10",
-                  "A"
+                  "6.3 (nearest)",
+                  "10"
                 ],
                 [
                   "kilograms",
-                  "about 6",
-                  "0.01",
-                  "B"
+                  "6.0",
+                  "0.01 (nearest)"
                 ]
               ]
             },
             {
               "t": "p",
-              "text": "Changing a unit changed the answer. So bring the features to a similar scale first."
+              "text": "Only the unit changed, and so did the neighbour. **Scale the features first.**"
+            },
+            {
+              "t": "table",
+              "head": [
+                "k",
+                "What happens"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "one wrong label rules its spot"
+                ],
+                [
+                  "in between",
+                  "pick it on held-out points"
+                ],
+                [
+                  "all n points",
+                  "always the majority class"
+                ]
+              ]
+            },
+            {
+              "t": "p",
+              "text": "So a small $k$ is **sensitive to outliers**. At $k=1$ each training point is its own neighbour: training error 0 (if no equal points disagree), which tells you nothing."
+            },
+            {
+              "t": "p",
+              "text": "k-NN is **supervised**: the vote needs labels. But nothing is fitted beforehand. The training points **are** the model, so you keep them all."
             },
             {
               "t": "co",
-              "kind": "extra",
-              "title": "The two extremes of $k$",
-              "text": "**$k=1$**: every training point rules the area around it, including one with a wrong label. On its own training points it is never wrong (if no two equal points disagree), so its training error tells you nothing.\n\n**$k=n$**: everybody votes, wherever the new point is. The answer is always the most common class.\n\nA useful $k$ lies in between. Choose it on held-out points. For two classes an odd $k$ avoids ties."
+              "kind": "warn",
+              "title": "Trap: a learned boundary",
+              "text": "“It learns a boundary, then drops the data.” **No.** The border you could draw is only what the stored points and the vote imply."
             },
             {
               "t": "handTrace",
@@ -32626,7 +33221,7 @@
             {
               "t": "whatIf",
               "title": "Turn one knob",
-              "base": "In the picture, 1-NN says +, 3-NN says − and 5-NN says +.",
+              "base": "In the growing circle, 1-NN says +, 3-NN says − and 5-NN says +.",
               "twists": [
                 {
                   "change": "All six points vote.",
@@ -32655,11 +33250,75 @@
                 "Which two are closest to 4.5?"
               ],
               "sol": {
-                "idea": "Average the labels of the two nearest.",
+                "idea": "Average the labels of the k nearest points.",
                 "steps": [
-                  "Distances are $3.5,\\,2.5,\\,1.5,\\,4.5$. The nearest are 6 and 2.",
-                  "$(10+5)/2=$ **7.5**."
+                  "Distances to $4.5$ are $3.5,\\,2.5,\\,1.5,\\,4.5$: the nearest are $x=6$ and $x=2$.",
+                  "Average their labels: $(10+5)/2=$ **7.5**."
+                ],
+                "trap": "Averaging the positions in place of the labels.",
+                "slips": [
+                  {
+                    "answer": "10",
+                    "step": 2,
+                    "why": "That is the label of the single nearest point, which is 1-NN. With k = 2, average two labels."
+                  },
+                  {
+                    "answer": "15",
+                    "step": 2,
+                    "why": "That is $10+5$: the labels were added and not divided by 2."
+                  },
+                  {
+                    "answer": "4",
+                    "step": 2,
+                    "why": "That is $(6+2)/2$: the $x$ values were averaged. Average their labels."
+                  },
+                  {
+                    "answer": "9.5",
+                    "step": 1,
+                    "why": "That is the average of all four labels. Only the 2 nearest points count."
+                  }
                 ]
+              },
+              "again": {
+                "id": "tk-knn-reg2",
+                "type": "SA",
+                "stem": "Training points on a line: $x=0,3,5,10$ with labels $4,8,14,22$. What does 2-NN regression predict at $x=6$?",
+                "key": [
+                  "11"
+                ],
+                "hints": [
+                  "Which two are closest to 6?"
+                ],
+                "sol": {
+                  "idea": "Average the labels of the k nearest points.",
+                  "steps": [
+                    "Distances to $6$ are $6,\\,3,\\,1,\\,4$: the nearest are $x=5$ and $x=3$.",
+                    "Average their labels: $(14+8)/2=$ **11**."
+                  ],
+                  "trap": "Averaging the positions in place of the labels.",
+                  "slips": [
+                    {
+                      "answer": "14",
+                      "step": 2,
+                      "why": "That is the label of the single nearest point, which is 1-NN. With k = 2, average two labels."
+                    },
+                    {
+                      "answer": "22",
+                      "step": 2,
+                      "why": "That is $14+8$: the labels were added and not divided by 2."
+                    },
+                    {
+                      "answer": "4",
+                      "step": 2,
+                      "why": "That is $(5+3)/2$: the $x$ values were averaged. Average their labels."
+                    },
+                    {
+                      "answer": "12",
+                      "step": 1,
+                      "why": "That is the average of all four labels. Only the 2 nearest points count."
+                    }
+                  ]
+                }
               }
             },
             {
@@ -32676,16 +33335,118 @@
                 "How many points may vote?"
               ],
               "sol": {
-                "idea": "With $k=n$ everybody votes.",
+                "idea": "With k equal to the number of points, everybody votes.",
                 "steps": [
-                  "5 votes against 4, for every new point: **A, always**."
+                  "With $k=9$, all $9$ points vote, wherever the new point is.",
+                  "$5$ votes beat $4$: **A, always**."
                 ],
+                "trap": "Thinking the distances still matter when everyone votes.",
                 "optionNotes": {
                   "B": {
-                    "why": "That is 1-NN."
+                    "why": "That is 1-NN. Here every point gets a vote.",
+                    "step": 1
                   },
                   "C": {
-                    "why": "The distances only decide who votes, and here everyone does."
+                    "why": "Distances only choose who votes, and here everyone does.",
+                    "step": 1
+                  }
+                }
+              },
+              "again": {
+                "id": "tk-knn-n2",
+                "type": "MCQ",
+                "stem": "There are 12 training points, 5 of class A and 7 of class B. What does 12-NN answer?",
+                "options": [
+                  "It depends on where the new point is",
+                  "B, always",
+                  "A tie"
+                ],
+                "key": "B",
+                "hints": [
+                  "How many points may vote?"
+                ],
+                "sol": {
+                  "idea": "With k equal to the number of points, everybody votes.",
+                  "steps": [
+                    "With $k=12$, all $12$ points vote, wherever the new point is.",
+                    "$7$ votes beat $5$: **B, always**."
+                  ],
+                  "trap": "Thinking the distances still matter when everyone votes.",
+                  "optionNotes": {
+                    "A": {
+                      "why": "Distances only choose who votes, and here everyone does.",
+                      "step": 1
+                    },
+                    "C": {
+                      "why": "An even k can tie, but these two counts differ.",
+                      "step": 2
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": "tk-knn-vote",
+              "type": "MCQ",
+              "stem": "New point $(4,4)$. Class $+1$ is at $(4,6)$ and $(6,5)$. Class $-1$ is at $(3,4)$, $(1,4)$ and $(8,4)$. Using Euclidean distance, what does 3-NN predict?",
+              "options": [
+                "$-1$",
+                "A tie",
+                "$+1$"
+              ],
+              "key": "C",
+              "hints": [
+                "Find all three neighbours before you vote."
+              ],
+              "sol": {
+                "idea": "Squared distances, the three smallest, then the vote.",
+                "steps": [
+                  "Squared distances: $(3,4)$ gives $1$, $(4,6)$ gives $4$, $(6,5)$ gives $5$, then $9$ and $16$.",
+                  "The three nearest are one $-1$ and two $+1$.",
+                  "Two votes against one: **$+1$**."
+                ],
+                "trap": "Stopping at the closest point.",
+                "optionNotes": {
+                  "A": {
+                    "why": "That is the single nearest point, which is 1-NN. With k = 3 two points of the other class outvote it.",
+                    "step": 2
+                  },
+                  "B": {
+                    "why": "Three voters and two classes cannot split evenly.",
+                    "step": 3
+                  }
+                }
+              },
+              "again": {
+                "id": "tk-knn-vote2",
+                "type": "MCQ",
+                "stem": "New point $(5,2)$. Class $+1$ is at $(5,3)$ and $(9,2)$. Class $-1$ is at $(3,2)$, $(6,4)$ and $(5,7)$. Using Euclidean distance, what does 3-NN predict?",
+                "options": [
+                  "$+1$",
+                  "$-1$",
+                  "A tie"
+                ],
+                "key": "B",
+                "hints": [
+                  "Find all three neighbours before you vote."
+                ],
+                "sol": {
+                  "idea": "Squared distances, the three smallest, then the vote.",
+                  "steps": [
+                    "Squared distances: $(5,3)$ gives $1$, $(3,2)$ gives $4$, $(6,4)$ gives $5$, then $16$ and $25$.",
+                    "The three nearest are one $+1$ and two $-1$.",
+                    "Two votes against one: **$-1$**."
+                  ],
+                  "trap": "Stopping at the closest point.",
+                  "optionNotes": {
+                    "A": {
+                      "why": "That is the single nearest point, which is 1-NN. With k = 3 two points of the other class outvote it.",
+                      "step": 2
+                    },
+                    "C": {
+                      "why": "Three voters and two classes cannot split evenly.",
+                      "step": 3
+                    }
                   }
                 }
               }
@@ -32693,9 +33454,83 @@
           ],
           "remember": [
             "Distances to all, sort, take k, vote. For numbers, average.",
-            "No training: the points are the model.",
-            "Check which distance is asked, and scale the features.",
-            "k = 1 believes every point. k = n ignores the place."
+            "No training: keep the data. k = 1 chases outliers, k = n ignores the place."
+          ],
+          "flow": [
+            {
+              "title": "Ask the neighbours",
+              "core": [
+                0,
+                1
+              ]
+            },
+            {
+              "title": "Distance, sort, vote",
+              "core": [
+                2
+              ],
+              "plain": true
+            },
+            {
+              "title": "Change k, change the answer",
+              "core": [
+                3
+              ]
+            },
+            {
+              "title": "Skip the square roots",
+              "core": [
+                4,
+                5,
+                6
+              ]
+            },
+            {
+              "title": "Your turn: three neighbours",
+              "check": "tk-knn-vote"
+            },
+            {
+              "title": "Your turn: predict a number",
+              "check": "tk-knn-reg"
+            },
+            {
+              "title": "Which ruler?",
+              "core": [
+                7,
+                8
+              ]
+            },
+            {
+              "title": "Units decide who is near",
+              "core": [
+                9,
+                10,
+                11
+              ]
+            },
+            {
+              "title": "Small k, big k",
+              "core": [
+                12,
+                13
+              ]
+            },
+            {
+              "title": "Your turn: everybody votes",
+              "check": "tk-knn-n"
+            },
+            {
+              "title": "Supervised, yet no training",
+              "core": [
+                14,
+                15
+              ],
+              "remember": true
+            },
+            {
+              "title": "Now a real one",
+              "goal": true
+            }
           ]
         }
       ],
