@@ -36,20 +36,13 @@ function nextStep(){
   }
   return {kind:"done",href:"#mock"};
 }
-function courseGraph(T,vert,nextId){
-  var pos=vert?{"divide-conquer":[95,70],"trees":[255,205],"heaps":[95,340],"greedy":[255,475],"graphs":[95,610]}:{"divide-conquer":[110,215],"trees":[290,115],"heaps":[470,215],"greedy":[650,115],"graphs":[830,215]},R=vert?40:46;
-  var defs='<defs><marker id="cm" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0L10 5L0 10z" class="carrow"/></marker></defs>';
-  var edges="",nodes="",k=0;
-  T.forEach(function(m,mi){m.uses.forEach(function(u){var a=pos[u],b=pos[m.id];if(!a||!b||!T[mi-1]||T[mi-1].id!==u)return;var d;
-    if(Math.abs(b[0]-a[0])<=200){var dx=b[0]-a[0],dy=b[1]-a[1],L=Math.sqrt(dx*dx+dy*dy),ux=dx/L,uy=dy/L;d="M"+(a[0]+ux*(R+9))+" "+(a[1]+uy*(R+9))+" L"+(b[0]-ux*(R+14))+" "+(b[1]-uy*(R+14));edges+='<path class="cedge" style="--d:'+(k++)+'" d="'+d+'" marker-end="url(#cm)"/>'}
-    })});
-  T.forEach(function(m,i){var p=pos[m.id],st=P.topicStats(m),state=stateOf(st),C=2*Math.PI*(R+6),top=!vert&&p[1]<150,left=p[0]<150;if(state==='unvisited'&&m.id===nextId)state='frontier';
-    nodes+='<a href="#topic-'+m.id+'" class="cnode '+state+'"><title>'+esc(m.name)+": "+st.pct+'% done</title><circle class="track" cx="'+p[0]+'" cy="'+p[1]+'" r="'+(R+6)+'"/>'
-     +(st.pct?'<circle class="ring" cx="'+p[0]+'" cy="'+p[1]+'" r="'+(R+6)+'" stroke-dasharray="'+(C*st.pct/100).toFixed(1)+" "+C.toFixed(1)+'" transform="rotate(-90 '+p[0]+" "+p[1]+')"/>':"")
-     +'<circle class="disc" cx="'+p[0]+'" cy="'+p[1]+'" r="'+R+'"/><text class="ti" x="'+p[0]+'" y="'+(p[1]+9)+'" text-anchor="middle">'+(i+1)+'</text>'
-     +(vert?'<text class="lb" x="'+(left?p[0]+R+18:p[0]-R-18)+'" y="'+(p[1]-2)+'" text-anchor="'+(left?"start":"end")+'">'+esc(m.short)+'</text><text class="lm" x="'+(left?p[0]+R+18:p[0]-R-18)+'" y="'+(p[1]+18)+'" text-anchor="'+(left?"start":"end")+'">'+st.marks+' marks</text>'
-      :'<text class="lb" x="'+p[0]+'" y="'+(top?p[1]-R-30:p[1]+R+34)+'" text-anchor="middle">'+esc(m.short)+'</text><text class="lm" x="'+p[0]+'" y="'+(top?p[1]-R-12:p[1]+R+52)+'" text-anchor="middle">'+st.marks+' marks</text>')+'</a>'});
-  return '<svg class="course '+(vert?"vert":"horiz")+'" viewBox="'+(vert?"0 0 350 680":"0 16 940 312")+'" role="img" aria-label="Course map of the five topics. Arrows point from a topic to the topics that build on it.">'+defs+edges+nodes+"</svg>";
+/* where each topic sits on the map, wide and on a phone, placed by hand so that no arrow crosses a name */
+var MAP={wide:{w:920,h:280,at:{"divide-conquer":[90,190],"trees":[275,60],"heaps":[460,190],"greedy":[645,60],"graphs":[830,190]}},
+  tall:{w:340,h:560,at:{"divide-conquer":[85,48],"trees":[255,140],"heaps":[85,250],"greedy":[255,360],"graphs":[85,470]}},
+  edges:[["divide-conquer","trees","recursion"],["trees","heaps","a tree in an array"],["heaps","greedy","the best one next"],["greedy","graphs","shortest paths"]]};
+function courseGraph(T,nextId){
+  var nodes=T.map(function(m,i){var st=P.topicStats(m);return {id:m.id,num:i+1,name:m.short,marks:st.marks,pct:st.pct,href:"#topic-"+m.id,color:P.topicColor(m.id),title:m.name+": "+st.pct+"% done"}});
+  return NHEngine.topicmap.draw({nodes:nodes,edges:MAP.edges,wide:MAP.wide,tall:MAP.tall,next:nextId,flag:nodes.some(function(n){return n.pct>0})?"Next":"Start here"});
 }
 /* ---------- past-paper figures, counted live from the past questions on this site ---------- */
 var r1=function(x){return Math.round(x*10)/10};
@@ -125,18 +118,15 @@ P.pages.home=function(root){
   var M=P.manifest,S=P.load(),b=bank(),T=M.topics,nx=nextStep(),total=sum(b.all);
   root.innerHTML='<div class="page home">'
    +'<header class="home-top"><h1>PDSA Quiz 2 study guide</h1><p class="sub">'+b.all.length+" past questions from "+M.papers.length+" papers ("+total+' marks), taught from zero. <a class="home-videos ni-play" href="#videos">Watch videos</a></p>'+(P.marks?P.marks.homeLinks():"")+"</header>"
-   +'<section class="mapcard" id="home-map"><h2 class="h2">How the topics connect</h2><p class="sub">An arrow points to a topic that builds on it. Click a circle to open it.</p><div class="mapwrap">'+courseGraph(T,false,nx.m&&nx.m.id)+courseGraph(T,true,nx.m&&nx.m.id)+'</div><ul class="legend"><li><i class="lg visited"></i>Done</li><li><i class="lg frontier"></i>Up next or in progress</li><li><i class="lg unvisited"></i>Not started</li></ul></section>'
-   +'<section class="hsec" id="home-topics"><h2 class="h2">Topics</h2><ol class="tlist" id="home-cards"></ol></section>'
+   +'<section class="mapcard" id="home-map"><h2 class="h2">How the topics connect</h2><p class="sub">An arrow points to the topic that builds on it. The ring fills as you learn. Click a circle to open it.</p><div class="mapwrap">'+courseGraph(T,nx.m&&nx.m.id)+'</div></section>'
+   +'<section class="hsec" id="home-topics"><h2 class="h2">Topics</h2><ol class="nh-tcs" id="home-cards"></ol></section>'
    +'<section class="hsec" id="home-toolkit"><h2 class="h2">Study toolkit</h2><div class="toolkit">'+TOOLKIT.map(function(x){return '<a class="tk" href="#'+x[0]+'">'+P.ico(x[1])+"<b>"+esc(x[2])+"</b><span>"+esc(x[3])+"</span></a>"}).join("")+"</div></section>"
    +'<section class="hsec" id="home-weight">'+topicBars(b)+heatmap(b)+'<p class="more-link"><a class="btn ghost" href="#analysis">View full PYQ analysis →</a></p></section>'
    +"</div>";
-  var cards=$("#home-cards",root);
-  T.forEach(function(m,i){
-    var st=P.topicStats(m),t=P.topics[m.id],state=stateOf(st),li=el("li","trow "+state);li.style.cssText="--tc:"+P.topicColor(m.id)+";--lit:"+(st.pct||0)+"%";
-    var segs=t?t.sections.map(function(sec){return '<i class="'+(S.read[m.id+":"+sec.id]?"on":"")+'"></i>'}).join(""):"";
-    li.innerHTML='<a href="#topic-'+m.id+'"><span class="th-row"><span class="tnode">'+(i+1)+'</span><span class="tpct">'+st.pct+'% ready</span></span><span class="tmain"><b>'+esc(m.name)+'</b><span class="twhy">'+esc(m.why)+'</span></span><span class="segs" role="img" aria-label="'+st.read+" of "+st.secs+' lessons read">'+segs+'</span><span class="tnums"><span><b>'+st.solved+"/"+st.pyqs+'</b> PYQs</span><span><b>'+st.marks+'</b> marks</span></span></a>';
-    cards.appendChild(li);
-  });
+  $("#home-cards",root).innerHTML=T.map(function(m,i){
+    var st=P.topicStats(m),t=P.topics[m.id];
+    return NHEngine.topicmap.card({id:m.id,num:i+1,name:m.name,why:m.why,href:"#topic-"+m.id,color:P.topicColor(m.id),pct:st.pct,ready:!!t,read:t?t.sections.map(function(sec){return !!S.read[m.id+":"+sec.id]}):[],solved:st.solved,pyqs:st.pyqs,marks:st.marks});
+  }).join("");
 };
 
 /* ---------- mind map ---------- */
@@ -185,11 +175,10 @@ P.ideaStats=function(t){
 
 /* ---------- the topic's progress card: ring and counts ---------- */
 function readyInner(m,st){
-  var t=P.topics[m.id],S=P.load(),R=38,C=2*Math.PI*R;
-  var cq=[];t.sections.forEach(function(x){(x.quiz||[]).forEach(function(q){cq.push(q)})});
-  var cok=cq.filter(function(q){return S.ans[q.id]&&S.ans[q.id].ok}).length;
-  return '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="'+R+'" class="tr"/>'+(st.pct?'<circle cx="50" cy="50" r="'+R+'" class="fg" stroke-dasharray="'+(C*st.pct/100).toFixed(1)+" "+C.toFixed(1)+'" transform="rotate(-90 50 50)"/>':"")+'<text x="50" y="52" text-anchor="middle" class="pc">'+st.pct+'%</text><text x="50" y="68" text-anchor="middle" class="rd">ready</text></svg>'
-    +'<dl><div><dt>Lessons read</dt><dd>'+st.read+"/"+st.secs+'</dd></div><div><dt>Checks right</dt><dd>'+cok+"/"+cq.length+'</dd></div><div><dt>PYQs solved</dt><dd>'+st.solved+"/"+st.pyqs+'</dd></div><div><dt>Topic test</dt><dd>'+((S.steps[m.id]||{}).test?Math.round(S.steps[m.id].test*100)+"%":"not taken")+"</dd></div></dl>";
+  var t=P.topics[m.id],S=P.load(),cq=[],test=(S.steps[m.id]||{}).test;
+  t.sections.forEach(function(x){(x.quiz||[]).forEach(function(q){cq.push(q)})});
+  return NHEngine.topicmap.panel(st.pct,[{label:"Lessons read",done:st.read,total:st.secs,read:t.sections.map(function(x){return !!S.read[m.id+":"+x.id]})},{label:"Checks right",done:cq.filter(function(q){return S.ans[q.id]&&S.ans[q.id].ok}).length,total:cq.length},
+    {label:"PYQs solved",done:st.solved,total:st.pyqs},{label:"Topic test",done:Math.round((test||0)*100),total:100,text:test?Math.round(test*100)+"%":"not yet"}]);
 }
 /* redraw the card and the menu rings whenever progress is saved */
 var readyTimer=0,saveNow=P.save;
@@ -263,7 +252,7 @@ P.pages.topic=function(root,id,sub,arg){
   var wrap=el("div","topic");
   var firstUnread=secs.findIndex(function(x){return !S.read[id+":"+x.id]});
   var tabs=[["overview","Overview",base,null],["learn","Lessons",base+"/"+secs[cur>=0?cur:Math.max(0,firstUnread)].id,secs.length],["teacher","Teacher mode",base+"/teacher",null],["pyqs","PYQs",base+"/pyqs",t.pyqs.length],["rr","Remember & Revise",base+"/remember",null]];
-  wrap.className="topic view-"+view+(view==="overview"?"":" slim");
+  wrap.className="topic nh-in-topic view-"+view+(view==="overview"?"":" slim");
   wrap.style.setProperty("--tc",P.topicColor(id));
   var head=el("header","t-head");
   var words=0;secs.forEach(function(x){words+=JSON.stringify(x.blocks).replace(/<[^>]+>|\\[a-z]+|[{}\[\]":,]/g," ").split(/\s+/).length*0.55});
@@ -271,7 +260,7 @@ P.pages.topic=function(root,id,sub,arg){
   var contHref=firstUnread<0?base+"/pyqs":base+"/"+secs[firstUnread].id,contLab=firstUnread<0?"Lessons done: practise":firstUnread===0?"Start lesson 1":"Continue with lesson "+(firstUnread+1);
   var state=stateOf(st);
   head.innerHTML='<nav class="crumb"><a href="#home">Course map</a><span>Topic '+(idx+1)+" of "+P.manifest.topics.length+'</span></nav>'
-    +'<div class="t-top"><div class="t-main"><h1>'+esc(t.name)+'</h1><p class="tag-line">'+P.inline(t.tagline)+'</p>'
+    +'<div class="t-top"><div class="t-main"><h1><span class="tmark big">'+(idx+1)+'</span> <span class="nh-mark">'+esc(t.name)+'</span></h1><p class="tag-line">'+P.inline(t.tagline)+'</p>'
     +'<p class="t-facts"><span><b>'+secs.length+'</b> lessons</span><span><b>'+t.pyqs.length+'</b> past questions</span><span><b>'+st.marks+'</b> marks</span><span>about <b>'+dur+'</b></span></p>'
     +'<div class="t-cta"><a class="btn" href="'+contHref+'">'+contLab+'</a><a class="btn ghost" href="'+base+'/pyqs">Practise '+t.pyqs.length+' PYQs</a><a class="btn ghost" href="#cards" id="t-cards">Flashcards</a></div></div>'
     +'<aside class="t-ready '+state+'">'+readyInner(m,st)+'</aside></div>'

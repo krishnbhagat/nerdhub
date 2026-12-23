@@ -1,7 +1,7 @@
-/* NerdHub design system v4, "night mode": the one set of colours, type, depth and measures, for every page of the site.
+/* NerdHub design system v5, "ink and highlighter": the one set of colours, type, depth and measures, for every page of the site.
  * DESIGN.md says why each rule is what it is.
  *
- *   surfaces   canvas = well (black) < card < panel (a part of a card), told apart by hairlines; hover is for small controls. No hue at all
+ *   surfaces   well < canvas < card < panel (a part of a card), a soft ink at night and ivory by day; hover is for small controls
  *   words      ink (reading, about 92% white in the dark), ink-2 (supporting), muted (labels)
  *   roles      one meaning, one colour, the same in every subject:
  *                accent    cobalt    actions, links, what is chosen, where you are (fill is the body of a solid button)
@@ -12,7 +12,7 @@
  *                example   teal      worked examples, and how much is learnt
  *                good, bad           right and wrong: verdicts and errors only, always with a mark and words
  *              each has a wash of itself over the card for a callout to sit on
- *   cta        the one loudest action of a page: white on black, ink on paper
+ *   cta        the one loudest action of a page: near-white on ink, ink on paper
  *   jewel      a subject's own colour, set by data-accent: the front page's plate and Open button, and the logo tile, nowhere else
  *   code       syn-kw str num com fn ty
  *   level      one tint per degree level, or cobalt inside a subject: the breadcrumb dot and the active marker
@@ -40,26 +40,26 @@
 @media screen {
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --nh-well: #0b0b0d; --nh-canvas: #000000; --nh-panel: #1e1e22; --nh-card: #151518; --nh-hover: #28282c;
-    --nh-line: #2b2b30; --nh-line-2: #48484f; --nh-ink: #ececee; --nh-ink-2: #bebec4; --nh-muted: #96969d; --nh-accent: #648eff; --nh-cta: #f7f7f8; --nh-cta-ink: #000000;
+    --nh-well: #090b10; --nh-canvas: #0d1017; --nh-panel: #1d232f; --nh-card: #161b25; --nh-hover: #262d3b;
+    --nh-line: #293040; --nh-line-2: #444d60; --nh-ink: #e8ebf1; --nh-ink-2: #bcc3d0; --nh-muted: #99a2b2; --nh-accent: #6f97ff; --nh-cta: #f4f6fa; --nh-cta-ink: #0d1017;
     --nh-good: #35d87c; --nh-bad: #ff6259; --nh-trap: #ff9646; --nh-rule-c: #59c8fd; --nh-formula: #f6c343; --nh-example: #2dd4bf; --nh-pattern: #ab8cff;
-    --nh-good-wash: #182822; --nh-bad-wash: #2c1d1e; --nh-trap-wash: #2c221d; --nh-rule-wash: #1c272f; --nh-formula-wash: #2c261c; --nh-example-wash: #172829; --nh-pattern-wash: #24212f;
-    --nh-syn-kw: #c09aff; --nh-syn-str: #77de96; --nh-syn-num: #fba95b; --nh-syn-com: #96969d; --nh-syn-fn: #6fc4fe; --nh-syn-ty: #57dcd7;
+    --nh-good-wash: #192d2d; --nh-bad-wash: #2c222a; --nh-trap-wash: #2c2728; --nh-rule-wash: #1c2b3a; --nh-formula-wash: #2b2b28; --nh-example-wash: #182d34; --nh-pattern-wash: #25263b;
+    --nh-syn-kw: #c09aff; --nh-syn-str: #77de96; --nh-syn-num: #fba95b; --nh-syn-com: #99a2b2; --nh-syn-fn: #6fc4fe; --nh-syn-ty: #57dcd7;
     --nh-hue-1: #6fb6ff; --nh-hue-2: #b899ff; --nh-hue-3: #46d8c4; --nh-hue-4: #ff9b60; --nh-hue-5: #6cd981; --nh-hue-6: #f985bf; --nh-hue-7: #ecc74a; --nh-hue-8: #98a6fe;
-    --nh-topic-1: #f48cab; --nh-topic-2: #bddd61; --nh-topic-3: #d87cdb; --nh-topic-4: #9ddbf8; --nh-topic-5: #d39d82; --nh-topic-6: #b0fbd7; --nh-topic-7: #a886bb; --nh-topic-8: #c1c1f7; --nh-topic-9: #be9a11; --nh-topic-10: #fdd1d8; --nh-topic-11: #96a7e7; --nh-topic-12: #fca9f9; --nh-topic-13: #f4b0ab;
+    --nh-topic-1: #f48cab; --nh-topic-2: #bddd61; --nh-topic-3: #d87cdb; --nh-topic-4: #9ddbf8; --nh-topic-5: #d39d82; --nh-topic-6: #b0fbd7; --nh-topic-7: #b28ec7; --nh-topic-8: #c3bbfb; --nh-topic-9: #be9a11; --nh-topic-10: #fdd1d8; --nh-topic-11: #96a7e7; --nh-topic-12: #fca9f9; --nh-topic-13: #f4b0ab;
     --nh-lv-foundation: #5ed8a9; --nh-lv-programming: #6ebcfc; --nh-lv-data-science: #be9df7; --nh-lv-degree: #f2b95a;
   }
 }
 @media screen and (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --nh-well: #0b0b0d; --nh-canvas: #000000; --nh-panel: #1e1e22; --nh-card: #151518; --nh-hover: #28282c;
-    --nh-line: #2b2b30; --nh-line-2: #48484f; --nh-ink: #ececee; --nh-ink-2: #bebec4; --nh-muted: #96969d; --nh-accent: #648eff; --nh-cta: #f7f7f8; --nh-cta-ink: #000000;
+    --nh-well: #090b10; --nh-canvas: #0d1017; --nh-panel: #1d232f; --nh-card: #161b25; --nh-hover: #262d3b;
+    --nh-line: #293040; --nh-line-2: #444d60; --nh-ink: #e8ebf1; --nh-ink-2: #bcc3d0; --nh-muted: #99a2b2; --nh-accent: #6f97ff; --nh-cta: #f4f6fa; --nh-cta-ink: #0d1017;
     --nh-good: #35d87c; --nh-bad: #ff6259; --nh-trap: #ff9646; --nh-rule-c: #59c8fd; --nh-formula: #f6c343; --nh-example: #2dd4bf; --nh-pattern: #ab8cff;
-    --nh-good-wash: #182822; --nh-bad-wash: #2c1d1e; --nh-trap-wash: #2c221d; --nh-rule-wash: #1c272f; --nh-formula-wash: #2c261c; --nh-example-wash: #172829; --nh-pattern-wash: #24212f;
-    --nh-syn-kw: #c09aff; --nh-syn-str: #77de96; --nh-syn-num: #fba95b; --nh-syn-com: #96969d; --nh-syn-fn: #6fc4fe; --nh-syn-ty: #57dcd7;
+    --nh-good-wash: #192d2d; --nh-bad-wash: #2c222a; --nh-trap-wash: #2c2728; --nh-rule-wash: #1c2b3a; --nh-formula-wash: #2b2b28; --nh-example-wash: #182d34; --nh-pattern-wash: #25263b;
+    --nh-syn-kw: #c09aff; --nh-syn-str: #77de96; --nh-syn-num: #fba95b; --nh-syn-com: #99a2b2; --nh-syn-fn: #6fc4fe; --nh-syn-ty: #57dcd7;
     --nh-hue-1: #6fb6ff; --nh-hue-2: #b899ff; --nh-hue-3: #46d8c4; --nh-hue-4: #ff9b60; --nh-hue-5: #6cd981; --nh-hue-6: #f985bf; --nh-hue-7: #ecc74a; --nh-hue-8: #98a6fe;
-    --nh-topic-1: #f48cab; --nh-topic-2: #bddd61; --nh-topic-3: #d87cdb; --nh-topic-4: #9ddbf8; --nh-topic-5: #d39d82; --nh-topic-6: #b0fbd7; --nh-topic-7: #a886bb; --nh-topic-8: #c1c1f7; --nh-topic-9: #be9a11; --nh-topic-10: #fdd1d8; --nh-topic-11: #96a7e7; --nh-topic-12: #fca9f9; --nh-topic-13: #f4b0ab;
+    --nh-topic-1: #f48cab; --nh-topic-2: #bddd61; --nh-topic-3: #d87cdb; --nh-topic-4: #9ddbf8; --nh-topic-5: #d39d82; --nh-topic-6: #b0fbd7; --nh-topic-7: #b28ec7; --nh-topic-8: #c3bbfb; --nh-topic-9: #be9a11; --nh-topic-10: #fdd1d8; --nh-topic-11: #96a7e7; --nh-topic-12: #fca9f9; --nh-topic-13: #f4b0ab;
     --nh-lv-foundation: #5ed8a9; --nh-lv-programming: #6ebcfc; --nh-lv-data-science: #be9df7; --nh-lv-degree: #f2b95a;
   }
 }
@@ -75,24 +75,24 @@
   }
   @media screen {
     :root[data-theme="dark"] {
-      --nh-well: oklch(0.1505 0.0042 285.9); --nh-canvas: oklch(0.0000 0.0000 0.0); --nh-panel: oklch(0.2367 0.0076 285.8); --nh-card: oklch(0.1971 0.0060 285.8); --nh-hover: oklch(0.2785 0.0073 285.9);
-      --nh-line: oklch(0.2911 0.0090 285.8); --nh-line-2: oklch(0.4042 0.0116 285.9); --nh-ink: oklch(0.9437 0.0027 286.3); --nh-ink-2: oklch(0.8033 0.0084 286.2); --nh-muted: oklch(0.6753 0.0102 286.1); --nh-accent: oklch(0.6708 0.1734 266.5); --nh-cta: oklch(0.9764 0.0013 286.4); --nh-cta-ink: oklch(0.0000 0.0000 0.0);
+      --nh-well: oklch(0.1498 0.0113 267.7); --nh-canvas: oklch(0.1733 0.0154 266.7); --nh-panel: oklch(0.2558 0.0244 264.0); --nh-card: oklch(0.2218 0.0211 264.0); --nh-hover: oklch(0.2967 0.0274 264.0);
+      --nh-line: oklch(0.3097 0.0305 266.2); --nh-line-2: oklch(0.4199 0.0339 265.1); --nh-ink: oklch(0.9395 0.0087 264.5); --nh-ink-2: oklch(0.8157 0.0198 263.0); --nh-muted: oklch(0.7102 0.0255 262.1); --nh-accent: oklch(0.6947 0.1593 266.5); --nh-cta: oklch(0.9728 0.0057 264.5); --nh-cta-ink: oklch(0.1733 0.0154 266.7);
       --nh-good: oklch(0.7799 0.1847 153.1); --nh-bad: oklch(0.6974 0.1931 26.6); --nh-trap: oklch(0.7702 0.1564 54.8); --nh-rule-c: oklch(0.7896 0.1255 232.2); --nh-formula: oklch(0.8411 0.1502 86.2); --nh-example: oklch(0.7845 0.1325 181.9); --nh-pattern: oklch(0.7169 0.1644 294.3);
-      --nh-good-wash: oklch(0.2603 0.0244 169.0); --nh-bad-wash: oklch(0.2499 0.0237 14.5); --nh-trap-wash: oklch(0.2620 0.0179 48.0); --nh-rule-wash: oklch(0.2660 0.0215 240.2); --nh-formula-wash: oklch(0.2720 0.0197 80.4); --nh-example-wash: oklch(0.2624 0.0227 200.6); --nh-pattern-wash: oklch(0.2575 0.0263 294.3);
-      --nh-syn-kw: oklch(0.7598 0.1456 300.3); --nh-syn-str: oklch(0.8198 0.1407 151.9); --nh-syn-num: oklch(0.8003 0.1347 62.4); --nh-syn-com: oklch(0.6753 0.0102 286.1); --nh-syn-fn: oklch(0.7894 0.1171 240.3); --nh-syn-ty: oklch(0.8207 0.1154 191.7);
+      --nh-good-wash: oklch(0.2802 0.0259 195.8); --nh-bad-wash: oklch(0.2668 0.0207 333.1); --nh-trap-wash: oklch(0.2786 0.0076 3.9); --nh-rule-wash: oklch(0.2829 0.0344 249.1); --nh-formula-wash: oklch(0.2880 0.0054 106.7); --nh-example-wash: oklch(0.2828 0.0298 221.3); --nh-pattern-wash: oklch(0.2778 0.0386 281.5);
+      --nh-syn-kw: oklch(0.7598 0.1456 300.3); --nh-syn-str: oklch(0.8198 0.1407 151.9); --nh-syn-num: oklch(0.8003 0.1347 62.4); --nh-syn-com: oklch(0.7102 0.0255 262.1); --nh-syn-fn: oklch(0.7894 0.1171 240.3); --nh-syn-ty: oklch(0.8207 0.1154 191.7);
       --nh-hue-1: oklch(0.7595 0.1278 250.5); --nh-hue-2: oklch(0.7509 0.1459 296.7); --nh-hue-3: oklch(0.8007 0.1254 182.0); --nh-hue-4: oklch(0.7814 0.1411 50.1); --nh-hue-5: oklch(0.7991 0.1594 148.2); --nh-hue-6: oklch(0.7611 0.1550 350.1); --nh-hue-7: oklch(0.8397 0.1453 92.3); --nh-hue-8: oklch(0.7496 0.1277 276.0);
-      --nh-topic-1: oklch(0.7600 0.1300 2.0); --nh-topic-2: oklch(0.8500 0.1550 122.0); --nh-topic-3: oklch(0.7200 0.1650 326.0); --nh-topic-4: oklch(0.8600 0.0750 228.0); --nh-topic-5: oklch(0.7400 0.0750 48.0); --nh-topic-6: oklch(0.9300 0.0900 163.0); --nh-topic-7: oklch(0.6700 0.0850 313.0); --nh-topic-8: oklch(0.8300 0.0750 284.0); --nh-topic-9: oklch(0.6993 0.1397 91.5); --nh-topic-10: oklch(0.9002 0.0502 7.4); --nh-topic-11: oklch(0.7394 0.0949 272.5); --nh-topic-12: oklch(0.8408 0.1402 328.0); --nh-topic-13: oklch(0.8196 0.0804 23.7);
+      --nh-topic-1: oklch(0.7600 0.1300 2.0); --nh-topic-2: oklch(0.8500 0.1550 122.0); --nh-topic-3: oklch(0.7200 0.1650 326.0); --nh-topic-4: oklch(0.8600 0.0750 228.0); --nh-topic-5: oklch(0.7400 0.0750 48.0); --nh-topic-6: oklch(0.9300 0.0900 163.0); --nh-topic-7: oklch(0.7000 0.0900 313.0); --nh-topic-8: oklch(0.8200 0.0900 290.0); --nh-topic-9: oklch(0.6993 0.1397 91.5); --nh-topic-10: oklch(0.9002 0.0502 7.4); --nh-topic-11: oklch(0.7394 0.0949 272.5); --nh-topic-12: oklch(0.8408 0.1402 328.0); --nh-topic-13: oklch(0.8196 0.0804 23.7);
     }
   }
   @media screen and (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --nh-well: oklch(0.1505 0.0042 285.9); --nh-canvas: oklch(0.0000 0.0000 0.0); --nh-panel: oklch(0.2367 0.0076 285.8); --nh-card: oklch(0.1971 0.0060 285.8); --nh-hover: oklch(0.2785 0.0073 285.9);
-      --nh-line: oklch(0.2911 0.0090 285.8); --nh-line-2: oklch(0.4042 0.0116 285.9); --nh-ink: oklch(0.9437 0.0027 286.3); --nh-ink-2: oklch(0.8033 0.0084 286.2); --nh-muted: oklch(0.6753 0.0102 286.1); --nh-accent: oklch(0.6708 0.1734 266.5); --nh-cta: oklch(0.9764 0.0013 286.4); --nh-cta-ink: oklch(0.0000 0.0000 0.0);
+      --nh-well: oklch(0.1498 0.0113 267.7); --nh-canvas: oklch(0.1733 0.0154 266.7); --nh-panel: oklch(0.2558 0.0244 264.0); --nh-card: oklch(0.2218 0.0211 264.0); --nh-hover: oklch(0.2967 0.0274 264.0);
+      --nh-line: oklch(0.3097 0.0305 266.2); --nh-line-2: oklch(0.4199 0.0339 265.1); --nh-ink: oklch(0.9395 0.0087 264.5); --nh-ink-2: oklch(0.8157 0.0198 263.0); --nh-muted: oklch(0.7102 0.0255 262.1); --nh-accent: oklch(0.6947 0.1593 266.5); --nh-cta: oklch(0.9728 0.0057 264.5); --nh-cta-ink: oklch(0.1733 0.0154 266.7);
       --nh-good: oklch(0.7799 0.1847 153.1); --nh-bad: oklch(0.6974 0.1931 26.6); --nh-trap: oklch(0.7702 0.1564 54.8); --nh-rule-c: oklch(0.7896 0.1255 232.2); --nh-formula: oklch(0.8411 0.1502 86.2); --nh-example: oklch(0.7845 0.1325 181.9); --nh-pattern: oklch(0.7169 0.1644 294.3);
-      --nh-good-wash: oklch(0.2603 0.0244 169.0); --nh-bad-wash: oklch(0.2499 0.0237 14.5); --nh-trap-wash: oklch(0.2620 0.0179 48.0); --nh-rule-wash: oklch(0.2660 0.0215 240.2); --nh-formula-wash: oklch(0.2720 0.0197 80.4); --nh-example-wash: oklch(0.2624 0.0227 200.6); --nh-pattern-wash: oklch(0.2575 0.0263 294.3);
-      --nh-syn-kw: oklch(0.7598 0.1456 300.3); --nh-syn-str: oklch(0.8198 0.1407 151.9); --nh-syn-num: oklch(0.8003 0.1347 62.4); --nh-syn-com: oklch(0.6753 0.0102 286.1); --nh-syn-fn: oklch(0.7894 0.1171 240.3); --nh-syn-ty: oklch(0.8207 0.1154 191.7);
+      --nh-good-wash: oklch(0.2802 0.0259 195.8); --nh-bad-wash: oklch(0.2668 0.0207 333.1); --nh-trap-wash: oklch(0.2786 0.0076 3.9); --nh-rule-wash: oklch(0.2829 0.0344 249.1); --nh-formula-wash: oklch(0.2880 0.0054 106.7); --nh-example-wash: oklch(0.2828 0.0298 221.3); --nh-pattern-wash: oklch(0.2778 0.0386 281.5);
+      --nh-syn-kw: oklch(0.7598 0.1456 300.3); --nh-syn-str: oklch(0.8198 0.1407 151.9); --nh-syn-num: oklch(0.8003 0.1347 62.4); --nh-syn-com: oklch(0.7102 0.0255 262.1); --nh-syn-fn: oklch(0.7894 0.1171 240.3); --nh-syn-ty: oklch(0.8207 0.1154 191.7);
       --nh-hue-1: oklch(0.7595 0.1278 250.5); --nh-hue-2: oklch(0.7509 0.1459 296.7); --nh-hue-3: oklch(0.8007 0.1254 182.0); --nh-hue-4: oklch(0.7814 0.1411 50.1); --nh-hue-5: oklch(0.7991 0.1594 148.2); --nh-hue-6: oklch(0.7611 0.1550 350.1); --nh-hue-7: oklch(0.8397 0.1453 92.3); --nh-hue-8: oklch(0.7496 0.1277 276.0);
-      --nh-topic-1: oklch(0.7600 0.1300 2.0); --nh-topic-2: oklch(0.8500 0.1550 122.0); --nh-topic-3: oklch(0.7200 0.1650 326.0); --nh-topic-4: oklch(0.8600 0.0750 228.0); --nh-topic-5: oklch(0.7400 0.0750 48.0); --nh-topic-6: oklch(0.9300 0.0900 163.0); --nh-topic-7: oklch(0.6700 0.0850 313.0); --nh-topic-8: oklch(0.8300 0.0750 284.0); --nh-topic-9: oklch(0.6993 0.1397 91.5); --nh-topic-10: oklch(0.9002 0.0502 7.4); --nh-topic-11: oklch(0.7394 0.0949 272.5); --nh-topic-12: oklch(0.8408 0.1402 328.0); --nh-topic-13: oklch(0.8196 0.0804 23.7);
+      --nh-topic-1: oklch(0.7600 0.1300 2.0); --nh-topic-2: oklch(0.8500 0.1550 122.0); --nh-topic-3: oklch(0.7200 0.1650 326.0); --nh-topic-4: oklch(0.8600 0.0750 228.0); --nh-topic-5: oklch(0.7400 0.0750 48.0); --nh-topic-6: oklch(0.9300 0.0900 163.0); --nh-topic-7: oklch(0.7000 0.0900 313.0); --nh-topic-8: oklch(0.8200 0.0900 290.0); --nh-topic-9: oklch(0.6993 0.1397 91.5); --nh-topic-10: oklch(0.9002 0.0502 7.4); --nh-topic-11: oklch(0.7394 0.0949 272.5); --nh-topic-12: oklch(0.8408 0.1402 328.0); --nh-topic-13: oklch(0.8196 0.0804 23.7);
     }
   }
 }
@@ -156,15 +156,19 @@ table, time, .nh-timer, .katex .mtable { font-variant-numeric: tabular-nums; }
 [data-accent] { --nh-level: var(--nh-accent); }
 
 /* ---------- depth ----------
- * At night the page is black and what lies on it is a neutral grey box with a hairline: a card, then a lighter part of a card. On paper it is
+ * At night the page is a soft blue-black ink and each thing on it is one quiet step lighter: a sheet, a card, then a part of a card. On paper it is
  * white with a soft shadow. Nothing glows. Pages and components write no shadow or gradient of their own; they ask for one of the recipes below. */
 /* a sheet is a big container (a question, a formula card, a video list); a part is a box lying on one. At night a sheet is the page's own black inside a hairline */
 :root { --nh-sheet: var(--nh-card); --nh-part: var(--nh-panel); --nh-tile-fill: 100%; --nh-tile-ink: var(--nh-canvas); --nh-spec: rgb(255 255 255 / .9); --nh-hair: rgb(74 54 28 / .10); --nh-hair-2: rgb(74 54 28 / .24); --nh-drop: rgb(74 54 28 / .13); --nh-deep: rgb(74 54 28 / .30); --nh-cut-ink: rgb(74 54 28 / .12); --nh-figure: brightness(.62) saturate(2.1); }
 @media screen {
-  :root[data-theme="dark"] { --nh-sheet: var(--nh-canvas); --nh-part: var(--nh-card); --nh-spec: transparent; --nh-hair: var(--nh-line); --nh-hair-2: var(--nh-line-2); --nh-drop: transparent; --nh-deep: transparent; --nh-cut-ink: transparent; --nh-figure: brightness(1.2) saturate(1.7); }
+  :root[data-theme="dark"] { --nh-sheet: color-mix(in srgb, var(--nh-card) 50%, var(--nh-canvas)); --nh-part: var(--nh-card); --nh-spec: transparent; --nh-hair: var(--nh-line); --nh-hair-2: var(--nh-line-2); --nh-drop: transparent; --nh-deep: transparent; --nh-cut-ink: transparent; --nh-figure: brightness(1.2) saturate(1.7); }
 }
-@media screen and (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --nh-sheet: var(--nh-canvas); --nh-part: var(--nh-card); --nh-spec: transparent; --nh-hair: var(--nh-line); --nh-hair-2: var(--nh-line-2); --nh-drop: transparent; --nh-deep: transparent; --nh-cut-ink: transparent; --nh-figure: brightness(1.2) saturate(1.7); } }
-:root {
+@media screen and (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --nh-sheet: color-mix(in srgb, var(--nh-card) 50%, var(--nh-canvas)); --nh-part: var(--nh-card); --nh-spec: transparent; --nh-hair: var(--nh-line); --nh-hair-2: var(--nh-line-2); --nh-drop: transparent; --nh-deep: transparent; --nh-cut-ink: transparent; --nh-figure: brightness(1.2) saturate(1.7); } }
+/* .nh-in-topic is a page or a card of one topic: there the topic's own colour takes the place of cobalt, on everything that is chosen,
+ * linked, played or pressed. What a box means (a formula, a trap, right, wrong) keeps its colour. Its words are the page's own dark or light */
+[class*="nh-topic-"], [style*="--tc:"] { --nh-topic: var(--hue, var(--tc)); }
+.nh-in-topic { --nh-accent: var(--nh-topic); --nh-fill: var(--nh-topic); --nh-fill-ink: var(--nh-canvas); --nh-accent-ink: var(--nh-canvas); --nh-focus: var(--nh-topic); --nh-level: var(--nh-topic); }
+:root, .nh-in-topic {
   --nh-accent-soft: color-mix(in srgb, var(--nh-accent) 14%, var(--nh-card));
   --nh-accent-line: color-mix(in srgb, var(--nh-accent) 45%, var(--nh-line));
   /* where you are in a row of tabs: ink on a clear tint */
@@ -191,7 +195,9 @@ table, time, .nh-timer, .katex .mtable { font-variant-numeric: tabular-nums; }
   --nh-absorb: inset 3px 0 0 var(--nh-bad), inset 0 0 0 1px color-mix(in srgb, var(--nh-bad) 38%, transparent);
   --nh-absorb-off: inset 3px 0 0 color-mix(in srgb, var(--nh-bad) 72%, var(--nh-line)), inset 0 0 0 1px var(--nh-line);
 }
+/* a topic's colour is a light one at night and a deep one by day: its button keeps the flat colour, so its words stay readable on all of it */
+.nh-in-topic { --nh-solid: linear-gradient(var(--nh-fill), var(--nh-fill)); }
 /* the same solid face in a subject's jewel */
 :root, [data-accent] { --nh-gem: linear-gradient(180deg, var(--nh-jewel-fill), color-mix(in srgb, var(--nh-jewel-fill) 84%, black)); }
 /* the strip across the top of a topic's card: a tint of its colour, stronger as far as the topic is learnt (--lit) */
-[class*="nh-topic-"], [style*="--tc:"] { --nh-topic: var(--hue, var(--tc)); --nh-strip: linear-gradient(90deg, color-mix(in srgb, var(--nh-topic) 24%, var(--nh-card)) var(--lit, 0%), color-mix(in srgb, var(--nh-topic) 13%, var(--nh-card)) 0); }
+[class*="nh-topic-"], [style*="--tc:"] { --nh-strip: linear-gradient(90deg, color-mix(in srgb, var(--nh-topic) 24%, var(--nh-card)) var(--lit, 0%), color-mix(in srgb, var(--nh-topic) 13%, var(--nh-card)) 0); }

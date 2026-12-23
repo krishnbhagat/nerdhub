@@ -139,49 +139,24 @@ A.progressBlock=function(ex,T){
   return '<section class="hsec"><h2 class="h2">Your progress</h2>'+tiles([[read+"/"+secs,"lessons read"],[solved+"/"+pq,"PYQs solved"],[review,"in mistake review"]])+bars+ideas+"</section>";
 };
 /* ---------- how the topics connect: an arrow runs from a topic to each topic that uses it ---------- */
-var BW=176,BH=66;
-/* hand-placed so that every long arrow runs through a gap; a topic not listed here gets its own bottom row */
-var WIDE={W:900,H:446,at:{"oop-dispatch":[8,98],"java-core":[8,372],"packages-access":[248,8],"exceptions":[248,188],"generics":[248,282],"cloning":[484,98],"collections":[484,366],"streams-lambdas":[716,282]},
-  via:{"java-core>cloning":"M184 392C214 392 218 267 248 267L424 267C470 267 470 196 520 164","generics>streams-lambdas":"M424 315L716 315","oop-dispatch>cloning":"M184 131L484 131","java-core>collections":"M184 412C260 412 380 412 484 405"}};
-var NARROW={W:344,H:520,bw:150,at:{"oop-dispatch":[18,8],"java-core":[180,8],"exceptions":[18,132],"generics":[180,132],"cloning":[18,268],"collections":[180,268],"packages-access":[18,420],"streams-lambdas":[180,420]},
-  via:{"oop-dispatch>cloning":"M18 52C2 90 2 230 22 268","oop-dispatch>packages-access":"M18 40C-6 110 -4 380 22 420","java-core>collections":"M324 52C342 100 342 220 312 268","java-core>cloning":"M196 74C174 130 178 222 130 268","generics>streams-lambdas":"M324 174C346 230 346 380 312 420"}};
-function wrap2(s,n){var w=String(s).split(" "),a="",b="";w.forEach(function(x){if(!b&&(a+" "+x).trim().length<=n)a=(a+" "+x).trim();else b=(b+" "+x).trim()});return b?[a,b]:[a]}
-A.topicGraph=function(T,narrow,nextId){
-  var L=narrow?NARROW:WIDE,bw=L.bw||BW,pos={},extra=0,ids={},id="tg"+(narrow?"n":"w");
-  T.forEach(function(m){ids[m.id]=1;pos[m.id]=L.at[m.id]||[18+(extra%(narrow?2:4))*(narrow?162:230),L.H+20+Math.floor(extra/(narrow?2:4))*90];if(!L.at[m.id])extra++});
-  var H=L.H+(extra?20+Math.ceil(extra/(narrow?2:4))*90:0),edges="",nodes="";
-  T.forEach(function(m){(m.uses||[]).forEach(function(u){
-    if(!ids[u])return;var a=pos[u],b=pos[m.id],d=L.via[u+">"+m.id];
-    if(!d){
-      if(Math.abs(a[0]-b[0])<10){var x=a[0]+bw/2;d="M"+x+" "+(a[1]+BH)+"L"+x+" "+b[1]}
-      else if(narrow){var sx=a[0]+bw/2,tx=b[0]+bw/2,sy=a[1]+BH,ty=b[1];d="M"+sx+" "+sy+"C"+sx+" "+(sy+34)+" "+tx+" "+(ty-34)+" "+tx+" "+ty}
-      else{var x1=a[0]+bw,y1=a[1]+BH/2,x2=b[0],y2=b[1]+BH/2,k=(x2-x1)/2;d="M"+x1+" "+y1+"C"+(x1+k)+" "+y1+" "+(x2-k)+" "+y2+" "+x2+" "+y2}
-    }
-    edges+='<path class="tg-edge" data-from="'+esc(u)+'" data-to="'+esc(m.id)+'" d="'+d+'" marker-end="url(#'+id+')"/>';
-  })});
-  T.forEach(function(m){var p=pos[m.id],st=A.topicStats(m),state=A.stateOf(m,st);
-    if(state==="unvisited"&&m.id===nextId)state="frontier";
-    var name=wrap2(m.short,narrow?15:18),word=state==="visited"?"✓ done":state==="planned"?"coming soon":st.pct+"% done";
-    var uses=(m.uses||[]).map(function(u){var x=A.topicMeta(u);return x?x.short:null}).filter(Boolean);
-    nodes+='<a href="#topic/'+m.id+'" class="tg-node '+state+'" data-topic="'+esc(m.id)+'" aria-label="'+esc(m.short+": "+A.fmt(st.marks)+" marks, "+word+(uses.length?". Study after "+uses.join(" and "):". A starting topic"))+'"><title>'+esc(m.name)+'</title>'
-      +'<rect class="tg-box" x="'+p[0]+'" y="'+p[1]+'" width="'+bw+'" height="'+BH+'" rx="8"/><rect class="tg-fill" x="'+(p[0]+8)+'" y="'+(p[1]+BH-8)+'" width="'+((bw-16)*st.pct/100).toFixed(1)+'" height="3"/>'
-      +name.map(function(t,i){return '<text class="tg-t" x="'+(p[0]+10)+'" y="'+(p[1]+(name.length>1?19+i*16:25))+'">'+esc(t)+"</text>"}).join("")
-      +'<text class="tg-s" x="'+(p[0]+10)+'" y="'+(p[1]+BH-15)+'">'+A.fmt(st.marks)+" marks · "+word+"</text></a>"});
-  return '<svg class="tgraph '+(narrow?"narrow":"wide")+'" viewBox="0 0 '+L.W+" "+H+'" role="group" aria-label="Topic dependency graph. Arrows run from a topic to the topics that use it."><defs><marker id="'+id+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path class="tg-head" d="M0 0L10 5L0 10z"/></marker></defs>'+edges+nodes+"</svg>";
+/* where each topic sits on the map, wide and on a phone, placed by hand so that no arrow crosses a name */
+var MAP={wide:{w:900,h:480,at:{"oop-dispatch":[110,215],"java-core":[560,215],"packages-access":[330,215],"exceptions":[330,380],"generics":[330,50],"cloning":[560,380],"collections":[560,50],"streams-lambdas":[800,50]}},
+  tall:{w:340,h:560,at:{"oop-dispatch":[170,48],"exceptions":[62,188],"packages-access":[170,188],"generics":[278,188],"cloning":[62,328],"java-core":[170,328],"collections":[278,328],"streams-lambdas":[278,468]}},
+  edges:[["oop-dispatch","generics","types as inputs"],["oop-dispatch","exceptions","classes of errors"],["oop-dispatch","packages-access","who may call"],["exceptions","cloning","a checked one"],["java-core","cloning","references"],["java-core","collections","boxed values"],["generics","collections","typed lists"],["collections","streams-lambdas","one pipeline"]]};
+A.topicGraph=function(T,nextId){
+  var nodes=T.map(function(m,i){var st=A.topicStats(m);return {id:m.id,num:i+1,name:m.short,marks:st.marks,pct:st.pct,ready:A.isReady(m),href:"#topic/"+m.id,color:A.topicColor(m.id),title:m.name+": "+(A.isReady(m)?st.pct+"% ready":m.status)}});
+  return NHEngine.topicmap.draw({nodes:nodes,edges:MAP.edges,wide:MAP.wide,tall:MAP.tall,next:nextId,flag:nodes.some(function(n){return n.pct>0})?"Next":"Start here"});
 };
 A.countdown=function(ex){
   var T=A.examTopics(ex),tot={p:0,s:0};T.forEach(function(m){var st=A.topicStats(m,ex);tot.p+=st.pyqs;tot.s+=st.solved});
   return countdown(ex,tot);
 };
 A.studyGuides=function(){return copy("studyGuides","")};
-function topicCard(m,i,ex,S){
-  var st=A.topicStats(m,ex),state=A.stateOf(m,st),ready=A.isReady(m);
-  var segs=ready?A.sectionsOf(m.id).map(function(s){return '<i class="'+(S.read[m.id+":"+s.id]?"on":"")+'"></i>'}).join(""):"";
-  return '<li class="tcard '+state+'" style="--tc:'+A.topicColor(m.id)+";--lit:"+(st.pct||0)+'%"><a class="tcard-main" href="#topic/'+m.id+'"><span class="tcard-top"><span class="tmark">'+esc(m.mark||"")+'</span><span class="tcard-pct">'+(state==="visited"?"✓ ":"")+(ready?st.pct+"%":"coming soon")+"</span></span><b>"+(i+1)+". "+esc(m.name)+'</b><span class="tcard-why">'+A.inline(m.why)+"</span>"
-    +(ready?'<span class="tsegs" role="img" aria-label="'+st.read+" of "+st.secs+' lessons read">'+segs+"</span>":"")
-    +'<span class="tcard-nums"><span><b>'+st.solved+"/"+st.pyqs+"</b> PYQs</span><span><b>"+A.fmt(st.marks)+"</b> marks</span><span>weeks "+esc(m.weeks.join(", "))+"</span></span></a>"
-    +'<span class="tcard-acts"><a class="btn sm ghost" href="#topic/'+m.id+'">Open topic</a>'+(ready?'<a class="btn sm ghost" href="#topic/'+m.id+'/pyqs">Practice PYQs</a>':"")+"</span></li>";
-}
+A.topicCard=function(m,i,ex){
+  var S=A.load(),st=A.topicStats(m,ex),ready=A.isReady(m);
+  return NHEngine.topicmap.card({id:m.id,num:i+1,name:m.name,whyHtml:A.inline(m.why||""),href:"#topic/"+m.id,color:A.topicColor(m.id),pct:st.pct,ready:ready,pic:((A.flavour||{}).pic||function(){return ""})(m.id),
+    read:ready?A.sectionsOf(m.id).map(function(s){return !!S.read[m.id+":"+s.id]}):[],solved:st.solved,pyqs:st.pyqs,marks:st.marks,more:m.weeks&&m.weeks.length?(m.weeks.length===1?"week ":"weeks ")+m.weeks.join(", "):""});
+};
 /* #home, in this order and nothing after it: header and quick strip, topic graph, topic cards, toolkit, marks preview */
 A.pages.home=function(root){
   var M=A.manifest,S=A.load(),ex=A.exam(),E=A.examInfo(ex),T=A.examTopics(ex),C=A.countsFor(ex),nx=A.nextStep();
@@ -194,8 +169,8 @@ A.pages.home=function(root){
     +'<div class="home-ex">'+A.examSelect("home-exam")+"</div>"
     +'<nav class="qstrip" aria-label="Last-day tools"><a class="qs-panic" href="#panic">'+A.ico("panic")+'<span><b>24h Panic Mode</b><small>Exam tomorrow? Start here.</small></span></a>'
     +'<a class="qs-pins" href="#pinned"><span class="qs-star ni-star" aria-hidden="true"></span><span><b>Pinned <em class="mk-count"></em></b><small>Your starred questions.</small></span></a></nav></header>'
-    +'<section class="mapcard" id="home-map" aria-labelledby="home-map-h"><h2 class="h2" id="home-map-h">How the Topics Connect</h2><p class="sub">An arrow points from a topic to one that needs it. Click a box to open that topic.</p><div class="mapwrap">'+A.topicGraph(T,false,nid)+A.topicGraph(T,true,nid)+'</div><ul class="legend"><li><i class="lg visited"></i>Done</li><li><i class="lg frontier"></i>Up next or in progress</li><li><i class="lg unvisited"></i>Not started</li></ul></section>'
-    +'<section class="hsec" id="home-topics"><h2 class="h2">Topics</h2><ol class="tcards">'+T.map(function(m,i){return topicCard(m,i,ex,S)}).join("")+"</ol></section>"
+    +'<section class="mapcard" id="home-map" aria-labelledby="home-map-h"><h2 class="h2" id="home-map-h">How the topics connect</h2><p class="sub">An arrow points to the topic that builds on it. The ring fills as you learn. Click a circle to open it.</p><div class="mapwrap">'+A.topicGraph(T,nid)+'</div></section>'
+    +'<section class="hsec" id="home-topics"><h2 class="h2">Topics</h2><ol class="nh-tcs">'+T.map(function(m,i){return A.topicCard(m,i,ex)}).join("")+"</ol></section>"
     +A.toolkit()
     +(bars?'<section class="hsec" id="home-weight">'+bars+heat+'<p class="more-link"><a class="btn ghost" href="#analysis">View full PYQ analysis →</a></p></section>':"");
   root.appendChild(p);
@@ -206,7 +181,7 @@ A.pages.week=function(root,parts){
   var p=el("div","page");p.innerHTML='<nav class="crumb"><a href="#home">Course</a><span>Week '+n+'</span></nav><h1>Week '+n+": "+esc(w.title)+'</h1><p class="sub">'+esc(w.goal||"")+"</p>"
     +(w.flag?'<p class="flagbox"><b>[FLAG]</b> '+esc(w.flag)+"</p>":"")
     +(w.outcomes&&w.outcomes.length?'<div class="rem"><h4>By the end of the week you can</h4><ul>'+w.outcomes.map(function(o){return "<li>"+A.inline(o)+"</li>"}).join("")+"</ul></div>":"")
-    +(w.topicIds.length?'<h2 class="h2">Topics this week</h2>':'<p class="box">Coming soon.</p>')+'<ol class="tlist">'+w.topicIds.map(function(id){var m=A.topicMeta(id);if(!m)return "";return '<li class="trow '+A.stateOf(m)+'"><a href="#topic/'+id+'"><span class="tnode">'+esc(m.mark||"")+'</span><span class="tmain"><b>'+esc(m.name)+(A.isReady(m)?"":' <span class="pill">coming soon</span>')+'</b><span class="twhy">'+esc(m.why)+"</span></span></a></li>"}).join("")+"</ol>"
+    +(w.topicIds.length?'<h2 class="h2">Topics this week</h2>':'<p class="box">Coming soon.</p>')+'<ol class="nh-tcs">'+w.topicIds.map(function(id){var m=A.topicMeta(id);return m?A.topicCard(m,A.examTopics(A.exam()).indexOf(m)<0?A.manifest.topics.indexOf(m):A.examTopics(A.exam()).indexOf(m),A.exam()):""}).join("")+"</ol>"
     +'<nav class="lnav">'+(n>1?'<a class="btn ghost" href="#week/'+(n-1)+'">Week '+(n-1)+"</a>":"<span></span>")+(n<A.manifest.weeks.length?'<a class="btn" href="#week/'+(n+1)+'">Week '+(n+1)+"</a>":"")+"</nav>";
   root.appendChild(p);
 };

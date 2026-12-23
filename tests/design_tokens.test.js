@@ -60,18 +60,18 @@ for (const [name, set, ok] of [["light", light, blocks(okPart, ":root")[0]], ["d
 
 const lch = v => /^oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)/.exec(v).slice(1).map(Number);
 const okLight = blocks(okPart, ":root")[0], okDark = blocks(okPart, ':root[data-theme="dark"]')[0];
-test("the night is black with neutral grey boxes on it, each step told from the last, and paper is not dyed", () => {
+test("the night is a soft ink, not black and not a slab of grey: one quiet blue-black, each step told from the last, and paper is not dyed", () => {
   for (const k of T.SURFACES) assert.ok(lch(okLight[k])[1] <= 0.012, "paper: chroma of " + k);
-  assert.equal(dark.canvas, "#000000");
-  /* the greys never lean to a hue: no blue-slate, no brown */
-  for (const k of T.SURFACES) assert.ok(lch(okDark[k])[1] <= 0.008, "night: chroma of " + k);
-  /* a box is seen without its hairline, on the page and inside another box, and is still a dark box */
-  assert.ok(T.contrast(dark.card, dark.canvas) >= 1.14, "a card on the page: " + T.contrast(dark.card, dark.canvas).toFixed(3));
-  assert.ok(T.contrast(dark.panel, dark.card) >= 1.08, "a box in a card: " + T.contrast(dark.panel, dark.card).toFixed(3));
-  assert.ok(T.contrast(dark.card, dark.well) >= 1.06, "a well in a card: " + T.contrast(dark.card, dark.well).toFixed(3));
-  assert.ok(lch(okDark.hover)[0] <= 0.29, "a small control is dark too");
-  const step = ["canvas", "well", "card", "panel", "hover", "line", "line-2"].map(k => lch(okDark[k])[0]);
-  step.slice(1).forEach((l, i) => assert.ok(l > step[i], "night: the steps go up"));
+  /* the page itself: dark enough for one in the morning, never the hard black that makes words shimmer */
+  const [l] = lch(okDark.canvas);
+  assert.ok(l >= 0.16 && l <= 0.21, "night: how dark the page is: " + l);
+  /* one family of ink: the same hue all the way up, and only a breath of it */
+  for (const k of T.SURFACES) { const [, c, h] = lch(okDark[k]); assert.ok(c >= 0.008 && c <= 0.03 && h >= 255 && h <= 275, "night: " + k + " leaves the ink family"); }
+  /* a box is seen without its hairline, on the page and inside another box, and is a gentle step, not a slab */
+  for (const [a, b] of [["card", "canvas"], ["panel", "card"], ["card", "well"]]) { const r = T.contrast(dark[a], dark[b]); assert.ok(r >= 1.08 && r <= 1.16, a + " on " + b + ": " + r.toFixed(3)); }
+  assert.ok(lch(okDark.hover)[0] <= 0.31, "a small control is dark too");
+  const step = ["well", "canvas", "card", "panel", "hover", "line", "line-2"].map(k => lch(okDark[k])[0]);
+  step.slice(1).forEach((x, i) => assert.ok(x > step[i], "night: the steps go up"));
   /* the hairline is seen on every surface, and quiet */
   for (const k of ["canvas", "card", "panel"]) { const r = T.contrast(dark.line, dark[k]); assert.ok(r >= 1.15 && r <= 1.65, "hairline on " + k + ": " + r.toFixed(2)); }
 });
@@ -106,17 +106,34 @@ for (const [name, set, ok] of [["light", light, okLight], ["dark", dark, okDark]
     for (const share of STRIP) for (const fg of ["ink", "ink-2"]) assert.ok(T.contrast(set[fg], "rgb(" + c.map((v, i) => v * share + card[i] * (1 - share)).join(", ") + ")") >= 4.5, fg + " on the strip of " + k);
   }
 });
+/* the page of one topic: its colour stands in for cobalt on whatever is chosen, linked, played or pressed */
+test("a topic's page is drawn in the topic's colour, and what a box means keeps its own", () => {
+  const scope = Object.assign({}, ...blocks(rest, ".nh-in-topic"));
+  for (const k of ["accent", "fill", "focus", "level"]) assert.equal(scope[k], "var(--nh-topic)", k);
+  for (const k of ["fill-ink", "accent-ink"]) assert.equal(scope[k], "var(--nh-canvas)", k);
+  for (const k of ["good", "bad", "trap", "formula", "example", "pattern", "rule-c", "ink", "card"]) assert.ok(!(k in scope), k + " means the same on every page");
+  /* custom properties do not re-read a parent's mix: every recipe that mixes the accent is written for the topic's page too */
+  assert.equal(Object.assign({}, ...blocks(rest, ".nh-in-topic")).solid, "linear-gradient(var(--nh-fill), var(--nh-fill))", "the button is one flat colour, the one measured below");
+  const mixed = Object.keys(Object.assign({}, ...blocks(rest, ":root, .nh-in-topic")));
+  for (const k of ["accent-soft", "accent-line", "on", "pick", "solid"]) assert.ok(mixed.includes(k) || k in scope, k);
+  for (const [name, set] of [["light", light], ["dark", dark]]) for (const k of TOPICS) {
+    const c = T.parseColor(set[k]), card = T.parseColor(set.card), mix = (a, b, p) => "rgb(" + a.map((v, i) => v * p + b[i] * (1 - p)).join(", ") + ")";
+    assert.ok(T.contrast(set.canvas, set[k]) >= 4.5, name + ": words on the button of " + k);
+    for (const share of [.14, .24]) for (const fg of ["ink", "ink-2"]) assert.ok(T.contrast(set[fg], mix(c, card, share)) >= 4.5, name + ": " + fg + " on what is chosen in " + k);
+    assert.ok(T.contrast(set[k], mix(c, card, .14)) >= 4.5, name + ": the topic's word on its own tint, " + k);
+  }
+});
 test("no exam has more topics than there are topic colours", () => {
   for (const f of ["mlf/et", "mlf/q1", "mlt/q1", "mlt/endterm"]) { const n = (read(f + "/js/data/manifest.js").match(/"id": ?"et-|"id": ?"q1-|id: ?"et-|id: ?"q1-/g) || []).length; assert.ok(n <= TOPICS.length, f + ": " + n); }
 });
 test("a topic's colour is only asked for by a topic", () => {
   const uses = f => [...read(f).replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{[^{}]*var\(--nh-topic-[^{}]*\}/g)].map(m => m[1].trim());
   for (const sel of uses("engine/v1/theme/surfaces.css")) assert.match(sel, /^\.nh-topic-([1-9]|1[0-3])$/);
-  assert.deepEqual(uses("assets/css/subjects.css"), [":root"]);
+  assert.deepEqual(uses("assets/css/subjects.css"), [":root, .nh-in-topic"]);
   for (const f of ["study.css", "dashboard.css", "assets/css/base.css", "assets/css/nerdhub.css"]) assert.deepEqual(uses(f), [], f);
 });
-test("a big container is a sheet: black inside a hairline at night, never a slab of grey", () => {
-  assert.equal((css.match(/--nh-sheet: var\(--nh-canvas\); --nh-part: var\(--nh-card\)/g) || []).length, 2, "both copies of the dark set");
+test("a big container is a sheet: half a step above the page inside a hairline at night, never a slab", () => {
+  assert.equal((css.match(/--nh-sheet: color-mix\(in srgb, var\(--nh-card\) 50%, var\(--nh-canvas\)\); --nh-part: var\(--nh-card\)/g) || []).length, 2, "both copies of the dark set");
   assert.match(css, /:root \{ --nh-sheet: var\(--nh-card\); --nh-part: var\(--nh-panel\)/);
   const sheets = f => [...read(f).matchAll(/([^{}]+)\{ background: var\(--nh-sheet\)/g)].map(m => m[1]).join(" ");
   for (const c of ["nh-q", "nh-bc", "nh-rb-topic", "nh-stage", "nh-bp"]) assert.match(sheets("engine/v1/theme/surfaces.css"), new RegExp("\\." + c + "\\b"), c);
@@ -134,7 +151,7 @@ test("a wash at night is 6 to 10% of its colour over the card", () => {
 const ACCENTS = require("../tools/lib/catalog").ACCENTS;
 const jewel = (id, before) => { const m = css.match(new RegExp("^ *" + before.replace(/[[\]().:]/g, "\\$&") + "\\[data-accent=\"" + id + "\"\\][^{}]*\\{([^{}]*)\\}", "m")); return decl(m ? m[1] : ""); };
 /* the recipes: --nh-solid is the button's face, --nh-gem the same in a subject's jewel */
-const recipes = Object.assign({}, ...blocks(rest, ":root"), ...blocks(rest, ":root, [data-accent]"));
+const recipes = Object.assign({}, ...blocks(rest, ":root"), ...blocks(rest, ":root, .nh-in-topic"), ...blocks(rest, ":root, [data-accent]"));
 /* a solid face runs from its fill down to 84% of it, and is a deep colour, not a pastel */
 const solid = (fill, ink, what) => {
   const foot = "rgb(" + T.parseColor(fill).map(v => v * 0.84).join(", ") + ")";

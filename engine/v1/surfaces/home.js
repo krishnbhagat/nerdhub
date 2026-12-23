@@ -69,7 +69,7 @@
       h += '<div data-r="score"></div>';
 
       h += C.conceptMap(app, st, exam);
-      h += built.length ? '<h2>Topics</h2><ul class="nh-grid nh-topics">' + built.map(m => U.topicCard(app, m, st, exam)).join("") + "</ul>" + (later ? '<p class="nh-facts">' + R.plural(later, "more topic") + " will be added here.</p>" : "") : U.empty("No topics for this exam yet.");
+      h += built.length ? '<h2>Topics</h2><ul class="nh-tcs nh-topics">' + built.map(m => U.topicCard(app, m, st, exam)).join("") + "</ul>" + (later ? '<p class="nh-facts">' + R.plural(later, "more topic") + " will be added here.</p>" : "") : U.empty("No topics for this exam yet.");
       if (app.data.refreshers.length) h += '<h2>Short refreshers</h2><ul class="nh-list">' + app.data.refreshers.map(r => '<li><b>' + esc(r.title) + "</b><br><span class=\"nh-muted\">" + R.inline(r.summary || "") + "</span>" + (r.upgradesTo && S.isReady(app.data.topicMeta(r.upgradesTo)) ? ' <a href="' + esc(app.href("topic", { id: r.upgradesTo })) + '">Read the full lesson</a>' : "") + "</li>").join("") + "</ul>";
       h += toolkit(app);
       const chart = C.bars(rows.map(r => ({ name: r.name, marks: r.marks, pyqs: r.pyqs, href: U.topicHref(app, r.id) })));

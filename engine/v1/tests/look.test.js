@@ -50,8 +50,8 @@ test("the topic map is drawn from manifest.conceptMap, for the exam's topics onl
   app.manifest.conceptMap = { wide: { w: 400, h: 200, at: { t1: [80, 80], t3: [300, 80], gone: [1, 1] } }, nodes: { t1: ["A" + EVIL, "First " + EVIL] }, edges: [["t1", "t3", "leads " + EVIL], ["t1", "gone", "no"], "junk"] };
   const h = C.conceptMap(app, st, "e1");
   assert.ok(h.includes("How the topics connect") && h.includes("nh-map-wide") && h.includes("nh-map-tall"));
-  assert.equal((h.match(/class="nh-map-n /g) || []).length, 4, "two topics, drawn once for each width");
-  assert.equal((h.match(/class="nh-map-e"/g) || []).length, 2, "only the arrow between two known topics");
+  assert.equal((h.match(/class="nh-map-n"/g) || []).length, 4, "two topics, drawn once for each width");
+  assert.equal((h.match(/<line /g) || []).length, 2, "only the arrow between two known topics");
   noRaw(h, "the map");
 });
 

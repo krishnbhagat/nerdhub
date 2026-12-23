@@ -59,47 +59,47 @@ APP.manifest = {
   },
   "tall": {
    "w": 340,
-   "h": 640,
+   "h": 650,
    "at": {
-    "et-clustering": [
-     58,
-     45
-    ],
     "et-estimation": [
      170,
-     45
+     48
     ],
-    "et-naive-bayes": [
-     282,
-     45
+    "et-clustering": [
+     62,
+     178
     ],
     "et-regression": [
      170,
-     170
+     178
+    ],
+    "et-naive-bayes": [
+     278,
+     178
     ],
     "et-linear-classifiers": [
      170,
-     300
+     308
     ],
     "et-pca": [
-     58,
-     430
+     62,
+     438
     ],
     "et-svm": [
      170,
-     430
+     438
     ],
     "et-neural-nets": [
-     282,
-     430
+     278,
+     438
     ],
     "et-trees-knn": [
-     100,
-     560
+     108,
+     568
     ],
     "et-ensembles": [
-     240,
-     560
+     232,
+     568
     ]
    }
   },

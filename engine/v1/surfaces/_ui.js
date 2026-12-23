@@ -10,7 +10,7 @@
   else { root.NHEngine = root.NHEngine || {}; root.NHEngine.ui = factory(n => root.NHEngine[n], n => root.NHEngine[n]); }
 })(typeof self !== "undefined" ? self : this, function (core, surf) {
   "use strict";
-  const R = core("render"), S = core("select"), M = core("momentum");
+  const R = core("render"), S = core("select"), M = core("momentum"), V = core("topicmap");
   const { esc } = R;
 
   const notice = (t, role) => '<p class="nh-notice"' + (role ? ' role="' + role + '"' : "") + ">" + R.inline(t) + "</p>";
@@ -93,16 +93,12 @@
   /** one topic as a card on Home. A topic not built yet says so and links nowhere. */
   function topicCard(app, m, state, exam) {
     const C = app.studyTopics?.(exam) || app.data.counts.exams?.[exam]?.topics || {}, c = C[m.id] || { pyqs: 0, marks: 0 };
-    const sections = app.data.sectionsOf(m.id), built = S.isReady(m);
-    const p = built ? S.topicProgress(state, m.id, { toc: app.data.toc, counts: app.data.counts, exam }) : null;
-    const mins = sections.reduce((a, s) => a + (s.mins || 0), 0);
-    const facts = built ? [sections.length ? R.plural(sections.length, "lesson") : "", R.plural(c.pyqs || 0, "PYQ"), R.plural(c.marks || 0, "mark"), mins ? "about " + mins + " min" : ""].filter(Boolean).map(x => '<span class="nh-nb">' + esc(x) + "</span>").join(" ") : "Coming soon";
-    const title = built ? '<a href="' + esc(topicHref(app, m.id)) + '">' + esc(m.name) + "</a>" : esc(m.name);
-    const here = S.examTopics(app.manifest, exam).findIndex(t => t.id === m.id);
-    const num = (here >= 0 ? here : (app.manifest.topics || []).findIndex(t => t.id === m.id)) + 1;
-    return '<li class="nh-card nh-tc ' + hueClass(app.manifest, m.id) + '" data-topic="' + esc(m.id) + '"' + (built ? "" : ' data-soon="true"') + ">"
-      + '<div class="nh-tc-top"' + (built && p.pct ? ' style="--lit:' + p.pct + '%"' : "") + '><span class="nh-tile"><span class="nh-sr">Topic </span>' + num + "</span>" + (built ? "<span><b>" + p.pct + "%</b> ready</span>" : "") + "</div><h3>" + title + "</h3><p>" + R.inline(m.why || "") + "</p>"
-      + '<div class="nh-facts nh-tc-foot"><span>' + facts + "</span></div></li>";  }
+    const sections = app.data.sectionsOf(m.id), built = S.isReady(m), all = app.manifest.topics || [];
+    const p = built ? S.topicProgress(state, m.id, { toc: app.data.toc, counts: app.data.counts, exam }) : { pct: 0, parts: [] };
+    const mins = sections.reduce((a, s) => a + (s.mins || 0), 0), at = all.findIndex(t => t.id === m.id), here = S.examTopics(app.manifest, exam).findIndex(t => t.id === m.id);
+    return V.card({ id: m.id, num: (here >= 0 ? here : at) + 1, name: m.name, whyHtml: R.inline(m.why || ""), href: topicHref(app, m.id), color: "var(--nh-topic-" + (Math.max(0, at) % 13 + 1) + ")", pct: p.pct, ready: built,
+      read: sections.map(s => Object.prototype.hasOwnProperty.call(state.read || {}, S.readKey(m.id, s.id))), solved: (p.parts.find(x => x.key === "pyqs") || {}).done, pyqs: c.pyqs, marks: c.marks, more: built && mins ? mins + " min" : "" });
+  }
 
   /* ---------- questions on a page ---------- */
   const prep = S.prep;

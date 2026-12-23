@@ -28,7 +28,7 @@
   const NH = root.NHEngine = root.NHEngine || {};
   const VERSION = "1.30.0";   /* bumped on every engine change (M-2.1 rule 4) */
   const SELF = typeof document !== "undefined" && document.currentScript ? document.currentScript.src : "";
-  const CORE = ["adapt", "merge", "quiz", "router", "store", "bank", "render", "select", "data", "plugins", "theme", "exam", "momentum", "pacing", "session", "share", "reading", "sheet", "report"];
+  const CORE = ["adapt", "merge", "quiz", "router", "store", "bank", "render", "select", "data", "plugins", "theme", "exam", "momentum", "pacing", "session", "share", "reading", "sheet", "report", "topicmap"];
   /* a route name -> the surface that draws it; the files each surface needs, in the order they must load */
   const OWNER = {
     home: "home", exam: "home",
@@ -634,7 +634,9 @@
         if (no !== routeNo) return;
         ctx.state = store.get(); ctx.now = now();
         const out = surface.render(ctx), y = win.scrollY;
-        main.innerHTML = '<div class="nh-page">' + out.html + "</div>";
+        /* a page about one topic is drawn in that topic's colour (tokens.css, .nh-in-topic) */
+        const about = r.name.indexOf("topic") === 0 && NH.ui && data.topicMeta(r.params.id);
+        main.innerHTML = '<div class="nh-page' + (about ? " nh-in-topic " + NH.ui.hueClass(manifest, about.id) : "") + '">' + out.html + "</div>";
         doc.title = out.title + " · " + (manifest.short || manifest.subject || manifest.slug);
         const page = main.firstChild;
         if (out.mount) unmount = out.mount(page) || null;

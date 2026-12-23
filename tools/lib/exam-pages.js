@@ -54,6 +54,7 @@ ${sections.join("\n")}
 <link rel="icon" href="../../mlt/favicon.svg">
 <link rel="stylesheet" href="../../mlt/vendor/katex/katex.min.css">
 <link rel="stylesheet" href="../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../assets/css/topic.css">
 <link rel="stylesheet" href="../../engine/v1/theme/surfaces.css">
 </head>
 <body>

@@ -5,7 +5,7 @@
  *   conceptMap: {
  *     wide:  {w, h, at: {<topicId>: [x, y]}},          where each circle sits on a wide screen
  *     tall?: {w, h, at: {...}},                        the same on a phone (the wide one is used without it)
- *     nodes: {<topicId>: [short mark, label]},         what is written in and under the circle
+ *     nodes: {<topicId>: [short mark, label]},         the name under the circle (its number is written inside)
  *     edges: [[fromTopicId, toTopicId, label?]]        an arrow points to the topic that builds on the other
  *   }
  *
@@ -16,7 +16,7 @@
   else { root.NHEngine = root.NHEngine || {}; root.NHEngine.charts = factory(n => root.NHEngine[n], n => root.NHEngine[n]); }
 })(typeof self !== "undefined" ? self : this, function (core, surf) {
   "use strict";
-  const R = core("render"), S = core("select"), M = core("momentum");
+  const R = core("render"), S = core("select"), M = core("momentum"), T = core("topicmap");
   const U = surf("ui");
   const { esc } = R;
   const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -92,52 +92,18 @@
   }
 
   /* ---------- the topic map ---------- */
-  const point = p => (Array.isArray(p) && isFinite(p[0]) && isFinite(p[1]) ? [+p[0], +p[1]] : null);
-  const lines = (s, n) => { const w = String(s).split(" "); let a = "", b = ""; w.forEach(x => { if (!b && (a + " " + x).trim().length <= n) a = (a + " " + x).trim(); else b = (b + " " + x).trim(); }); return a ? (b ? [a, b] : [a]) : [b]; };
-  function drawing(cm, layout, narrow, info, nextId) {
-    const W = +layout.w || 900, H = +layout.h || 430, at = layout.at || {}, nodes = cm.nodes || {}, rad = narrow ? 26 : 31, id = "nh-arrow-" + (narrow ? "t" : "w");
-    const has = t => own(info, t) && own(at, t) && !!point(at[t]);
-    const name = t => String((nodes[t] && nodes[t][1]) || info[t].short);
-    let edges = "", labels = "", circles = "";
-    (cm.edges || []).forEach(e => {
-      if (!Array.isArray(e) || !has(e[0]) || !has(e[1])) return;
-      const a = point(at[e[0]]), b = point(at[e[1]]), dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
-      const vertical = Math.abs(dx) < 5;
-      /* under every circle sit its two lines of text: an arrow leaving or arriving there starts or stops short of them */
-      const from = vertical && dy > 0 ? rad + 40 : rad + 9, to = vertical && dy < 0 ? rad + 50 : rad + 17;
-      const x1 = a[0] + ux * from, y1 = a[1] + uy * from, x2 = b[0] - ux * to, y2 = b[1] - uy * to, label = String(e[2] || "");
-      edges += '<line class="nh-map-e" x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" marker-end="url(#' + id + ')"><title>' + esc(name(e[0]) + " to " + name(e[1]) + (label ? ": " + label : "")) + "</title></line>";
-      if (!narrow && label) labels += '<text class="nh-map-l" font-size="12" x="' + (vertical ? x1 - 9 : (x1 + x2) / 2).toFixed(0) + '" y="' + ((y1 + y2) / 2 + (vertical ? 4 : -7)).toFixed(0) + '" text-anchor="' + (vertical ? "end" : "middle") + '">' + esc(label) + "</text>";
-    });
-    Object.keys(info).forEach(t => {
-      if (!has(t)) return;
-      const p = point(at[t]), n = info[t], ringR = rad + 5, C = 2 * Math.PI * ringR, state = n.pct >= 100 ? "done" : n.pct > 0 || t === nextId ? "next" : "new";
-      const mark = String((nodes[t] && nodes[t][0]) || n.short.slice(0, 3));
-      circles += '<a class="nh-map-n ' + n.hue + '" data-map="' + esc(t) + '" data-state="' + state + '" href="' + esc(n.href) + '" aria-label="' + esc(name(t) + ", " + R.fmt(n.marks) + " marks, " + n.pct + " percent ready") + '">'
-        + '<circle class="nh-map-bg" cx="' + p[0] + '" cy="' + p[1] + '" r="' + rad + '"/><circle class="nh-map-ring" cx="' + p[0] + '" cy="' + p[1] + '" r="' + ringR + '"/>'
-        + (n.pct > 0 ? '<circle class="nh-map-p" cx="' + p[0] + '" cy="' + p[1] + '" r="' + ringR + '" stroke-dasharray="' + (C * Math.min(100, n.pct) / 100).toFixed(1) + " " + C.toFixed(1) + '" transform="rotate(-90 ' + p[0] + " " + p[1] + ')"/>' : "")
-        + '<text class="nh-map-k" font-size="' + (narrow ? 12 : 14) + '" font-weight="700" x="' + p[0] + '" y="' + (p[1] + 5) + '" text-anchor="middle">' + esc(mark) + "</text>"
-        + lines(name(t), narrow ? 14 : 22).map((s, i) => '<text class="nh-map-t" font-size="' + (narrow ? 11.5 : 13) + '" font-weight="600" x="' + p[0] + '" y="' + (p[1] + rad + 20 + i * 14) + '" text-anchor="middle">' + esc(s) + "</text>").join("")
-        + '<text class="nh-map-m" font-size="11" x="' + p[0] + '" y="' + (p[1] + rad + 20 + lines(name(t), narrow ? 14 : 22).length * 14) + '" text-anchor="middle">' + esc(R.fmt(n.marks)) + " marks</text></a>";
-    });
-    return '<svg class="nh-map nh-map-' + (narrow ? "tall" : "wide") + '" viewBox="0 0 ' + W + " " + H + '" role="group" aria-label="How the topics connect"><defs><marker id="' + id + '" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path class="nh-map-head" d="M0 0L10 5L0 10z"/></marker></defs>' + edges + labels + circles + "</svg>";
-  }
   /** the "How the topics connect" panel, or "" when the manifest has no usable conceptMap for this exam's topics */
   function conceptMap(app, state, exam) {
     const cm = app.manifest.conceptMap;
     if (!cm || !cm.wide || !cm.wide.at) return "";
-    const info = {};
-    let nextId = null;
-    weights(app.manifest, app.data.counts, exam).forEach(t => {
-      if (!own(cm.wide.at, t.id)) return;
-      info[t.id] = { short: t.short, marks: t.marks, hue: U.hueClass(app.manifest, t.id), href: U.topicHref(app, t.id), pct: S.topicProgress(state, t.id, { toc: app.data.toc, counts: app.data.counts, exam }).pct };
-    });
-    if (Object.keys(info).length < 2) return "";
-    S.examTopics(app.manifest, exam).some(m => { if (info[m.id] && info[m.id].pct < 100) { nextId = m.id; return true; } return false; });
-    const tall = cm.tall && cm.tall.at ? cm.tall : cm.wide;
-    return '<section class="nh-panel nh-mapbox"><h2>How the topics connect</h2><p class="nh-small nh-muted">An arrow points to a topic that builds on the other. Tap a circle to see what to learn first.</p>'
-      + drawing(cm, cm.wide, false, info, nextId) + drawing(cm, tall, true, info, nextId)
-      + '<ul class="nh-key"><li data-state="done">Done</li><li data-state="next">Up next or in progress</li><li data-state="new">Not started</li></ul><div class="nh-mapinfo" data-r="mapinfo" aria-live="polite" hidden></div></section>';
+    const names = cm.nodes || {}, all = app.manifest.topics || [], next = S.examTopics(app.manifest, exam);
+    const nodes = weights(app.manifest, app.data.counts, exam).filter(t => own(cm.wide.at, t.id)).map(t => ({
+      id: t.id, num: next.findIndex(m => m.id === t.id) + 1, name: (names[t.id] && names[t.id][1]) || t.short, marks: t.marks, href: U.topicHref(app, t.id),
+      color: "var(--nh-topic-" + (Math.max(0, all.findIndex(m => m.id === t.id)) % 13 + 1) + ")", pct: S.topicProgress(state, t.id, { toc: app.data.toc, counts: app.data.counts, exam }).pct }));
+    const up = next.map(m => nodes.find(n => n.id === m.id)).find(n => n && n.pct < 100);
+    const map = T.draw({ nodes, edges: cm.edges, wide: cm.wide, tall: cm.tall, next: up && up.id, flag: nodes.some(n => n.pct > 0) ? "Next" : "Start here" });
+    return map && '<section class="nh-panel nh-mapbox"><h2>How the topics connect</h2><p class="nh-small nh-muted">An arrow points to the topic that builds on it. The ring fills as you learn. Tap a circle to see what to learn first.</p>'
+      + map + '<div class="nh-mapinfo" data-r="mapinfo" aria-live="polite" hidden></div></section>';
   }
   /** what a tap on a map circle says: the topics to learn before it, in order, where to start inside it, and the way in */
   function learnPanel(app, state, exam, id) {

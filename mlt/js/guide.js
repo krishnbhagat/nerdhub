@@ -232,7 +232,7 @@
     $$('h3', col).forEach(h => { if (/What is new in this upgrade/i.test(h.textContent)) { const nx = h.nextElementSibling; if (nx && /^(UL|OL)$/.test(nx.tagName)) nx.remove(); h.remove(); } });
     $$('.notice', col).forEach(n => { if (n.querySelector('.tag')) n.classList.add('tagnote'); });
     const g = G()[topic.id]; if (!g) return;
-    col.setAttribute('data-topic', topic.id); col.style.setProperty('--tc', g.color);
+    col.setAttribute('data-topic', topic.id); col.style.setProperty('--tc', g.color); col.classList.add('nh-in-topic');
     const first = $('section.sec', col);
     if (first) col.insertBefore(atlas(topic, g, meta), first);
     const real = topic.sections.filter(s => s.kind !== 'pyq' && s.kind !== 'test' && s.kind !== 'checklist' && s.id !== 'remember' && s.id !== 'cheatsheet');

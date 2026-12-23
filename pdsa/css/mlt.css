@@ -25,7 +25,6 @@ body.railmin #app-top .exseg{display:none}
 
 /* the MLF look: indigo accent and a top bar */
 
-
 .topbar{display:none}
 @media (min-width:1001px){
 :root{--top:60px}
@@ -156,16 +155,6 @@ body[data-page=home] .xpbtn,body[data-page=videos] .xpbtn{display:none!important
 .home .mk-quick .mk-q-pins{border-left-color:var(--k-for)}
 .home .mapcard{margin-top:18px}.mapcard .h2{margin:0 0 2px}.mapcard .sub{margin:0 0 6px}
 .home .h2{margin-top:0}.home .hsec{margin-top:30px}
-.home .tlist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;border:0}
-.home .trow{min-width:0}
-.home .trow a{display:flex;flex-direction:column;gap:8px;height:100%;padding:14px 16px;border:1px solid var(--line);border-top:3px solid var(--visited);border-radius:12px;background:var(--surface)}
-.home .trow a:hover{border-color:var(--visited)}
-.home .th-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.home .tnode{width:34px;height:34px;font-size:.95rem}
-.home .tpct{font:500 .78rem var(--sans);color:var(--mute)}
-.home .twhy{display:block;margin:4px 0 0;font-size:.85rem;line-height:1.45}
-.home .segs{margin-top:auto}.home .segs i{max-width:none}
-.home .tnums{flex-direction:row;justify-content:space-between;align-items:center;grid-column:auto}
 .toolkit{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px}
 .tk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;align-content:start;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);text-decoration:none;color:var(--ink)}
 .tk:hover{border-color:var(--visited)}.tk .ico{color:var(--visited);grid-row:span 2;margin-top:2px}
@@ -175,8 +164,7 @@ body[data-page=home] .xpbtn,body[data-page=videos] .xpbtn{display:none!important
 .heat th:first-child,.heat td:first-child{position:sticky;left:0;z-index:1;text-align:left}
 .heat td:first-child{background:var(--surface)}.heat td:first-child a{color:var(--ink);text-decoration:none;font-weight:600}
 .more-link{margin:14px 0 0}
-@media (max-width:900px){.home .tlist{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:640px){.home .tlist{grid-template-columns:minmax(0,1fr)}.home .mk-quick{gap:8px}.home .mk-quick a{padding:9px 10px}.home .mk-quick small{display:none}}
+@media (max-width:640px){.home .mk-quick{gap:8px}.home .mk-quick a{padding:9px 10px}.home .mk-quick small{display:none}}
 
 /* ---------- super-pages, analysis, plan ---------- */
 .stabs{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 18px;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--sunk)}
@@ -276,8 +264,6 @@ body[data-page=home] .xpbtn,body[data-page=videos] .xpbtn{display:none!important
 /* a long unbroken formula in a question scrolls inside its card, not the page */
 .qcard .stem{overflow-x:auto}
 /* the topic graph's arrows are visible even where animation is off */
-@media (prefers-reduced-motion:reduce){.cedge{animation:none;opacity:1}}
-.home .trow a{align-items:stretch}.home .tmain{flex:0 0 auto}
 .heat table th,.heat table td{padding:8px 6px}
 .final .ans{display:inline-block;padding:2px 10px;border:1px solid var(--ok);border-radius:6px;font-weight:800;line-height:1.6}
 .t-body .pane{margin-left:auto;margin-right:auto}

@@ -38,30 +38,14 @@ A.nextStep=function(){
   return {kind:"done",href:"#mock",label:"Mock exam"};
 };
 
-/* ---------- route graph: fixed positions by first week (horizontal) or by row (vertical, phone) ---------- */
-function layout(T,vert){
-  var pos={},byCol={};
-  T.forEach(function(m){var w=Math.min.apply(null,m.weeks);(byCol[w]=byCol[w]||[]).push(m.id)});
-  var cols=Object.keys(byCol).map(Number).sort(function(a,b){return a-b});
-  if(vert){var y=60;T.slice().sort(function(a,b){return Math.min.apply(null,a.weeks)-Math.min.apply(null,b.weeks)}).forEach(function(m,i){pos[m.id]=[i%2?250:95,y];y+=100});return {pos:pos,W:350,H:y-20}}
-  var W=Math.max(640,cols.length*118+80);
-  cols.forEach(function(w,ci){var ids=byCol[w];ids.forEach(function(id,k){pos[id]=[90+ci*((W-180)/Math.max(1,cols.length-1)),ids.length===1?(ci%2?110:200):80+k*130]})});
-  return {pos:pos,W:W,H:290};
-}
-A.routeGraph=function(T,vert,nextId){
-  var L=layout(T,vert),pos=L.pos,R=vert?30:32,ids=T.map(function(m){return m.id});
-  var defs='<defs><marker id="rgm'+(vert?"v":"h")+'" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0L10 5L0 10z" class="carrow"/></marker></defs>';
-  var edges="",nodes="";
-  T.forEach(function(m){(m.uses||[]).forEach(function(u){if(ids.indexOf(u)<0)return;var a=pos[u],b=pos[m.id],dx=b[0]-a[0],dy=b[1]-a[1],Ln=Math.sqrt(dx*dx+dy*dy)||1,ux=dx/Ln,uy=dy/Ln;
-    edges+='<path class="cedge" d="M'+(a[0]+ux*(R+8)).toFixed(1)+" "+(a[1]+uy*(R+8)).toFixed(1)+" L"+(b[0]-ux*(R+12)).toFixed(1)+" "+(b[1]-uy*(R+12)).toFixed(1)+'" marker-end="url(#rgm'+(vert?"v":"h")+')"/>'})});
-  T.forEach(function(m){var p=pos[m.id],st=A.topicStats(m),state=A.stateOf(m,st),C=2*Math.PI*(R+5),left=p[0]<175;
-    if(state==="unvisited"&&m.id===nextId)state="frontier";
-    var lab=vert?'<text class="lb" x="'+(left?p[0]+R+14:p[0]-R-14)+'" y="'+(p[1]-2)+'" text-anchor="'+(left?"start":"end")+'">'+esc(m.short)+'</text><text class="lm" x="'+(left?p[0]+R+14:p[0]-R-14)+'" y="'+(p[1]+16)+'" text-anchor="'+(left?"start":"end")+'">'+A.fmt(st.marks)+" marks · "+(A.isReady(m)?st.pct+"%":esc(m.status))+"</text>"
-      :'<text class="lb" x="'+p[0]+'" y="'+(p[1]+R+24)+'" text-anchor="middle">'+esc(m.short)+'</text><text class="lm" x="'+p[0]+'" y="'+(p[1]+R+40)+'" text-anchor="middle">'+A.fmt(st.marks)+" marks</text>";
-    nodes+='<a href="#topic/'+m.id+'" class="cnode '+state+'"><title>'+esc(m.name)+": "+(A.isReady(m)?st.pct+"% ready":m.status)+'</title><circle class="track" cx="'+p[0]+'" cy="'+p[1]+'" r="'+(R+5)+'"/>'
-      +(st.pct?'<circle class="ring" cx="'+p[0]+'" cy="'+p[1]+'" r="'+(R+5)+'" stroke-dasharray="'+(C*st.pct/100).toFixed(1)+" "+C.toFixed(1)+'" transform="rotate(-90 '+p[0]+" "+p[1]+')"/>':"")
-      +'<circle class="disc" cx="'+p[0]+'" cy="'+p[1]+'" r="'+R+'"/><text class="ti" x="'+p[0]+'" y="'+(p[1]+6)+'" text-anchor="middle">'+esc(m.mark||"")+"</text>"+lab+"</a>"});
-  return '<svg class="course '+(vert?"vert":"horiz")+'" viewBox="0 0 '+L.W+" "+L.H+'" role="img" aria-label="Course route. Arrows point from a topic to the topics that use it. Solid: done, amber: in progress, dashed: planned.">'+defs+edges+nodes+"</svg>";
+/* ---------- how the topics connect ---------- */
+/* where each topic sits on the map, wide and on a phone, placed by hand so that no arrow crosses a name */
+var MAP={wide:{w:940,h:330,at:{"eigen-diagonalization":[95,60],"complex-matrices":[285,60],"quadratic-forms":[475,60],"svd":[665,60],"pca":[850,60],"optimization":[475,240]}},
+  tall:{w:340,h:510,at:{"eigen-diagonalization":[62,48],"complex-matrices":[278,48],"quadratic-forms":[170,178],"optimization":[62,318],"svd":[278,318],"pca":[170,418]}},
+  edges:[["eigen-diagonalization","complex-matrices","complex entries"],["complex-matrices","quadratic-forms","real symmetric"],["quadratic-forms","svd","the matrix AᵀA"],["svd","pca","centred data"],["quadratic-forms","optimization","the curvature"]]};
+A.topicGraph=function(T,nextId){
+  var nodes=T.map(function(m,i){var st=A.topicStats(m);return {id:m.id,num:i+1,name:m.short,marks:st.marks,pct:st.pct,ready:A.isReady(m),href:"#topic/"+m.id,color:A.topicColor(m.id),title:m.name+": "+(A.isReady(m)?st.pct+"% ready":m.status)}});
+  return NHEngine.topicmap.draw({nodes:nodes,edges:MAP.edges,wide:MAP.wide,tall:MAP.tall,next:nextId,flag:nodes.some(function(n){return n.pct>0})?"Next":"Start here"});
 };
 function countdown(ex,tot){
   if(ex==="all")return '<div class="cd"><span><b>Full course</b><small>Pick an exam to see its countdown</small></span></div>';
@@ -192,6 +176,11 @@ A.countdown=function(ex){
   return countdown(ex,tot);
 };
 /* #home, in this order and nothing after it: header and quick strip, topic graph, topic cards, toolkit, weightage preview */
+A.topicCard=function(m,i,ex){
+  var S=A.load(),st=A.topicStats(m,ex),ready=A.isReady(m);
+  return NHEngine.topicmap.card({id:m.id,num:i+1,name:m.name,whyHtml:A.inline(m.why||""),href:"#topic/"+m.id,color:A.topicColor(m.id),pct:st.pct,ready:ready,pic:((A.flavour||{}).pic||function(){return ""})(m.id),
+    read:ready?A.sectionsOf(m.id).map(function(s){return !!S.read[m.id+":"+s.id]}):[],solved:st.solved,pyqs:st.pyqs,marks:st.marks,more:m.weeks&&m.weeks.length?(m.weeks.length===1?"week ":"weeks ")+m.weeks.join(", "):""});
+};
 A.pages.home=function(root){
   var M=A.manifest,S=A.load(),ex=A.exam(),E=A.examInfo(ex),T=A.examTopics(ex),C=A.countsFor(ex),nx=A.nextStep();
   var planned=E.status&&E.status!=="ready"&&E.status!=="in-progress";
@@ -201,21 +190,13 @@ A.pages.home=function(root){
     +'<div class="home-ex">'+A.examSelect("home-exam")+"</div>"
     +'<div class="qstrip"><div class="panic-cta"><a href="#panic">'+A.ico("examday")+'<span><b>24h Panic Mode</b><small>Exam tomorrow? Start here.</small></span></a></div>'
     +'<a class="qs-pins" href="#pinned"><span class="qs-star ni-star" aria-hidden="true"></span><span><b>Pinned<em data-pin-count></em></b><small>Your starred questions, formulas and traps.</small></span></a></div></header>'
-    +'<section class="mapcard" id="home-map"><h2 class="h2">How the topics connect</h2><p class="sub">An arrow points to a topic that uses it. Click a circle to open it.</p><div class="mapwrap">'+A.routeGraph(T,false,nx.m&&nx.m.id)+A.routeGraph(T,true,nx.m&&nx.m.id)+'</div><ul class="legend"><li><i class="lg visited"></i>Done</li><li><i class="lg frontier"></i>Up next or in progress</li><li><i class="lg unvisited"></i>Not started</li></ul></section>'
-    +'<section class="hsec" id="home-topics"><h2 class="h2">Topics</h2><ol class="tlist" id="home-cards"></ol></section>'
+    +'<section class="mapcard" id="home-map"><h2 class="h2">How the topics connect</h2><p class="sub">An arrow points to the topic that builds on it. The ring fills as you learn. Click a circle to open it.</p><div class="mapwrap">'+A.topicGraph(T,nx.m&&nx.m.id)+'</div></section>'
+    +'<section class="hsec" id="home-topics"><h2 class="h2">Topics</h2><ol class="nh-tcs" id="home-cards">'+T.map(function(m,i){return A.topicCard(m,i,ex)}).join("")+'</ol></section>'
     +A.toolkit()
     +(bars?'<section class="hsec" id="home-weight">'+bars+heat+'<p class="more-link"><a class="btn ghost" href="#analysis">View full PYQ analysis →</a></p></section>':"")
 
     +"</div>";
   root.innerHTML=h;if(A.marks)A.marks.paint();
-  var cards=$("#home-cards",root);
-  T.forEach(function(m){
-    var st=A.topicStats(m,ex),state=A.stateOf(m,st),li=el("li","trow "+state);li.style.cssText="--tc:"+A.topicColor(m.id)+";--lit:"+(st.pct||0)+"%";
-    var segs=A.isReady(m)?A.sectionsOf(m.id).map(function(sec){return '<i class="'+(S.read[m.id+":"+sec.id]?"on":"")+'"></i>'}).join(""):"";
-    if(A.flavour&&A.flavour.topicCard){li.innerHTML='<a href="#topic/'+m.id+'">'+A.flavour.topicCard(m,st,state,A.isReady(m)?A.sectionsOf(m.id).length:(m.subs||[]).length)+"</a>";cards.appendChild(li);return}
-    li.innerHTML='<a href="#topic/'+m.id+'"><span class="tnode">'+esc(m.mark||"")+'</span><span class="tmain"><b>'+esc(m.name)+(A.isReady(m)?"":' <span class="pill">'+esc(m.status)+"</span>")+'</b><span class="twhy">'+esc(m.why)+'</span><span class="segs" aria-label="'+st.read+" of "+st.secs+' lessons read">'+segs+'</span></span><span class="tnums"><span><b>'+st.solved+"/"+st.pyqs+'</b> PYQs</span><span><b>'+A.fmt(st.marks)+"</b> marks</span><span>weeks "+m.weeks.join(", ")+"</span></span></a>";
-    cards.appendChild(li);
-  });
 };
 A.pages.week=function(root,parts){
   var n=+parts[0],w=A.manifest.weeks.find(function(x){return x.num===n});
@@ -225,7 +206,7 @@ A.pages.week=function(root,parts){
     +(w.note?'<p class="note">'+esc(w.note)+"</p>":"")
     +(w.flag?'<p class="flagbox"><b>[FLAG]</b> '+esc(w.flag)+"</p>":"")
     +(w.outcomes&&w.outcomes.length?'<div class="rem"><h4>By the end of the week you can</h4><ul>'+w.outcomes.map(function(o){return "<li>"+A.inline(o)+"</li>"}).join("")+"</ul></div>":"")
-    +(w.topicIds.length?'<h2 class="h2">Topics this week</h2>':"")+'<ol class="tlist">'+w.topicIds.map(function(id){var m=A.topicMeta(id);if(!m)return "";return '<li class="trow '+A.stateOf(m)+'"><a href="#topic/'+id+'"><span class="tnode">'+esc(m.mark||"")+'</span><span class="tmain"><b>'+esc(m.name)+'</b><span class="twhy">'+esc(m.why)+"</span></span></a></li>"}).join("")+"</ol>"
+    +(w.topicIds.length?'<h2 class="h2">Topics this week</h2>':"")+'<ol class="nh-tcs">'+w.topicIds.map(function(id){var m=A.topicMeta(id);return m?A.topicCard(m,A.examTopics(A.exam()).indexOf(m)<0?A.manifest.topics.indexOf(m):A.examTopics(A.exam()).indexOf(m),A.exam()):""}).join("")+"</ol>"
     +'<nav class="lnav">'+(n>1?'<a class="btn ghost" href="#week/'+(n-1)+'">Week '+(n-1)+"</a>":"<span></span>")+(n<A.manifest.weeks.length?'<a class="btn" href="#week/'+(n+1)+'">Week '+(n+1)+"</a>":"")+"</nav>";
   root.appendChild(p);
 };

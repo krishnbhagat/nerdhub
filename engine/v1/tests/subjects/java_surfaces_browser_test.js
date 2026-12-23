@@ -771,7 +771,7 @@ const VISIBLE_MQ = `[].filter.call(document.querySelectorAll('.nh-mq'),function(
   await view(360, false);
   ok(await ev(`getComputedStyle(document.getElementById('nh-rail')).display==='none'`), "the rail is hidden on a phone, where the bottom bar leads");
   await go("#topic/" + T0);
-  ok(await ev(`(function(){var b=document.querySelector('.nh-ring b'),fs=parseFloat(getComputedStyle(b).fontSize);return b.getClientRects().length===1&&b.getBoundingClientRect().height<fs*1.8&&/^\\d+%$/.test(b.textContent)})()`), "the ready number never wraps on a phone");
+  ok(await ev(`(function(){var b=document.querySelector('.nh-rdy svg'),r=b.getBoundingClientRect(),t=b.querySelector('text').getBoundingClientRect();return r.width>60&&t.left>r.left&&t.right<r.right&&/^\\d+%/.test(b.textContent.trim())})()`), "the ready number stands inside its ring on a phone");
   await view(1280, false);
 
   where = "ux reading";

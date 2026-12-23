@@ -20,13 +20,17 @@
   let live = null; /* the topic page now on screen */
   let want = null; /* a tab asked for from another page */
 
+  function readyHTML(t) {
+    if (!window.Study) return '';
+    const r = window.Study.readiness(t), seen = A().TS(t.id).read;
+    return window.NHEngine.topicmap.panel(r.pct, [{ label: 'Lessons read', done: r.read, total: r.nSec, read: t.sections.map(s => !!seen[s.id]) }, { label: 'Checks right and sure', done: r.secure, total: r.nQ }, { label: 'PYQs solved', done: r.solved, total: r.np }]);
+  }
   function header(t, meta, active, pick) {
     const c = ((window.GUIDE || {})[t.id] || {}).color || 'var(--pen)';
     const C = (window.COUNTS || {})[t.id] || {};
-    const r = window.Study ? window.Study.readiness(t) : { pct: 0 };
     const head = mk('header', 'th', '<nav class="crumb"><a href="#hub">Courses</a><span>/</span><a href="#home">Quiz 2</a><span>/</span><span>Topic ' + esc(meta.n) + '</span></nav>' +
       '<h1><span class="th-n">' + esc(meta.n) + '</span>' + esc(t.title) + '</h1>' +
-      '<p class="th-meta"><span>' + (C.marks || 0) + ' marks in past papers</span><span class="th-pct">' + r.pct + '% ready</span><a href="#cards-' + t.id + '">Flashcards</a></p>', { style: '--tc:' + c });
+      '<p class="th-meta"><span>' + (C.marks || 0) + ' marks in past papers</span></p>' + readyHTML(t), { style: '--tc:' + c });
     const n = { lessons: lessonsOf(t).length, pyqs: (t.pyqs || []).length };
     const tabs = mk('nav', 'ttabs', null, { 'aria-label': 'Topic parts', style: '--tc:' + c });
     TABS.forEach(x => {
@@ -71,7 +75,7 @@
     if (ready) ready.remove();
     const onSaved = () => {
       if (!col.isConnected) { window.removeEventListener('mltq-saved', onSaved); return; }
-      const p = $('.th-pct', h.head); if (p && window.Study) p.textContent = window.Study.readiness(t).pct + '% ready';
+      const p = $('.nh-rdy', h.head); if (p) p.outerHTML = readyHTML(t);
     };
     window.addEventListener('mltq-saved', onSaved);
 

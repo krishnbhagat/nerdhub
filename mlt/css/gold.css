@@ -47,24 +47,6 @@ body{font-family:var(--sans);font-size:var(--fs);line-height:1.62}
 .hmap{border:1px solid var(--rule);border-radius:14px;background:var(--surface);padding:16px 18px 10px;margin:0 0 26px}
 .col.home h2{font:700 1.28rem/1.3 var(--sans);letter-spacing:-.012em;margin:0 0 8px;border:0;padding:0}
 .hmap>p{margin:0;color:var(--graphite);font-size:.92rem}
-.dep{display:block;width:100%;height:auto;max-height:440px;margin:6px auto 0}
-.dep.tall{max-width:380px;max-height:none}
-.dep-e{stroke:var(--graphite);stroke-width:1.6;opacity:.65}.dep-head{fill:var(--graphite)}
-.dep-l{font:500 12px var(--sans);fill:var(--graphite);paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
-.dep-n{cursor:pointer;text-decoration:none}
-.dep-bg{fill:color-mix(in srgb,var(--tc) 14%,var(--surface));stroke:var(--tc);stroke-width:1.5}
-.dep-ring{fill:none;stroke:var(--ring-bg);stroke-width:3}
-.dep-n.next .dep-ring{stroke:var(--cue)}.dep-n.done .dep-ring{stroke:var(--right)}
-.dep-p{fill:none;stroke:var(--right);stroke-width:4}
-.dep-k{font:700 15px var(--sans);fill:var(--ink)}
-.dep-t{font:600 13.5px var(--sans);fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
-.dep-m{font:400 12px var(--sans);fill:var(--graphite);paint-order:stroke;stroke:var(--surface);stroke-width:4px}
-.dep.tall .dep-t{font-size:12px}.dep.tall .dep-m{font-size:11.5px}
-.dep-n:hover .dep-bg,.dep-n:focus-visible .dep-bg{fill:color-mix(in srgb,var(--tc) 30%,var(--surface))}
-.dep-n:focus-visible{outline:none}.dep-n:focus-visible .dep-bg{stroke-width:3.5}
-.dep-key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:.78rem!important;margin:8px 0 0!important}
-.dep-key .k::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;border:2px solid var(--ring-bg);margin-right:6px}
-.dep-key .done::before{border-color:var(--right)}.dep-key .next::before{border-color:var(--cue)}.dep-key .new::before{border-color:var(--graphite)}
 .col.home .tgrid{margin:0 0 28px}
 .col.home .tg{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .col.home .tc{display:flex;flex-direction:column;gap:6px;min-width:0;padding:12px 14px;border:1px solid var(--rule);border-top:3px solid var(--tc);border-radius:10px;background:var(--surface);color:var(--ink);text-decoration:none}

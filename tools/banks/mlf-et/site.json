@@ -11,7 +11,212 @@
     "officialKeys": true,
     "coming": [
       "proof"
-    ]
+    ],
+    "conceptMap": {
+      "wide": {
+        "w": 940,
+        "h": 640,
+        "at": {
+          "et-learning": [
+            90,
+            122
+          ],
+          "et-supervised": [
+            300,
+            50
+          ],
+          "et-dimensionality": [
+            300,
+            195
+          ],
+          "et-spaces": [
+            90,
+            420
+          ],
+          "et-projections": [
+            300,
+            348
+          ],
+          "et-eigen": [
+            300,
+            494
+          ],
+          "et-pca": [
+            505,
+            272
+          ],
+          "et-calculus": [
+            700,
+            50
+          ],
+          "et-multivariable": [
+            700,
+            272
+          ],
+          "et-convexity": [
+            700,
+            494
+          ],
+          "et-probability": [
+            870,
+            50
+          ],
+          "et-distributions": [
+            870,
+            272
+          ],
+          "et-bounds": [
+            870,
+            494
+          ]
+        }
+      },
+      "tall": {
+        "w": 340,
+        "h": 800,
+        "at": {
+          "et-spaces": [
+            170,
+            48
+          ],
+          "et-projections": [
+            62,
+            178
+          ],
+          "et-eigen": [
+            278,
+            178
+          ],
+          "et-pca": [
+            170,
+            318
+          ],
+          "et-dimensionality": [
+            62,
+            448
+          ],
+          "et-learning": [
+            170,
+            448
+          ],
+          "et-supervised": [
+            278,
+            448
+          ],
+          "et-calculus": [
+            62,
+            578
+          ],
+          "et-multivariable": [
+            170,
+            578
+          ],
+          "et-convexity": [
+            278,
+            578
+          ],
+          "et-probability": [
+            62,
+            708
+          ],
+          "et-distributions": [
+            170,
+            708
+          ],
+          "et-bounds": [
+            278,
+            708
+          ]
+        }
+      },
+      "nodes": {
+        "et-supervised": [
+          "",
+          "Supervised learning"
+        ],
+        "et-calculus": [
+          "",
+          "Calculus"
+        ],
+        "et-multivariable": [
+          "",
+          "Many variables"
+        ],
+        "et-convexity": [
+          "",
+          "Convexity"
+        ],
+        "et-probability": [
+          "",
+          "Random variables"
+        ],
+        "et-distributions": [
+          "",
+          "Joint distributions"
+        ],
+        "et-bounds": [
+          "",
+          "Bounds"
+        ]
+      },
+      "edges": [
+        [
+          "et-learning",
+          "et-supervised",
+          "with answers"
+        ],
+        [
+          "et-learning",
+          "et-dimensionality",
+          "without answers"
+        ],
+        [
+          "et-dimensionality",
+          "et-pca",
+          "fewer numbers"
+        ],
+        [
+          "et-spaces",
+          "et-projections",
+          "nearest point"
+        ],
+        [
+          "et-spaces",
+          "et-eigen",
+          "kept directions"
+        ],
+        [
+          "et-projections",
+          "et-pca",
+          "project the data"
+        ],
+        [
+          "et-eigen",
+          "et-pca",
+          "largest spread"
+        ],
+        [
+          "et-calculus",
+          "et-multivariable",
+          "more inputs"
+        ],
+        [
+          "et-multivariable",
+          "et-convexity",
+          "one lowest point"
+        ],
+        [
+          "et-probability",
+          "et-distributions",
+          "two at once"
+        ],
+        [
+          "et-distributions",
+          "et-bounds",
+          "estimate"
+        ]
+      ]
+    }
   },
   "exams": {
     "et": {

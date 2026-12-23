@@ -32,13 +32,7 @@ var PIC={
  "pca":'<path d="M8 46L68 10" '+G+' stroke="var(--out)" stroke-dasharray="5 3"/><g fill="var(--in)"><circle cx="16" cy="38" r="3"/><circle cx="28" cy="38" r="3"/><circle cx="32" cy="26" r="3"/><circle cx="46" cy="28" r="3"/><circle cx="50" cy="15" r="3"/><circle cx="62" cy="18" r="3"/></g>',
  "optimization":'<path d="M8 8Q37 88 66 8" '+G+' stroke="var(--in)"/><path d="M13 17L22 34L30 44L37 48" '+G+' stroke="var(--out)" stroke-dasharray="4 3"/><circle cx="13" cy="17" r="3" fill="var(--out)"/>'
 };
-function topicCard(m,st,state,n){
-  var R=22,C=2*Math.PI*R;
-  var ring='<svg class="seg-ring" viewBox="0 0 58 58" role="img" aria-label="'+(st.ready?st.pct+"% ready":"not built yet")+'"><circle class="seg" cx="29" cy="29" r="'+R+'"/>'+(st.pct?'<circle class="seg on" cx="29" cy="29" r="'+R+'" stroke-dasharray="'+(C*st.pct/100).toFixed(1)+" "+C.toFixed(1)+'" transform="rotate(-90 29 29)"/>':"")+'<text x="29" y="34" text-anchor="middle">'+st.pct+"%</text></svg>";
-  return '<span class="msg-line"><span><span class="verb">'+esc(m.mark)+"</span>weeks "+m.weeks.join(", ")+"</span></span>"
-    +'<svg class="tpic" viewBox="0 0 74 54" aria-hidden="true">'+(PIC[m.id]||"")+"</svg>"
-    +'<span class="msg-body"><span class="tmain"><b>'+esc(m.name)+'</b><span class="twhy">'+esc(m.why)+"</span></span>"+ring+"</span>"
-    +'<span class="tnums"><span><b>'+st.solved+"/"+st.pyqs+"</b> PYQs solved</span><span><b>"+A.fmt(st.marks)+"</b> marks</span><span><b>"+n+"</b> lessons</span></span>";
-}
-A.flavour={logo:LOGO,hero:hero,topicCard:topicCard,copy:{heroKicker:"Machine Learning Foundations",heroTitle:"See what each matrix does, then solve the paper."}};
+/* the small drawing on a topic's card */
+function pic(id){return PIC[id]?'<svg viewBox="0 0 74 54" aria-hidden="true">'+PIC[id]+"</svg>":""}
+A.flavour={logo:LOGO,hero:hero,pic:pic,copy:{heroKicker:"Machine Learning Foundations",heroTitle:"See what each matrix does, then solve the paper."}};
 })();

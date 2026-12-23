@@ -42,28 +42,6 @@ window.APP = window.APP || {};
       '</svg>';
   }
 
-  /* segmented ring: one arc per lesson; filled segments = progress */
-  function ring(pct, state, segments, size) {
-    var n = Math.max(1, Math.min(segments || 8, 24)), s = size || 58, r = s / 2 - 5, c = s / 2, gap = n > 1 ? 7 : 0;
-    var done = Math.round(n * (pct || 0) / 100), out = '<svg class="seg-ring ' + esc(state) + '" viewBox="0 0 ' + s + ' ' + s + '" aria-hidden="true">';
-    for (var i = 0; i < n; i++) {
-      var a0 = (i / n) * 360 - 90 + gap / 2, a1 = ((i + 1) / n) * 360 - 90 - gap / 2;
-      var p = function (a) { var t = a * Math.PI / 180; return (c + r * Math.cos(t)).toFixed(2) + " " + (c + r * Math.sin(t)).toFixed(2); };
-      var cls = i < done ? "seg on" : (i === done && state === "frontier" ? "seg part" : "seg");
-      out += '<path class="' + cls + '" d="M' + p(a0) + " A" + r + " " + r + " 0 " + (a1 - a0 > 180 ? 1 : 0) + " 1 " + p(a1) + '"/>';
-    }
-    return out + '<text x="' + c + '" y="' + (c + 4.5) + '" text-anchor="middle">' + (state === "planned" ? "—" : (pct || 0) + "%") + "</text></svg>";
-  }
-
-  /* topic card: an HTTP message (request line + status, then the body) */
-  var STATUS = { visited: ["s200", "Done"], frontier: ["s206", "In progress"], unvisited: ["s000", "Not started"], planned: ["s000", "Planned"] };
-  function topicCard(m, st, state, lessons) {
-    var s = STATUS[state] || STATUS.unvisited;
-    return '<div class="msg-line"><span class="tmark">' + esc(m.mark || "") + '</span><span class="msg-status ' + s[0] + '">' + s[1] + "</span></div>" +
-      '<div class="msg-body"><span class="tmain"><b>' + esc(m.name) + '</b><span class="twhy">' + esc(m.why) + "</span></span>" + ring(st.pct, state, lessons || 8) + "</div>" +
-      '<span class="tnums"><span><b>' + st.solved + "/" + st.pyqs + "</b> PYQs</span><span><b>" + (Math.round(st.marks * 10) / 10) + "</b> marks</span><span>weeks " + esc(m.weeks.join(", ")) + "</span></span>";
-  }
-
   /* reading progress bar on lesson pages: vermilion while the "request" is in flight, teal once you reach the end */
   function inflight() {
     var bar = document.createElement("div"); bar.className = "inflight"; bar.setAttribute("aria-hidden", "true");
@@ -81,8 +59,6 @@ window.APP = window.APP || {};
     name: "The Exchange",
     logo: LOGO,
     hero: hero,
-    ring: ring,
-    topicCard: topicCard,
     copy: {
       heroKicker: "MAD 1 · request → response",
       heroTitle: "Every page starts with a request.",

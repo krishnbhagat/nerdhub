@@ -8,6 +8,121 @@ APP.manifest = {
  "hubUrl": "../../",
  "fullCourse": false,
  "officialKeys": true,
+ "conceptMap": {
+  "wide": {
+   "w": 940,
+   "h": 300,
+   "at": {
+    "q1-learning": [
+     80,
+     130
+    ],
+    "q1-supervised": [
+     280,
+     50
+    ],
+    "q1-dimensionality": [
+     280,
+     205
+    ],
+    "q1-spaces": [
+     470,
+     130
+    ],
+    "q1-projections": [
+     665,
+     50
+    ],
+    "q1-eigen": [
+     665,
+     205
+    ],
+    "q1-calculus": [
+     860,
+     50
+    ],
+    "q1-optimization": [
+     860,
+     205
+    ]
+   }
+  },
+  "tall": {
+   "w": 340,
+   "h": 670,
+   "at": {
+    "q1-learning": [
+     170,
+     48
+    ],
+    "q1-supervised": [
+     62,
+     178
+    ],
+    "q1-dimensionality": [
+     278,
+     178
+    ],
+    "q1-spaces": [
+     170,
+     318
+    ],
+    "q1-projections": [
+     62,
+     448
+    ],
+    "q1-eigen": [
+     278,
+     448
+    ],
+    "q1-calculus": [
+     92,
+     578
+    ],
+    "q1-optimization": [
+     248,
+     578
+    ]
+   }
+  },
+  "nodes": {
+   "q1-calculus": [
+    "",
+    "Calculus"
+   ],
+   "q1-optimization": [
+    "",
+    "Many variables"
+   ]
+  },
+  "edges": [
+   [
+    "q1-learning",
+    "q1-supervised",
+    "with answers"
+   ],
+   [
+    "q1-learning",
+    "q1-dimensionality",
+    "without answers"
+   ],
+   [
+    "q1-spaces",
+    "q1-projections",
+    "nearest point"
+   ],
+   [
+    "q1-spaces",
+    "q1-eigen",
+    "kept directions"
+   ],
+   [
+    "q1-calculus",
+    "q1-optimization",
+    "more inputs"
+   ]
+  ]
+ },
  "exams": {
   "q1": {
    "label": "Quiz 1",

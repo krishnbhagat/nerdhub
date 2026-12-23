@@ -170,34 +170,16 @@
 
   /* ================= Quiz 2 home ================= */
   /* how the topics connect: an arrow points to the topic that uses the one it starts from */
-  const NODES = { 'linear-regression': ['LR', 'Linear regression'], 'ridge-lasso-map': ['Rg', 'Ridge, Lasso, MAP'], 'kernel-regression': ['Kn', 'Kernel regression'], 'cross-validation': ['CV', 'Cross-validation'], 'knn': ['kNN', 'k-NN'], 'decision-trees': ['DT', 'Decision trees'], 'naive-bayes': ['NB', 'Naive Bayes'] };
-  const EDGES = [['linear-regression', 'ridge-lasso-map', 'add a penalty'], ['linear-regression', 'kernel-regression', 'lift the features'], ['linear-regression', 'cross-validation', 'compare models'], ['ridge-lasso-map', 'cross-validation', 'choose λ'], ['kernel-regression', 'cross-validation', 'choose settings'], ['knn', 'cross-validation', 'choose k'], ['decision-trees', 'cross-validation', 'choose depth'], ['naive-bayes', 'cross-validation', 'compare models']];
-  const LAYOUT = {
-    wide: { w: 900, h: 430, at: { 'ridge-lasso-map': [130, 48], 'linear-regression': [130, 198], 'kernel-regression': [130, 348], 'cross-validation': [460, 198], 'knn': [780, 48], 'decision-trees': [780, 198], 'naive-bayes': [780, 348] } },
-    tall: { w: 340, h: 470, at: { 'ridge-lasso-map': [62, 52], 'linear-regression': [170, 106], 'kernel-regression': [278, 52], 'cross-validation': [170, 250], 'knn': [62, 394], 'decision-trees': [170, 394], 'naive-bayes': [278, 394] } }
+  const NAMES = { 'linear-regression': 'Linear regression', 'ridge-lasso-map': 'Ridge, Lasso, MAP', 'kernel-regression': 'Kernel regression', 'cross-validation': 'Cross-validation', 'knn': 'k-NN', 'decision-trees': 'Decision trees', 'naive-bayes': 'Naive Bayes' };
+  const MAP = {
+    wide: { w: 900, h: 480, at: { 'linear-regression': [110, 215], 'ridge-lasso-map': [340, 50], 'kernel-regression': [340, 380], 'cross-validation': [570, 215], 'knn': [800, 50], 'decision-trees': [800, 215], 'naive-bayes': [800, 380] } },
+    tall: { w: 340, h: 530, at: { 'linear-regression': [170, 48], 'ridge-lasso-map': [62, 168], 'kernel-regression': [278, 168], 'cross-validation': [170, 298], 'knn': [62, 440], 'decision-trees': [170, 440], 'naive-bayes': [278, 440] } },
+    edges: [['linear-regression', 'ridge-lasso-map', 'add a penalty'], ['linear-regression', 'kernel-regression', 'lift the features'], ['linear-regression', 'cross-validation', 'compare models'], ['ridge-lasso-map', 'cross-validation', 'choose λ'], ['kernel-regression', 'cross-validation', 'choose settings'], ['knn', 'cross-validation', 'choose k'], ['decision-trees', 'cross-validation', 'choose depth'], ['naive-bayes', 'cross-validation', 'compare models']]
   };
-  function graph(narrow) {
-    const L = LAYOUT[narrow ? 'tall' : 'wide'], R = narrow ? 28 : 33, ts = Q2(), next = ts.find(t => pct(t.id) < 100);
-    let s = '<svg class="dep' + (narrow ? ' tall' : '') + '" viewBox="0 0 ' + L.w + ' ' + L.h + '" role="group" aria-label="How the seven topics connect"><defs><marker id="dep-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" class="dep-head"/></marker></defs>';
-    EDGES.forEach(e => {
-      const a = L.at[e[0]], b = L.at[e[1]], dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy), ux = dx / d, uy = dy / d;
-      const vertical = Math.abs(dx) < 5, from = vertical && dy > 0 ? R + 42 : R + 7, to = vertical && dy < 0 ? R + 44 : R + 9;
-      const x1 = a[0] + ux * from, y1 = a[1] + uy * from, x2 = b[0] - ux * to, y2 = b[1] - uy * to;
-      s += '<line class="dep-e" x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" marker-end="url(#dep-a)"><title>' + esc(NODES[e[0]][1] + ' → ' + NODES[e[1]][1] + ': ' + e[2]) + '</title></line>';
-      if (!narrow && vertical) s += '<text class="dep-l" x="' + (a[0] - 10) + '" y="' + ((y1 + y2) / 2 + 4).toFixed(0) + '" text-anchor="end">' + esc(e[2]) + '</text>';
-      if (!narrow && !vertical) s += '<text class="dep-l" x="' + (a[0] + dx * 0.34).toFixed(0) + '" y="' + (a[1] + dy * 0.34 - 6).toFixed(0) + '" text-anchor="middle">' + esc(e[2]) + '</text>';
-    });
-    ts.forEach(t => {
-      const p = L.at[t.id], n = NODES[t.id]; if (!p) return;
-      const done = pct(t.id), C = (window.COUNTS || {})[t.id] || {}, state = done >= 100 ? 'done' : (done > 0 || (next && next.id === t.id)) ? 'next' : 'new', C2 = 2 * Math.PI * (R + 4);
-      s += '<a class="dep-n ' + state + '" href="#t-' + t.id + '" style="--tc:' + color(t.id) + '" aria-label="' + esc(n[1] + ', ' + (C.marks || 0) + ' marks, ' + done + ' percent done') + '">' +
-        '<circle class="dep-bg" cx="' + p[0] + '" cy="' + p[1] + '" r="' + R + '"/><circle class="dep-ring" cx="' + p[0] + '" cy="' + p[1] + '" r="' + (R + 4) + '"/>' +
-        (done ? '<circle class="dep-p" cx="' + p[0] + '" cy="' + p[1] + '" r="' + (R + 4) + '" stroke-dasharray="' + (C2 * done / 100).toFixed(1) + ' ' + C2.toFixed(1) + '" transform="rotate(-90 ' + p[0] + ' ' + p[1] + ')"/>' : '') +
-        '<text class="dep-k" x="' + p[0] + '" y="' + (p[1] + 5) + '" text-anchor="middle">' + n[0] + '</text>' +
-        '<text class="dep-t" x="' + p[0] + '" y="' + (p[1] + R + 21) + '" text-anchor="middle">' + esc(narrow ? n[1].replace(/ regression$/, ' reg.').replace(/, Lasso, MAP/, ' / Lasso').replace(/Cross-validation/, 'Cross-valid.') : n[1]) + '</text>' +
-        '<text class="dep-m" x="' + p[0] + '" y="' + (p[1] + R + 36) + '" text-anchor="middle">' + (C.marks || 0) + ' marks</text></a>';
-    });
-    return s + '</svg>';
+  function graph() {
+    const nodes = Q2().map((t, i) => ({ id: t.id, num: i + 1, name: NAMES[t.id] || t.title, marks: ((window.COUNTS || {})[t.id] || {}).marks || 0, pct: pct(t.id), href: '#t-' + t.id, color: color(t.id) }));
+    const next = nodes.find(n => n.pct < 100);
+    return window.NHEngine.topicmap.draw({ nodes, edges: MAP.edges, wide: MAP.wide, tall: MAP.tall, keepAll: true, next: next && next.id, flag: nodes.some(n => n.pct > 0) ? 'Next' : 'Start here' });
   }
   const KIT = [['proof', 'PYQ Proof', 'See how much of the latest paper earlier papers had already asked.'], ['analysis', 'PYQ Analysis & Coverage', 'See where the marks were and what you have covered.'], ['mock', 'Mock test', 'Sit a timed paper of past questions that marks itself.'], ['practice', 'Practice next', 'Get questions on the ideas worth the most marks to you now.'], ['cards', 'Flashcards', 'Recall ideas and formulas, spaced over days.'], ['cheatsheet', 'Cheatsheet & Traps', 'Every formula, trap and term in one place.'], ['plan', 'Study Plan & 90% Route', 'A plan for your time, highest-mark ideas first.'], ['mistakes', 'Mistakes', 'Redo what you got wrong, confident misses first.']];
   function home(c) {
@@ -206,17 +188,14 @@
     const sum = k => ts.reduce((s, t) => s + (((window.COUNTS || {})[t.id] || {})[k] || 0), 0);
     const head = mk('section', 'hhead', '<h1>MLT Quiz 2 study guide</h1><p>' + ts.length + ' topics, ' + sum('pyqs') + ' past questions (' + sum('marks') + ' marks), taught from zero. <a class="hh-vid ni-play" href="#videos">Watch videos</a></p>');
     const strip = mk('div', 'hstrip', '<a class="hs panic-entry" href="#panic"><span class="hs-i" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></svg></span><b>24h Panic Mode</b><small>Exam tomorrow? Start here.</small></a><a class="hs pinned" href="#pinned"><span class="hs-i ni-star" aria-hidden="true"></span><b>Pinned<em data-pin-count></em></b><small>Your starred questions, formulas and traps.</small></a>');
-    const map = mk('section', 'hmap', '<h2>How the Topics Connect</h2><p>An arrow points to a topic that uses it. Click a circle to open it.</p><div class="dep-host"></div><p class="dep-key"><span class="k done">Done</span><span class="k next">Up next or in progress</span><span class="k new">Not started</span></p>');
-    const phone = window.matchMedia('(max-width:700px)'), host = $('.dep-host', map);
-    const drawMap = () => { host.innerHTML = graph(phone.matches); };
-    const onSize = () => { if (!host.isConnected) phone.removeEventListener('change', onSize); else drawMap(); };
-    phone.addEventListener('change', onSize);
-    const grid = mk('section', 'tgrid', '<h2>Topics</h2>'), g = mk('div', 'tg');
-    function card(t) {
-      const p = pct(t.id), C = (window.COUNTS || {})[t.id] || {};
-      return mk('a', 'tc' + (t.legacy ? ' leg' : ''), '<span class="tc-top"><span class="tc-n">' + (t.legacy ? 'Legacy' : t.n) + '</span>' + ring(p, 34, color(t.id)) + '</span><b>' + esc(t.title.replace(/^Legacy: /, '')) + '</b><small>' + esc(t.blurb) + '</small><span class="tc-ft"><span>' + (C.pyqs || 0) + ' PYQs</span><span>' + (C.marks || 0) + ' marks</span><span class="tc-p">' + p + '%</span></span>', { href: '#t-' + t.id, style: '--tc:' + color(t.id) + ';--lit:' + p + '%' });
-    }
-    const drawCards = () => { g.innerHTML = ''; ts.concat(leg).forEach(t => g.appendChild(card(t))); };
+    const map = mk('section', 'hmap', '<h2>How the topics connect</h2><p>An arrow points to the topic that uses it. The ring fills as you learn. Click a circle to open it.</p><div class="dep-host"></div>');
+    const drawMap = () => { $('.dep-host', map).innerHTML = graph(); };
+    const grid = mk('section', 'tgrid', '<h2>Topics</h2>'), g = mk('ol', 'nh-tcs');
+    const card = (t, i) => {
+      const C = (window.COUNTS || {})[t.id] || {}, full = (window.TOPICS || {})[t.id], done = full && window.Study ? window.Study.readiness(full) : null, seen = full ? a.TS(t.id).read : {};
+      return window.NHEngine.topicmap.card({ id: t.id, num: i + 1, name: t.title, why: t.blurb, href: '#t-' + t.id, color: color(t.id), pct: pct(t.id), read: full ? full.sections.filter(s => !s.kind).map(s => !!seen[s.id]) : [], solved: done ? done.solved : 0, pyqs: C.pyqs, marks: C.marks });
+    };
+    const drawCards = () => { g.innerHTML = ts.map(card).join(''); };
     grid.appendChild(g);
     const kit = mk('section', 'stkit', '<h2>Study toolkit</h2><div class="kit">' + KIT.map(k => '<a class="kt' + (k[0] === 'proof' ? ' proof-entry' : '') + '" href="#' + k[0] + '"><b>' + k[1] + '</b><small>' + k[2] + '</small></a>').join('') + '</div>');
     c.append(head, strip, map, grid, kit);

@@ -243,9 +243,6 @@ label.nh-row { min-height: 32px; }
 .nh-list > li { padding: 12px 0; border-top: 1px solid var(--nh-rule); margin: 0; }
 .nh-list > li:last-child { border-bottom: 1px solid var(--nh-rule); }
 /* the ready ring: the number never wraps (it is a nowrap box), the explanation wraps beside or under it */
-.nh-ring { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-family: var(--nh-font-ui); margin-bottom: 1em; }
-.nh-ring b { flex: none; white-space: nowrap; font-size: var(--nh-t6); }
-.nh-ring span { flex: 1 1 14rem; min-width: 0; font-size: var(--nh-t2); color: var(--nh-muted); }
 dl.nh-dl { margin: 0 0 1em; font-family: var(--nh-font-ui); }
 .nh-dl dt { font-weight: 700; margin-top: .8em; }
 .nh-dl dd { margin: 0; color: var(--nh-muted); }
@@ -637,7 +634,7 @@ html[data-focus="on"] .nh-focus-exit { display: inline-flex; align-items: center
 .nh-act-today { background: color-mix(in srgb, var(--nh-hl-bg, var(--nh-highlight)) 42%, var(--nh-card)); }
 .nh-act-today span { color: var(--nh-ink); }
 .nh-act span { color: var(--nh-muted); font-size: var(--nh-t1); }
-.nh-act:hover, .nh-kit a:hover, .nh-tc:hover { box-shadow: var(--nh-lift); }
+.nh-act:hover, .nh-kit a:hover { box-shadow: var(--nh-lift); }
 
 .nh-panel { margin: 0 0 24px; padding: 20px; border: 1px solid var(--nh-edge); border-radius: var(--r-lg); background: var(--nh-card); box-shadow: var(--nh-shadow); }
 .nh-hero { margin: 0 0 24px; padding: 24px 24px 20px; border-radius: var(--r-lg); background: var(--nh-accent-soft); }
@@ -648,33 +645,12 @@ html[data-focus="on"] .nh-focus-exit { display: inline-flex; align-items: center
 @media (max-width: 720px) { .nh-hero { padding: 18px 14px 14px; } }
 .nh-panel h2 { margin: 0 0 2px; }
 .nh-panel p { margin-bottom: 6px; font-family: var(--nh-font-ui); }
-.nh-map { display: block; width: 100%; height: auto; font-family: var(--nh-font-ui); }
-.nh-map-tall { display: none; max-width: 420px; margin: 0 auto; }
-@media (max-width: 700px) { .nh-map-wide { display: none; } .nh-map-tall { display: block; } }
-.nh-map-e { stroke: color-mix(in srgb, var(--nh-accent) 34%, var(--nh-card)); stroke-width: 7; stroke-linecap: round; }
-.nh-map-head { fill: color-mix(in srgb, var(--nh-accent) 34%, var(--nh-card)); }
-.nh-map-l { fill: var(--nh-muted); stroke: var(--nh-card); stroke-width: 5px; stroke-linejoin: round; paint-order: stroke; }
-.nh-map-bg { fill: var(--nh-card); stroke: var(--hue); stroke-width: 6; }
-.nh-map-ring { fill: none; stroke: var(--nh-rule); stroke-width: 3.5; }
-.nh-map-n[data-state="next"] .nh-map-ring { stroke: var(--nh-cue, var(--nh-warn)); }
-.nh-map-n[data-state="done"] .nh-map-ring { stroke: var(--nh-good); }
-.nh-map-p { fill: none; stroke: var(--hue); stroke-width: 3.5; stroke-linecap: round; }
-.nh-map-k, .nh-map-t { fill: var(--nh-ink); }
-.nh-map-m { fill: var(--nh-muted); }
-.nh-map-t, .nh-map-m { stroke: var(--nh-card); stroke-width: 6px; stroke-linejoin: round; paint-order: stroke; }
-.nh-map-n:hover .nh-map-bg, .nh-map-n:focus-visible .nh-map-bg { fill: color-mix(in srgb, var(--hue) 22%, var(--nh-card)); }
 .nh-key { display: flex; flex-wrap: wrap; gap: 6px 16px; list-style: none; margin: 8px 0 0; padding: 0; color: var(--nh-muted); font: var(--nh-t1) var(--nh-font-ui); }
 .nh-key li { display: flex; align-items: center; gap: 6px; margin: 0; }
 .nh-key li::before { content: ""; width: 9px; height: 9px; border: 2px solid var(--nh-rule-2); border-radius: 50%; }
 .nh-key li[data-state="done"]::before { border-color: var(--nh-good); }
 .nh-key li[data-state="next"]::before { border-color: var(--nh-cue, var(--nh-warn)); }
 
-.nh-tc { gap: 6px; padding: 12px 16px; border-top: 4px solid var(--hue); }
-.nh-tc-top { display: flex; align-items: center; justify-content: space-between; min-height: 30px; }
-.nh-tc .nh-pring { width: 30px; height: 30px; }
-.nh-card.nh-tc h3 { font-size: var(--nh-t3); }
-.nh-tc-foot { display: flex; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--nh-rule); }
-.nh-tc-foot b { color: var(--nh-ink); white-space: nowrap; }
 
 .nh-kit { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; list-style: none; margin: 0 0 1.6em; padding: 0; font-family: var(--nh-font-ui); }
 .nh-kit li { min-width: 0; margin: 0; }
@@ -1029,14 +1005,14 @@ mark { padding: .06em .3em; border-radius: .6em .2em .5em .25em; background: lin
 .nh-qwrap { scroll-margin-top: 40px; }
 @media (max-width: 720px) {
   /* on a phone the topic's description makes way: the student came for the questions */
-  .nh-thead[data-tab="pyqs"] .nh-sub, .nh-thead[data-tab="pyqs"] .nh-ring { display: none; }
+  .nh-thead[data-tab="pyqs"] .nh-sub, .nh-thead[data-tab="pyqs"] .nh-rdy { display: none; }
   .nh-thead[data-tab="pyqs"] .nh-tabs { margin-bottom: .8em; }
 }
 @media print { .nh-onward { display: none; } .nh-qmap { flex-wrap: wrap; } }
 
 /* ---------- Teacher mode: one idea per screen ---------- */
 /* the heading steps back, so the idea is on the first screen */
-.nh-thead[data-tab="teacher"] .nh-sub, .nh-thead[data-tab="teacher"] .nh-ring, .nh-thead[data-tab="teacher"] .nh-crumbs, .nh-thead[data-tab="teacher"] .nh-chips { display: none; }
+.nh-thead[data-tab="teacher"] .nh-sub, .nh-thead[data-tab="teacher"] .nh-rdy, .nh-thead[data-tab="teacher"] .nh-crumbs, .nh-thead[data-tab="teacher"] .nh-chips { display: none; }
 .nh-thead[data-tab="teacher"] .nh-th { align-items: center; }
 .nh-thead[data-tab="teacher"] h1 { margin: 0; font-size: var(--nh-t4); }
 .nh-thead[data-tab="teacher"] .nh-tabs { margin: .5em 0 .8em; }
@@ -1211,8 +1187,6 @@ details.nh-fold.nh-vids { border-radius: var(--r); background: var(--nh-card); b
 @media (max-width: 700px) {
   .nh-thead[data-first] h1 { margin-bottom: .2em; font-size: var(--nh-t4); line-height: 1.25; }
   .nh-thead[data-first] .nh-sub { margin-bottom: .4em; font-size: var(--nh-t2); line-height: 1.4; }
-  .nh-thead[data-first] .nh-ring { margin-bottom: .4em; font-size: var(--nh-t2); line-height: 1.4; }
-  .nh-thead[data-first] .nh-ring b { font-size: var(--nh-t4); }
   .nh-thead[data-first] .nh-chips { margin-bottom: .4em; }
   .nh-thead[data-first] .nh-chip { padding: 0 10px; }
   .nh-thead[data-first] .nh-tabs { margin-bottom: .8em; }
@@ -1340,7 +1314,7 @@ html[data-focus="on"] .nh-lwrap { grid-template-columns: minmax(0, 1fr); }
 .nh-formula dd { margin: 0; font-family: var(--nh-font-mono); font-size: var(--nh-t2); overflow-wrap: anywhere; }
 
 /* on a phone a lesson starts near the top: the topic's tagline and score stay on its front page */
-@media (max-width: 700px) { .nh-thead:has(+ .nh-lwrap) :is(.nh-sub, .nh-ring) { display: none; } }
+@media (max-width: 700px) { .nh-thead:has(+ .nh-lwrap) :is(.nh-sub, .nh-rdy) { display: none; } }
 
 /* ---------- marks covered and today's share: a thin bar hanging under the header ---------- */
 .nh-app[data-pace="on"] { --nh-top: 76px; }
@@ -1415,7 +1389,6 @@ html[data-focus="on"] .nh-lwrap { grid-template-columns: minmax(0, 1fr); }
 .nh-sprint-start { margin: 1em 0 1.6em; }
 
 /* ---------- the map's answer to a tap, and squares that open their questions ---------- */
-.nh-map-n[data-chosen="true"] .nh-map-bg { fill: color-mix(in srgb, var(--hue) 30%, var(--nh-card)); }
 .nh-mapinfo { margin-top: 12px; padding: 14px 16px; border-radius: var(--r); background: var(--nh-accent-soft); font-family: var(--nh-font-ui); }
 .nh-mapinfo h3 { margin: 0 0 4px; }
 .nh-mapinfo .nh-muted { color: var(--nh-ink); }
@@ -1964,8 +1937,8 @@ i:empty { font-style: normal; }   /* bars and swatches: an empty italic box woul
 
 /* cards */
 :is(.nh-card, .nh-panel, .nh-kit a, .nh-roadmap > li, .nh-score, .nh-receipt, .nh-ask, .nh-rb-topic, .nh-bc, .nh-stage, .nh-heatwrap, .nh-fstrip li, .nh-calib, .nh-datebox, .nh-pacing, details.nh-fold, details.nh-vids, .nh-sheet, .nh-guide-plans > section) { border-color: transparent; background: var(--nh-card); box-shadow: var(--nh-shadow); }
-.nh-act, .nh-tc, .nh-kit a { transition: transform .18s var(--nh-ease), box-shadow .18s ease; }
-.nh-act:hover, .nh-tc:hover, .nh-kit a:hover { transform: translateY(-2px); box-shadow: var(--nh-lift); }
+.nh-act, .nh-kit a { transition: transform .18s var(--nh-ease), box-shadow .18s ease; }
+.nh-act:hover, .nh-kit a:hover { transform: translateY(-2px); box-shadow: var(--nh-lift); }
 .nh-act:active, .nh-kit a:active { transform: none; }
 details.nh-fold[open] > summary { border-bottom-color: var(--nh-line); }
 
@@ -1991,16 +1964,9 @@ details.nh-fold[open] > summary { border-bottom-color: var(--nh-line); }
   .nh-scale > span::before { transform-origin: left; animation: nh-ink-in .6s var(--nh-ease) .15s both; }
 }
 @keyframes nh-ink-in { from { transform: scaleX(0); } }
-.nh-tc { position: relative; padding: 0 16px 14px; border-top: 0; overflow: hidden; }
 /* the strip says which topic, and fills as it is learnt */
-.nh-tc-top { min-height: 48px; margin: 0 -16px 8px; padding: 0 16px 0 9px; background: var(--nh-strip); color: var(--nh-ink-2); font: 500 var(--nh-t1) var(--nh-font-ui); }
-.nh-tc h3 a::after { content: ""; position: absolute; inset: 0; }   /* the whole card opens the topic */
-.nh-tc-foot { border-top-color: var(--nh-line); }
-.nh-tc-top > :last-child { white-space: nowrap; }
-.nh-tc-top b { color: var(--nh-ink); font-weight: 650; }
 .nh-nb { white-space: nowrap; }
-.nh-tc-foot .nh-nb:not(:last-child) { margin-right: 8px; }
-:is(.nh-tc p, .nh-sub, .nh-prose p, .nh-co p) { text-wrap: pretty; }   /* no word alone on the last line */
+:is(.nh-sub, .nh-prose p, .nh-co p) { text-wrap: pretty; }   /* no word alone on the last line */
 .nh-kit a { grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; }
 .nh-kit .nh-ic { grid-row: 1 / span 2; width: 20px; height: 20px; margin-top: 2px; color: var(--edge); }
 .nh-mb-track { background: var(--nh-hover); box-shadow: none; }
@@ -2174,20 +2140,20 @@ html .nh-parts li { background: var(--nh-part); }
 .nh-q .nh-hint { background: var(--nh-pattern-wash, var(--nh-panel)); }
 .nh-learn a { background: var(--nh-rule-wash, var(--nh-accent-soft)); }
 .nh-sol h5 { color: var(--nh-rule-c, var(--nh-accent)); }
-.nh-map-p { stroke: var(--nh-example, var(--nh-accent)); }
-.nh-map-n { --hue: var(--nh-rule-c, var(--nh-accent)); }
 .nh-heat .nh-h1 { background: color-mix(in srgb, var(--nh-pattern, var(--nh-accent)) 13%, var(--nh-card)); }
 .nh-heat .nh-h2 { background: color-mix(in srgb, var(--nh-pattern, var(--nh-accent)) 32%, var(--nh-card)); }
 .nh-heat .nh-h3 { background: var(--nh-pattern, var(--nh-accent)); color: var(--nh-accent-ink); }
 .nh-proofbar [data-cat="twist"], .nh-proofkey [data-cat="twist"] { --cat: color-mix(in srgb, var(--nh-pattern, var(--nh-accent)) 62%, var(--nh-card)); }
-.nh-act, .nh-tc, .nh-kit a, .nh-bc, .nh-patterns .nh-card, .nh-q .nh-hint, .nh-bc-ex, .nh-bc-note, .nh-live[data-kind="ex"], .nh-co, .nh-slip, .nh-q .nh-verdict[data-v], .nh-final { position: relative; }
-:is(.nh-act, .nh-kit a, .nh-bc, .nh-patterns .nh-card, .nh-q .nh-hint, .nh-bc-ex, .nh-bc-note, .nh-live[data-kind="ex"], .nh-co, .nh-slip, .nh-q .nh-verdict[data-v], .nh-final)::before { content: ""; position: absolute; top: 0; left: 18px; width: 44px; height: 2px; background: var(--edge); }
+.nh-act, .nh-kit a, .nh-bc, .nh-patterns .nh-card, .nh-q .nh-hint, .nh-bc-ex, .nh-bc-note, .nh-live[data-kind="ex"], .nh-co, .nh-slip, .nh-q .nh-verdict[data-v], .nh-final { position: relative; }
+:is(.nh-bc, .nh-patterns .nh-card, .nh-q .nh-hint, .nh-bc-ex, .nh-bc-note, .nh-live[data-kind="ex"], .nh-co, .nh-slip, .nh-q .nh-verdict[data-v], .nh-final)::before { content: ""; position: absolute; top: 0; left: 18px; width: 44px; height: 2px; background: var(--edge); }
+/* the doors on the home page: a thin mark down the left says which is which */
+:is(.nh-act, .nh-kit a)::before { content: ""; position: absolute; top: 12px; bottom: 12px; left: 0; width: 3px; border-radius: 0 3px 3px 0; background: var(--edge); }
 
 /* nothing here yet */
 .nh-empty { border: 1px dashed var(--nh-line-2, var(--nh-rule)); border-radius: var(--r); background: none; box-shadow: none; }
 
 @media print {
-  .nh-tc h3 a::after, .nh-scale, .nh-final::after { display: none; }
+  .nh-scale, .nh-final::after { display: none; }
 }
 
 /* ================= a phone: one bar, and the question on the first screen =================
@@ -2233,6 +2199,7 @@ html .nh-parts li { background: var(--nh-part); }
   .nh-actions > .nh-act { padding: 12px 14px; }
   .nh-kit a, .nh-actions > .nh-act:not(:last-child) { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
   .nh-kit .nh-ic, .nh-act:not(:last-child) .nh-ic { grid-row: auto; width: 20px; height: 20px; }
+  .nh-actions > .nh-act:not(:last-child) { align-content: start; }
   .nh-actions .nh-act b { font-size: var(--nh-t3); }
   .nh-top > .nh-search { border-color: transparent; background: none; }
   .nh-tabs a > span, .nh-scale b[data-s] { display: none; }

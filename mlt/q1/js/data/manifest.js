@@ -8,6 +8,82 @@ APP.manifest = {
  "hubUrl": "../../",
  "fullCourse": false,
  "officialKeys": true,
+ "conceptMap": {
+  "wide": {
+   "w": 940,
+   "h": 170,
+   "at": {
+    "q1-t1": [
+     110,
+     60
+    ],
+    "q1-t2": [
+     370,
+     60
+    ],
+    "q1-t3": [
+     600,
+     60
+    ],
+    "q1-t4": [
+     850,
+     60
+    ]
+   }
+  },
+  "tall": {
+   "w": 340,
+   "h": 290,
+   "at": {
+    "q1-t1": [
+     80,
+     48
+    ],
+    "q1-t2": [
+     260,
+     48
+    ],
+    "q1-t3": [
+     80,
+     188
+    ],
+    "q1-t4": [
+     260,
+     188
+    ]
+   }
+  },
+  "nodes": {
+   "q1-t1": [
+    "",
+    "PCA"
+   ],
+   "q1-t2": [
+    "",
+    "Kernel PCA"
+   ],
+   "q1-t3": [
+    "",
+    "K-means"
+   ],
+   "q1-t4": [
+    "",
+    "Estimation and EM"
+   ]
+  },
+  "edges": [
+   [
+    "q1-t1",
+    "q1-t2",
+    "bend the features"
+   ],
+   [
+    "q1-t3",
+    "q1-t4",
+    "soft clusters"
+   ]
+  ]
+ },
  "exams": {
   "q1": {
    "label": "Quiz 1",

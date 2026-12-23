@@ -1,7 +1,8 @@
 /* The five Quiz 2 sites came before the design system and each has its own names for things. This says what those names mean now, so
  * their pages take every colour and typeface from tokens.css (loaded first) and change with it. Sizes and layout stay in each site's
  * own files, which load after this one. Nothing here is a colour value. */
-:root {
+/* .nh-in-topic: the page of one topic, where that topic's colour takes the place of cobalt (tokens.css) */
+:root, .nh-in-topic {
   /* surfaces, words and lines */
   --bg: var(--nh-canvas); --paper: var(--nh-canvas); --bg2: var(--nh-panel); --sunk: var(--nh-panel); --soft: var(--nh-panel); --surface: var(--nh-card); --card: var(--nh-card); --hover: var(--nh-hover); --panel-head: var(--nh-panel);
   --ink: var(--nh-ink); --ink2: var(--nh-ink-2); --muted: var(--nh-muted); --mute: var(--nh-muted); --graphite: var(--nh-muted);
@@ -10,7 +11,7 @@
   --shadow: var(--nh-shadow); --shadow-pop: var(--nh-lift); --pop-shadow: var(--shadow-pop);
 
   /* the accent, and "done" and "now" on a map or a drawing */
-  --accent: var(--nh-accent); --ac: var(--nh-accent); --pen: var(--nh-accent); --tc: var(--nh-accent); --accent-ink: var(--nh-accent-ink); --accent-soft: var(--nh-accent-soft); --acbg: var(--nh-accent-soft); --pen-soft: var(--nh-accent-soft);
+  --accent: var(--nh-accent); --ac: var(--nh-accent); --pen: var(--nh-accent); --accent-ink: var(--nh-accent-ink); --accent-soft: var(--nh-accent-soft); --acbg: var(--nh-accent-soft); --pen-soft: var(--nh-accent-soft);
   --visited: var(--nh-example); --visited-soft: var(--nh-example-wash); --frontier: var(--nh-accent); --frontier-soft: var(--nh-accent-soft);
 
   /* verdicts and warnings */
@@ -38,6 +39,7 @@
   --serif: var(--nh-font-read); --sans: var(--nh-font-ui); --ui: var(--nh-font-ui); --display: var(--nh-font-ui); --mono: var(--nh-font-mono);
   --r: 8px;
 }
+:root { --tc: var(--nh-accent); }
 html[data-large="on"], html[data-large="true"] { --nh-size: 20px; }
 .katex { font-size: var(--nh-math); }
 
@@ -62,22 +64,21 @@ html:root :is(.mapcard, .route, .mring, .t-ready) { --in: var(--nh-example); --i
 html:root :is(.mapcard, .tool) { border-color: transparent; box-shadow: var(--nh-shadow); }
 /* the inked edge, as in the engine: the first 44px of a card's top line say what it is for */
 html:root :where(.mk-quick a, .qstrip a) { --edge: var(--nh-rule-c); }
-html:root :is(.mk-quick a, .qstrip a, .trow > a, .col.home .tc, .tcard) { position: relative; border: 0; background: var(--nh-card); box-shadow: var(--nh-shadow); }
-html:root :is(.mk-quick a, .qstrip a, .trow > a, .col.home .tc, .tcard):hover { box-shadow: var(--nh-lift); }
+html:root :is(.mk-quick a, .qstrip a, .hstrip .hs){ position: relative; border: 0; background: var(--nh-card); box-shadow: var(--nh-shadow); }
+html:root :is(.mk-quick a, .qstrip a, .hstrip .hs):hover{ box-shadow: var(--nh-lift); }
 /* a topic's own colour says where you are: on its badge, its ring or slots and the line under its open tab. Its card has no inked edge */
-html:root :is(.trow > a, .col.home .tc, .tcard)::before { content: none; }
+html:root :is(.col.home .tc, .tcard)::before{ content: none; }
 /* a topic: its colour on a solid tile, and a strip across the top of its card that fills as it is learnt */
-html:root :is(.tcard, .trow, .t-head) .tmark, html:root .trow .tnode, html:root .trow .msg-line .verb, html:root .col.home .tc .tc-n { display: inline-grid; place-items: center; flex: none; width: auto; min-width: 30px; height: 30px; padding: 0 8px; border: 0; border-radius: 8px; background: var(--tc); color: var(--nh-canvas); font: 750 .85rem/1 var(--nh-font-ui); letter-spacing: 0; text-transform: none; align-self: center; }
+html:root :is(.tcard, .t-head) .tmark, html:root .col.home .tc .tc-n{ display: inline-grid; place-items: center; flex: none; width: auto; min-width: 30px; height: 30px; padding: 0 8px; border: 0; border-radius: 8px; background: var(--tc); color: var(--nh-canvas); font: 750 .85rem/1 var(--nh-font-ui); letter-spacing: 0; text-transform: none; align-self: center; }
 html:root .t-head .tmark { min-width: 42px; height: 38px; margin-right: 6px; font-size: 1.05rem; vertical-align: .12em; }
-html:root :is(.trow .msg-line, .tcard-top, .trow .th-row, .col.home .tc .tc-top) { min-height: 46px; padding: 0 12px 0 8px; border: 0; background: var(--nh-strip); color: var(--nh-ink-2); }
-html:root :is(.trow .msg-line, .tcard-top, .trow .th-row, .col.home .tc .tc-top) > * { color: var(--nh-ink-2); }
-html:root :is(.trow .msg-line, .tcard-top, .trow .th-row, .col.home .tc .tc-top) :is(.tmark, .tnode, .verb, .tc-n) { color: var(--nh-canvas); }
-html:root :is(.tcard, .trow > a, .col.home .tc) { overflow: hidden; }
-html:root .tcard-top { margin: -10px -12px 4px; }
+html:root :is(.col.home .tc .tc-top){ min-height: 46px; padding: 0 12px 0 8px; border: 0; background: var(--nh-strip); color: var(--nh-ink-2); }
+html:root :is(.col.home .tc .tc-top) > *{ color: var(--nh-ink-2); }
+html:root :is(.col.home .tc .tc-top) :is(.tmark, .verb, .tc-n){ color: var(--nh-canvas); }
+html:root :is(.tcard, .col.home .tc){ overflow: hidden; }
 /* a box inside a box is one step lighter than it, as in the engine */
 html:root .pgroup { border-color: transparent; background: none; }   /* a list of questions is no box: each question is one */
 html:root .orient-more > * { --nh-card: var(--nh-panel); --card: var(--nh-panel); --surface: var(--nh-panel); }
-/* a big container is a sheet: at night black inside a hairline, never a slab of grey. What lies on it is the grey */
+/* a big container is a sheet: at night half a step above the page inside a hairline, never a slab. What lies on it is a step lighter */
 html:root :is(.qcard, .cs-card, .vids, .nhv, .bigpic, .atlas, .hmap, .ex, .stepper, .vs, .wi, .ct, .invariant, .player, .inshort, .vs-canvas) { background: var(--nh-sheet); }
 html:root :is(.qcard, .cs-card, .vids, .nhv, .bigpic, .atlas, .hmap, .ex, .stepper, .vs, .wi, .ct, .invariant, .player, .inshort) > * { --nh-card: var(--nh-part); --card: var(--nh-part); --surface: var(--nh-part); }
 html:root .qcard > .qh { border-bottom: 0; background: color-mix(in srgb, var(--tc, var(--nh-ink-2)) 13%, var(--nh-part)); }
@@ -85,31 +86,33 @@ html:root .cb { background: var(--nh-well); }
 html:root .vlist > .vcard { background: var(--nh-part); }   /* KaTeX has a .vlist of its own: never style that name alone */
 html:root .field { background: var(--nh-well); }
 html:root :is(.vid-trap, .vtrap, .nhv-miss) { border-left-color: var(--nh-trap); }
-html:root .home .trow .th-row { margin: -14px -16px 4px; }
 html:root .col.home .tc .tc-top { margin: -12px -14px 4px; }
 html:root .sring .ring circle:first-child { stroke: color-mix(in srgb, var(--tc) 32%, var(--nh-card)); }
 /* the way into 24h Panic is the colour of a trap in every subject, and what is pinned the colour of a formula card */
-html:root .hstrip .hs { border-left-color: var(--nh-formula); }
-html:root .hstrip .hs.panic-entry { border-left-color: var(--nh-trap); }
+html:root .hstrip .hs { --edge: var(--nh-formula); }
+html:root .hstrip .hs.panic-entry { --edge: var(--nh-trap); }
+html:root .hstrip .hs-i { color: var(--edge); }
 html:root :is(.mring, .t-ready) .fg { stroke: var(--tc); }
 html:root .mring .tr { stroke: color-mix(in srgb, var(--tc) 32%, var(--nh-card)); }
 html:root .slots i { border-color: color-mix(in srgb, var(--tc) 60%, var(--nh-card)); }
-html:root :is(.slots, .tsegs) i.on { border-color: var(--tc); background: var(--tc); }
-html:root .trow .segs i.on { background: var(--tc); }
+html:root :is(.slots) i.on{ border-color: var(--tc); background: var(--tc); }
 html:root .topic .ttabs { border-bottom: 1px solid var(--nh-line); }
 html:root .topic .ttabs a.on { border-bottom-color: var(--tc); background: none; box-shadow: inset 0 -2px 0 var(--tc); color: var(--nh-ink); }
-html:root :is(.mk-quick a, .qstrip a)::before { content: ""; position: absolute; top: 0; left: 16px; width: 44px; height: 2px; background: var(--edge); }
+html:root :is(.mk-quick a, .qstrip a, .hstrip .hs)::before { content: ""; position: absolute; top: 12px; bottom: 12px; left: 0; width: 3px; border-radius: 0 3px 3px 0; background: var(--edge); }
 html:root :is(.mk-quick, .qstrip) :is(.mk-q-panic, .qs-panic, .panic-cta a) { --edge: var(--nh-trap); }
 html:root :is(.mk-quick, .qstrip) :is(.mk-q-pins, .qs-pins) { --edge: var(--nh-formula); }
 html:root .qstrip a :is(.ico, .ni-star) { color: var(--edge); }
 html:root #app-top { background: var(--nh-canvas); }
 html:root .tb-l.on { border-bottom-color: transparent; border-radius: 0; background: none; box-shadow: inset 0 -2px 0 var(--nh-accent); }
 html:root :is(.home-videos, .hh-vid) { color: var(--nh-rule-c); }
-html:root .vids { border: 0; box-shadow: var(--nh-shadow); }
+html:root :is(.vids, .nhv, .nhv-wait) { border: 0; border-radius: var(--nh-radius); box-shadow: var(--nh-shadow); }
 html:root .vids > summary { background: var(--nh-rule-wash); }
 html:root :is(.tb-search, .hsearch, .iconbtn, .sync-chip, .nh-guide-btn) { border-color: transparent; }
 html:root :is(.tb-search, .hsearch, .sync-chip, .nh-guide-btn) { background: var(--nh-hover); color: var(--nh-ink-2); }
 html:root :is(.tb-search, .hsearch, .sync-chip, .nh-guide-btn):hover { background: color-mix(in srgb, var(--nh-ink) 9%, var(--nh-hover)); color: var(--nh-ink); }
+/* inside a topic its videos, their play buttons, chips and tags are in its colour too */
+html:root .nh-in-topic :is(.vids, .nhv, .vlist, .videos-cta, .cs-card) { --visited: var(--nh-topic); --visited-soft: var(--nh-accent-soft); --frontier: var(--nh-topic); --frontier-soft: var(--nh-accent-soft); --in: var(--nh-topic); --in-soft: var(--nh-accent-soft); --res: var(--nh-topic); --res-soft: var(--nh-accent-soft); --stack: var(--nh-topic); --heap: var(--nh-topic); --heap-soft: var(--nh-accent-soft); }
+html:root .nh-in-topic :is(.vids, .nhv) > summary { background: var(--nh-accent-soft); }
 html:root .videos-cta { border: 0; background: var(--nh-card); box-shadow: var(--nh-shadow); }
 html:root .btn { border-color: transparent; border-radius: var(--nh-radius-sm); background: var(--nh-solid), var(--nh-fill); color: var(--nh-fill-ink); box-shadow: var(--nh-key); transition: transform .12s var(--nh-ease), box-shadow .12s ease, background-color .12s ease; }
 html:root .btn:hover:not(:disabled) { background: var(--nh-solid), var(--nh-fill); color: var(--nh-fill-ink); filter: brightness(1.06); transform: translateY(-1px); }
@@ -148,3 +151,12 @@ html:root :is(h1, h2) { letter-spacing: -.021em; text-wrap: balance; }
 /* ---------- on paper ----------
  * tokens.css already prints in its light set, whatever the theme on screen. Every sheet and box of a printed page is the paper itself. */
 @media print { html:root:root { color-scheme: light; --nh-card: Canvas; --nh-sheet: Canvas; --nh-part: Canvas; } }
+html:root .t-ready { padding: 0; border: 0; background: none; box-shadow: none; }
+html:root .nh-in-topic :is(.vids, .nhv) > summary { list-style: none; }
+html:root .nh-in-topic :is(.vids, .nhv) > summary::-webkit-details-marker { display: none; }
+html:root .nh-in-topic .nhv button:is([aria-pressed="true"], .nhv-play) { border-color: transparent; background: var(--nh-fill); color: var(--nh-fill-ink); }
+
+/* the phone's "go on" button is the same pale key as the wide one */
+html:root .mtop .cont.mini { border: 0; border-radius: var(--nh-radius-sm); background: var(--nh-cta); color: var(--nh-cta-ink); box-shadow: var(--nh-key); }
+/* the video strip is a sheet like the rest, not a framed box */
+html:root .vstrip { border: 0; background: var(--nh-card); box-shadow: var(--nh-shadow); }

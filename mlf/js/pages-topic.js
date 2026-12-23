@@ -66,16 +66,16 @@ function refresherCard(r){
 }
 A.refresherCard=refresherCard;
 /* ---------- the topic's progress card, redrawn whenever progress is saved ---------- */
-function readyInner(st){
-  var R=38,C=2*Math.PI*R;
-  return '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="'+R+'" class="tr"/>'+(st.pct?'<circle cx="50" cy="50" r="'+R+'" class="fg" stroke-dasharray="'+(C*st.pct/100).toFixed(1)+" "+C.toFixed(1)+'" transform="rotate(-90 50 50)"/>':"")+'<text x="50" y="52" text-anchor="middle" class="pc">'+st.pct+'%</text><text x="50" y="68" text-anchor="middle" class="rd">ready</text></svg>'
-    +'<dl><div><dt>Lessons read</dt><dd>'+st.read+"/"+st.secs+'</dd></div><div><dt>Checks right</dt><dd>'+st.checksOk+"/"+st.checks+'</dd></div><div><dt>PYQs solved</dt><dd>'+st.solved+"/"+st.pyqs+'</dd></div><div><dt>Topic test</dt><dd>'+(st.test?Math.round(st.test*100)+"%":"not taken")+"</dd></div></dl>";
+function readyInner(st,m){
+  var S=A.load();
+  return NHEngine.topicmap.panel(st.pct,[{label:"Lessons read",done:st.read,total:st.secs,read:A.sectionsOf(m.id).map(function(s){return !!S.read[m.id+":"+s.id]})},{label:"Checks right",done:st.checksOk,total:st.checks},
+    {label:"PYQs solved",done:st.solved,total:st.pyqs},{label:"Topic test",done:Math.round((st.test||0)*100),total:100,text:st.test?Math.round(st.test*100)+"%":"not yet"}]);
 }
 var readyTimer=0,readyLast="";
 function refreshReady(){
   var box=document.querySelector("#main .t-ready"),p=A.parseHash();if(!box||p.page!=="topic")return;
   var m=A.topicMeta(p.parts[0]);if(!m)return;
-  var st=A.topicStats(m),html=readyInner(st);if(readyLast===m.id+html)return;
+  var st=A.topicStats(m),html=readyInner(st,m);if(readyLast===m.id+html)return;
   readyLast=m.id+html;box.innerHTML=html;box.className="t-ready "+A.stateOf(m,st);A.railTopics();A.updContinue();
 }
 var saveNow=A.save;
@@ -192,16 +192,16 @@ A.pages.topic=function(root,parts){
   var rr=RR.some(function(x){return x[0]===view});
   var tabView=view===""?"overview":view==="lesson"?"learn":view==="teacher"?"teacher":rr?"rr":"pyqs";
   var st=A.topicStats(m),base="#topic/"+id,pyqs=A.pyqsOf(id,ex);
-  var wrap=el("div","topic view-"+tabView+(tabView==="overview"?"":" slim")),head=el("header","t-head");wrap.style.setProperty("--tc",A.topicColor(id));
+  var wrap=el("div","topic nh-in-topic view-"+tabView+(tabView==="overview"?"":" slim")),head=el("header","t-head");wrap.style.setProperty("--tc",A.topicColor(id));
   var mins=secs.reduce(function(a,s){return a+A.sectionMins(s)},0)+pyqs.reduce(function(a,q){return a+(q.seconds||180)/60},0)+(t.test||[]).length*2;
   var contHref=firstUnread<0?base+"/pyqs":base+"/lesson/"+secs[firstUnread].id,contLab=firstUnread<0?"Lessons done: practise":firstUnread===0?"Start lesson 1":"Continue lesson "+(firstUnread+1);
   var state=A.stateOf(m,st);
   var tabs=[["overview","Overview",base,null],["learn","Lessons",base+"/lesson/"+secs[cur>=0?cur:Math.max(0,firstUnread)].id,secs.length],["teacher","Teacher mode",base+"/teacher",null],["pyqs","PYQs",base+"/pyqs",pyqs.length],["rr","Remember & Revise",base+"/remember",null]];
   head.innerHTML='<nav class="crumb"><a href="#home">Course</a><span>'+esc(A.examLabel(ex))+"</span><span>Weeks "+m.weeks.join(", ")+"</span></nav>"
-    +'<div class="t-top"><div class="t-main"><h1><span class="tmark big">'+esc(m.mark||"")+"</span> "+esc(t.name)+'</h1><p class="tag-line">'+A.inline(t.tagline)+'</p>'
+    +'<div class="t-top"><div class="t-main"><h1><span class="tmark big">'+(A.examTopics(ex).indexOf(m)+1||A.manifest.topics.indexOf(m)+1)+'</span> <span class="nh-mark">'+esc(t.name)+'</span></h1><p class="tag-line">'+A.inline(t.tagline)+'</p>'
     +'<p class="t-facts"><span><b>'+secs.length+'</b> lessons</span><span><b>'+pyqs.length+'</b> PYQs</span><span><b>'+A.fmt(st.marks)+'</b> paper marks'+(st.all>st.pyqs?' · '+st.pyqs+' scorable PYQs':'')+'</span><span title="Lessons at 170 words a minute plus interactives, each PYQ at its time budget (3 min if none), 2 min per test question">about <b>'+(mins>=60?Math.floor(mins/60)+" h ":"")+Math.round(mins%60)+' min</b> <small>(how: reading + PYQ time budgets + test)</small></span></p>'
     +'<div class="t-cta"><a class="btn" href="'+contHref+'">'+contLab+' →</a><a class="btn ghost" href="'+base+'/pyqs">Practise '+pyqs.length+' PYQs</a><a class="btn ghost" href="#cards" id="t-cards">Flashcards for this topic</a></div></div>'
-    +'<aside class="t-ready '+state+'">'+readyInner(st)+"</aside></div>"
+    +'<aside class="t-ready '+state+'">'+readyInner(st,m)+"</aside></div>"
     +'<nav class="ttabs" aria-label="Topic sections">'+tabs.map(function(x){var on=x[0]===tabView;return '<a href="'+x[2]+'" data-tab="'+x[0]+'" class="'+(on?"on":"")+'"'+(on?' aria-current="page"':"")+">"+x[1]+(x[3]!=null?" <small>"+x[3]+"</small>":"")+"</a>"}).join("")+"</nav>";
   head.querySelector("#t-cards").onclick=function(){var S2=A.load();S2.prefs.cardTopic=id;A.save()};
   wrap.appendChild(head);

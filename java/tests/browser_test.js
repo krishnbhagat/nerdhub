@@ -194,7 +194,7 @@ const PAGE = `window.T={
   checks++; if (early.length) fail("lazy loading", "topic files fetched at #home: " + early.join(", "));
   await expect("home", `var m=document.getElementById("main"),order=[].map.call(m.querySelectorAll(".home>*"),function(e){return e.id||e.className});
     if(order.join()!=="home-top,home-map,home-topics,home-toolkit,home-weight")return "home order "+order;
-    var n=APP.examTopics(APP.exam()).length;if(m.querySelectorAll(".tgraph.wide .tg-node").length!==n||m.querySelectorAll(".tcard").length!==n)return "graph or cards miss a topic";
+    var n=APP.examTopics(APP.exam()).length;if(m.querySelectorAll(".nh-map-wide .nh-map-n").length!==n||m.querySelectorAll(".nh-tc").length!==n)return "graph or cards miss a topic";
     if([].some.call(document.querySelectorAll(".xpbtn"),function(b){return b.getClientRects().length}))return "Expand all shown on #home";
     return /Push next|pastQuestions|open\\(\\)/.test(document.body.textContent)?"code-style label left":"ok"`);
 

@@ -43,7 +43,9 @@ var FL=A.flavour||{};
 var LOGO=FL.logo||'<svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="5" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
 function link(n){return '<a href="#'+n[0]+'" data-n="'+n[0]+'" title="'+esc(n[1]+": "+n[3])+'">'+ico(n[2])+'<span class="lt"><b>'+esc(n[1])+(n[0]==="mistakes"?' <em class="mc"></em>':n[0]==="pinned"?' <em class="mk-count"></em>':"")+"</b><small>"+esc(n[3])+"</small></span></a>"}
 /* progress mark in the menu: the theme draws it */
-function ring(st,state){var pg=(A.flavour||{}).progress;return '<span class="mring '+state+'">'+(pg?pg(st.read,st.secs,st.pct,false):"")+"</span>"}
+function ring(st,state){var r=8,C=2*Math.PI*r;return '<svg class="mring '+state+'" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="'+r+'" class="tr"/>'+(st.pct?'<circle cx="11" cy="11" r="'+r+'" class="fg" stroke-dasharray="'+(C*st.pct/100).toFixed(1)+" "+C.toFixed(1)+'" transform="rotate(-90 11 11)"/>':"")+"</svg>"}
+/* one operand slot for each lesson, filled as they are read: this subject's own mark, at the right end of the row */
+function battery(st){var pg=(A.flavour||{}).progress;return pg?pg(st.read,st.secs,st.pct,false):""}
 function soon(e){return e.status!=="ready"&&e.status!=="in-progress"}
 function examSeg(){
   var cur=A.exam();
@@ -62,7 +64,7 @@ function railTopics(){
   var hp=location.hash.replace(/^#/,"").split("/"),onTopic=document.body.dataset.page==="topic",S=A.load();
   var hd=$("#rtopics-h");if(hd)hd.textContent=A.examLabel(A.exam())+" topics";
   box.innerHTML=T.map(function(m,ti){var st=A.topicStats(m),state=A.stateOf(m,st),open=onTopic&&m.id===cur&&A.isReady(m)&&A.sectionsOf(m.id).length;
-    var a='<a href="#topic/'+m.id+'" class="tc'+(m.id===cur&&onTopic?" on":"")+'" style="--tc:'+A.topicColor(m.id)+'" title="'+esc(m.name)+(A.isReady(m)?": "+st.pct+"% ready":": coming soon")+'">'+ring(st,state)+'<span class="lt"><b>'+(ti+1)+". "+esc(m.name)+'</b></span><i class="tpct" aria-label="'+st.pct+' percent done">'+st.pct+"%</i></a>";
+    var a='<a href="#topic/'+m.id+'" class="tc'+(m.id===cur&&onTopic?" on":"")+'" style="--tc:'+A.topicColor(m.id)+'" title="'+esc(m.name)+(A.isReady(m)?": "+st.pct+"% ready":": coming soon")+'">'+ring(st,state)+'<span class="lt"><b>'+(ti+1)+". "+esc(m.name)+'</b></span><i class="tpct" aria-label="'+st.pct+' percent done">'+st.pct+"%</i>"+battery(st)+"</a>";
     if(!open)return a;
     var secs=A.sectionsOf(m.id),curSec=hp[2]==="lesson"?hp[3]:(hp[2]?"#"+hp[2]:"");
     var li=[['','Overview',curSec===""]].concat(secs.map(function(x,i){return ["/lesson/"+x.id,(i+1)+". "+x.title,curSec===x.id,!!S.read[m.id+":"+x.id]]}))

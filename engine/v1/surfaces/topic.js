@@ -20,7 +20,8 @@
   const { esc, inline, rich } = R;
   const num = x => parseFloat(String(x).replace(/[^\d.]/g, "")) || 0;
 
-  const ringHtml = p => '<p class="nh-ring"><b>' + p.pct + '%</b><span>ready, made of: ' + (p.parts.length ? p.parts.map(x => x.done + " of " + x.total + " " + x.label).join(", ") : "nothing to measure yet") + "</span></p>";
+  const ringHtml = (p, read) => core("topicmap").panel(p.pct, p.parts.map(x => (x.key === "lessons" ? { label: "Lessons read", done: x.done, total: x.total, read } : x.key === "checks" ? { label: "Checks right", done: x.done, total: x.total }
+    : x.key === "pyqs" ? { label: "PYQs right", done: x.done, total: x.total } : { label: "Topic test", done: x.done, total: x.total, text: x.done ? x.done + "%" : "not yet" })));
 
   /* what a topic has to show: a topic still waiting for its notes offers only what is there */
   const studyQuestions = (app, topic, exam) => (app.searchable || app.discover || app.pyqsFor)(topic, exam);
@@ -40,7 +41,7 @@
       .concat(only && !hasRevise(t) ? [] : [{ href: app.href("topic.revise", { id: m.id }), label: "Revise", current: tab === "revise" }]);
     const at = S.examTopics(app.manifest, ctx.exam).findIndex(x => x.id === m.id);
     const title = '<div class="nh-th">' + (at >= 0 ? '<span class="nh-tile" aria-hidden="true">' + (at + 1) + "</span>" : "") + "<div>" + U.head(m.name, (t && t.tagline) || m.why) + "</div></div>";
-    return '<div class="nh-thead ' + U.hueClass(app.manifest, m.id) + '" data-tab="' + tab + '"' + (first ? ' data-first="1"' : "") + '><p class="nh-crumbs"><a href="' + esc(app.href("home")) + '">Course</a> / ' + esc(m.short || m.name) + "</p>" + title + ringHtml(p) + (tab === "lessons" || tab === "pyqs" ? U.learnFirst(m, false, !!(t && t.sections && t.sections.length)) : "") + U.scopePill(app, ctx.exam) + (tabs.length > 1 ? U.tabs(tabs, "Topic sections") : "") + "</div>";
+    return '<div class="nh-thead ' + U.hueClass(app.manifest, m.id) + '" data-tab="' + tab + '"' + (first ? ' data-first="1"' : "") + '><p class="nh-crumbs"><a href="' + esc(app.href("home")) + '">Course</a> / ' + esc(m.short || m.name) + "</p>" + title + ringHtml(p, app.data.sectionsOf(m.id).map(x => Object.prototype.hasOwnProperty.call(ctx.state.read || {}, S.readKey(m.id, x.id)))) + (tab === "lessons" || tab === "pyqs" ? U.learnFirst(m, false, !!(t && t.sections && t.sections.length)) : "") + U.scopePill(app, ctx.exam) + (tabs.length > 1 ? U.tabs(tabs, "Topic sections") : "") + "</div>";
   }
   const notBuilt = (ctx, m) => '<p class="nh-crumbs"><a href="' + esc(ctx.app.href("home")) + '">Course</a> / ' + esc(m.name) + "</p>" + U.head(m.name) + U.notice("This topic is coming soon. " + (m.why ? m.why : "")) + '<p><a class="nh-btn" href="' + esc(ctx.app.href("home")) + '">Back to the course</a></p>';
 
@@ -413,7 +414,7 @@
     const app = ctx.app, n = +ctx.route.params.n, w = (app.manifest.weeks || []).find(x => x.num === n);
     if (!w) return U.head("Week " + n) + U.notice("There is no week map for this course yet: topics are listed by name, not by week.") + '<p><a class="nh-btn" href="' + esc(app.href("home")) + '">Back to the course</a></p>';
     const ts = (w.topicIds || []).map(id => app.data.topicMeta(id)).filter(Boolean);
-    return U.head("Week " + n + ": " + w.title, w.goal) + (ts.length ? '<ul class="nh-grid">' + ts.map(m => U.topicCard(app, m, ctx.state, ctx.exam)).join("") + "</ul>" : U.empty("No topics for this week yet.")) + ((w.outcomes || []).length ? "<h2>After this week you can</h2><ul>" + w.outcomes.map(o => "<li>" + inline(o) + "</li>").join("") + "</ul>" : "");
+    return U.head("Week " + n + ": " + w.title, w.goal) + (ts.length ? '<ul class="nh-tcs">' + ts.map(m => U.topicCard(app, m, ctx.state, ctx.exam)).join("") + "</ul>" : U.empty("No topics for this week yet.")) + ((w.outcomes || []).length ? "<h2>After this week you can</h2><ul>" + w.outcomes.map(o => "<li>" + inline(o) + "</li>").join("") + "</ul>" : "");
   }
 
   /* ---------- a single past question ---------- */
