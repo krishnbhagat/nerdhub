@@ -148,6 +148,7 @@ shows the official key and says that its solution is not written yet.
 - `stemFigure` (`{"svg": ...}`) is a picture the question needs before it is answered. `optionFigures` is for choices that are pictures:
   one `{"label", "svg"}` per choice in the bank's order. The label replaces the bank's description of the picture, and is what print shows.
 - No text may name a choice by its letter ("option C"): the page shuffles the choices, so the check refuses it. Say what the choice states.
+- `trap` and `rule` are also printed in the topic's public revision notes, without their question. Name the mistake itself ("Reporting the sample mean. The rate is one over it."), never the question's own numbers: the check refuses a trap with a decimal, a number of two digits or a point like (2, 1).
 - `keyNote` is for an official key that disagrees with the maths: `{ "official": "what the key says", "verified": "what the maths gives",
   "why": "optional" }`. The page shows both as a **Verified Math Note** after an answer and still marks by the official key.
 - After any change: `node tools/banks/cli.js emit mlt-et`, then `node --test tools/banks/tests/*.test.js`. `check` fails if the sidecar and

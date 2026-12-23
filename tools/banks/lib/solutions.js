@@ -7,6 +7,8 @@ const LETTERS = 'ABCDEFGH';
 const TEXT = ['idea', 'method', 'verify', 'trap', 'rule'];
 /* the page shuffles the choices, so a letter written in a text would point at the wrong one */
 const NAMES_A_LETTER = /\b[Oo]ptions?\s+\*{0,2}\(?[A-H]\b(?!['’])|\([A-H] (?:is )?(?:true|false)\)/;
+/* a trap is also printed in the topic's public revision notes, far from its question: a decimal, a number of two digits or a point there is the question's own */
+const QUOTES_THE_QUESTION = /\d\.\d|\d{2}|\(\s*[−-]?\d+\s*,\s*[−-]?\d+\s*\)/;
 const KNOWN = new Set(['hint', 'steps', 'whyWrong', 'figure', 'visual', 'keyNote', 'checkedBy', 'stemFigure', 'optionFigures', ...TEXT]);
 
 const isText = (v) => typeof v === 'string' && v.trim() !== '';
@@ -63,6 +65,8 @@ function readSolutions(data, bankId, blocks, keys) {
       const named = NAMES_A_LETTER.exec(JSON.stringify(s[field]) || '');
       if (named) fail(`"${field}" says "${named[0]}": the choices are shuffled on the page, so say what the choice states`);
     }
+    const quoted = QUOTES_THE_QUESTION.exec(s.trap || '');
+    if (quoted) fail(`"trap" says "${quoted[0]}": it is also shown in the public revision notes without its question, so name the mistake, not the question's numbers`);
     if (!isText(s.checkedBy)) fail('"checkedBy" must say how the answer was verified');
     const sol = {};
     for (const k of TEXT) {
