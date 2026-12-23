@@ -144,10 +144,11 @@ function record({ bankId, block, meta, sidecar, parent, conceptId, subId, tolera
 }
 
 /**
- * @param {{bank: object, built: {manifest: object, graded: object[], parentBlocks: Map}, sidecarRows: object[], site: object, solutions?: ?object}} o
+ * @param {{bank: object, built: {manifest: object, graded: object[], parentBlocks: Map}, sidecarRows: object[], site: object, solutions?: ?object, recordOf?: function}} o
+ *   recordOf: makes a question's record from a pack in place of the bank (from-packs.js)
  * @returns {Object<string, string>} file contents by path relative to site.out
  */
-function emitSite({ bank, built, sidecarRows, site, solutions }) {
+function emitSite({ bank, built, sidecarRows, site, solutions, recordOf }) {
   const { manifest: m, graded, parentBlocks } = built;
   const exam = bank.exam;
   const head = banner(bank.id);
@@ -216,13 +217,14 @@ function emitSite({ bank, built, sidecarRows, site, solutions }) {
       cs.papers[q.paper] = (cs.papers[q.paper] || 0) + 1;
       bump(cs.subs, sub, q.marks);
       bump(cs.types, q.type, q.marks);
+      const tol = tolerances[q.id], extra = { conceptId: cid, subId: sub, tolerance: tol ? tol.value : null, solution: worked.get(q.id) };
+      if (recordOf) return recordOf(q.id, extra);
       let parent = null;
       if (q.parentId) {
         parent = parentBlocks.get(q.parentId);
         if (!parent) throw new Error(`question ${q.id}: parent ${q.parentId} has no kept text`);
       }
-      const tol = tolerances[q.id];
-      return record({ bankId: bank.id, block, meta: q, sidecar: sidecar.get(q.id), parent, conceptId: cid, subId: sub, tolerance: tol ? tol.value : null, solution: worked.get(q.id) });
+      return record({ bankId: bank.id, block, meta: q, sidecar: sidecar.get(q.id), parent, ...extra });
     });
     cs.share = Number((cs.marks / totalMarks).toFixed(6));
     countTopics[t.id] = cs;

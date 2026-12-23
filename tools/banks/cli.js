@@ -2,6 +2,7 @@
 'use strict';
 //   node tools/banks/cli.js check [bank]            validate the committed outputs only (no sources needed; CI)
 //   node tools/banks/cli.js emit [bank]             re-parse the private sources and write the subject page's data files
+//   node tools/banks/cli.js emit [bank] --from-packs  the same files from the committed packs, when only lessons or solutions changed
 //   node tools/banks/cli.js build [bank] [--update] re-parse the private sources ($NERDHUB_BANKS), validate, and compare
 //                                                   with the committed manifest; --update rewrites the manifest
 const fs = require('node:fs');
@@ -14,6 +15,7 @@ const { checkEmitted, imagesIn, siteOf, solutionsTextOf } = require('./lib/check
 const { STUBS, PACK_PARTS, packsDir, manifestState, syncManifest } = require('../lib/packs');
 const { splitManifest } = require('../lib/page-data');
 const { emitSite, emitRecord } = require('./lib/emit');
+const { packedSources } = require('./lib/from-packs');
 const { sourcesDir, loadSources, loadCommitted, formatManifest } = require('./lib/io');
 
 const quiet = process.argv.includes('--quiet');
@@ -34,8 +36,8 @@ function copyImages(bank, target, files) {
   if (fs.existsSync(to)) for (const name of fs.readdirSync(to)) if (!used.has(name)) fs.rmSync(path.join(to, name));
 }
 
-function write(bank, target, files, bankFp, solutionsText) {
-  copyImages(bank, target, files);
+function write(bank, target, files, bankFp, solutionsText, pictures = true) {
+  if (pictures) copyImages(bank, target, files);
   const put = (full, text) => {
     fs.mkdirSync(path.dirname(full), { recursive: true });
     fs.writeFileSync(full, text);
@@ -65,11 +67,11 @@ function run(argv) {
     require('./init').init(...rest);
     return 0;
   }
-  const update = rest.includes('--update');
+  const update = rest.includes('--update'), fromPacks = rest.includes('--from-packs');
   const names = rest.filter((a) => !a.startsWith('--'));
   const banks = names.length ? names.map((n) => BANKS[n]) : Object.values(BANKS);
-  if ((update && cmd !== 'build') || rest.some(a => a.startsWith('--') && !['--update', '--quiet'].includes(a)) || !['check', 'build', 'emit'].includes(cmd) || banks.some((b) => !b)) {
-    console.error('usage: node tools/banks/cli.js <check|build|emit> [bank] [--update] [--quiet] or init SUBJECT EXAM [SHORT TITLE LEVEL]  (banks: ' + Object.keys(BANKS).join(', ') + ')');
+  if ((update && cmd !== 'build') || (fromPacks && cmd !== 'emit') || rest.some(a => a.startsWith('--') && !['--update', '--quiet', '--from-packs'].includes(a)) || !['check', 'build', 'emit'].includes(cmd) || banks.some((b) => !b)) {
+    console.error('usage: node tools/banks/cli.js <check|build|emit> [bank] [--update] [--from-packs] [--quiet] or init SUBJECT EXAM [SHORT TITLE LEVEL]  (banks: ' + Object.keys(BANKS).join(', ') + ')');
     return 2;
   }
   let code = 0;
@@ -94,6 +96,17 @@ function run(argv) {
       if (target && !report(`${bank.id} emitted packs`, checkEmitted({ manifest: committed.manifest, emitted: target.emitted, target, solutionsText: solutionsTextOf(bank) }))) code = 1;
       const text = solutionsTextOf(bank);
       if (!report(`${bank.id} content`, checkContent({ site: target.site, solutions: text ? JSON.parse(text) : null }))) code = 1;
+      continue;
+    }
+    if (fromPacks) {
+      if (!target) {
+        console.error(`${bank.id} has no site.json, so there is nowhere to write`);
+        code = 1;
+        continue;
+      }
+      const text = solutionsTextOf(bank);
+      const files = emitSite({ bank, ...packedSources({ bank, manifest: committed.manifest, target }), site: target.site, solutions: text ? JSON.parse(text) : null });
+      write(bank, target, files, committed.manifest.bankFp, text, false);
       continue;
     }
     const dir = sourcesDir();

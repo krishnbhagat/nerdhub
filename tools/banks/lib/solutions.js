@@ -3,6 +3,7 @@
 // A bank with no such file, or a question with no entry, is fine: the page then shows the official key only.
 // Anything doubtful throws, naming the question: a solution that explains the wrong option is worse than none.
 const { validate: checkInteractive } = require('../../../engine/v1/surfaces/_interactive.js');
+const { unescapeMinus } = require('./text');
 const LETTERS = 'ABCDEFGH';
 const TEXT = ['idea', 'method', 'verify', 'trap', 'rule'];
 /* the page shuffles the choices, so a letter written in a text would point at the wrong one */
@@ -79,7 +80,8 @@ function readSolutions(data, bankId, blocks, keys) {
     }
     sol.steps = s.steps.map((x) => (typeof x === 'string' ? x : x.text));
     const uses = s.steps.map((x) => (typeof x === 'string' ? [] : x.uses || []));
-    for (const words of uses.flat()) if (!String(block.stem).includes(words)) fail(`a step uses "${words}", which is not in the question as written`);
+    /* a minus sign the bank escapes reads the same either way: a question rebuilt from its pack no longer has the escape */
+    for (const words of uses.flat()) if (!unescapeMinus(block.stem).includes(unescapeMinus(words))) fail(`a step uses "${words}", which is not in the question as written`);
     if (uses.some((u) => u.length)) sol.stepUses = uses;
     if (s.whyWrong !== undefined) {
       const choices = (block.options || []).length;

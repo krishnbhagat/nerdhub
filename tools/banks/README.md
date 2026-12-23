@@ -9,6 +9,7 @@ node tools/banks/cli.js check             # committed outputs only; part of npm 
 node tools/banks/cli.js build             # re-parse the private sources and compare with the committed manifest
 node tools/banks/cli.js build --update    # same, then rewrite bank-manifest.json (a deliberate act: it re-pins every fingerprint)
 node tools/banks/cli.js emit              # re-parse the private sources, then write the subject page's data files
+node tools/banks/cli.js emit --from-packs # the same files from the committed packs: for a change to lessons or solutions only
 node --test "tools/banks/tests/*.test.js"
 ```
 
@@ -173,6 +174,6 @@ shows the official key and says that its solution is not written yet.
 - `trap` and `rule` are also printed in the topic's public revision notes, without their question. Name the mistake itself ("Reporting the sample mean. The rate is one over it."), never the question's own numbers: the check refuses a trap with a decimal, a number of two digits or a point like (2, 1).
 - `keyNote` is for an official key that disagrees with the maths: `{ "official": "what the key says", "verified": "what the maths gives",
   "why": "optional" }`. The page shows both as a **Verified Math Note** after an answer and still marks by the official key.
-- After any change: `node tools/banks/cli.js emit mlt-et`, then `node --test tools/banks/tests/*.test.js`. `check` fails if the sidecar and
+- After any change: `node tools/banks/cli.js emit mlt-et` (add `--from-packs` where the sources are not to hand), then `node --test tools/banks/tests/*.test.js`. `check` fails if the sidecar and
   the packs are out of step.
 - Recompute every number in `tests/solutions.test.js` or a script of its own before adding it.
