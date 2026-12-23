@@ -8322,10 +8322,12 @@
               "why": "With 0.7 this result is more probable than with any other value. A fair coin could still have done it, only less easily."
             },
             {
-              "t": "co",
-              "kind": "analogy",
-              "title": "A story first: which dice did they use?",
-              "text": "Behind a curtain somebody has a box of dice, each with a different share of red faces. They pick one, throw it ten times and call out the colours: seven red, three blue.\n\nYou do not ask which die is most common. You ask for each die: *if it was you, how likely was this list?* Then you point at the one with the highest answer.\n\nWhere it stops fitting: you ignored how many dice of each kind are in the box. If you know that, use it. That is what a prior is for, in the next lesson."
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 176\" role=\"img\" aria-label=\"Out of 100,000 tries of ten tosses, the list seven heads then three tails appears about 8 times when p is 0.3, 98 times when p is 0.5 and 222 times when p is 0.7\" style=\"display:block;width:100%;height:auto\"><text x=\"160\" y=\"16\" text-anchor=\"middle\" style=\"font:12px var(--nh-font-ui);fill:var(--nh-ink-2)\">How often does p give HHHHHHHTTT?</text><rect x=\"50\" y=\"129\" width=\"50\" height=\"3\" rx=\"3\" style=\"fill:var(--nh-ink-2);fill-opacity:0.45\"/><text x=\"75\" y=\"123\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-ink)\">8</text><text x=\"75\" y=\"150\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">p = 0.3</text><rect x=\"135\" y=\"92\" width=\"50\" height=\"40\" rx=\"3\" style=\"fill:var(--nh-ink-2);fill-opacity:0.45\"/><text x=\"160\" y=\"86\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-ink)\">98</text><text x=\"160\" y=\"150\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">p = 0.5</text><rect x=\"220\" y=\"42\" width=\"50\" height=\"90\" rx=\"3\" style=\"fill:var(--nh-accent)\"/><text x=\"245\" y=\"36\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-ink)\">222</text><text x=\"245\" y=\"150\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">p = 0.7</text><path d=\"M36 132L284 132\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1.5\"/><text x=\"160\" y=\"168\" text-anchor=\"middle\" style=\"font:12px var(--nh-font-ui);fill:var(--nh-ink-2)\">times in 100,000 tries of 10 tosses</text></svg>"
+            },
+            {
+              "t": "p",
+              "text": "**Likelihood** = the chance of what you saw, for one value of $p$. Keep the value with the largest one: that is the **MLE** (maximum likelihood estimate)."
             },
             {
               "t": "player",
@@ -8350,7 +8352,7 @@
                 "h": 230,
                 "xl": "p"
               },
-              "data": "Fresh data: 7 heads and 3 tails. The curve is the likelihood, drawn so that its peak has height 1.",
+              "data": "7 heads and 3 tails. Height = likelihood, with the top drawn as 1.",
               "frames": [
                 {
                   "el": [
@@ -8358,44 +8360,44 @@
                       "t": "path",
                       "p": [
                         [
-                          0.0,
-                          0.0
+                          0,
+                          0
                         ],
                         [
                           0.017,
-                          0.0
+                          0
                         ],
                         [
                           0.033,
-                          0.0
+                          0
                         ],
                         [
                           0.05,
-                          0.0
+                          0
                         ],
                         [
                           0.067,
-                          0.0
+                          0
                         ],
                         [
                           0.083,
-                          0.0
+                          0
                         ],
                         [
                           0.1,
-                          0.0
+                          0
                         ],
                         [
                           0.117,
-                          0.0
+                          0
                         ],
                         [
                           0.133,
-                          0.0
+                          0
                         ],
                         [
                           0.15,
-                          0.0
+                          0
                         ],
                         [
                           0.167,
@@ -8527,7 +8529,7 @@
                         ],
                         [
                           0.7,
-                          1.0
+                          1
                         ],
                         [
                           0.717,
@@ -8598,8 +8600,8 @@
                           0.002
                         ],
                         [
-                          1.0,
-                          0.0
+                          1,
+                          0
                         ]
                       ],
                       "c": "hi",
@@ -8628,14 +8630,10 @@
                       "ring": false
                     }
                   ],
-                  "say": "With p = 0.3, seven heads would be a rare surprise.",
+                  "say": "At p = 0.3, this list would be a rare surprise.",
                   "math": [
                     [
-                      "p",
-                      "0.3"
-                    ],
-                    [
-                      "p⁷(1 − p)³",
+                      "likelihood",
                       "0.00008",
                       "on"
                     ]
@@ -8647,44 +8645,44 @@
                       "t": "path",
                       "p": [
                         [
-                          0.0,
-                          0.0
+                          0,
+                          0
                         ],
                         [
                           0.017,
-                          0.0
+                          0
                         ],
                         [
                           0.033,
-                          0.0
+                          0
                         ],
                         [
                           0.05,
-                          0.0
+                          0
                         ],
                         [
                           0.067,
-                          0.0
+                          0
                         ],
                         [
                           0.083,
-                          0.0
+                          0
                         ],
                         [
                           0.1,
-                          0.0
+                          0
                         ],
                         [
                           0.117,
-                          0.0
+                          0
                         ],
                         [
                           0.133,
-                          0.0
+                          0
                         ],
                         [
                           0.15,
-                          0.0
+                          0
                         ],
                         [
                           0.167,
@@ -8816,7 +8814,7 @@
                         ],
                         [
                           0.7,
-                          1.0
+                          1
                         ],
                         [
                           0.717,
@@ -8887,8 +8885,8 @@
                           0.002
                         ],
                         [
-                          1.0,
-                          0.0
+                          1,
+                          0
                         ]
                       ],
                       "c": "hi",
@@ -8917,14 +8915,10 @@
                       "ring": false
                     }
                   ],
-                  "say": "A fair coin does much better.",
+                  "say": "At p = 0.5, a fair coin, it is far less rare.",
                   "math": [
                     [
-                      "p",
-                      "0.5"
-                    ],
-                    [
-                      "p⁷(1 − p)³",
+                      "likelihood",
                       "0.00098",
                       "on"
                     ]
@@ -8937,44 +8931,44 @@
                       "t": "path",
                       "p": [
                         [
-                          0.0,
-                          0.0
+                          0,
+                          0
                         ],
                         [
                           0.017,
-                          0.0
+                          0
                         ],
                         [
                           0.033,
-                          0.0
+                          0
                         ],
                         [
                           0.05,
-                          0.0
+                          0
                         ],
                         [
                           0.067,
-                          0.0
+                          0
                         ],
                         [
                           0.083,
-                          0.0
+                          0
                         ],
                         [
                           0.1,
-                          0.0
+                          0
                         ],
                         [
                           0.117,
-                          0.0
+                          0
                         ],
                         [
                           0.133,
-                          0.0
+                          0
                         ],
                         [
                           0.15,
-                          0.0
+                          0
                         ],
                         [
                           0.167,
@@ -9106,7 +9100,7 @@
                         ],
                         [
                           0.7,
-                          1.0
+                          1
                         ],
                         [
                           0.717,
@@ -9177,8 +9171,8 @@
                           0.002
                         ],
                         [
-                          1.0,
-                          0.0
+                          1,
+                          0
                         ]
                       ],
                       "c": "hi",
@@ -9190,7 +9184,7 @@
                         0.7,
                         0,
                         0.7,
-                        1.0
+                        1
                       ],
                       "c": "mut",
                       "w": 2,
@@ -9200,21 +9194,17 @@
                       "t": "pt",
                       "p": [
                         0.7,
-                        1.0
+                        1
                       ],
                       "c": "in",
                       "r": 7,
                       "ring": true
                     }
                   ],
-                  "say": "The top of the curve sits exactly at the share of heads, 7 out of 10.",
+                  "say": "At p = 0.7, the share of heads, the curve tops out.",
                   "math": [
                     [
-                      "p",
-                      "0.7"
-                    ],
-                    [
-                      "p⁷(1 − p)³",
+                      "likelihood",
                       "0.00222",
                       "on"
                     ]
@@ -9227,44 +9217,44 @@
                       "t": "path",
                       "p": [
                         [
-                          0.0,
-                          0.0
+                          0,
+                          0
                         ],
                         [
                           0.017,
-                          0.0
+                          0
                         ],
                         [
                           0.033,
-                          0.0
+                          0
                         ],
                         [
                           0.05,
-                          0.0
+                          0
                         ],
                         [
                           0.067,
-                          0.0
+                          0
                         ],
                         [
                           0.083,
-                          0.0
+                          0
                         ],
                         [
                           0.1,
-                          0.0
+                          0
                         ],
                         [
                           0.117,
-                          0.0
+                          0
                         ],
                         [
                           0.133,
-                          0.0
+                          0
                         ],
                         [
                           0.15,
-                          0.0
+                          0
                         ],
                         [
                           0.167,
@@ -9396,7 +9386,7 @@
                         ],
                         [
                           0.7,
-                          1.0
+                          1
                         ],
                         [
                           0.717,
@@ -9467,8 +9457,8 @@
                           0.002
                         ],
                         [
-                          1.0,
-                          0.0
+                          1,
+                          0
                         ]
                       ],
                       "c": "hi",
@@ -9497,14 +9487,10 @@
                       "ring": false
                     }
                   ],
-                  "say": "Too high: three tails do not fit a coin that nearly always shows heads.",
+                  "say": "At p = 0.9 it drops again: three tails hardly fit.",
                   "math": [
                     [
-                      "p",
-                      "0.9"
-                    ],
-                    [
-                      "p⁷(1 − p)³",
+                      "likelihood",
                       "0.00048",
                       "on"
                     ]
@@ -9515,17 +9501,37 @@
             },
             {
               "t": "p",
-              "text": "**Yes/no data.** With $s$ ones in $n$ trials the likelihood is $p^s(1-p)^{n-s}$, and its peak is\n\n$$\\hat p=\\frac sn$$\n\nThe order of the results does not matter, only how many ones there are."
+              "text": "**The top is the share of ones.** With $s$ ones in $n$ trials the likelihood is $p^s(1-p)^{n-s}$. Take logs, set the slope to zero:\n\n$$\\hat p=\\frac sn$$\n\nThe order of the results does not matter."
             },
             {
-              "t": "co",
-              "kind": "extra",
-              "title": "Finding the top without a picture",
-              "text": "Take logarithms: $s\\ln p+(n-s)\\ln(1-p)$. At the top the slope is zero:\n\n$$\\frac sp-\\frac{n-s}{1-p}=0$$\n\nSo $s(1-p)=(n-s)p$, which gives $s=np$ and $p=s/n$.\n\nThe logarithm is safe because it always rises: whichever $p$ is higher before is higher after."
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 106\" role=\"img\" aria-label=\"A bar cut into five equal parts of 6. One part is the 6 ones, a share of 0.2. The other four parts are zeros. So n is 30\" style=\"display:block;width:100%;height:auto\"><rect x=\"12\" y=\"26\" width=\"56\" height=\"34\" rx=\"3\" style=\"fill:var(--nh-accent)\"/><text x=\"40\" y=\"79\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">6</text><rect x=\"72\" y=\"26\" width=\"56\" height=\"34\" rx=\"3\" style=\"fill:var(--nh-ink-2);fill-opacity:0.25\"/><text x=\"100\" y=\"79\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">6</text><rect x=\"132\" y=\"26\" width=\"56\" height=\"34\" rx=\"3\" style=\"fill:var(--nh-ink-2);fill-opacity:0.25\"/><text x=\"160\" y=\"79\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">6</text><rect x=\"192\" y=\"26\" width=\"56\" height=\"34\" rx=\"3\" style=\"fill:var(--nh-ink-2);fill-opacity:0.25\"/><text x=\"220\" y=\"79\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">6</text><rect x=\"252\" y=\"26\" width=\"56\" height=\"34\" rx=\"3\" style=\"fill:var(--nh-ink-2);fill-opacity:0.25\"/><text x=\"280\" y=\"79\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">6</text><text x=\"40\" y=\"16\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-accent)\">ones 0.2</text><text x=\"190\" y=\"16\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink-2)\">zeros: the other 0.8</text><text x=\"160\" y=\"98\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-ink)\">5 equal parts of 6, so n = 30</text></svg>"
             },
             {
               "t": "p",
-              "text": "**Numbers from a bell curve.** If the data come from a Gaussian, the best centre is the average, and the best variance is the average squared distance from it. Divide by $n$, not by $n-1$:\n\n$$\\hat\\mu=\\frac1n\\sum_ix_i,\\qquad\\hat\\sigma^2=\\frac1n\\sum_i(x_i-\\hat\\mu)^2$$"
+              "text": "Questions often give $\\hat p$ and ask for a count. Here $\\hat p=0.2$ with $6$ ones, so $6/n=0.2$."
+            },
+            {
+              "t": "co",
+              "kind": "warn",
+              "title": "The trap: the wrong count",
+              "text": "Total $30$, ones $6$, zeros $24$. Read which one is asked."
+            },
+            {
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 90\" role=\"img\" aria-label=\"Group 1 holds 1, 1, 1, 0 so its estimate is 3 out of 4. Group 2 holds 0, 1, 0, 0, 0 so its estimate is 1 out of 5\" style=\"display:block;width:100%;height:auto\"><text x=\"8\" y=\"29\" text-anchor=\"start\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">group 1</text><circle cx=\"84\" cy=\"24\" r=\"13\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:1.6\"/><text x=\"84\" y=\"29\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-accent)\">1</text><circle cx=\"116\" cy=\"24\" r=\"13\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:1.6\"/><text x=\"116\" y=\"29\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-accent)\">1</text><circle cx=\"148\" cy=\"24\" r=\"13\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:1.6\"/><text x=\"148\" y=\"29\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-accent)\">1</text><circle cx=\"180\" cy=\"24\" r=\"13\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1.6\"/><text x=\"180\" y=\"29\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-ink-2)\">0</text><text x=\"312\" y=\"29\" text-anchor=\"end\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-ink)\">p₁ = 3/4</text><text x=\"8\" y=\"73\" text-anchor=\"start\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">group 2</text><circle cx=\"84\" cy=\"68\" r=\"13\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1.6\"/><text x=\"84\" y=\"73\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-ink-2)\">0</text><circle cx=\"116\" cy=\"68\" r=\"13\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:1.6\"/><text x=\"116\" y=\"73\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-accent)\">1</text><circle cx=\"148\" cy=\"68\" r=\"13\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1.6\"/><text x=\"148\" y=\"73\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-ink-2)\">0</text><circle cx=\"180\" cy=\"68\" r=\"13\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1.6\"/><text x=\"180\" y=\"73\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-ink-2)\">0</text><circle cx=\"212\" cy=\"68\" r=\"13\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1.6\"/><text x=\"212\" y=\"73\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-ink-2)\">0</text><text x=\"312\" y=\"73\" text-anchor=\"end\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-ink)\">p₂ = 1/5</text><path d=\"M8 46L312 46\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1;stroke-dasharray:4 4\"/></svg>"
+            },
+            {
+              "t": "p",
+              "text": "**Two groups, two parameters.** When you know each row’s group, estimate each group from **its own rows only**."
+            },
+            {
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 146\" role=\"img\" aria-label=\"Points 1, 1, 4 and 6 on a number line with their average 3. Their distances from the average are 2, 2, 1 and 3\" style=\"display:block;width:100%;height:auto\"><path d=\"M20 62L300 62\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1.5\"/><path d=\"M20 59L20 65\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1.5\"/><text x=\"20\" y=\"80\" text-anchor=\"middle\" style=\"font:12px var(--nh-font-ui);fill:var(--nh-ink-2)\">0</text><path d=\"M60 59L60 65\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1.5\"/><text x=\"60\" y=\"80\" text-anchor=\"middle\" style=\"font:12px var(--nh-font-ui);fill:var(--nh-ink-2)\">1</text><path d=\"M100 59L100 65\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1.5\"/><text x=\"100\" y=\"80\" text-anchor=\"middle\" style=\"font:12px var(--nh-font-ui);fill:var(--nh-ink-2)\">2</text><path d=\"M140 59L140 65\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1.5\"/><text x=\"140\" y=\"80\" text-anchor=\"middle\" style=\"font:12px var(--nh-font-ui);fill:var(--nh-ink-2)\">3</text><path d=\"M180 59L180 65\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1.5\"/><text x=\"180\" y=\"80\" text-anchor=\"middle\" style=\"font:12px var(--nh-font-ui);fill:var(--nh-ink-2)\">4</text><path d=\"M220 59L220 65\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1.5\"/><text x=\"220\" y=\"80\" text-anchor=\"middle\" style=\"font:12px var(--nh-font-ui);fill:var(--nh-ink-2)\">5</text><path d=\"M260 59L260 65\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1.5\"/><text x=\"260\" y=\"80\" text-anchor=\"middle\" style=\"font:12px var(--nh-font-ui);fill:var(--nh-ink-2)\">6</text><path d=\"M300 59L300 65\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1.5\"/><text x=\"300\" y=\"80\" text-anchor=\"middle\" style=\"font:12px var(--nh-font-ui);fill:var(--nh-ink-2)\">7</text><circle cx=\"60\" cy=\"50\" r=\"6\" style=\"fill:var(--nh-accent)\"/><circle cx=\"60\" cy=\"36\" r=\"6\" style=\"fill:var(--nh-accent)\"/><circle cx=\"180\" cy=\"50\" r=\"6\" style=\"fill:var(--nh-accent)\"/><circle cx=\"260\" cy=\"50\" r=\"6\" style=\"fill:var(--nh-accent)\"/><path d=\"M140 18L140 62\" style=\"fill:none;stroke:var(--nh-trap);stroke-width:2;stroke-dasharray:4 4\"/><text x=\"140\" y=\"13\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-trap)\">average 3</text><path d=\"M140 96L60 96\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:2\"/><path d=\"M140 92L140 100\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:1.5\"/><path d=\"M60 92L60 100\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:1.5\"/><text x=\"52\" y=\"100\" text-anchor=\"end\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">2, 2</text><path d=\"M140 116L180 116\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:2\"/><path d=\"M140 112L140 120\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:1.5\"/><path d=\"M180 112L180 120\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:1.5\"/><text x=\"188\" y=\"120\" text-anchor=\"start\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">1</text><path d=\"M140 136L260 136\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:2\"/><path d=\"M140 132L140 140\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:1.5\"/><path d=\"M260 132L260 140\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:1.5\"/><text x=\"268\" y=\"140\" text-anchor=\"start\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">3</text></svg>"
+            },
+            {
+              "t": "p",
+              "text": "**Measurements from a bell curve.** Best centre: the average. Best variance: the average **squared** distance from it. Divide by $n$, not $n-1$."
             },
             {
               "t": "trace",
@@ -9559,12 +9565,21 @@
               ]
             },
             {
-              "t": "p",
-              "text": "**Work backwards.** Questions often give the estimate and ask for a count. If $\\hat p=0.2$ and there are 6 ones, then $6/n=0.2$, so $n=30$ and there are 24 zeros."
-            },
-            {
-              "t": "p",
-              "text": "**Two groups, two parameters.** Estimate each one only from its own rows. The rows of the other group say nothing about it."
+              "t": "yourMove",
+              "id": "est-lik-move",
+              "title": "One zero in the list",
+              "prompt": "You are given $n$ observations and a formula for the density of one. How do you begin?",
+              "choices": [
+                "Add the densities",
+                "Put the average into the density",
+                "Multiply the densities, then take the logarithm"
+              ],
+              "key": 2,
+              "why": [
+                "Independent results happen together, so their chances multiply.",
+                "The average is the answer only for some families, such as the Gaussian centre.",
+                "The product is the likelihood, and the logarithm turns it into a sum you can differentiate."
+              ]
             },
             {
               "t": "handTrace",
@@ -9618,21 +9633,10 @@
               ]
             },
             {
-              "t": "yourMove",
-              "id": "est-lik-move",
-              "title": "One zero in the list",
-              "prompt": "You are given $n$ observations and a formula for the density of one. How do you begin?",
-              "choices": [
-                "Add the densities",
-                "Put the average into the density",
-                "Multiply the densities, then take the logarithm"
-              ],
-              "key": 2,
-              "why": [
-                "Independent results happen together, so their chances multiply.",
-                "The average is the answer only for some families, such as the Gaussian centre.",
-                "The product is the likelihood, and the logarithm turns it into a sum you can differentiate."
-              ]
+              "t": "co",
+              "kind": "extra",
+              "title": "Finding the top without a picture",
+              "text": "Take logarithms: $s\\ln p+(n-s)\\ln(1-p)$. At the top the slope is zero:\n\n$$\\frac sp-\\frac{n-s}{1-p}=0$$\n\nSo $s(1-p)=(n-s)p$, which gives $s=np$ and $p=s/n$.\n\nThe logarithm is safe because it always rises: whichever $p$ is higher before is higher after."
             },
             {
               "t": "whatIf",
@@ -9666,11 +9670,72 @@
                 "Zeros are the other 60%."
               ],
               "sol": {
-                "idea": "The share of zeros is $1-\\hat p$.",
+                "idea": "The share of zeros is $1-\\hat p$, so the zeros give the total.",
                 "steps": [
-                  "$12/n=0.6$ gives $n=20$.",
-                  "$20-12=$ **8** ones."
+                  "The share of zeros is $1-0.4=0.6$.",
+                  "So $12=0.6\\,n$, which gives $n=20$.",
+                  "The ones are $20-12=$ **8**."
+                ],
+                "trap": "Reading the estimate as the share of zeros, or giving the total when one part is asked.",
+                "slips": [
+                  {
+                    "answer": "18",
+                    "why": "That is $30-12$: $0.4$ was used as the share of zeros. It is the share of ones, so the zeros hold $0.6$.",
+                    "step": 1
+                  },
+                  {
+                    "answer": "20",
+                    "why": "That is the total $n$. The question asks for the ones only.",
+                    "step": 3
+                  },
+                  {
+                    "answer": "4.8",
+                    "why": "That is $0.4\\times12$. The $0.4$ is a share of all the data, not of the zeros.",
+                    "step": 1
+                  },
+                  {
+                    "answer": "30",
+                    "why": "That is $12/0.4$. The $12$ are zeros, so divide them by the zeros’ share, $0.6$.",
+                    "step": 1
+                  }
                 ]
+              },
+              "again": {
+                "id": "est-lik-q12",
+                "type": "SA",
+                "stem": "The maximum likelihood estimate of a yes/no share is $0.7$, and the data hold $9$ zeros. How many ones are there?",
+                "key": [
+                  "21"
+                ],
+                "hints": [
+                  "What share do the zeros have?"
+                ],
+                "sol": {
+                  "idea": "The share of zeros is $1-\\hat p$, so the zeros give the total.",
+                  "steps": [
+                    "The share of zeros is $1-0.7=0.3$.",
+                    "So $9=0.3\\,n$, which gives $n=30$.",
+                    "The ones are $30-9=$ **21**."
+                  ],
+                  "trap": "Reading the estimate as the share of zeros, or giving the total when one part is asked.",
+                  "slips": [
+                    {
+                      "answer": "30",
+                      "why": "That is the total $n$. Take the zeros away to get the ones.",
+                      "step": 3
+                    },
+                    {
+                      "answer": "6.3",
+                      "why": "That is $0.7\\times9$. The $0.7$ is a share of all the data, not of the zeros.",
+                      "step": 1
+                    },
+                    {
+                      "answer": "3.86",
+                      "why": "That is $9/0.7-9$: $0.7$ was used as the share of zeros. It is the share of ones.",
+                      "step": 1
+                    }
+                  ]
+                }
               }
             },
             {
@@ -9680,34 +9745,224 @@
               "options": [
                 "$18$",
                 "$9$",
-                "$3$"
+                "$3$",
+                "$36$"
               ],
               "key": "B",
               "hints": [
                 "Divide by n."
               ],
               "sol": {
-                "idea": "Average squared distance from the mean.",
+                "idea": "The variance is the average squared distance from the mean.",
                 "steps": [
-                  "The mean is $5$, and the squared distances are $9$ and $9$.",
-                  "$18/2=$ **9**."
+                  "The mean is $(2+8)/2=5$.",
+                  "The squared distances are $9$ and $9$, and $18/2=$ **9**."
                 ],
+                "trap": "Dividing by n − 1, or stopping at the standard deviation.",
                 "optionNotes": {
                   "A": {
-                    "why": "This divides by $n-1=1$."
+                    "why": "This divides by $n-1=1$. Maximum likelihood divides by $n=2$.",
+                    "step": 2
                   },
                   "C": {
-                    "why": "This is the standard deviation."
+                    "why": "This is the standard deviation. The variance is its square.",
+                    "step": 2
+                  },
+                  "D": {
+                    "why": "This squares the gap between the two points. Measure each point from the mean.",
+                    "step": 2
+                  }
+                }
+              },
+              "again": {
+                "id": "est-lik-q22",
+                "type": "MCQ",
+                "stem": "A Gaussian is fitted to $1$, $4$ and $10$ by maximum likelihood. What is its variance?",
+                "options": [
+                  "$21$",
+                  "$\\sqrt{14}$",
+                  "$14$",
+                  "$42$"
+                ],
+                "key": "C",
+                "hints": [
+                  "Mean first."
+                ],
+                "sol": {
+                  "idea": "The variance is the average squared distance from the mean.",
+                  "steps": [
+                    "The mean is $(1+4+10)/3=5$.",
+                    "The squared distances are $16$, $1$ and $25$, and $42/3=$ **14**."
+                  ],
+                  "trap": "Dividing by n − 1, or forgetting to divide at all.",
+                  "optionNotes": {
+                    "A": {
+                      "why": "This divides by $n-1=2$. Maximum likelihood divides by $n=3$.",
+                      "step": 2
+                    },
+                    "B": {
+                      "why": "This is the standard deviation. The variance is not rooted.",
+                      "step": 2
+                    },
+                    "D": {
+                      "why": "This is the sum of the squares. Divide it by $n=3$.",
+                      "step": 2
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": "est-lik-q3",
+              "type": "MCQ",
+              "stem": "Group 1 holds $1,0,0,0,1,0$ and group 2 holds $1,1,0,1,1$. Each group has its own Bernoulli $p$. What are the maximum likelihood estimates?",
+              "options": [
+                "$\\hat p_1=\\hat p_2=\\tfrac{6}{11}$",
+                "$\\hat p_1=\\tfrac45,\\ \\hat p_2=\\tfrac13$",
+                "$\\hat p_1=\\tfrac13,\\ \\hat p_2=\\tfrac45$",
+                "$\\hat p_1=\\tfrac23,\\ \\hat p_2=\\tfrac15$"
+              ],
+              "key": "C",
+              "hints": [
+                "One group at a time."
+              ],
+              "sol": {
+                "idea": "Known groups split into two separate problems.",
+                "steps": [
+                  "Group 1 has two ones in six, so $\\hat p_1=2/6=1/3$.",
+                  "Group 2 has four ones in five, so $\\hat p_2=4/5$."
+                ],
+                "trap": "Pooling the two groups into one share.",
+                "optionNotes": {
+                  "A": {
+                    "why": "This pools all $11$ rows into one share. Each group must use only its own rows.",
+                    "step": 1
+                  },
+                  "B": {
+                    "why": "The two are swapped: $p_1$ belongs to the group with two ones in six.",
+                    "step": 1
+                  },
+                  "D": {
+                    "why": "These are the shares of zeros. $p$ is the chance of a one.",
+                    "step": 1
+                  }
+                }
+              },
+              "again": {
+                "id": "est-lik-q32",
+                "type": "MCQ",
+                "stem": "Group 1 holds $1,1,1,0,1$ and group 2 holds $0,0,1,0$. Each group has its own Bernoulli $p$. What are the maximum likelihood estimates?",
+                "options": [
+                  "$\\hat p_1=\\tfrac45,\\ \\hat p_2=\\tfrac14$",
+                  "$\\hat p_1=\\hat p_2=\\tfrac59$",
+                  "$\\hat p_1=\\tfrac15,\\ \\hat p_2=\\tfrac34$",
+                  "$\\hat p_1=\\tfrac14,\\ \\hat p_2=\\tfrac45$"
+                ],
+                "key": "A",
+                "hints": [
+                  "One group at a time."
+                ],
+                "sol": {
+                  "idea": "Known groups split into two separate problems.",
+                  "steps": [
+                    "Group 1 has four ones in five, so $\\hat p_1=4/5$.",
+                    "Group 2 has one one in four, so $\\hat p_2=1/4$."
+                  ],
+                  "trap": "Pooling the two groups into one share.",
+                  "optionNotes": {
+                    "B": {
+                      "why": "This pools all $9$ rows into one share. Each group must use only its own rows.",
+                      "step": 1
+                    },
+                    "C": {
+                      "why": "These are the shares of zeros. $p$ is the chance of a one.",
+                      "step": 1
+                    },
+                    "D": {
+                      "why": "The two are swapped: $p_1$ belongs to the group with four ones in five.",
+                      "step": 1
+                    }
                   }
                 }
               }
             }
           ],
           "remember": [
-            "Likelihood: chance of the data for each value of the parameter.",
-            "Yes/no data: p̂ = ones / all.",
-            "Gaussian: average, and squared distances divided by n.",
-            "Take logs: products become sums and the peak stays."
+            "Yes/no data: p̂ = ones / all. Run it backwards to get a count.",
+            "Gaussian: centre = average, variance = sum of squared distances / n."
+          ],
+          "flow": [
+            {
+              "title": "Which coin explains it?",
+              "core": [
+                0
+              ]
+            },
+            {
+              "title": "Ask each value the same thing",
+              "core": [
+                1,
+                2
+              ],
+              "plain": true
+            },
+            {
+              "title": "Slide the guess to the top",
+              "core": [
+                3
+              ]
+            },
+            {
+              "title": "The top is the share of ones",
+              "core": [
+                4
+              ]
+            },
+            {
+              "title": "Run it backwards",
+              "core": [
+                5,
+                6,
+                7
+              ]
+            },
+            {
+              "title": "Your turn: how many ones?",
+              "check": "est-lik-q1"
+            },
+            {
+              "title": "Two groups, two answers",
+              "core": [
+                8,
+                9
+              ]
+            },
+            {
+              "title": "Your turn: two groups",
+              "check": "est-lik-q3"
+            },
+            {
+              "title": "Measurements: centre and spread",
+              "core": [
+                10,
+                11
+              ],
+              "remember": true
+            },
+            {
+              "title": "Worked: centre, then variance",
+              "core": [
+                12
+              ]
+            },
+            {
+              "title": "Your turn: the variance",
+              "check": "est-lik-q2"
+            },
+            {
+              "title": "Now a real one",
+              "goal": true
+            }
           ]
         },
         {
@@ -9718,7 +9973,7 @@
             "beta-binomial-conjugate-prior",
             "map-estimation-with-uniform-prior"
           ],
-          "goal": "6406531250792",
+          "goal": "6406532128338",
           "terms": [
             [
               "Prior",
@@ -9751,10 +10006,22 @@
               "why": "You have met many coins before this one. Three throws should move that belief a little, not wipe it out."
             },
             {
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 120\" role=\"img\" aria-label=\"Before: two imagined heads and two imagined tails. Seen: seven heads and one tail. Together nine heads and three tails\" style=\"display:block;width:100%;height:auto\"><text x=\"8\" y=\"29\" text-anchor=\"start\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink-2)\">before</text><circle cx=\"78\" cy=\"24\" r=\"13\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1.6;stroke-dasharray:3 3\"/><text x=\"78\" y=\"29\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-ink-2)\">H</text><circle cx=\"109\" cy=\"24\" r=\"13\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1.6;stroke-dasharray:3 3\"/><text x=\"109\" y=\"29\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-ink-2)\">H</text><circle cx=\"140\" cy=\"24\" r=\"13\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1.6;stroke-dasharray:3 3\"/><text x=\"140\" y=\"29\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-ink-2)\">T</text><circle cx=\"171\" cy=\"24\" r=\"13\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1.6;stroke-dasharray:3 3\"/><text x=\"171\" y=\"29\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-ink-2)\">T</text><text x=\"8\" y=\"71\" text-anchor=\"start\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-accent)\">seen</text><circle cx=\"78\" cy=\"66\" r=\"13\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:1.6\"/><text x=\"78\" y=\"71\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-accent)\">H</text><circle cx=\"109\" cy=\"66\" r=\"13\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:1.6\"/><text x=\"109\" y=\"71\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-accent)\">H</text><circle cx=\"140\" cy=\"66\" r=\"13\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:1.6\"/><text x=\"140\" y=\"71\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-accent)\">H</text><circle cx=\"171\" cy=\"66\" r=\"13\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:1.6\"/><text x=\"171\" y=\"71\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-accent)\">H</text><circle cx=\"202\" cy=\"66\" r=\"13\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:1.6\"/><text x=\"202\" y=\"71\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-accent)\">H</text><circle cx=\"233\" cy=\"66\" r=\"13\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:1.6\"/><text x=\"233\" y=\"71\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-accent)\">H</text><circle cx=\"264\" cy=\"66\" r=\"13\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:1.6\"/><text x=\"264\" y=\"71\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-accent)\">H</text><circle cx=\"295\" cy=\"66\" r=\"13\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:1.6\"/><text x=\"295\" y=\"71\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-accent)\">T</text><path d=\"M8 92L312 92\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1\"/><text x=\"160\" y=\"112\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-ink)\">together: 9 heads, 3 tails</text></svg>"
+            },
+            {
+              "t": "p",
+              "text": "A $\\text{Beta}(a,b)$ **prior** works like $a$ heads and $b$ tails seen before. $\\text{Beta}(2,2)$ is two of each."
+            },
+            {
+              "t": "p",
+              "text": "**Just add.** With $s$ heads in $n$ tosses, the **posterior** (belief after) is\n\n$$\\text{Beta}(a+s,\\;b+n-s)$$\n\nIts mean is the new $a$ over the new $a+b$."
+            },
+            {
               "t": "co",
-              "kind": "analogy",
-              "title": "A story first: a restaurant with two reviews",
-              "text": "A new restaurant has two reviews, both five stars. Another has 400 reviews with an average of 4.6. Which one do you trust?\n\nA careful site gives every restaurant some made-up average reviews at the start. Two real ones hardly move that. Four hundred drown it.\n\n| Reviews | Estimating a chance |\n| --- | --- |\n| the made-up reviews | the prior |\n| the real reviews | the data |\n| the shown rating | the posterior mean |\n\nWhere it stops fitting: how many made-up reviews to use is your decision. The data cannot make it for you."
+              "kind": "warn",
+              "title": "The trap: b gets the tails",
+              "text": "Add $n-s$ to $b$, never all $n$ tosses."
             },
             {
               "t": "player",
@@ -9779,7 +10046,7 @@
                 "h": 230,
                 "xl": "chance of heads"
               },
-              "data": "Fresh example: belief Beta(2, 2), then 7 heads and 1 tail. Each curve is drawn so that its peak has height 1.",
+              "data": "Prior Beta(2, 2), then 7 heads and 1 tail. Each curve has its top drawn as 1.",
               "frames": [
                 {
                   "el": [
@@ -9787,8 +10054,8 @@
                       "t": "path",
                       "p": [
                         [
-                          0.0,
-                          0.0
+                          0,
+                          0
                         ],
                         [
                           0.013,
@@ -9948,7 +10215,7 @@
                         ],
                         [
                           0.5,
-                          1.0
+                          1
                         ],
                         [
                           0.512,
@@ -10107,19 +10374,19 @@
                           0.049
                         ],
                         [
-                          1.0,
-                          0.0
+                          1,
+                          0
                         ]
                       ],
                       "c": "in",
                       "w": 2
                     }
                   ],
-                  "say": "Before any throw: probably near a half, but not sure.",
+                  "say": "Before any toss: probably near a half.",
                   "math": [
                     [
-                      "belief",
-                      "Beta(2, 2), mean 0.5",
+                      "prior",
+                      "Beta(2, 2)",
                       "on"
                     ]
                   ]
@@ -10130,8 +10397,8 @@
                       "t": "path",
                       "p": [
                         [
-                          0.0,
-                          0.0
+                          0,
+                          0
                         ],
                         [
                           0.013,
@@ -10291,7 +10558,7 @@
                         ],
                         [
                           0.5,
-                          1.0
+                          1
                         ],
                         [
                           0.512,
@@ -10450,8 +10717,8 @@
                           0.049
                         ],
                         [
-                          1.0,
-                          0.0
+                          1,
+                          0
                         ]
                       ],
                       "c": "in",
@@ -10461,80 +10728,80 @@
                       "t": "path",
                       "p": [
                         [
-                          0.0,
-                          0.0
+                          0,
+                          0
                         ],
                         [
                           0.013,
-                          0.0
+                          0
                         ],
                         [
                           0.025,
-                          0.0
+                          0
                         ],
                         [
                           0.037,
-                          0.0
+                          0
                         ],
                         [
                           0.05,
-                          0.0
+                          0
                         ],
                         [
                           0.062,
-                          0.0
+                          0
                         ],
                         [
                           0.075,
-                          0.0
+                          0
                         ],
                         [
                           0.087,
-                          0.0
+                          0
                         ],
                         [
                           0.1,
-                          0.0
+                          0
                         ],
                         [
                           0.113,
-                          0.0
+                          0
                         ],
                         [
                           0.125,
-                          0.0
+                          0
                         ],
                         [
                           0.138,
-                          0.0
+                          0
                         ],
                         [
                           0.15,
-                          0.0
+                          0
                         ],
                         [
                           0.163,
-                          0.0
+                          0
                         ],
                         [
                           0.175,
-                          0.0
+                          0
                         ],
                         [
                           0.188,
-                          0.0
+                          0
                         ],
                         [
                           0.2,
-                          0.0
+                          0
                         ],
                         [
                           0.212,
-                          0.0
+                          0
                         ],
                         [
                           0.225,
-                          0.0
+                          0
                         ],
                         [
                           0.237,
@@ -10742,7 +11009,7 @@
                         ],
                         [
                           0.875,
-                          1.0
+                          1
                         ],
                         [
                           0.887,
@@ -10781,23 +11048,19 @@
                           0.233
                         ],
                         [
-                          1.0,
-                          0.0
+                          1,
+                          0
                         ]
                       ],
                       "c": "mut",
                       "w": 2
                     }
                   ],
-                  "say": "The grey curve is what the eight throws say alone. Its peak is 7/8.",
+                  "say": "Grey: what 7 heads and 1 tail say alone.",
                   "math": [
                     [
-                      "data",
-                      "7 heads, 1 tail"
-                    ],
-                    [
                       "MLE",
-                      "0.875",
+                      "7 ÷ 8 = 0.875",
                       "on"
                     ]
                   ],
@@ -10809,8 +11072,8 @@
                       "t": "path",
                       "p": [
                         [
-                          0.0,
-                          0.0
+                          0,
+                          0
                         ],
                         [
                           0.013,
@@ -10970,7 +11233,7 @@
                         ],
                         [
                           0.5,
-                          1.0
+                          1
                         ],
                         [
                           0.512,
@@ -11129,8 +11392,8 @@
                           0.049
                         ],
                         [
-                          1.0,
-                          0.0
+                          1,
+                          0
                         ]
                       ],
                       "c": "in",
@@ -11140,80 +11403,80 @@
                       "t": "path",
                       "p": [
                         [
-                          0.0,
-                          0.0
+                          0,
+                          0
                         ],
                         [
                           0.013,
-                          0.0
+                          0
                         ],
                         [
                           0.025,
-                          0.0
+                          0
                         ],
                         [
                           0.037,
-                          0.0
+                          0
                         ],
                         [
                           0.05,
-                          0.0
+                          0
                         ],
                         [
                           0.062,
-                          0.0
+                          0
                         ],
                         [
                           0.075,
-                          0.0
+                          0
                         ],
                         [
                           0.087,
-                          0.0
+                          0
                         ],
                         [
                           0.1,
-                          0.0
+                          0
                         ],
                         [
                           0.113,
-                          0.0
+                          0
                         ],
                         [
                           0.125,
-                          0.0
+                          0
                         ],
                         [
                           0.138,
-                          0.0
+                          0
                         ],
                         [
                           0.15,
-                          0.0
+                          0
                         ],
                         [
                           0.163,
-                          0.0
+                          0
                         ],
                         [
                           0.175,
-                          0.0
+                          0
                         ],
                         [
                           0.188,
-                          0.0
+                          0
                         ],
                         [
                           0.2,
-                          0.0
+                          0
                         ],
                         [
                           0.212,
-                          0.0
+                          0
                         ],
                         [
                           0.225,
-                          0.0
+                          0
                         ],
                         [
                           0.237,
@@ -11421,7 +11684,7 @@
                         ],
                         [
                           0.875,
-                          1.0
+                          1
                         ],
                         [
                           0.887,
@@ -11460,8 +11723,8 @@
                           0.233
                         ],
                         [
-                          1.0,
-                          0.0
+                          1,
+                          0
                         ]
                       ],
                       "c": "mut",
@@ -11471,76 +11734,76 @@
                       "t": "path",
                       "p": [
                         [
-                          0.0,
-                          0.0
+                          0,
+                          0
                         ],
                         [
                           0.013,
-                          0.0
+                          0
                         ],
                         [
                           0.025,
-                          0.0
+                          0
                         ],
                         [
                           0.037,
-                          0.0
+                          0
                         ],
                         [
                           0.05,
-                          0.0
+                          0
                         ],
                         [
                           0.062,
-                          0.0
+                          0
                         ],
                         [
                           0.075,
-                          0.0
+                          0
                         ],
                         [
                           0.087,
-                          0.0
+                          0
                         ],
                         [
                           0.1,
-                          0.0
+                          0
                         ],
                         [
                           0.113,
-                          0.0
+                          0
                         ],
                         [
                           0.125,
-                          0.0
+                          0
                         ],
                         [
                           0.138,
-                          0.0
+                          0
                         ],
                         [
                           0.15,
-                          0.0
+                          0
                         ],
                         [
                           0.163,
-                          0.0
+                          0
                         ],
                         [
                           0.175,
-                          0.0
+                          0
                         ],
                         [
                           0.188,
-                          0.0
+                          0
                         ],
                         [
                           0.2,
-                          0.0
+                          0
                         ],
                         [
                           0.212,
-                          0.0
+                          0
                         ],
                         [
                           0.225,
@@ -11728,7 +11991,7 @@
                         ],
                         [
                           0.8,
-                          1.0
+                          1
                         ],
                         [
                           0.812,
@@ -11791,24 +12054,20 @@
                           0.021
                         ],
                         [
-                          1.0,
-                          0.0
+                          1,
+                          0
                         ]
                       ],
                       "c": "hi",
                       "w": 2.5
                     }
                   ],
-                  "say": "The new belief lies between the two and is narrower than the old one. Counting is enough: add 7 and 1.",
+                  "say": "Add 7 and 1. The new curve sits between, and is narrower.",
                   "math": [
                     [
-                      "new belief",
-                      "Beta(2 + 7, 2 + 1) = Beta(9, 3)",
-                      "on"
-                    ],
-                    [
                       "mean",
-                      "9 ÷ 12 = 0.75"
+                      "9 ÷ 12 = 0.75",
+                      "on"
                     ]
                   ],
                   "ask": "Belief and data are combined. On which side of the grey peak does the new curve lie?"
@@ -11819,8 +12078,8 @@
                       "t": "path",
                       "p": [
                         [
-                          0.0,
-                          0.0
+                          0,
+                          0
                         ],
                         [
                           0.013,
@@ -11980,7 +12239,7 @@
                         ],
                         [
                           0.5,
-                          1.0
+                          1
                         ],
                         [
                           0.512,
@@ -12139,8 +12398,8 @@
                           0.049
                         ],
                         [
-                          1.0,
-                          0.0
+                          1,
+                          0
                         ]
                       ],
                       "c": "in",
@@ -12150,228 +12409,228 @@
                       "t": "path",
                       "p": [
                         [
-                          0.0,
-                          0.0
+                          0,
+                          0
                         ],
                         [
                           0.013,
-                          0.0
+                          0
                         ],
                         [
                           0.025,
-                          0.0
+                          0
                         ],
                         [
                           0.037,
-                          0.0
+                          0
                         ],
                         [
                           0.05,
-                          0.0
+                          0
                         ],
                         [
                           0.062,
-                          0.0
+                          0
                         ],
                         [
                           0.075,
-                          0.0
+                          0
                         ],
                         [
                           0.087,
-                          0.0
+                          0
                         ],
                         [
                           0.1,
-                          0.0
+                          0
                         ],
                         [
                           0.113,
-                          0.0
+                          0
                         ],
                         [
                           0.125,
-                          0.0
+                          0
                         ],
                         [
                           0.138,
-                          0.0
+                          0
                         ],
                         [
                           0.15,
-                          0.0
+                          0
                         ],
                         [
                           0.163,
-                          0.0
+                          0
                         ],
                         [
                           0.175,
-                          0.0
+                          0
                         ],
                         [
                           0.188,
-                          0.0
+                          0
                         ],
                         [
                           0.2,
-                          0.0
+                          0
                         ],
                         [
                           0.212,
-                          0.0
+                          0
                         ],
                         [
                           0.225,
-                          0.0
+                          0
                         ],
                         [
                           0.237,
-                          0.0
+                          0
                         ],
                         [
                           0.25,
-                          0.0
+                          0
                         ],
                         [
                           0.263,
-                          0.0
+                          0
                         ],
                         [
                           0.275,
-                          0.0
+                          0
                         ],
                         [
                           0.287,
-                          0.0
+                          0
                         ],
                         [
                           0.3,
-                          0.0
+                          0
                         ],
                         [
                           0.312,
-                          0.0
+                          0
                         ],
                         [
                           0.325,
-                          0.0
+                          0
                         ],
                         [
                           0.338,
-                          0.0
+                          0
                         ],
                         [
                           0.35,
-                          0.0
+                          0
                         ],
                         [
                           0.362,
-                          0.0
+                          0
                         ],
                         [
                           0.375,
-                          0.0
+                          0
                         ],
                         [
                           0.388,
-                          0.0
+                          0
                         ],
                         [
                           0.4,
-                          0.0
+                          0
                         ],
                         [
                           0.412,
-                          0.0
+                          0
                         ],
                         [
                           0.425,
-                          0.0
+                          0
                         ],
                         [
                           0.438,
-                          0.0
+                          0
                         ],
                         [
                           0.45,
-                          0.0
+                          0
                         ],
                         [
                           0.463,
-                          0.0
+                          0
                         ],
                         [
                           0.475,
-                          0.0
+                          0
                         ],
                         [
                           0.487,
-                          0.0
+                          0
                         ],
                         [
                           0.5,
-                          0.0
+                          0
                         ],
                         [
                           0.512,
-                          0.0
+                          0
                         ],
                         [
                           0.525,
-                          0.0
+                          0
                         ],
                         [
                           0.537,
-                          0.0
+                          0
                         ],
                         [
                           0.55,
-                          0.0
+                          0
                         ],
                         [
                           0.562,
-                          0.0
+                          0
                         ],
                         [
                           0.575,
-                          0.0
+                          0
                         ],
                         [
                           0.588,
-                          0.0
+                          0
                         ],
                         [
                           0.6,
-                          0.0
+                          0
                         ],
                         [
                           0.613,
-                          0.0
+                          0
                         ],
                         [
                           0.625,
-                          0.0
+                          0
                         ],
                         [
                           0.637,
-                          0.0
+                          0
                         ],
                         [
                           0.65,
-                          0.0
+                          0
                         ],
                         [
                           0.662,
-                          0.0
+                          0
                         ],
                         [
                           0.675,
-                          0.0
+                          0
                         ],
                         [
                           0.688,
-                          0.0
+                          0
                         ],
                         [
                           0.7,
@@ -12431,7 +12690,7 @@
                         ],
                         [
                           0.875,
-                          1.0
+                          1
                         ],
                         [
                           0.887,
@@ -12463,15 +12722,15 @@
                         ],
                         [
                           0.975,
-                          0.0
+                          0
                         ],
                         [
                           0.988,
-                          0.0
+                          0
                         ],
                         [
-                          1.0,
-                          0.0
+                          1,
+                          0
                         ]
                       ],
                       "c": "mut",
@@ -12481,224 +12740,224 @@
                       "t": "path",
                       "p": [
                         [
-                          0.0,
-                          0.0
+                          0,
+                          0
                         ],
                         [
                           0.013,
-                          0.0
+                          0
                         ],
                         [
                           0.025,
-                          0.0
+                          0
                         ],
                         [
                           0.037,
-                          0.0
+                          0
                         ],
                         [
                           0.05,
-                          0.0
+                          0
                         ],
                         [
                           0.062,
-                          0.0
+                          0
                         ],
                         [
                           0.075,
-                          0.0
+                          0
                         ],
                         [
                           0.087,
-                          0.0
+                          0
                         ],
                         [
                           0.1,
-                          0.0
+                          0
                         ],
                         [
                           0.113,
-                          0.0
+                          0
                         ],
                         [
                           0.125,
-                          0.0
+                          0
                         ],
                         [
                           0.138,
-                          0.0
+                          0
                         ],
                         [
                           0.15,
-                          0.0
+                          0
                         ],
                         [
                           0.163,
-                          0.0
+                          0
                         ],
                         [
                           0.175,
-                          0.0
+                          0
                         ],
                         [
                           0.188,
-                          0.0
+                          0
                         ],
                         [
                           0.2,
-                          0.0
+                          0
                         ],
                         [
                           0.212,
-                          0.0
+                          0
                         ],
                         [
                           0.225,
-                          0.0
+                          0
                         ],
                         [
                           0.237,
-                          0.0
+                          0
                         ],
                         [
                           0.25,
-                          0.0
+                          0
                         ],
                         [
                           0.263,
-                          0.0
+                          0
                         ],
                         [
                           0.275,
-                          0.0
+                          0
                         ],
                         [
                           0.287,
-                          0.0
+                          0
                         ],
                         [
                           0.3,
-                          0.0
+                          0
                         ],
                         [
                           0.312,
-                          0.0
+                          0
                         ],
                         [
                           0.325,
-                          0.0
+                          0
                         ],
                         [
                           0.338,
-                          0.0
+                          0
                         ],
                         [
                           0.35,
-                          0.0
+                          0
                         ],
                         [
                           0.362,
-                          0.0
+                          0
                         ],
                         [
                           0.375,
-                          0.0
+                          0
                         ],
                         [
                           0.388,
-                          0.0
+                          0
                         ],
                         [
                           0.4,
-                          0.0
+                          0
                         ],
                         [
                           0.412,
-                          0.0
+                          0
                         ],
                         [
                           0.425,
-                          0.0
+                          0
                         ],
                         [
                           0.438,
-                          0.0
+                          0
                         ],
                         [
                           0.45,
-                          0.0
+                          0
                         ],
                         [
                           0.463,
-                          0.0
+                          0
                         ],
                         [
                           0.475,
-                          0.0
+                          0
                         ],
                         [
                           0.487,
-                          0.0
+                          0
                         ],
                         [
                           0.5,
-                          0.0
+                          0
                         ],
                         [
                           0.512,
-                          0.0
+                          0
                         ],
                         [
                           0.525,
-                          0.0
+                          0
                         ],
                         [
                           0.537,
-                          0.0
+                          0
                         ],
                         [
                           0.55,
-                          0.0
+                          0
                         ],
                         [
                           0.562,
-                          0.0
+                          0
                         ],
                         [
                           0.575,
-                          0.0
+                          0
                         ],
                         [
                           0.588,
-                          0.0
+                          0
                         ],
                         [
                           0.6,
-                          0.0
+                          0
                         ],
                         [
                           0.613,
-                          0.0
+                          0
                         ],
                         [
                           0.625,
-                          0.0
+                          0
                         ],
                         [
                           0.637,
-                          0.0
+                          0
                         ],
                         [
                           0.65,
-                          0.0
+                          0
                         ],
                         [
                           0.662,
-                          0.0
+                          0
                         ],
                         [
                           0.675,
-                          0.0
+                          0
                         ],
                         [
                           0.688,
@@ -12794,27 +13053,23 @@
                         ],
                         [
                           0.975,
-                          0.0
+                          0
                         ],
                         [
                           0.988,
-                          0.0
+                          0
                         ],
                         [
-                          1.0,
-                          0.0
+                          1,
+                          0
                         ]
                       ],
                       "c": "hi",
                       "w": 2.5
                     }
                   ],
-                  "say": "With 70 heads and 10 tails the belief hardly matters any more.",
+                  "say": "Ten times the data: the prior hardly matters.",
                   "math": [
-                    [
-                      "new belief",
-                      "Beta(72, 12)"
-                    ],
                     [
                       "mean",
                       "72 ÷ 84 = 0.857",
@@ -12840,53 +13095,61 @@
               ]
             },
             {
-              "t": "p",
-              "text": "**The rule.** Start with $\\text{Beta}(a,b)$ and see $s$ ones and $n-s$ zeros:\n\n$$\\text{Beta}(a,b)\\ \\longrightarrow\\ \\text{Beta}(a+s,\\ b+n-s)$$\n\nThe mean of $\\text{Beta}(a,b)$ is $\\dfrac{a}{a+b}$. So $a$ and $b$ act like ones and zeros you had seen before."
-            },
-            {
-              "t": "co",
-              "kind": "extra",
-              "title": "Why it is only counting",
-              "text": "Posterior is prior times likelihood, up to a constant:\n\n$$p^{a-1}(1-p)^{b-1}\\times p^s(1-p)^{n-s}=p^{a+s-1}(1-p)^{b+n-s-1}$$\n\nThe same base, so the powers add. That is again a Beta curve, with $a+s$ and $b+n-s$. No integral is needed."
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 96\" role=\"img\" aria-label=\"A number line. The prior mean 0.5 is worth 4 tosses, the data share 0.875 is worth 8. The posterior mean 0.75 lies between them, nearer the data\" style=\"display:block;width:100%;height:auto\"><path d=\"M20 62L300 62\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1.5\"/><circle cx=\"66.7\" cy=\"62\" r=\"7\" style=\"fill:var(--nh-ink-2)\"/><circle cx=\"241.7\" cy=\"62\" r=\"7\" style=\"fill:var(--nh-rule-c)\"/><circle cx=\"183.3\" cy=\"62\" r=\"7\" style=\"fill:var(--nh-accent)\"/><text x=\"66.7\" y=\"42\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink-2)\">prior 0.5</text><text x=\"66.7\" y=\"26\" text-anchor=\"middle\" style=\"font:12px var(--nh-font-ui);fill:var(--nh-ink-2)\">worth 4</text><text x=\"251.7\" y=\"42\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-rule-c)\">data 0.875</text><text x=\"251.7\" y=\"26\" text-anchor=\"middle\" style=\"font:12px var(--nh-font-ui);fill:var(--nh-rule-c)\">worth 8</text><text x=\"183.3\" y=\"88\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-accent)\">after: 0.75</text><path d=\"M183.3 69L183.3 75\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:1.5\"/></svg>"
             },
             {
               "t": "p",
-              "text": "**Three answers, three questions.** They come from the same numbers and are easy to swap."
+              "text": "**The mean lands between** the prior mean and the data share. The prior is worth $a+b$ tosses. The side with more tosses pulls harder."
             },
             {
               "t": "trace",
-              "title": "Belief Beta(2, 2), then 7 ones and 1 zero",
+              "title": "Beta(4, 16), then 50 yes in 200",
               "cols": [
-                "Asked for",
-                "Formula",
+                "Work out",
+                "Working",
                 "Result"
               ],
               "rows": [
                 [
-                  "MLE",
-                  "s / n = 7 / 8",
-                  "0.875"
+                  "Count of no",
+                  "200 − 50",
+                  "150"
                 ],
                 [
-                  "Posterior mean",
-                  "9 / (9 + 3)",
-                  "0.75"
+                  "New a",
+                  "4 + 50",
+                  "54"
                 ],
                 [
-                  "MAP, the peak",
-                  "(9 − 1) / (9 + 3 − 2)",
-                  "0.8"
+                  "New b",
+                  "16 + 150",
+                  "166"
+                ],
+                [
+                  "Mean",
+                  "54 / 220",
+                  "0.245"
                 ]
               ],
               "notes": [
-                "No prior at all.",
-                "Uses the new a and b.",
-                "The highest point of the new curve. It needs both numbers above 1."
+                "Split the data first.",
+                "Yes goes to a.",
+                "No goes to b.",
+                "New a over the new total."
               ]
             },
             {
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 172\" role=\"img\" aria-label=\"The Beta(9, 3) curve. Its peak, the MAP, is at 0.8. Its mean is at 0.75. The data alone give the MLE 0.875\" style=\"display:block;width:100%;height:auto\"><path d=\"M20 150L300 150\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1.5\"/><path d=\"M20 150L28 149L36 149L44 148L52 147L60 146L68 145L76 143L84 140L92 137L100 134L108 129L116 124L124 119L132 112L140 105L148 97L156 89L164 80L172 72L180 63L188 56L196 49L204 43L212 39L220 38L228 40L236 44L244 52L252 64L260 78L268 95L276 113L284 131L292 144L300 150\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:2.4\"/><path d=\"M200.0 150L200.0 45.6\" style=\"fill:none;stroke:var(--nh-example);stroke-width:2;stroke-dasharray:4 4\"/><path d=\"M220.0 150L220.0 38\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:2\"/><path d=\"M250.0 150L250.0 34\" style=\"fill:none;stroke:var(--nh-trap);stroke-width:2;stroke-dasharray:4 4\"/><text x=\"214\" y=\"24\" text-anchor=\"end\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-ink)\">peak (MAP) 0.8</text><text x=\"136\" y=\"62\" text-anchor=\"end\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-example)\">mean 0.75</text><path d=\"M140 58L200.0 58\" style=\"fill:none;stroke:var(--nh-example);stroke-width:1\"/><text x=\"316\" y=\"28\" text-anchor=\"end\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-trap)\">MLE 0.875</text><text x=\"20.0\" y=\"166\" text-anchor=\"middle\" style=\"font:12px var(--nh-font-ui);fill:var(--nh-ink-2)\">0.3</text><text x=\"100.0\" y=\"166\" text-anchor=\"middle\" style=\"font:12px var(--nh-font-ui);fill:var(--nh-ink-2)\">0.5</text><text x=\"300.0\" y=\"166\" text-anchor=\"middle\" style=\"font:12px var(--nh-font-ui);fill:var(--nh-ink-2)\">1</text></svg>"
+            },
+            {
               "t": "p",
-              "text": "**A flat prior** is $\\text{Beta}(1,1)$. Then the peak of the posterior is the MLE. The posterior mean is not: with 7 ones and 1 zero it is $8/10=0.8$, not $0.875$. The extras page shows what a flat prior does when it is cut off."
+              "text": "**Mean** $\\dfrac{a}{a+b}$. **MAP**, the peak, $\\dfrac{a-1}{a+b-2}$. **MLE** $s/n$, no prior. Read which one is asked."
+            },
+            {
+              "t": "p",
+              "text": "**A flat prior** is $\\text{Beta}(1,1)$. With 7 heads and 1 tail its peak is the MLE, $7/8$. Its mean is not: $8/10=0.8$."
             },
             {
               "t": "handTrace",
@@ -12987,6 +13250,12 @@
                   "why": "Adding one by one gives the same totals."
                 }
               ]
+            },
+            {
+              "t": "co",
+              "kind": "extra",
+              "title": "Why it is only counting",
+              "text": "Posterior is prior times likelihood, up to a constant:\n\n$$p^{a-1}(1-p)^{b-1}\\times p^s(1-p)^{n-s}=p^{a+s-1}(1-p)^{b+n-s-1}$$\n\nThe same base, so the powers add. That is again a Beta curve, with $a+s$ and $b+n-s$. No integral is needed."
             }
           ],
           "quiz": [
@@ -13001,11 +13270,70 @@
                 "Add the counts first."
               ],
               "sol": {
-                "idea": "New a over the sum of the new numbers.",
+                "idea": "Add the counts to the prior, then take new a over the new total.",
                 "steps": [
-                  "$\\text{Beta}(6,4)$.",
-                  "$6/10=$ **0.6**."
+                  "Ones go to $a$, zeros to $b$: $\\text{Beta}(1+5,\\ 3+1)=\\text{Beta}(6,4)$.",
+                  "The mean is $6/(6+4)=$ **0.6**."
+                ],
+                "trap": "Using the data share alone, or taking one off each number, which gives the peak and not the mean.",
+                "slips": [
+                  {
+                    "answer": "0.833",
+                    "why": "That is $5/6$, the data alone. Add the prior’s $1$ and $3$ first.",
+                    "step": 1
+                  },
+                  {
+                    "answer": "0.25",
+                    "why": "That is $1/4$, the prior alone. Now add what was seen.",
+                    "step": 1
+                  },
+                  {
+                    "answer": "0.625",
+                    "why": "That is $5/8$, the peak (MAP). The mean is $a/(a+b)$, with nothing taken off.",
+                    "step": 2
+                  },
+                  {
+                    "answer": "0.4",
+                    "why": "That is $6/15$: all six results went into $b$. Only the zeros go there.",
+                    "step": 1
+                  }
                 ]
+              },
+              "again": {
+                "id": "est-bel-q12",
+                "type": "SA",
+                "stem": "The prior is $\\text{Beta}(4,2)$ and you see $3$ ones and $11$ zeros. What is the posterior mean?",
+                "key": [
+                  "0.35"
+                ],
+                "hints": [
+                  "Add the counts first."
+                ],
+                "sol": {
+                  "idea": "Add the counts to the prior, then take new a over the new total.",
+                  "steps": [
+                    "Ones go to $a$, zeros to $b$: $\\text{Beta}(4+3,\\ 2+11)=\\text{Beta}(7,13)$.",
+                    "The mean is $7/(7+13)=$ **0.35**."
+                  ],
+                  "trap": "Using the data share alone, or adding every result to b.",
+                  "slips": [
+                    {
+                      "answer": "0.214",
+                      "why": "That is $3/14$, the data alone. Add the prior’s $4$ and $2$ first.",
+                      "step": 1
+                    },
+                    {
+                      "answer": "0.667",
+                      "why": "That is $4/6$, the prior alone. Now add what was seen.",
+                      "step": 1
+                    },
+                    {
+                      "answer": "0.304",
+                      "why": "That is $7/23$: all $14$ results went into $b$. Only the zeros go there.",
+                      "step": 1
+                    }
+                  ]
+                }
               }
             },
             {
@@ -13022,26 +13350,206 @@
                 "MAP is the peak."
               ],
               "sol": {
-                "idea": "$(a-1)/(a+b-2)$.",
+                "idea": "MAP is the peak of the Beta curve.",
                 "steps": [
+                  "The peak is $(a-1)/(a+b-2)$.",
                   "$(5-1)/(5+3-2)=$ **4/6**."
                 ],
+                "trap": "Answering the mean when the question asks for the peak.",
                 "optionNotes": {
                   "A": {
-                    "why": "This is the mean."
+                    "why": "This is the mean, $a/(a+b)$. MAP asks for the peak.",
+                    "step": 1
                   },
                   "B": {
-                    "why": "The sum loses 2, one for each number."
+                    "why": "The bottom loses $2$, one for each number: $8-2=6$.",
+                    "step": 2
+                  }
+                }
+              },
+              "again": {
+                "id": "est-bel-q22",
+                "type": "MCQ",
+                "stem": "After an update the belief is $\\text{Beta}(7,4)$. What is the MAP estimate?",
+                "options": [
+                  "$6/9$",
+                  "$7/11$",
+                  "$6/10$"
+                ],
+                "key": "A",
+                "hints": [
+                  "MAP is the peak."
+                ],
+                "sol": {
+                  "idea": "MAP is the peak of the Beta curve.",
+                  "steps": [
+                    "The peak is $(a-1)/(a+b-2)$.",
+                    "$(7-1)/(7+4-2)=$ **6/9**."
+                  ],
+                  "trap": "Answering the mean when the question asks for the peak.",
+                  "optionNotes": {
+                    "B": {
+                      "why": "This is the mean, $a/(a+b)$. MAP asks for the peak.",
+                      "step": 1
+                    },
+                    "C": {
+                      "why": "The bottom loses $2$, one for each number: $11-2=9$.",
+                      "step": 2
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": "est-bel-q3",
+              "type": "MCQ",
+              "stem": "A $\\text{Beta}(4,6)$ prior meets $30$ heads in $40$ tosses. Where does the posterior mean land?",
+              "options": [
+                "Below $0.4$",
+                "Between $0.4$ and $0.75$, nearer $0.75$",
+                "Between $0.4$ and $0.75$, nearer $0.4$",
+                "Above $0.75$"
+              ],
+              "key": "B",
+              "hints": [
+                "Which side is worth more tosses?"
+              ],
+              "sol": {
+                "idea": "The posterior mean is a weighted average of the prior mean and the data share.",
+                "steps": [
+                  "The prior mean is $4/10=0.4$ and the data share is $30/40=0.75$.",
+                  "The prior is worth $10$ tosses and the data $40$, so the mean is nearer the data: $34/50=0.68$."
+                ],
+                "trap": "Letting the mean leave the gap, or forgetting that the bigger count pulls harder.",
+                "optionNotes": {
+                  "A": {
+                    "why": "A weighted average cannot drop below both of the things it mixes.",
+                    "step": 2
+                  },
+                  "C": {
+                    "why": "That needs the prior to be worth more than the data. Here it is $10$ against $40$.",
+                    "step": 2
+                  },
+                  "D": {
+                    "why": "A weighted average cannot rise above both of the things it mixes.",
+                    "step": 2
+                  }
+                }
+              },
+              "again": {
+                "id": "est-bel-q32",
+                "type": "MCQ",
+                "stem": "A $\\text{Beta}(30,20)$ prior meets $2$ heads in $10$ tosses. Where does the posterior mean land?",
+                "options": [
+                  "Between $0.2$ and $0.6$, nearer $0.2$",
+                  "Below $0.2$",
+                  "Above $0.6$",
+                  "Between $0.2$ and $0.6$, nearer $0.6$"
+                ],
+                "key": "D",
+                "hints": [
+                  "Which side is worth more tosses?"
+                ],
+                "sol": {
+                  "idea": "The posterior mean is a weighted average of the prior mean and the data share.",
+                  "steps": [
+                    "The prior mean is $30/50=0.6$ and the data share is $2/10=0.2$.",
+                    "The prior is worth $50$ tosses and the data $10$, so the mean stays near the prior: $32/60\\approx0.53$."
+                  ],
+                  "trap": "Letting the mean leave the gap, or assuming the data always win.",
+                  "optionNotes": {
+                    "A": {
+                      "why": "Data do not always win. Here the prior is worth $50$ tosses and the data only $10$.",
+                      "step": 2
+                    },
+                    "B": {
+                      "why": "A weighted average cannot drop below both of the things it mixes.",
+                      "step": 2
+                    },
+                    "C": {
+                      "why": "A weighted average cannot rise above both of the things it mixes.",
+                      "step": 2
+                    }
                   }
                 }
               }
             }
           ],
           "remember": [
-            "Beta(a, b) plus s ones and n − s zeros gives Beta(a + s, b + n − s).",
-            "Mean: a / (a + b). Peak: (a − 1) / (a + b − 2).",
-            "The prior is worth a + b observations.",
-            "A lot of data drowns the prior."
+            "Beta(a, b) + s heads in n tosses → Beta(a + s, b + n − s).",
+            "Mean a / (a + b). Peak (MAP) (a − 1) / (a + b − 2)."
+          ],
+          "flow": [
+            {
+              "title": "Three heads: is it certain?",
+              "core": [
+                0
+              ]
+            },
+            {
+              "title": "A prior is tosses seen before",
+              "core": [
+                1,
+                2
+              ],
+              "plain": true
+            },
+            {
+              "title": "New belief: just add",
+              "core": [
+                3,
+                4
+              ]
+            },
+            {
+              "title": "Your turn: the mean",
+              "check": "est-bel-q1"
+            },
+            {
+              "title": "Watch the data move it",
+              "core": [
+                5
+              ]
+            },
+            {
+              "title": "Who pulls harder?",
+              "core": [
+                6,
+                7
+              ]
+            },
+            {
+              "title": "Your turn: where does it land?",
+              "check": "est-bel-q3"
+            },
+            {
+              "title": "The exam shape, worked",
+              "core": [
+                8
+              ]
+            },
+            {
+              "title": "Mean, peak or MLE?",
+              "core": [
+                9,
+                10
+              ]
+            },
+            {
+              "title": "Your turn: the peak",
+              "check": "est-bel-q2"
+            },
+            {
+              "title": "What a flat prior does",
+              "core": [
+                11
+              ],
+              "remember": true
+            },
+            {
+              "title": "Now a real one",
+              "goal": true
+            }
           ]
         },
         {
@@ -13076,18 +13584,49 @@
               "why": "Values above 0.6 are impossible under the prior. The likelihood rises up to 0.8, so the best allowed value is 0.6."
             },
             {
-              "t": "co",
-              "kind": "analogy",
-              "title": "A story first: the highest spot inside a fence",
-              "text": "The likelihood is a hill. A flat prior is a fence around part of the ground: inside it changes no heights, outside it you may not stand.\n\nIf the top of the hill is inside the fence, stand on the top. If not, stand at the fence nearest to the top."
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 164\" role=\"img\" aria-label=\"Two likelihood hills with a fenced range. When the top of the hill is inside the fence, the MAP is the top, the MLE. When it is outside, the MAP is at the fence edge nearest the top\" style=\"display:block;width:100%;height:auto\"><rect x=\"24\" y=\"34\" width=\"72\" height=\"84\" rx=\"3\" style=\"fill:var(--nh-accent);fill-opacity:0.14\"/><path d=\"M6 117L11 116L16 114L21 111L26 106L31 100L36 91L42 80L47 69L52 59L57 51L62 46L67 47L72 52L77 60L82 70L87 82L92 92L97 100L102 107L107 112L112 114L118 116L123 117L128 118L133 118L138 118L143 118L148 118\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:2\"/><path d=\"M6 118L148 118\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1.5\"/><circle cx=\"64\" cy=\"46.0\" r=\"6\" style=\"fill:var(--nh-accent)\"/><text x=\"77\" y=\"16\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-ink)\">top inside</text><text x=\"60\" y=\"136\" text-anchor=\"middle\" style=\"font:12px var(--nh-font-ui);fill:var(--nh-accent)\">fence</text><text x=\"77\" y=\"156\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-ink)\">MAP = MLE</text><rect x=\"190\" y=\"34\" width=\"72\" height=\"84\" rx=\"3\" style=\"fill:var(--nh-accent);fill-opacity:0.14\"/><path d=\"M172 118L177 118L182 118L187 118L192 118L197 118L202 118L208 118L213 118L218 118L223 118L228 117L233 116L238 115L243 113L248 109L253 103L258 95L263 85L268 74L273 63L278 54L284 48L289 46L294 49L299 56L304 66L309 77L314 88\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:2\"/><path d=\"M172 118L314 118\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1.5\"/><circle cx=\"262\" cy=\"87.6\" r=\"6\" style=\"fill:var(--nh-accent)\"/><text x=\"243\" y=\"16\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-ink)\">top outside</text><text x=\"226\" y=\"136\" text-anchor=\"middle\" style=\"font:12px var(--nh-font-ui);fill:var(--nh-accent)\">fence</text><text x=\"243\" y=\"156\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-ink)\">MAP = the edge</text></svg>"
             },
             {
               "t": "p",
-              "text": "**Rule.** Posterior $\\propto$ likelihood $\\times$ prior. A uniform prior on $[a,b]$ is a constant inside and $0$ outside, so\n\n$$\\begin{aligned}\\hat\\theta_{MAP} = \\text{best }&\\theta \\text{ in } [a,b]\\\\ &\\text{for the likelihood}\\end{aligned}$$\n\nFor a likelihood with one peak: if the MLE is inside, MAP = MLE. If not, MAP is the nearer end."
+              "text": "**A flat (uniform) prior is a fence.** Inside, every value weighs the same, so the peak does not move. Outside, you may not stand."
             },
             {
               "t": "p",
-              "text": "**Delays that are Uniform on $[0,\\theta]$.** The likelihood is $\\theta^{-n}$ when $\\theta$ is at least the largest delay, and $0$ below it. It only falls, so take the **smallest allowed** $\\theta$."
+              "text": "**MAP** is the best point of the likelihood **inside** the fence $[a,b]$. With one peak:"
+            },
+            {
+              "t": "table",
+              "head": [
+                "The MLE is",
+                "MAP"
+              ],
+              "rows": [
+                [
+                  "inside $[a,b]$",
+                  "the MLE"
+                ],
+                [
+                  "below $a$",
+                  "$a$"
+                ],
+                [
+                  "above $b$",
+                  "$b$"
+                ]
+              ]
+            },
+            {
+              "t": "p",
+              "text": "**Lifetimes (exponential, rate $\\lambda$).** The MLE is count over total:\n\n$$\\hat\\lambda=\\frac{n}{\\sum x_i}$$\n\nLifetimes 1, 2, 3 hours average 2, so the rate is $3/6=0.5$ per hour."
+            },
+            {
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 138\" role=\"img\" aria-label=\"With delays 3, 5 and 8 the likelihood of theta is zero below 8, jumps to its top at 8 and only falls after that\" style=\"display:block;width:100%;height:auto\"><path d=\"M20 112L300 112\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1.5\"/><path d=\"M20 112L180 112\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:3.5\"/><path d=\"M180 112L180 34\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1.5;stroke-dasharray:4 4\"/><path d=\"M180 34L187 43L193 51L200 57L207 63L213 68L220 72L227 76L233 79L240 82L247 85L253 87L260 89L267 91L273 92L280 94L287 95L293 96L300 97\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:2.6\"/><circle cx=\"180\" cy=\"34\" r=\"6\" style=\"fill:var(--nh-accent)\"/><circle cx=\"80\" cy=\"112\" r=\"4\" style=\"fill:var(--nh-ink)\"/><text x=\"80\" y=\"130\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">3</text><circle cx=\"120\" cy=\"112\" r=\"4\" style=\"fill:var(--nh-ink)\"/><text x=\"120\" y=\"130\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">5</text><circle cx=\"180\" cy=\"112\" r=\"4\" style=\"fill:var(--nh-ink)\"/><text x=\"180\" y=\"130\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">8</text><text x=\"180\" y=\"18\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-ink)\">top: θ = 8</text><text x=\"92\" y=\"92\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink-2)\">impossible here</text><text x=\"262\" y=\"46\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink-2)\">bigger θ,</text><text x=\"262\" y=\"63\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink-2)\">lower</text><text x=\"300\" y=\"130\" text-anchor=\"end\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink-2)\">θ</text></svg>"
+            },
+            {
+              "t": "p",
+              "text": "**Delays from Uniform $[0,\\theta]$.** $\\theta$ cannot be below the largest delay. Past it, $\\theta^{-n}$ only falls. So the MLE is the **largest** value."
             },
             {
               "t": "trace",
@@ -13115,8 +13654,25 @@
               ]
             },
             {
-              "t": "p",
-              "text": "**Exponential lifetimes.** The MLE is $\\hat\\lambda = n/\\sum x_i$. Lifetimes 1, 2, 3 give $3/6=0.5$. Quiz 1's Maximum likelihood lesson derives it."
+              "t": "yourMove",
+              "id": "est-x-move",
+              "title": "True or false on paper",
+              "prompt": "A statement says: with a uniform prior, the MAP estimate always equals the MLE.",
+              "choices": [
+                "Only when the MLE lies inside the prior's range",
+                "True"
+              ],
+              "key": 0,
+              "why": [
+                "Inside the range the prior is a constant, so the peak stays. A past paper keyed such a statement True by taking the MLE to be inside.",
+                "Not in general: with a fence from 0 to 0.6 and an MLE of 0.8, the MAP is 0.6."
+              ]
+            },
+            {
+              "t": "co",
+              "kind": "warn",
+              "title": "The trap: hunting a zero slope",
+              "text": "Here the top is an edge. Differentiating finds nothing."
             },
             {
               "t": "handTrace",
@@ -13170,21 +13726,6 @@
               ]
             },
             {
-              "t": "yourMove",
-              "id": "est-x-move",
-              "title": "When are they equal?",
-              "prompt": "A statement says: with a uniform prior, the MAP estimate always equals the MLE.",
-              "choices": [
-                "Only when the MLE lies inside the prior's range",
-                "True"
-              ],
-              "key": 0,
-              "why": [
-                "Inside the range the prior is a constant, so it cannot move the peak. Some exam statements take this for granted.",
-                "With the fence from 0 to 0.6 and an MLE of 0.8, the MAP is 0.6."
-              ]
-            },
-            {
               "t": "whatIf",
               "title": "Change one thing",
               "base": "Delays 3, 8, 5 with a flat prior on 0 to 12 give MAP 8.",
@@ -13216,19 +13757,221 @@
                 "Find the MLE first, then check the range."
               ],
               "sol": {
-                "idea": "Flat prior: the nearer end when the MLE is outside.",
+                "idea": "Find the MLE, then fence it: outside the range, take the nearer end.",
                 "steps": [
-                  "The MLE is $3/15=0.2$.",
-                  "It is below the range, so the MAP is the lower end, **0.5**."
+                  "The MLE is $3/(4+6+5)=3/15=0.2$.",
+                  "$0.2$ is below the range $(0.5,2)$, so take the nearer end: **0.5**."
                 ],
-                "trap": "Answering 0.2, a value the prior rules out."
+                "trap": "Reporting an MLE that the prior rules out.",
+                "slips": [
+                  {
+                    "answer": "0.2",
+                    "why": "That is the MLE, $3/15$. The prior starts at $0.5$, so $0.2$ is not allowed.",
+                    "step": 2
+                  },
+                  {
+                    "answer": "5",
+                    "why": "That is $15/3$, the average lifetime. The rate is count over total.",
+                    "step": 1
+                  },
+                  {
+                    "answer": "2",
+                    "why": "That is the top end, from using $15/3=5$ as the MLE. The MLE is $3/15$, below the range.",
+                    "step": 1
+                  },
+                  {
+                    "answer": "1.25",
+                    "why": "That is the middle of the range. A flat prior prefers no value: the data decide, then the fence.",
+                    "step": 2
+                  }
+                ]
+              },
+              "again": {
+                "id": "est-x-q2",
+                "type": "SA",
+                "stem": "Lifetimes $0.5, 0.2, 0.3$ are exponential with rate $\\lambda$, and the prior is uniform on $(0.5, 2)$. What is the MAP estimate of $\\lambda$?",
+                "key": [
+                  "2"
+                ],
+                "hints": [
+                  "Find the MLE first, then check the range."
+                ],
+                "sol": {
+                  "idea": "Find the MLE, then fence it: outside the range, take the nearer end.",
+                  "steps": [
+                    "The MLE is $3/(0.5+0.2+0.3)=3/1=3$.",
+                    "$3$ is above the range $(0.5,2)$, so take the nearer end: **2**."
+                  ],
+                  "trap": "Reporting an MLE that the prior rules out.",
+                  "slips": [
+                    {
+                      "answer": "3",
+                      "why": "That is the MLE. The prior stops at $2$, so $3$ is not allowed.",
+                      "step": 2
+                    },
+                    {
+                      "answer": "0.333",
+                      "why": "That is $1/3$, the average lifetime. The rate is count over total.",
+                      "step": 1
+                    },
+                    {
+                      "answer": "1.25",
+                      "why": "That is the middle of the range. Take the end nearest the MLE.",
+                      "step": 2
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "est-x-q3",
+              "type": "SA",
+              "stem": "A server’s response times (ms) are $\\text{Uniform}[0,\\theta]$. You see $12, 31, 7, 26$. The prior on $\\theta$ is uniform on $[0,50]$. What is the MAP estimate of $\\theta$?",
+              "key": [
+                "31"
+              ],
+              "hints": [
+                "Which values of θ allow every time you saw?"
+              ],
+              "sol": {
+                "idea": "Uniform data: the likelihood is zero below the largest value and falls after it.",
+                "steps": [
+                  "$\\theta$ must be at least the largest time, $31$.",
+                  "Above $31$ the likelihood $\\theta^{-4}$ only falls.",
+                  "$31$ is inside $[0,50]$, so the MAP is **31**."
+                ],
+                "trap": "Averaging the data, or taking the top of the prior.",
+                "slips": [
+                  {
+                    "answer": "19",
+                    "why": "That is the average, $76/4$. A time of $31$ is impossible if $\\theta=19$.",
+                    "step": 1
+                  },
+                  {
+                    "answer": "38",
+                    "why": "That is twice the average, another way to estimate $\\theta$. MAP asks where likelihood times prior peaks.",
+                    "step": 1
+                  },
+                  {
+                    "answer": "50",
+                    "why": "That is the top of the prior. $\\theta^{-4}$ falls, so the biggest $\\theta$ scores worst.",
+                    "step": 2
+                  },
+                  {
+                    "answer": "7",
+                    "why": "That is the smallest time. $\\theta$ must be at least as big as every time.",
+                    "step": 1
+                  }
+                ]
+              },
+              "again": {
+                "id": "est-x-q32",
+                "type": "SA",
+                "stem": "Response times (ms) are $\\text{Uniform}[0,\\theta]$. You see $4.5, 2, 9.5, 6$. The prior on $\\theta$ is uniform on $[12,20]$. What is the MAP estimate of $\\theta$?",
+                "key": [
+                  "12"
+                ],
+                "hints": [
+                  "Both the data and the prior limit θ."
+                ],
+                "sol": {
+                  "idea": "Take the smallest θ that both the data and the prior allow.",
+                  "steps": [
+                    "The data need $\\theta\\ge9.5$, and the prior allows only $12$ to $20$.",
+                    "The likelihood falls, so take the smallest allowed value: **12**."
+                  ],
+                  "trap": "Forgetting the prior’s lower end, or taking its upper end.",
+                  "slips": [
+                    {
+                      "answer": "9.5",
+                      "why": "That is the MLE. The prior starts at $12$, so $9.5$ is not allowed.",
+                      "step": 1
+                    },
+                    {
+                      "answer": "20",
+                      "why": "That is the far end. The likelihood falls, so the near end wins.",
+                      "step": 2
+                    },
+                    {
+                      "answer": "5.5",
+                      "why": "That is the average, $22/4$. Uniform data use the largest value, then the fence.",
+                      "step": 1
+                    },
+                    {
+                      "answer": "16",
+                      "why": "That is the middle of the prior. A flat prior prefers no value: the likelihood decides.",
+                      "step": 2
+                    }
+                  ]
+                }
               }
             }
           ],
           "remember": [
-            "A flat prior changes nothing inside its range.",
-            "MLE outside the range: take the nearer end.",
-            "Uniform data: the smallest allowed theta."
+            "Flat prior: keep the MLE if inside, else take the nearer end.",
+            "Uniform(0, θ) data: the largest value. Exponential: n / total."
+          ],
+          "flow": [
+            {
+              "title": "The prior says no to 0.8",
+              "core": [
+                0
+              ]
+            },
+            {
+              "title": "A flat prior is a fence",
+              "core": [
+                1,
+                2
+              ],
+              "plain": true
+            },
+            {
+              "title": "The whole rule",
+              "core": [
+                3,
+                4
+              ]
+            },
+            {
+              "title": "Lifetimes: count over total",
+              "core": [
+                5
+              ]
+            },
+            {
+              "title": "Your turn: fence a rate",
+              "check": "est-x-q"
+            },
+            {
+              "title": "Uniform data: the top is an edge",
+              "core": [
+                6,
+                7,
+                10
+              ]
+            },
+            {
+              "title": "Now fence θ",
+              "core": [
+                8
+              ]
+            },
+            {
+              "title": "Your turn: response times",
+              "check": "est-x-q3"
+            },
+            {
+              "title": "Always equal to the MLE?",
+              "core": [
+                9
+              ],
+              "remember": true
+            },
+            {
+              "title": "Now a real one",
+              "goal": true
+            }
           ]
         }
       ],
