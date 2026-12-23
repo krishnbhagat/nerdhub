@@ -2149,7 +2149,7 @@ html .nh-parts li { background: var(--nh-part); }
   .nh-qnav button:disabled { color: var(--nh-muted); }
   .nh-app[data-qnav="on"] .nh-qnav [data-qnav-to="submit"]:not(:disabled) { background: var(--nh-solid), var(--nh-fill); color: var(--nh-fill-ink); }
   .nh-app[data-qnav="on"] .nh-menu-nav { display: block; border-bottom: 1px solid var(--nh-rule); }
-  .nh-app[data-qnav="on"] #nh-main > .nh-page > :not(.nh-similar) .nh-q:not(.nh-q .nh-q) [data-act="submit"] { display: none; }   /* the bar has it */
+  .nh-app[data-qnav="on"] #nh-main > .nh-page > :not(.nh-similar) .nh-q:not(.nh-q .nh-q) [data-act="submit"]:not(.nh-similar *) { display: none; }   /* the bar has it; a similar question opened under a card keeps its own */
   .nh-app[data-qnav="on"] .nh-top { min-height: 48px; padding-bottom: 4px; }
   .nh-app[data-qnav="on"] :is(.nh-pace, .nh-sub, .nh-crumbs) { display: none; }
   .nh-app[data-qnav="on"] .nh-main { padding-top: 8px; }
