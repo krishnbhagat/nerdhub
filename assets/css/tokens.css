@@ -19,7 +19,8 @@
  *
  * Every word, code and verdict colour reaches 4.5:1 on all five surfaces in both themes (tests/design_tokens.test.js checks this file).
  * Custom properties do not fall back when a value is not understood, so the hex sets come first and the same colours in oklch follow
- * behind @supports. The dark set is written twice on purpose: once for a reader who chose it, once for a dark system. */
+ * behind @supports. The dark set is written twice on purpose: once for a reader who chose it, once for a dark system. Both are for screens
+ * only: paper is white, so a page always prints in the light set. */
 @font-face { font-family: "Source Serif 4"; src: url(../fonts/source-serif-4-latin-wght-normal.woff2) format("woff2"); font-weight: 200 900; font-style: normal; font-display: swap; }
 @font-face { font-family: "Source Serif 4"; src: url(../fonts/source-serif-4-latin-wght-italic.woff2) format("woff2"); font-weight: 200 900; font-style: italic; font-display: swap; }
 @font-face { font-family: "Inter"; src: url(../fonts/inter-latin-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
@@ -36,18 +37,20 @@
   --nh-topic-1: #a62856; --nh-topic-2: #616c19; --nh-topic-3: #8f1995; --nh-topic-4: #1b4e61; --nh-topic-5: #663216; --nh-topic-6: #0c4d35; --nh-topic-7: #552463; --nh-topic-8: #302996; --nh-topic-9: #554f07; --nh-topic-10: #7a0b3c; --nh-topic-11: #5147a4; --nh-topic-12: #795089; --nh-topic-13: #901308;
   --nh-lv-foundation: #118659; --nh-lv-programming: #0f74c5; --nh-lv-data-science: #8152cb; --nh-lv-degree: #a46311;
 }
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --nh-well: #0b0b0d; --nh-canvas: #000000; --nh-panel: #1e1e22; --nh-card: #151518; --nh-hover: #28282c;
-  --nh-line: #2b2b30; --nh-line-2: #48484f; --nh-ink: #ececee; --nh-ink-2: #bebec4; --nh-muted: #96969d; --nh-accent: #648eff; --nh-cta: #f7f7f8; --nh-cta-ink: #000000;
-  --nh-good: #35d87c; --nh-bad: #ff6259; --nh-trap: #ff9646; --nh-rule-c: #59c8fd; --nh-formula: #f6c343; --nh-example: #2dd4bf; --nh-pattern: #ab8cff;
-  --nh-good-wash: #182822; --nh-bad-wash: #2c1d1e; --nh-trap-wash: #2c221d; --nh-rule-wash: #1c272f; --nh-formula-wash: #2c261c; --nh-example-wash: #172829; --nh-pattern-wash: #24212f;
-  --nh-syn-kw: #c09aff; --nh-syn-str: #77de96; --nh-syn-num: #fba95b; --nh-syn-com: #96969d; --nh-syn-fn: #6fc4fe; --nh-syn-ty: #57dcd7;
-  --nh-hue-1: #6fb6ff; --nh-hue-2: #b899ff; --nh-hue-3: #46d8c4; --nh-hue-4: #ff9b60; --nh-hue-5: #6cd981; --nh-hue-6: #f985bf; --nh-hue-7: #ecc74a; --nh-hue-8: #98a6fe;
-  --nh-topic-1: #f48cab; --nh-topic-2: #bddd61; --nh-topic-3: #d87cdb; --nh-topic-4: #9ddbf8; --nh-topic-5: #d39d82; --nh-topic-6: #b0fbd7; --nh-topic-7: #a886bb; --nh-topic-8: #c1c1f7; --nh-topic-9: #be9a11; --nh-topic-10: #fdd1d8; --nh-topic-11: #96a7e7; --nh-topic-12: #fca9f9; --nh-topic-13: #f4b0ab;
-  --nh-lv-foundation: #5ed8a9; --nh-lv-programming: #6ebcfc; --nh-lv-data-science: #be9df7; --nh-lv-degree: #f2b95a;
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --nh-well: #0b0b0d; --nh-canvas: #000000; --nh-panel: #1e1e22; --nh-card: #151518; --nh-hover: #28282c;
+    --nh-line: #2b2b30; --nh-line-2: #48484f; --nh-ink: #ececee; --nh-ink-2: #bebec4; --nh-muted: #96969d; --nh-accent: #648eff; --nh-cta: #f7f7f8; --nh-cta-ink: #000000;
+    --nh-good: #35d87c; --nh-bad: #ff6259; --nh-trap: #ff9646; --nh-rule-c: #59c8fd; --nh-formula: #f6c343; --nh-example: #2dd4bf; --nh-pattern: #ab8cff;
+    --nh-good-wash: #182822; --nh-bad-wash: #2c1d1e; --nh-trap-wash: #2c221d; --nh-rule-wash: #1c272f; --nh-formula-wash: #2c261c; --nh-example-wash: #172829; --nh-pattern-wash: #24212f;
+    --nh-syn-kw: #c09aff; --nh-syn-str: #77de96; --nh-syn-num: #fba95b; --nh-syn-com: #96969d; --nh-syn-fn: #6fc4fe; --nh-syn-ty: #57dcd7;
+    --nh-hue-1: #6fb6ff; --nh-hue-2: #b899ff; --nh-hue-3: #46d8c4; --nh-hue-4: #ff9b60; --nh-hue-5: #6cd981; --nh-hue-6: #f985bf; --nh-hue-7: #ecc74a; --nh-hue-8: #98a6fe;
+    --nh-topic-1: #f48cab; --nh-topic-2: #bddd61; --nh-topic-3: #d87cdb; --nh-topic-4: #9ddbf8; --nh-topic-5: #d39d82; --nh-topic-6: #b0fbd7; --nh-topic-7: #a886bb; --nh-topic-8: #c1c1f7; --nh-topic-9: #be9a11; --nh-topic-10: #fdd1d8; --nh-topic-11: #96a7e7; --nh-topic-12: #fca9f9; --nh-topic-13: #f4b0ab;
+    --nh-lv-foundation: #5ed8a9; --nh-lv-programming: #6ebcfc; --nh-lv-data-science: #be9df7; --nh-lv-degree: #f2b95a;
+  }
 }
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
     --nh-well: #0b0b0d; --nh-canvas: #000000; --nh-panel: #1e1e22; --nh-card: #151518; --nh-hover: #28282c;
@@ -70,16 +73,18 @@
     --nh-hue-1: oklch(0.4996 0.1700 257.0); --nh-hue-2: oklch(0.5000 0.2207 296.9); --nh-hue-3: oklch(0.4810 0.0843 184.9); --nh-hue-4: oklch(0.5109 0.1463 44.9); --nh-hue-5: oklch(0.4794 0.1298 147.0); --nh-hue-6: oklch(0.5000 0.2002 354.9); --nh-hue-7: oklch(0.4899 0.1004 85.4); --nh-hue-8: oklch(0.4903 0.2003 277.0);
     --nh-topic-1: oklch(0.4900 0.1650 4.0); --nh-topic-2: oklch(0.5050 0.1050 117.0); --nh-topic-3: oklch(0.4700 0.2000 326.0); --nh-topic-4: oklch(0.4000 0.0620 226.0); --nh-topic-5: oklch(0.3800 0.0850 46.0); --nh-topic-6: oklch(0.3750 0.0750 163.0); --nh-topic-7: oklch(0.3600 0.1150 318.0); --nh-topic-8: oklch(0.3700 0.1700 277.0); --nh-topic-9: oklch(0.4204 0.0854 104.2); --nh-topic-10: oklch(0.3800 0.1448 2.2); --nh-topic-11: oklch(0.4592 0.1447 284.0); --nh-topic-12: oklch(0.4991 0.0996 316.1); --nh-topic-13: oklch(0.4193 0.1597 30.1);
   }
-  :root[data-theme="dark"] {
-    --nh-well: oklch(0.1505 0.0042 285.9); --nh-canvas: oklch(0.0000 0.0000 0.0); --nh-panel: oklch(0.2367 0.0076 285.8); --nh-card: oklch(0.1971 0.0060 285.8); --nh-hover: oklch(0.2785 0.0073 285.9);
-    --nh-line: oklch(0.2911 0.0090 285.8); --nh-line-2: oklch(0.4042 0.0116 285.9); --nh-ink: oklch(0.9437 0.0027 286.3); --nh-ink-2: oklch(0.8033 0.0084 286.2); --nh-muted: oklch(0.6753 0.0102 286.1); --nh-accent: oklch(0.6708 0.1734 266.5); --nh-cta: oklch(0.9764 0.0013 286.4); --nh-cta-ink: oklch(0.0000 0.0000 0.0);
-    --nh-good: oklch(0.7799 0.1847 153.1); --nh-bad: oklch(0.6974 0.1931 26.6); --nh-trap: oklch(0.7702 0.1564 54.8); --nh-rule-c: oklch(0.7896 0.1255 232.2); --nh-formula: oklch(0.8411 0.1502 86.2); --nh-example: oklch(0.7845 0.1325 181.9); --nh-pattern: oklch(0.7169 0.1644 294.3);
-    --nh-good-wash: oklch(0.2603 0.0244 169.0); --nh-bad-wash: oklch(0.2499 0.0237 14.5); --nh-trap-wash: oklch(0.2620 0.0179 48.0); --nh-rule-wash: oklch(0.2660 0.0215 240.2); --nh-formula-wash: oklch(0.2720 0.0197 80.4); --nh-example-wash: oklch(0.2624 0.0227 200.6); --nh-pattern-wash: oklch(0.2575 0.0263 294.3);
-    --nh-syn-kw: oklch(0.7598 0.1456 300.3); --nh-syn-str: oklch(0.8198 0.1407 151.9); --nh-syn-num: oklch(0.8003 0.1347 62.4); --nh-syn-com: oklch(0.6753 0.0102 286.1); --nh-syn-fn: oklch(0.7894 0.1171 240.3); --nh-syn-ty: oklch(0.8207 0.1154 191.7);
-    --nh-hue-1: oklch(0.7595 0.1278 250.5); --nh-hue-2: oklch(0.7509 0.1459 296.7); --nh-hue-3: oklch(0.8007 0.1254 182.0); --nh-hue-4: oklch(0.7814 0.1411 50.1); --nh-hue-5: oklch(0.7991 0.1594 148.2); --nh-hue-6: oklch(0.7611 0.1550 350.1); --nh-hue-7: oklch(0.8397 0.1453 92.3); --nh-hue-8: oklch(0.7496 0.1277 276.0);
-    --nh-topic-1: oklch(0.7600 0.1300 2.0); --nh-topic-2: oklch(0.8500 0.1550 122.0); --nh-topic-3: oklch(0.7200 0.1650 326.0); --nh-topic-4: oklch(0.8600 0.0750 228.0); --nh-topic-5: oklch(0.7400 0.0750 48.0); --nh-topic-6: oklch(0.9300 0.0900 163.0); --nh-topic-7: oklch(0.6700 0.0850 313.0); --nh-topic-8: oklch(0.8300 0.0750 284.0); --nh-topic-9: oklch(0.6993 0.1397 91.5); --nh-topic-10: oklch(0.9002 0.0502 7.4); --nh-topic-11: oklch(0.7394 0.0949 272.5); --nh-topic-12: oklch(0.8408 0.1402 328.0); --nh-topic-13: oklch(0.8196 0.0804 23.7);
+  @media screen {
+    :root[data-theme="dark"] {
+      --nh-well: oklch(0.1505 0.0042 285.9); --nh-canvas: oklch(0.0000 0.0000 0.0); --nh-panel: oklch(0.2367 0.0076 285.8); --nh-card: oklch(0.1971 0.0060 285.8); --nh-hover: oklch(0.2785 0.0073 285.9);
+      --nh-line: oklch(0.2911 0.0090 285.8); --nh-line-2: oklch(0.4042 0.0116 285.9); --nh-ink: oklch(0.9437 0.0027 286.3); --nh-ink-2: oklch(0.8033 0.0084 286.2); --nh-muted: oklch(0.6753 0.0102 286.1); --nh-accent: oklch(0.6708 0.1734 266.5); --nh-cta: oklch(0.9764 0.0013 286.4); --nh-cta-ink: oklch(0.0000 0.0000 0.0);
+      --nh-good: oklch(0.7799 0.1847 153.1); --nh-bad: oklch(0.6974 0.1931 26.6); --nh-trap: oklch(0.7702 0.1564 54.8); --nh-rule-c: oklch(0.7896 0.1255 232.2); --nh-formula: oklch(0.8411 0.1502 86.2); --nh-example: oklch(0.7845 0.1325 181.9); --nh-pattern: oklch(0.7169 0.1644 294.3);
+      --nh-good-wash: oklch(0.2603 0.0244 169.0); --nh-bad-wash: oklch(0.2499 0.0237 14.5); --nh-trap-wash: oklch(0.2620 0.0179 48.0); --nh-rule-wash: oklch(0.2660 0.0215 240.2); --nh-formula-wash: oklch(0.2720 0.0197 80.4); --nh-example-wash: oklch(0.2624 0.0227 200.6); --nh-pattern-wash: oklch(0.2575 0.0263 294.3);
+      --nh-syn-kw: oklch(0.7598 0.1456 300.3); --nh-syn-str: oklch(0.8198 0.1407 151.9); --nh-syn-num: oklch(0.8003 0.1347 62.4); --nh-syn-com: oklch(0.6753 0.0102 286.1); --nh-syn-fn: oklch(0.7894 0.1171 240.3); --nh-syn-ty: oklch(0.8207 0.1154 191.7);
+      --nh-hue-1: oklch(0.7595 0.1278 250.5); --nh-hue-2: oklch(0.7509 0.1459 296.7); --nh-hue-3: oklch(0.8007 0.1254 182.0); --nh-hue-4: oklch(0.7814 0.1411 50.1); --nh-hue-5: oklch(0.7991 0.1594 148.2); --nh-hue-6: oklch(0.7611 0.1550 350.1); --nh-hue-7: oklch(0.8397 0.1453 92.3); --nh-hue-8: oklch(0.7496 0.1277 276.0);
+      --nh-topic-1: oklch(0.7600 0.1300 2.0); --nh-topic-2: oklch(0.8500 0.1550 122.0); --nh-topic-3: oklch(0.7200 0.1650 326.0); --nh-topic-4: oklch(0.8600 0.0750 228.0); --nh-topic-5: oklch(0.7400 0.0750 48.0); --nh-topic-6: oklch(0.9300 0.0900 163.0); --nh-topic-7: oklch(0.6700 0.0850 313.0); --nh-topic-8: oklch(0.8300 0.0750 284.0); --nh-topic-9: oklch(0.6993 0.1397 91.5); --nh-topic-10: oklch(0.9002 0.0502 7.4); --nh-topic-11: oklch(0.7394 0.0949 272.5); --nh-topic-12: oklch(0.8408 0.1402 328.0); --nh-topic-13: oklch(0.8196 0.0804 23.7);
+    }
   }
-  @media (prefers-color-scheme: dark) {
+  @media screen and (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --nh-well: oklch(0.1505 0.0042 285.9); --nh-canvas: oklch(0.0000 0.0000 0.0); --nh-panel: oklch(0.2367 0.0076 285.8); --nh-card: oklch(0.1971 0.0060 285.8); --nh-hover: oklch(0.2785 0.0073 285.9);
       --nh-line: oklch(0.2911 0.0090 285.8); --nh-line-2: oklch(0.4042 0.0116 285.9); --nh-ink: oklch(0.9437 0.0027 286.3); --nh-ink-2: oklch(0.8033 0.0084 286.2); --nh-muted: oklch(0.6753 0.0102 286.1); --nh-accent: oklch(0.6708 0.1734 266.5); --nh-cta: oklch(0.9764 0.0013 286.4); --nh-cta-ink: oklch(0.0000 0.0000 0.0);
@@ -130,14 +135,16 @@ table, time, .nh-timer, .katex .mtable { font-variant-numeric: tabular-nums; }
 [data-accent="ruby"] { --nh-jewel: #b51048; --nh-jewel-fill: #c4164f; --nh-jewel-ink: #ffffff; }
 [data-accent="aquamarine"] { --nh-jewel: #006c83; --nh-jewel-fill: #00768f; --nh-jewel-ink: #ffffff; }
 [data-accent="peridot"] { --nh-jewel: #54680a; --nh-jewel-fill: #5b700a; --nh-jewel-ink: #ffffff; }
-:root[data-theme="dark"] { --nh-fill: #2f5ff0; }
-:root[data-theme="dark"] [data-accent="sapphire"], :root[data-theme="dark"][data-accent="sapphire"] { --nh-jewel: #7aa2ff; --nh-jewel-fill: #2f5ff0; --nh-jewel-ink: #ffffff; }
-:root[data-theme="dark"] [data-accent="amethyst"], :root[data-theme="dark"][data-accent="amethyst"] { --nh-jewel: #ab8cff; --nh-jewel-fill: #7443ee; --nh-jewel-ink: #ffffff; }
-:root[data-theme="dark"] [data-accent="jade"], :root[data-theme="dark"][data-accent="jade"] { --nh-jewel: #2fe0a0; --nh-jewel-fill: #1fcf90; --nh-jewel-ink: #04130d; }
-:root[data-theme="dark"] [data-accent="ruby"], :root[data-theme="dark"][data-accent="ruby"] { --nh-jewel: #ff5f86; --nh-jewel-fill: #d61d55; --nh-jewel-ink: #ffffff; }
-:root[data-theme="dark"] [data-accent="aquamarine"], :root[data-theme="dark"][data-accent="aquamarine"] { --nh-jewel: #2ed3f2; --nh-jewel-fill: #1cc2e4; --nh-jewel-ink: #031218; }
-:root[data-theme="dark"] [data-accent="peridot"], :root[data-theme="dark"][data-accent="peridot"] { --nh-jewel: #b9e34a; --nh-jewel-fill: #a5d335; --nh-jewel-ink: #0e1402; }
-@media (prefers-color-scheme: dark) {
+@media screen {
+  :root[data-theme="dark"] { --nh-fill: #2f5ff0; }
+  :root[data-theme="dark"] [data-accent="sapphire"], :root[data-theme="dark"][data-accent="sapphire"] { --nh-jewel: #7aa2ff; --nh-jewel-fill: #2f5ff0; --nh-jewel-ink: #ffffff; }
+  :root[data-theme="dark"] [data-accent="amethyst"], :root[data-theme="dark"][data-accent="amethyst"] { --nh-jewel: #ab8cff; --nh-jewel-fill: #7443ee; --nh-jewel-ink: #ffffff; }
+  :root[data-theme="dark"] [data-accent="jade"], :root[data-theme="dark"][data-accent="jade"] { --nh-jewel: #2fe0a0; --nh-jewel-fill: #1fcf90; --nh-jewel-ink: #04130d; }
+  :root[data-theme="dark"] [data-accent="ruby"], :root[data-theme="dark"][data-accent="ruby"] { --nh-jewel: #ff5f86; --nh-jewel-fill: #d61d55; --nh-jewel-ink: #ffffff; }
+  :root[data-theme="dark"] [data-accent="aquamarine"], :root[data-theme="dark"][data-accent="aquamarine"] { --nh-jewel: #2ed3f2; --nh-jewel-fill: #1cc2e4; --nh-jewel-ink: #031218; }
+  :root[data-theme="dark"] [data-accent="peridot"], :root[data-theme="dark"][data-accent="peridot"] { --nh-jewel: #b9e34a; --nh-jewel-fill: #a5d335; --nh-jewel-ink: #0e1402; }
+}
+@media screen and (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) { --nh-fill: #2f5ff0; }
   :root:not([data-theme="light"]) [data-accent="sapphire"], :root:not([data-theme="light"])[data-accent="sapphire"] { --nh-jewel: #7aa2ff; --nh-jewel-fill: #2f5ff0; --nh-jewel-ink: #ffffff; }
   :root:not([data-theme="light"]) [data-accent="amethyst"], :root:not([data-theme="light"])[data-accent="amethyst"] { --nh-jewel: #ab8cff; --nh-jewel-fill: #7443ee; --nh-jewel-ink: #ffffff; }
@@ -153,8 +160,10 @@ table, time, .nh-timer, .katex .mtable { font-variant-numeric: tabular-nums; }
  * white with a soft shadow. Nothing glows. Pages and components write no shadow or gradient of their own; they ask for one of the recipes below. */
 /* a sheet is a big container (a question, a formula card, a video list); a part is a box lying on one. At night a sheet is the page's own black inside a hairline */
 :root { --nh-sheet: var(--nh-card); --nh-part: var(--nh-panel); --nh-tile-fill: 100%; --nh-tile-ink: var(--nh-canvas); --nh-spec: rgb(255 255 255 / .9); --nh-hair: rgb(74 54 28 / .10); --nh-hair-2: rgb(74 54 28 / .24); --nh-drop: rgb(74 54 28 / .13); --nh-deep: rgb(74 54 28 / .30); --nh-cut-ink: rgb(74 54 28 / .12); --nh-figure: brightness(.62) saturate(2.1); }
-:root[data-theme="dark"] { --nh-sheet: var(--nh-canvas); --nh-part: var(--nh-card); --nh-spec: transparent; --nh-hair: var(--nh-line); --nh-hair-2: var(--nh-line-2); --nh-drop: transparent; --nh-deep: transparent; --nh-cut-ink: transparent; --nh-figure: brightness(1.2) saturate(1.7); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --nh-sheet: var(--nh-canvas); --nh-part: var(--nh-card); --nh-spec: transparent; --nh-hair: var(--nh-line); --nh-hair-2: var(--nh-line-2); --nh-drop: transparent; --nh-deep: transparent; --nh-cut-ink: transparent; --nh-figure: brightness(1.2) saturate(1.7); } }
+@media screen {
+  :root[data-theme="dark"] { --nh-sheet: var(--nh-canvas); --nh-part: var(--nh-card); --nh-spec: transparent; --nh-hair: var(--nh-line); --nh-hair-2: var(--nh-line-2); --nh-drop: transparent; --nh-deep: transparent; --nh-cut-ink: transparent; --nh-figure: brightness(1.2) saturate(1.7); }
+}
+@media screen and (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --nh-sheet: var(--nh-canvas); --nh-part: var(--nh-card); --nh-spec: transparent; --nh-hair: var(--nh-line); --nh-hair-2: var(--nh-line-2); --nh-drop: transparent; --nh-deep: transparent; --nh-cut-ink: transparent; --nh-figure: brightness(1.2) saturate(1.7); } }
 :root {
   --nh-accent-soft: color-mix(in srgb, var(--nh-accent) 14%, var(--nh-card));
   --nh-accent-line: color-mix(in srgb, var(--nh-accent) 45%, var(--nh-line));

@@ -144,3 +144,7 @@ html:root :is(.bar, .bar-track, .hb-t, .hbt, .ptrack) i { background: var(--nh-e
 html:root :is(.logo, .brand .logo, #brand .logo) { --visited: var(--nh-jewel); --frontier: var(--nh-jewel); --unvisited: var(--nh-jewel); --in: var(--nh-jewel); --out: var(--nh-jewel); --req: var(--nh-jewel); --res: var(--nh-jewel); --stack: var(--nh-jewel); --heap: var(--nh-jewel); --pen: var(--nh-jewel-fill); }
 html:root :is(h1, h2) { letter-spacing: -.021em; text-wrap: balance; }
 @media (prefers-reduced-motion: reduce) { html:root :is(.btn, .opt, .box, .tcard, .card, .tk) { transition: none; } }
+
+/* ---------- on paper ----------
+ * tokens.css already prints in its light set, whatever the theme on screen. Every sheet and box of a printed page is the paper itself. */
+@media print { html:root:root { color-scheme: light; --nh-card: Canvas; --nh-sheet: Canvas; --nh-part: Canvas; } }

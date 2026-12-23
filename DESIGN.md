@@ -77,6 +77,7 @@ upright, which saves a 50 KB font. Capitals are for small labels.
 - Figures follow the rules in `CLAUDE.md`. Arrowheads take the colour of their line. The five `fig.` plates and captions on the front page are originals: sharpen
   the ink if needed, never redraw them, and keep their ground flat.
 - A black-and-white exam picture lies on the card as ink. A coloured one keeps its white paper.
+- A printed page is always the light set on white paper, whatever the theme on screen: the dark sets of `tokens.css` are for screens only.
 
 ## Signature touches
 
