@@ -68,6 +68,7 @@ button:disabled { cursor: default; opacity: .55; }
 code, kbd, pre { font-family: var(--nh-font-mono); font-variant-ligatures: none; }
 kbd { font-size: var(--nh-t1); padding: 1px 5px; border: 1px solid var(--nh-rule-2); border-bottom-width: 2px; border-radius: var(--r-sm); background: var(--nh-tint); }
 mark { background: var(--nh-highlight); color: var(--nh-ink); padding: 0 .1em; }
+.nh-nb { white-space: nowrap; }
 .nh-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .nh-muted { color: var(--nh-muted); }
 .nh-small { font-size: var(--nh-t2); }
@@ -2232,3 +2233,103 @@ html .nh-parts li { background: var(--nh-part); }
 .nh-app :is(.nh-check, .nh-tasks) input[type="checkbox"]::before { content: ""; width: 14px; height: 14px; background: var(--nh-accent-ink, var(--nh-paper)); clip-path: polygon(8% 52%, 22% 38%, 42% 58%, 78% 16%, 92% 29%, 43% 86%); transform: scale(0); }
 .nh-app :is(.nh-check, .nh-tasks) input[type="checkbox"]:checked { border-color: var(--nh-accent); background: var(--nh-accent); }
 .nh-app :is(.nh-check, .nh-tasks) input[type="checkbox"]:checked::before { transform: scale(1); }
+
+/* ---------- a lesson in steps: one idea to a screen (surfaces/_lesson.js flowHtml) ----------
+ * The page is words, one picture and one button. Two things may wear a coloured box: the trap and the final answer. */
+.nh-flow { max-width: var(--nh-measure); scroll-margin-top: calc(var(--nh-top) + 10px); }
+.nh-flow-h { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; margin: 0 0 22px; }
+.nh-page .nh-flow-t { overflow: hidden; margin: 0; color: var(--nh-ink-2); font: 500 var(--nh-t2)/1.4 var(--nh-font-ui); letter-spacing: 0; text-overflow: ellipsis; white-space: nowrap; }
+.nh-flow-t .nh-muted { font-variant-numeric: tabular-nums; }
+.nh-flow-bar { display: flex; gap: 2px; margin-right: -10px; }
+.nh-flow-b { min-height: 40px; padding: 0 10px; border: 0; border-radius: var(--r-sm); background: none; color: var(--nh-ink-2); font: 600 var(--nh-t2)/1 var(--nh-font-ui); cursor: pointer; }
+.nh-flow-b:hover { color: var(--nh-ink); }
+.nh-flow-b:is([aria-pressed="true"], [aria-expanded="true"]) { color: var(--nh-ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; text-decoration-color: var(--tc, var(--nh-accent)); }
+/* one cell for each step, wide enough for a thumb, thin enough to forget */
+.nh-flow-p { grid-column: 1 / -1; display: flex; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.nh-flow-p li { flex: 1; margin: 0; padding: 0; }
+.nh-flow-p li::before, .nh-flow-p li::marker { content: none; }
+.nh-flow-p button { display: block; width: 100%; height: 24px; padding: 10px 0; border: 0; background: var(--nh-line-2) content-box; cursor: pointer; }
+.nh-flow-p button:hover { background-color: var(--nh-muted); }
+.nh-flow-p button[data-at="past"] { background-color: color-mix(in srgb, var(--tc, var(--nh-accent)) 55%, var(--nh-canvas)); }
+.nh-flow-p button[data-at="here"] { background-color: var(--tc, var(--nh-accent)); padding-block: 9px; }
+.nh-fs[hidden] { display: none; }
+.nh-fs-n { display: none; }
+.nh-page .nh-fs > h3 { margin: 0 0 14px; font-size: var(--nh-t6); line-height: 1.2; letter-spacing: -.018em; text-wrap: balance; }
+.nh-fs > h3:focus { outline: none; }
+.nh-fs > .nh-lead { margin: 0 0 16px; font: 400 var(--nh-t4)/1.6 var(--nh-font-read, inherit); }
+.nh-flow[data-view="all"] .nh-fs { padding: 26px 0 10px; border-top: 1px solid var(--nh-line); scroll-margin-top: calc(var(--nh-top) + 4px); }
+.nh-flow[data-view="all"] .nh-fs-n { display: block; margin: 0 0 4px; color: var(--nh-muted); font: 500 var(--nh-t1)/1.4 var(--nh-font-ui); }
+.nh-flow-go { display: flex; gap: 10px; margin: 28px 0 0; }
+.nh-flow[data-view="all"] .nh-flow-go { display: none; }
+.nh-flow-go [data-flow="on"] { min-width: 9rem; }
+.nh-flow-end[hidden] { display: none; }
+.nh-flow-more { margin: 0 0 26px; padding: 4px 0 20px; border-bottom: 1px solid var(--nh-line); }
+.nh-flow-more[hidden] { display: none; }
+.nh-flow-links { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 0 0 6px; font-family: var(--nh-font-ui); }
+.nh-flow-links a { display: inline-flex; align-items: center; min-height: 40px; }
+.nh-flow-keep { margin: 22px 0 0; padding-top: 14px; border-top: 1px solid var(--nh-line); }
+.nh-flow-keep h4 { margin: 0 0 6px; font: 600 var(--nh-t2)/1.4 var(--nh-font-ui); }
+
+/* words, not boxes: every callout but the trap lies flat on the page */
+.nh-flow .nh-co:not(.nh-co-warn, .nh-co-breaks, .nh-co-ok) { margin: 0 0 1.1em; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+.nh-flow .nh-co:not(.nh-co-warn, .nh-co-breaks)::before { content: none; }
+.nh-flow .nh-co:not(.nh-co-warn, .nh-co-breaks) > .nh-co-title { margin: 0 0 4px; color: var(--nh-ink-2); font: 600 var(--nh-t2)/1.5 var(--nh-font-ui); letter-spacing: 0; text-transform: none; }
+.nh-flow .nh-co.nh-co-ok { padding: 0; background: none; box-shadow: none; }
+.nh-flow :is(.nh-prose, .nh-step, .nh-sol) :is(mark, .nh-hl, .nh-key-line) { background: none; color: inherit; font-weight: 650; }
+.nh-flow :is(.nh-live, .nh-predict) { border: 0; padding: 0; background: none; box-shadow: none; }
+.nh-flow .nh-live::before { content: none; }
+/* the step's title already says it: no second title, no label for the kind of block */
+.nh-flow .nh-fs > h3 ~ .nh-co-analogy > .nh-co-title, .nh-flow .nh-live > .nh-row:first-child > .nh-badge { display: none; }
+.nh-flow .nh-co .nh-co-title { letter-spacing: 0; text-transform: none; }   /* a capital W is not w */
+.nh-flow .nh-calm > .nh-q-h:not(:has(b, .nh-badge, a)) { float: right; width: 44px; height: 32px; margin: 0 0 0 6px; padding: 0; }
+.nh-flow .nh-q-actions { margin-top: 16px; }
+.nh-flow .nh-calm > .nh-q-h > .nh-q-more { top: -9px; right: 0; }
+/* a guess is answered in words and a mark; the coloured boxes are kept for the trap and the final answer */
+.nh-flow .nh-live .nh-verdict[data-v] { margin: 14px 0 6px; padding: 0; border: 0; background: none; box-shadow: none; }
+.nh-flow .nh-live .nh-verdict[data-v]::before { content: none; }
+.nh-flow .nh-full-in :is(h4, h5) { color: var(--nh-ink-2); font: 600 var(--nh-t2)/1.5 var(--nh-font-ui); }
+/* one way on: the lesson's own button */
+.nh-app:has(.nh-flow) .nh-top [data-r="cta"] { display: none; }
+
+/* ---------- the calm answer (surfaces/_qcard.js calmHtml) ---------- */
+.nh-flow .nh-calm { padding: 0; border: 0; background: none; box-shadow: none; }
+.nh-calm > .nh-q-h { margin: 0 0 10px; padding: 0 44px 0 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.nh-calm .nh-opt[data-verdict] { background: none; }
+.nh-calm .nh-opt[data-verdict="key"] { box-shadow: none; outline: 1px solid var(--nh-good); outline-offset: -1px; }
+.nh-calm .nh-opt[data-verdict="wrong"] { box-shadow: none; outline: 1px solid var(--nh-bad); outline-offset: -1px; }
+.nh-calm .nh-verdict[data-v]:not([data-v="retry"]) { margin: 14px 0 0; padding: 0; border: 0; background: none; box-shadow: none; color: var(--nh-ink); }
+.nh-calm .nh-verdict[data-v]:not([data-v="retry"])::before { content: none; }
+.nh-calm-r { margin: 10px 0 0; }
+.nh-calm-r > h4 { margin: 14px 0 2px; color: var(--nh-ink-2); font: 600 var(--nh-t2)/1.5 var(--nh-font-ui); }
+.nh-calm-r > h4 .nh-muted { margin-left: 6px; font-weight: 400; }
+.nh-calm-r > p, .nh-calm-step { margin: 0; }
+.nh-calm-r > .nh-next { margin: 16px 0 0; }
+.nh-full { margin: 10px 0 0; }
+.nh-full > summary { display: inline-flex; align-items: center; min-height: 44px; color: var(--nh-ink-2); font: 600 var(--nh-t2)/1 var(--nh-font-ui); cursor: pointer; }
+.nh-full > summary::-webkit-details-marker { display: none; }
+.nh-full > summary::after { content: ""; width: 6px; height: 6px; margin: -3px 0 0 10px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.nh-full[open] > summary::after { margin-top: 4px; transform: rotate(225deg); }
+.nh-full > summary:hover { color: var(--nh-ink); }
+.nh-full-in { padding-top: 6px; border-top: 1px solid var(--nh-line); }
+.nh-full-o { margin: 0; padding-left: 1.1em; }
+.nh-calm .nh-similar { margin: 26px 0 0; padding: 20px 0 0; border-top: 1px solid var(--nh-line); }
+/* the lesson is what the page opens on: the topic's name, its battery and its basics wait on the topic's own page */
+.nh-thead:has(+ .nh-lwrap[data-flow]) > :is(.nh-rdy, .nh-learn) { display: none; }
+.nh-thead:has(+ .nh-lwrap[data-flow]) > .nh-th { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (prefers-reduced-motion: no-preference) { .nh-fs-in { animation: nh-in .2s ease-out; } }
+
+@media (max-width: 1000px) {
+  /* on a phone the lesson starts at the top: the topic's name, tabs and basics are one tap away under More */
+  .nh-lwrap[data-flow] > .nh-lrail { display: none; }
+  .nh-flow-h { margin-bottom: 16px; }
+  .nh-thead:has(+ .nh-lwrap[data-flow]) { margin: 0; padding: 0; border: 0; }
+  .nh-thead:has(+ .nh-lwrap[data-flow]) > :is(.nh-crumbs, .nh-tabs), .nh-app:has(.nh-flow[data-view="steps"]) .nh-foot { display: none; }
+}
+@media (max-width: 720px) {
+  .nh-app[data-qnav="on"] .nh-flow-go { display: none; }   /* the bar has it */
+  .nh-app[data-qnav="on"][data-qsteps] .nh-qnav { grid-template-columns: 1fr 2fr; }
+  .nh-app[data-qnav="on"][data-qsteps="ask"] .nh-qnav { grid-template-columns: 1fr 1.3fr 1fr; }
+  .nh-app[data-qsteps] .nh-qnav [data-menu], .nh-app[data-qsteps="read"] .nh-qnav [data-qnav-to="submit"] { display: none; }
+  .nh-app[data-qnav="on"][data-qsteps="read"] .nh-qnav [data-qnav-to="next"] { background: var(--nh-solid), var(--nh-fill); box-shadow: var(--nh-lift); --nh-lift: var(--nh-key); color: var(--nh-fill-ink); font-weight: 680; }
+}
+@media print { .nh-flow .nh-fs[hidden] { display: block; } .nh-flow-more[hidden] { display: none; } }

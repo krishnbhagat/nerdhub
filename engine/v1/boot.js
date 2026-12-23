@@ -135,7 +135,18 @@
     app.go = hash => { win.location.hash = hash; };
     /* a formula may name one of five idea colours, \htmlClass{nh-i1}{...}, and nothing else of KaTeX's HTML extension is trusted */
     const trust = c => c.command === "\\htmlClass" && /^nh-i[1-5]$/.test(c.class), strict = code => (code === "htmlExtension" ? "ignore" : "warn");
-    app.math = el => { try { if (win.renderMathInElement) win.renderMathInElement(el, { trust, strict, delimiters: [{ left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }], throwOnError: false, ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "option"] }); } catch { /* maths stays as typed */ } };
+    app.math = el => { try { if (win.renderMathInElement) win.renderMathInElement(el, { trust, strict, delimiters: [{ left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }], throwOnError: false, ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "option"] }); keepStops(el); } catch { /* maths stays as typed */ } };
+    /* a full stop or a comma after a short piece of maths stays on its line: a browser may break there, and leaves it alone at the start of the next */
+    function keepStops(el) {
+      if (!el || !el.querySelectorAll) return;
+      el.querySelectorAll(".katex").forEach(k => {
+        const own = k.parentElement, at = own && own.tagName === "SPAN" && !own.className && own.childNodes.length === 1 ? own : k;   /* the maths renderer puts each piece in a plain span */
+        const t = at.nextSibling, m = t && t.nodeType === 3 && /^[.,;:?!)\u2019]+/.exec(t.data);
+        if (!m || k.closest(".katex-display") || (k.querySelector(".katex-html") || k).textContent.length > 12) return;
+        const s = doc.createElement("span"); s.className = "nh-nb";
+        at.before(s); s.append(at, m[0]); t.data = t.data.slice(m[0].length);
+      });
+    }
     app.print = () => win.print();
     app.seed = q => { const a = store.get().ans[q.uid]; return String(a ? a.n : 0); };
     const ANIME = engineBase + "../../shared/vendor/anime/anime.umd.min.js";
@@ -365,12 +376,15 @@
       + '<div class="nh-qnav" role="group" aria-label="This question"><button type="button" data-qnav-to="prev">Previous</button><button type="button" data-qnav-to="submit">Submit</button><button type="button" data-qnav-to="next">Next</button><button type="button" data-menu aria-expanded="false" aria-controls="nh-menu" aria-label="More">' + icon("more") + "</button></div>";
     const main = mount.querySelector("#nh-main"), menu = mount.querySelector("#nh-menu");
 
-    /* the question bar of the open page: { prev, next, submit, state() -> { prev, next, submit: label or "" , done } } or null */
+    /* the question bar of the open page: { prev, next, submit, state() -> { prev, next, submit: label or "", words? } } or null.
+       A lesson in steps gives its own `words` for the two ends; there the middle button is only shown while a question waits for an answer */
     let qnav = null;
     app.questionBar = api => { qnav = api || null; if (qnav) mount.setAttribute("data-qnav", "on"); else mount.removeAttribute("data-qnav"); app.paintQuestionBar(); };
     app.paintQuestionBar = () => {
       if (!qnav) return;
       const s = qnav.state(), at = k => mount.querySelector('[data-qnav-to="' + k + '"]');
+      if (s.words) mount.setAttribute("data-qsteps", s.submit ? "ask" : "read"); else mount.removeAttribute("data-qsteps");
+      at("prev").textContent = (s.words && s.words.prev) || "Previous"; at("next").textContent = (s.words && s.words.next) || "Next";
       at("prev").disabled = !s.prev; at("next").disabled = !s.next;
       at("submit").disabled = !s.submit; at("submit").textContent = s.submit || "Answered";
     };

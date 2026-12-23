@@ -1181,6 +1181,51 @@ const MATHS = `(function(){var m=document.getElementById('nh-main'),raw='',n;
   ok(/^Last saved \d/.test(await ev(`document.querySelector('[data-r=offline-msg]').textContent`)), "a later visit says when it was last saved: " + await ev(`document.querySelector('[data-r=offline-msg]').textContent`));
   await ev(`navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}).then(function(){return true})`);
 
+  where = "a lesson in steps";
+  {
+    const STEP = "document.querySelector('.nh-fs:not([hidden])')", BAR = "document.querySelector('.nh-app').getAttribute('data-qsteps')";
+    const to = i => ev(`(document.querySelector('.nh-flow [data-go="${i}"]').click(),true)`).then(() => sleep(120));
+    const answer = async v => { await ev(`(function(){var s=${STEP},i=s.querySelector('input:not([type=radio])');i.value=${JSON.stringify(v)};i.dispatchEvent(new Event('input',{bubbles:true}));s.querySelector('[data-act=submit]').click();return true})()`); await sleep(200); };
+    await view(360, true);
+    await go("#topic/et-svm/lesson/width");
+    ok(await until(`!!document.querySelector('.nh-flow .katex')`, "the lesson in steps draws"), "no steps");
+    /* the site's bar keeps its icons on one line: a style of the lesson once reached them by its name */
+    ok(await ev(`(function(){var y=[].map.call(document.querySelectorAll('.nh-top .nh-iconbtn, .nh-top > .nh-search'),function(e){var b=e.getBoundingClientRect();return b.width?b.top+b.height/2:null}).filter(function(v){return v!==null});return y.length>2&&Math.max.apply(null,y)-Math.min.apply(null,y)<2})()`), "the top bar's icons are out of line");
+    ok(await ev(`document.querySelectorAll('.nh-fs:not([hidden])').length===1&&${STEP}.querySelector('h3').getBoundingClientRect().top<160`), "the teaching starts at the top of a phone");
+    const n = await ev(`document.querySelectorAll('.nh-fs').length`);
+    for (let i = 0; i < n; i++) {
+      await to(i);
+      const b = await ev(`Math.round(${STEP}.getBoundingClientRect().bottom+scrollY)`);
+      ok(b <= 720, "step " + (i + 1) + " is longer than a phone screen: " + b);
+      ok(await ev(OVERFLOW) <= 0, "step " + (i + 1) + " scrolls sideways");
+      /* the stop after each piece of maths, by where it is drawn: level with the maths, not on the line below */
+      const fell = await ev(`(function(){var out=[];[].forEach.call(${STEP}.querySelectorAll('.katex'),function(k){if(k.closest('.katex-display')||!k.getClientRects().length)return;
+        var e=k;while(e&&!e.nextSibling&&e.parentElement&&/^SPAN$/.test(e.parentElement.tagName))e=e.parentElement;var t=e&&e.nextSibling;if(!t||t.nodeType!==3||!/^[.,;:?!]/.test(t.data))return;
+        var r=document.createRange();r.setStart(t,0);r.setEnd(t,1);var a=r.getBoundingClientRect(),b=k.getBoundingClientRect();if(a.top>=b.bottom-2)out.push(k.textContent.slice(-12))});return out})()`);
+      ok(!fell.length, "step " + (i + 1) + ": a full stop fell to the next line after " + fell.join(", "));
+    }
+    const ask = await ev(`[].findIndex.call(document.querySelectorAll('.nh-fs'),function(s){return !!s.querySelector('input:not([type=radio])')})`);
+    await to(ask);
+    ok(await ev(BAR) === "ask", "the bar offers Submit while a question waits");
+    await answer("0.143");
+    ok(await ev(BAR) === "read", "after an answer the bar goes back to Continue");
+    const said = await ev(`${STEP}.innerText`);
+    ok(/Where 0\.143 comes from/.test(said) && /The step you missed/.test(said) && /Try one like it/.test(said), "a wrong number is explained by itself");
+    ok(await ev(`!${STEP}.querySelector('.nh-full').open`), "the full working waits behind its button");
+    ok(await ev(`${STEP}.querySelector('[data-act=similar]').getBoundingClientRect().bottom<=684`), "the whole reveal and its next step fit one screen");
+    const before = await ev(`JSON.stringify(nhApp.store.get())`);
+    ok(await click(".nh-fs:not([hidden]) [data-act=similar]") && await until(`!!${STEP}.querySelector('.nh-similar input')`, "a question like it opens"), "try one like it");
+    ok(await ev(`${STEP}.querySelector('.nh-similar [data-act=submit]').getClientRects().length>0`), "the extra question has its own Submit on a phone");
+    await ev(`(function(){var t=${STEP}.querySelector('.nh-similar'),i=t.querySelector('input');i.value='5';i.dispatchEvent(new Event('input',{bubbles:true}));t.querySelector('[data-act=submit]').click();return true})()`);
+    ok(await until(`/Not quite/.test(${STEP}.querySelector('.nh-similar').innerText)`, "the extra question is marked") && await ev(`JSON.stringify(nhApp.store.get())`) === before, "the extra question is marked, and never counted");
+    ok(await click(".nh-flow [data-flow=more]") && await ev(`document.querySelector('.nh-flow-more').getBoundingClientRect().height>200`), "More opens the extras");
+    await click(".nh-flow [data-flow=more]");
+    ok(await click(".nh-flow [data-flow=all]") && await ev(`document.querySelectorAll('.nh-fs:not([hidden])').length`) === n, "Read all shows every step");
+    ok(await ev(OVERFLOW) <= 0, "Read all scrolls sideways");
+    await click(".nh-flow [data-flow=all]");
+    await to(0);
+  }
+
   where = "quiz 2 page";
   legacy = true;
   for (const width of [360, 1280]) {

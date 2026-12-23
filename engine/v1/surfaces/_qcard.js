@@ -15,6 +15,8 @@
  *  - after a wrong answer the slip behind the student's own pick comes first, right under the verdict, before the worked method
  *  - a solution that carries a figure shows it beside the steps where the card is wide enough, under them where it is not
  *  - a solution with a keyNote says, above the method, what the official key says and what the maths gives; grading is unchanged
+ *  - opts.calm (a lesson in steps): after a miss only three things show: why this answer is wrong, the one step that was missed, and "Try one
+ *    like it"; the whole working, the notes on the other choices and the rest wait in one fold
  *  - without a figure, the trap and the rule are margin notes beside the steps on a wide card; the verdict and the slip sit beside the choices
  *  - a step that says which words of the question it uses (sol.stepUses) can show them: highlighted in the question and repeated under the step
  *  - once a past question is done the card offers a similar one, opened right there (opts.similar)
@@ -161,6 +163,13 @@
     return st.picked.filter(pos => { const opt = p.options[pos], n = opt && noteOf(q, opt.index); return !!n && keys.indexOf(opt.letter) < 0 && !!(n.cause || n.why); });
   }
 
+  /** what the data knows about a typed answer that was wrong: the slip that leads to that number. Close is enough (0.14 for 0.143), the sign counts */
+  function typedSlip(q, st) {
+    const list = (q.sol && q.sol.slips) || [], got = missed(st) ? Q.toNumber(st.text) : null;
+    if (got == null || !isFinite(got)) return null;
+    return list.find(x => { const at = Q.toNumber(x.answer); return at != null && isFinite(at) && Math.abs(got - at) <= Math.max(.0051, Math.abs(at) * .011) * (Math.abs(at) < .1 ? .1 : 1); }) || null;
+  }
+
   /** the answer that was actually given, for the follow-up helper: nothing for a choice that was ticked but never submitted */
   function answered(st) {
     if (!st.tried) return { picked: [], text: "" };
@@ -187,11 +196,11 @@
   const pictureOf = (q, i) => { const svg = q.optionFigures && q.optionFigures[i]; return svg ? '<span class="nh-opt-fig">' + svg + "</span>" : ""; };
   function optionsHtml(q, p, st, o, id) {
     const done = st.phase === "done", reveal = done || st.shown, keyPos = reveal ? p.keyLetters() : [];
-    const anyNotes = reveal && p.options.some(opt => noteOf(q, opt.index)), inSlip = slips(q, p, st);
+    const anyNotes = reveal && !o.calm && p.options.some(opt => noteOf(q, opt.index)), inSlip = slips(q, p, st);
     return '<fieldset class="nh-opts"><legend class="' + (p.multi && !reveal ? "nh-opts-l" : "nh-sr") + '">' + esc(TYPE_NAME[p.type] || "Choose") + "</legend>" + p.options.map((opt, pos) => {
       const picked = st.picked.indexOf(pos) >= 0, isKey = keyPos.indexOf(opt.letter) >= 0;
       const verdict = reveal ? (isKey ? "key" : picked ? "wrong" : "") : "";
-      const note = reveal ? noteOf(q, opt.index) : null;
+      const note = reveal && !o.calm ? noteOf(q, opt.index) : null;
       /* the status tag: always on the key and on a wrong pick; on every other option too once the data explains the options */
       const tag = !reveal ? "" : isKey ? '<span class="nh-opt-flag">' + mark("ok") + "Correct</span>"
         : picked ? '<span class="nh-opt-flag">' + mark("no") + "Not correct, your answer</span>" : anyNotes ? '<span class="nh-opt-flag nh-opt-no">' + mark("no") + "Not correct</span>" : "";
@@ -317,6 +326,28 @@
     const checked = o.keyStatus && s && !s.keyNote && !Q.isUnscored(q) ? '<p class="nh-sol-status"><span class="nh-badge" data-key="solution">Worked to the official key</span></p>' : "";
     return '<div class="nh-sol">' + checked + keyNoteHtml(s && s.keyNote) + h + "</div>";
   }
+  /* ---------- the calm reveal ---------- */
+  /** a miss, in three things: why, the step, and another go. Everything else is one tap away, and nothing is said that the data does not know */
+  function calmHtml(q, st, o) {
+    if (st.phase !== "done" && !st.shown) return "";
+    const s = q.sol || {}, steps = Array.isArray(s.steps) ? s.steps : [], p = Q.present(q, o.seed);
+    let h = "";
+    if (missed(st)) {
+      const hit = p.isText ? typedSlip(q, st) : null, said = slips(q, p, st).map(pos => noteOf(q, p.options[pos].index));
+      const why = hit ? [hit.why] : said.map(n => [n.why, n.cause].filter(Boolean).join(" ")), at = hit ? hit.step : (said.find(n => n.step) || {}).step;
+      if (why.length) h += '<h4>' + (p.isText ? "Where " + esc(st.text.trim()) + " comes from" : "Why your choice is wrong") + "</h4>" + why.map(t => "<p>" + inline(t) + "</p>").join("");
+      else if (s.trap) h += '<aside class="nh-co nh-co-warn"><div class="nh-co-title">The usual slip here</div><div class="nh-prose">' + rich(s.trap) + "</div></aside>";
+      if (at && steps[at - 1]) h += "<h4>The step you missed" + (steps.length > 1 ? ' <span class="nh-muted">step ' + at + " of " + steps.length + "</span>" : "") + '</h4><div class="nh-prose nh-calm-step">' + flow(steps[at - 1]) + "</div>";
+      else if (s.idea) h += '<h4>The idea</h4><div class="nh-prose nh-calm-step">' + rich(s.idea) + "</div>";
+    }
+    const n = o.similar && st.phase === "done" ? o.similar(st.next ? st.next.uid : null) : null;
+    if (n && !st.next) h += '<div class="nh-next"><button type="button" class="nh-btn' + (missed(st) ? " nh-btn-primary" : "") + '" data-act="similar">Try one like it</button></div>';
+    const others = p.isText ? "" : p.options.map(x => ({ x, n: noteOf(q, x.index) })).filter(r => r.n && r.n.why)
+      .map(r => "<li><b>" + r.x.letter + ".</b> " + (r.n.outcome ? '<span class="nh-opt-outcome">' + esc(outcomeText(r.n.outcome)) + "</span> " : "") + inline(r.n.why) + "</li>").join("");
+    h += '<details class="nh-full"' + (st.full || st.shown ? " open" : "") + '><summary>Full working</summary><div class="nh-full-in">' + solHtml(q, Object.assign({}, st, { steps: 9999 }), o)
+      + (others ? '<h5>The other choices</h5><ul class="nh-full-o">' + others + "</ul>" : "") + (o.tags && missed(st) ? tagsHtml(o.tags) : "") + "</div></details>";
+    return '<div class="nh-calm-r">' + h + "</div>" + (n ? '<div class="nh-similar"></div>' : "");
+  }
   /* where a past question's answer comes from, said before it is answered: it names no option */
   function keyBadge(q) {
     if (Q.isUnscored(q)) return '<span class="nh-badge nh-badge-flag" data-key="unscored">Not scored</span>';
@@ -376,22 +407,22 @@
         + (on ? '<div class="nh-veil-card"><b>Work out your answer first.</b><button type="button" class="nh-btn" data-act="uncover">I have it. Show the options</button></div>' : "") + "</div>";
     } else h += optionsHtml(q, p, st, o, id);
     if (!done && !mock && !o.readonly) {
-      h += confHtml(st, id, "How sure are you?");
+      if (!o.calm) h += confHtml(st, id, "How sure are you?");
       h += '<div class="nh-q-actions"><button type="submit" class="nh-btn nh-btn-primary" data-act="submit">' + (st.phase === "retry" ? "Try again" : "Submit") + "</button>"
         + (st.hints < hints.length ? '<button type="button" class="nh-btn" data-act="hint">Show a hint</button>' : "")
         + (!st.shown && (st.hints > 0 || !hints.length || st.attempt > 1) ? '<button type="button" class="nh-btn nh-btn-quiet" data-act="show">Show solution</button>' : "")
-        + (o.park && st.phase === "answering" && !o.cover?.forced ? '<button type="button" class="nh-btn nh-btn-quiet" data-act="park" aria-pressed="' + o.park.on() + '">' + (o.park.on() ? "Parked for the morning" : "Park for the morning") + "</button>" : "") + "</div>";
+        + (o.park && !o.calm && st.phase === "answering" && !o.cover?.forced ? '<button type="button" class="nh-btn nh-btn-quiet" data-act="park" aria-pressed="' + o.park.on() + '">' + (o.park.on() ? "Parked for the morning" : "Park for the morning") + "</button>" : "") + "</div>";
     } else if (!done && o.mode === "mock" && o.confidence && !o.readonly) h += confHtml(st, id, "How sure are you? Optional.");
     h += "</form>";
     if (shown.length) h += '<details class="nh-q-hints" open aria-live="polite"><summary>Hints (' + shown.length + " of " + hints.length + ")</summary>" + shown.map((t, i) => '<p class="nh-hint"><b>Hint ' + (i + 1) + ".</b> " + inline(t) + "</p>").join("") + "</details>";
     h += "</div>";
-    const verdict = verdictHtml(q, st, o), slip = mock ? "" : slipHtml(q, st, o);
-    const why = o.tags && !o.readonly && missed(st) ? tagsHtml(o.tags) : "";
+    const verdict = verdictHtml(q, st, o), slip = mock || o.calm ? "" : slipHtml(q, st, o);
+    const why = o.tags && !o.calm && !o.readonly && missed(st) ? tagsHtml(o.tags) : "";
     const side = '<div class="nh-split-side"><div class="nh-q-result" aria-live="polite">' + verdict + "</div>" + slip + why + "</div>";
     /* the choices and what was wrong with them: two columns once answered, if the card is wide (theme/surfaces.css) */
     const start = h.indexOf('<div class="nh-split-main">');
-    h = h.slice(0, start) + '<div class="nh-split"' + (done && (verdict || slip) ? " data-notes" : "") + ">" + h.slice(start) + side + "</div>" + (passage ? "</div></div>" : "");
-    h += solHtml(q, st, o) + (mock || o.readonly ? "" : nextHtml(q, st, o));
+    h = h.slice(0, start) + '<div class="nh-split"' + (done && !o.calm && (verdict || slip) ? " data-notes" : "") + ">" + h.slice(start) + side + "</div>" + (passage ? "</div></div>" : "");
+    h += o.calm ? calmHtml(q, st, o) : solHtml(q, st, o) + (mock || o.readonly ? "" : nextHtml(q, st, o));
     if (canReport) h += reportHtml(q, st, o);
     return h;
   }
@@ -416,6 +447,7 @@
     o.serial = ++serial;
     const st = o.state || newState(), type = Q.qType(q), isText = type === "NUM" || type === "SA", mock = o.mode === "mock";
     host.classList.add("nh-q");
+    if (o.calm) host.classList.add("nh-calm");
     /* the passage was open on an earlier card of this visit: this one starts with it folded */
     if (q.parent && q.parent.text && o.passages && st.fold == null) {
       const key = (q.exam || o.exam || "") + "|" + (q.parent.id != null ? q.parent.id : q.parent.text);
@@ -476,7 +508,7 @@
       showUse();   /* after the maths is drawn: what is repeated under a step is copied from the question */
       if (focusResult) {
         /* only what the click just revealed moves in; a later redraw of the same card stays still */
-        host.querySelectorAll(".nh-verdict, .nh-slip, .nh-sol").forEach(el => el.classList.add("nh-in"));
+        host.querySelectorAll(".nh-verdict, .nh-slip, .nh-calm-r, .nh-sol").forEach(el => el.classList.add("nh-in"));
         host.querySelectorAll('.nh-opt[data-verdict="wrong"]').forEach(el => el.classList.add("nh-nudge"));
         const v = host.querySelector(".nh-verdict"); if (v) v.focus({ preventScroll: false });
       }
@@ -550,6 +582,7 @@
     });
     /* the Report panel stays open through a redraw (toggle does not bubble, so it is heard on the way down) */
     host.addEventListener("toggle", e => { const t = e.target; if (o.report && t && t.classList && t.classList.contains("nh-q-report") && !inner(t)) (st.report || (st.report = {})).open = t.open; }, true);
+    host.addEventListener("toggle", e => { const t = e.target; if (t && t.classList && t.classList.contains("nh-full") && !inner(t)) st.full = t.open; }, true);
     function paintReport(focusResult) {
       const el = host.querySelector(":scope > .nh-q-report");
       if (!el) return;
@@ -662,5 +695,5 @@
     };
   }
 
-  return { html, mount, newState, answered, hintsOf, keyText, outcomeText, causesOf, visualsOf, withFigure, keyNoteHtml, CONF, NUDGE_ONE };
+  return { html, mount, newState, answered, hintsOf, keyText, outcomeText, causesOf, typedSlip, visualsOf, withFigure, keyNoteHtml, CONF, NUDGE_ONE };
 });

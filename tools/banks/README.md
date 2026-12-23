@@ -108,6 +108,26 @@ Engine v1 already draws these. Check here before writing a new SVG or widget. A 
 | `predict`, `yourMove` | a guess before the reveal; choose the next step, with a reason for each choice |
 | `whatIf`, `contrast`, `compare` | change one thing at a time; two near cases side by side; a comparison table |
 
+### A lesson in steps
+
+A section with a `flow` is taught one idea to a screen, with Back, Continue, a Read all switch and one More button. Without it the lesson is one long page, as before.
+
+```json
+"flow": [
+  {"title": "Two groups, two lines", "core": [0, 1]},
+  {"title": "The widest street wins", "core": [2], "plain": true},
+  {"title": "Your turn: how wide?", "check": "svm-wid-g"},
+  {"title": "When the formula lies", "core": [12], "remember": true},
+  {"title": "Now a real one", "goal": true}
+]
+```
+
+- `core` lists blocks by their place in the section's `core`. A step should fit one phone screen: one idea, one picture or one question. Split a long callout before you list it.
+- `plain` puts the section's `plain` sentence on that step, so a guess can come before it. No step asks for it: it opens the first one.
+- `check` is the id of one of the section's `quiz` questions. `remember` shows the section's `remember` lines, `goal` its past question. Put `goal` last.
+- What no step names (blocks, `diagnostic`, checks, `terms`, clips, `deep`) waits under More. Nothing is dropped.
+- A check there is answered once. After a miss the page shows why, the one step that was missed, and "Try one like it". For that, give it two or more `steps`, a `step` in each `optionNotes` entry or `slips` for a typed answer (below), and `again`: a whole question with the same idea and new numbers, which is never counted.
+
 A solution takes `figure` (beside the method) and `visual` (a `player` with plot frames, or a `trace`, under the method). Both show only after the answer.
 
 ## Solutions sidecar
@@ -140,6 +160,8 @@ shows the official key and says that its solution is not written yet.
   from the question: either plain words, or a piece of a formula (the whole formula is then highlighted). The build refuses one that is not there.
 - `whyWrong` letters follow the bank's order (A is the first choice listed), not the shuffled order a student sees. A keyed choice cannot be
   listed.
+- `slips` is for typed answers: `[{ "answer": "0.143", "why": "where that number comes from", "step": 1 }]`. `step` counts from 1 and is optional, there and in a `whyWrong` note.
+  A lesson in steps uses both to say which step was missed. List a wrong number only when one clear mistake leads to it, and recompute it in a test. An answer that is not listed gets the `trap` and the `idea`, and the page does not guess.
 - `figure.svg` may only draw (no script, links or event handlers). Colour it with the theme tokens, such as `var(--nh-accent)`.
 - `figure.interactive` (instead of `svg`) is a picture the student can move. It is numbers and labels only; the three kinds and their
   fields are listed at the top of `engine/v1/surfaces/_interactive.js`, which the build uses to check them. For example:

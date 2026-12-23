@@ -9,13 +9,16 @@ const TEXT = ['idea', 'method', 'verify', 'trap', 'rule'];
 const NAMES_A_LETTER = /\b[Oo]ptions?\s+\*{0,2}\(?[A-H]\b(?!['’])|\([A-H] (?:is )?(?:true|false)\)/;
 /* a trap is also printed in the topic's public revision notes, far from its question: a decimal, a number of two digits or a point there is the question's own */
 const QUOTES_THE_QUESTION = /\d\.\d|\d{2}|\(\s*[−-]?\d+\s*,\s*[−-]?\d+\s*\)/;
-const KNOWN = new Set(['hint', 'steps', 'whyWrong', 'figure', 'visual', 'keyNote', 'checkedBy', 'stemFigure', 'optionFigures', ...TEXT]);
+const KNOWN = new Set(['hint', 'steps', 'whyWrong', 'figure', 'visual', 'keyNote', 'slips', 'checkedBy', 'stemFigure', 'optionFigures', ...TEXT]);
 
 const isText = (v) => typeof v === 'string' && v.trim() !== '';
 const isDrawing = (svg) => isText(svg) && /^<svg[\s>]/.test(svg) && !/<script|<foreignObject|\son[a-z]+\s*=|href\s*=/i.test(svg);
 // a step is its text, or {text, uses}: the words (or a piece of a formula) of the question that the step works from
 const isStep = (v) => isText(v) || (!!v && isText(v.text) && Object.keys(v).every((k) => k === 'text' || k === 'uses')
   && (v.uses === undefined || (Array.isArray(v.uses) && v.uses.length > 0 && v.uses.every(isText))));
+
+/* the step a mistake was made at: counted from 1, as the page prints it */
+const isStepNo = (n, steps) => Number.isInteger(n) && n >= 1 && n <= steps.length;
 
 /* a stepped picture under the worked method: the engine's plot player or trace table (surfaces/_blocks.js), as data only */
 const SHAPES = ['line', 'arrow', 'path', 'poly', 'circ', 'pt', 'bar', 'text'];
@@ -61,7 +64,7 @@ function readSolutions(data, bankId, blocks, keys) {
     if (!block) fail('there is no graded question with this id');
     for (const k of Object.keys(s)) if (!KNOWN.has(k)) fail(`unknown field "${k}"`);
     if (!Array.isArray(s.steps) || !s.steps.length || !s.steps.every(isStep)) fail('"steps" must be a list of at least one step: a text, or {"text", "uses"}');
-    for (const field of ['hint', 'steps', 'whyWrong', 'keyNote', ...TEXT]) {
+    for (const field of ['hint', 'steps', 'whyWrong', 'keyNote', 'slips', ...TEXT]) {
       const named = NAMES_A_LETTER.exec(JSON.stringify(s[field]) || '');
       if (named) fail(`"${field}" says "${named[0]}": the choices are shuffled on the page, so say what the choice states`);
     }
@@ -89,8 +92,22 @@ function readSolutions(data, bankId, blocks, keys) {
         if (right.includes(at)) fail(`choice ${letter} is in the official key, so it cannot be explained as wrong`);
         const n = typeof note === 'string' ? { why: note } : note;
         if (!n || !isText(n.why) || (n.cause !== undefined && !isText(n.cause))) fail(`choice ${letter} needs "why" (and "cause" if given) as text`);
-        sol.optionNotes[letter] = n.cause ? { why: n.why, cause: n.cause } : { why: n.why };
+        if (n.step !== undefined && !isStepNo(n.step, s.steps)) fail(`choice ${letter}: "step" is the number of one of its ${s.steps.length} steps`);
+        sol.optionNotes[letter] = { why: n.why, ...(n.cause ? { cause: n.cause } : {}), ...(n.step ? { step: n.step } : {}) };
       }
+    }
+    if (s.slips !== undefined) {
+      if ((block.options || []).length) fail('"slips" is for typed answers; choices are explained in "whyWrong"');
+      if (!Array.isArray(s.slips) || !s.slips.length) fail('"slips" must be a list of {"answer", "why", "step"}');
+      const right = [].concat(keys.get(id).answers || keys.get(id).answer || []).map(Number).filter(Number.isFinite), seen = new Set();
+      sol.slips = s.slips.map((x) => {
+        const { answer, why, step, ...rest } = x || {};
+        if (!isText(answer) || !Number.isFinite(Number(answer)) || !isText(why) || Object.keys(rest).length) fail('each slip needs "answer" (the wrong number, as text) and "why"');
+        if (step !== undefined && !isStepNo(step, s.steps)) fail(`the slip "${answer}": "step" is the number of one of its ${s.steps.length} steps`);
+        if (right.includes(Number(answer)) || seen.has(Number(answer))) fail(`the slip "${answer}" is the right answer, or is listed twice`);
+        seen.add(Number(answer));
+        return { answer, why, ...(step ? { step } : {}) };
+      });
     }
     if (s.figure !== undefined) {
       const { svg, interactive, caption, ...rest } = s.figure || {};

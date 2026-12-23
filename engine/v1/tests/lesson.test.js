@@ -152,3 +152,61 @@ test("Guess first is offered only where the student can step, and off until they
   }
   assert.ok(!/data-a="guess"/.test(B.html({ t: "trace", cols: ["a"], rows: [["1"]] }, ctx(true, true))), "one row has no next");
 });
+
+/* ---------- a lesson in steps ---------- */
+const inSteps = () => {
+  const app = full(), s = app.data.topics.t1.sections[0];
+  s.core = [{ t: "p", text: "Block zero." }, { t: "p", text: "Block one." }, { t: "p", text: "Block two." }];
+  s.quiz = [{ id: "s1-a", type: "SA", stem: "Two plus two?", key: ["4"], sol: { idea: "Add.", steps: ["Start at 2.", "Add 2."], slips: [{ answer: "22", why: "Written side by side.", step: 2 }] }, again: { id: "s1-a2", type: "SA", stem: "Three plus three?", key: ["6"] } }, { id: "s1-b", type: "SA", stem: "Not in a step?", key: ["1"] }];
+  s.remember = ["Add " + EVIL];
+  s.flow = [{ title: "First " + EVIL, core: [0] }, { title: "Then", core: [2], remember: true }, { title: "Your turn", check: "s1-a" }, { title: "The real one", goal: true }];
+  return app;
+};
+test("a lesson in steps teaches first and keeps everything else, each thing once, under More", () => {
+  const html = render(inSteps(), "#topic/t1/lesson/s1"), more = html.slice(html.indexOf('id="nh-flow-more"'), html.indexOf('data-step="0"'));
+  assert.equal((html.match(/<section class="nh-fs"/g) || []).length, 4);
+  assert.match(html, /id="nh-flow-more" hidden/); assert.match(html, /data-flow="all" aria-pressed="false"/);
+  for (const [text, inMore] of [["Block zero.", false], ["Block one.", true], ["Block two.", false], ['data-q="0"', false], ['data-q="1"', true], ["nh-words", true]]) {
+    assert.equal(html.split(text).length, 2, text + " stands once"); assert.equal(more.includes(text), inMore, text + " under More");
+  }
+  assert.ok(html.indexOf("nh-lead") > html.indexOf('data-step="0"') && html.indexOf("nh-lead") < html.indexOf("Block zero."), "the plain words open the first step");
+  assert.ok(!html.includes('data-goalq="start"') && html.includes('data-goalq="end"'), "the past question is asked once");
+  clean(html); assert.ok(!/undefined|\[object|NaN/.test(words(html)));
+});
+test("a lesson in steps with no past question drops that step, and Read all is remembered", () => {
+  const app = inSteps(); app.data.topics.t1.sections[0].concepts = ["nobody-asks-this"]; app.pref = k => (k === "readAll" ? true : null);
+  const html = render(app, "#topic/t1/lesson/s1");
+  assert.equal((html.match(/<section class="nh-fs"/g) || []).length, 3);
+  assert.match(html, /class="nh-flow" data-view="all"/); assert.match(html, /data-flow="all" aria-pressed="true"/);
+});
+test("a step is reopened only in the lesson it was left in", () => {
+  assert.equal(L.stepAt({ k: "t/a", i: 3 }, "t/a", 5), 3);
+  for (const kept of [null, undefined, { k: "t/b", i: 3 }, { k: "t/a", i: 5 }, { k: "t/a", i: -1 }, { k: "t/a", i: "x" }]) assert.equal(L.stepAt(kept, "t/a", 5), 0);
+});
+
+const Card = surface("_qcard");
+const typed = { id: "x", type: "SA", stem: "How wide?", key: ["0.2"], sol: { idea: "Two over the length.", steps: ["The length is ten.", "Two over ten."], trap: "Adding the parts.", slips: [{ answer: "0.143", why: "The parts were added.", step: 1 }, { answer: "10", why: "That is the length.", step: 2 }] } };
+const missedWith = (q, st) => Card.html(q, Object.assign(Card.newState(), { phase: "done", tried: true, res: { verdict: "incorrect", ok: false } }, st), { calm: true, mode: "practice", seed: 1, similar: () => ({ uid: "y", why: "w" }) });
+const front = html => html.slice(html.indexOf("nh-calm-r"), html.indexOf('<details class="nh-full"'));
+test("a calm miss says where the number comes from, the step that was missed, and offers one like it; the rest is folded", () => {
+  const html = missedWith(typed, { text: "0.14" }), top = front(html);
+  assert.match(top, /Where 0\.14 comes from/); assert.match(top, /The parts were added\./);
+  assert.match(top, /The step you missed <span class="nh-muted">step 1 of 2/); assert.match(top, /The length is ten\./);
+  assert.match(top, /data-act="similar">Try one like it/);
+  assert.ok(!/nh-co|Two over ten|Adding the parts/.test(top), "nothing else before the fold");
+  const fold = html.slice(html.indexOf('<details class="nh-full"'));
+  assert.ok(!/^<details class="nh-full" open/.test(fold)); assert.match(fold, /Two over ten\./); assert.match(fold, /Adding the parts\./); assert.match(fold, /Final answer/);
+  assert.ok(!/nh-step" hidden/.test(fold), "the working opens whole");
+});
+test("a calm miss nobody foresaw claims nothing: it names the usual slip and what the question turns on", () => {
+  const top = front(missedWith(typed, { text: "7" }));
+  assert.ok(!/comes from|step you missed/.test(top)); assert.match(top, /The usual slip here/); assert.match(top, /<h4>The idea<\/h4>/); assert.match(top, /Two over the length/);
+  assert.equal(Card.typedSlip(typed, { phase: "done", res: { verdict: "correct" }, text: "0.143" }), null, "a right answer has no slip");
+  for (const t of ["-0.143", "0.2", "", "abc", "1.43"]) assert.equal(Card.typedSlip(typed, { phase: "done", res: { verdict: "incorrect" }, text: t }), null, t);
+});
+test("a calm miss on a choice explains that choice, and keeps the notes on the others in the fold", () => {
+  const q = { id: "m", type: "MCQ", stem: "Which?", options: ["stay", "move", "triple"], key: "A", sol: { idea: "I", steps: ["s one", "s two"], optionNotes: { B: { why: "Why b." }, C: { why: "Why c.", cause: "Slip c.", step: 2 } } } };
+  const at = [0, 1, 2].find(i => /Why c\./.test(front(missedWith(q, { picked: [i] })))), html = missedWith(q, { picked: [at] }), top = front(html);
+  assert.match(top, /Why your choice is wrong/); assert.match(top, /Why c\. Slip c\./); assert.match(top, /s two/); assert.ok(!/Why b\./.test(top));
+  assert.ok(!/Why b\./.test(html.slice(0, html.indexOf("nh-calm-r"))), "the choices themselves stay short"); assert.match(html.slice(html.indexOf("nh-full")), /Why b\./);
+});

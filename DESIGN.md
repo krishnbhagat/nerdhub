@@ -82,6 +82,8 @@ Every subject has the same pages under the same names, so a student learns the s
 - **Revise** in the top bar has three pages: Cheatsheet & Traps, PYQ Proof, Study Plan. A page with more than one part shows the parts as tabs under its title. There is no print button: the site is read on a screen.
 - **Every line of a menu** has an icon, its name and, where the name is not enough, what is behind it.
 - **A topic** has six tabs: Overview, Lessons, Teacher mode, PYQs, Test, Revise. Each has its icon, except on a phone. No tabs inside a tab. The clips start folded on every tab where the student works.
+- **A lesson in steps** (a section with a `flow`; the first one is in support vector machines) shows one idea to a screen: the lesson's name in one small line, a cell for each step, the step's title, its words, one picture or one question, and one button. "Read all" lays every step on one page for the student who skims, and is remembered. Everything else, from the word list to the clips, waits under one quiet "More". On a phone the bar at the bottom holds Back and Continue, and Submit while a question waits.
+- **A wrong answer in a lesson in steps** says three things: why this answer is wrong, the one step that was missed, and "Try one like it". The full working is one tap below. Only the trap and the final answer wear a coloured box there; a choice keeps its mark, its words and a thin edge.
 - **Revise in a topic** is one page. The topic's cheat cards come first, then the lookup, then folded parts: traps, things to remember, recall, every lesson in short.
 - **24h Panic and PYQ Proof** belong to one exam. The title says which, and a switch opens the same page for the others (`examHead` in `engine/v1/core/topicmap.js`).
 - **PYQ Proof** has four colours for how the newest paper relates to earlier ones: teal the same, violet a twist, orange two joined, grey new. None is a verdict, so none is green or red.
@@ -133,7 +135,7 @@ formula, table or number strip inside its own box.
 - A headlight, spotlight, aura, haze or blurred glass, on a page, a header or a plate. Tiny dots, as on squared paper, lie under the topic map and the drawings on the topic cards, and nowhere else.
 - A blue-slate or brown card, or a surface dyed in any colour but the faint wash of a callout and the band behind a topic's drawing.
 - A subject's own colour as a tint inside the subject, beyond the logo tile. One colour for a whole subject, or colour with no meaning.
-- Topic colour on anything but a tile, a topic's drawing and its band, the edge of its card, a ring, a battery, slots, the dots of a lesson list, an open tab, the open row of the side list, or a topic's row on 24h Panic.
+- Topic colour on anything but a tile, a topic's drawing and its band, the edge of its card, a ring, a battery, slots, the dots of a lesson list, the cells of a lesson in steps, an open tab, the open row of the side list, or a topic's row on 24h Panic.
 - A thick coloured stripe down one side of a box, or the same stripe on every item of a list. Two exceptions, each a 3px mark on the left that says which one it is: the row of doors on a home page (24h Panic, Pinned, Today), and the topics on 24h Panic, each in its topic's colour.
 - Red or green for anything but wrong and right.
 - An outline around a tag, a chip or a tab.

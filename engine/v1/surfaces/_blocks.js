@@ -176,7 +176,7 @@
       + (b.code ? R.code(b.code, b.lang || ctx.lang || "", { highlight: ctx.highlight }) : "") + prose(b.prompt, ctx);
     if (ch.length) h += '<fieldset class="nh-opts nh-predict-choices"><legend class="nh-sr">Your prediction</legend>' + ch.map((c, i) => '<label class="nh-opt"><input type="radio" name="' + id + '" value="' + i + '"><span class="nh-opt-l">' + Q.LETTERS[i] + '</span><span class="nh-opt-t">' + inline(c, rctx(ctx)) + "</span></label>").join("") + "</fieldset>";
     else h += '<p class="nh-small nh-muted">Decide what you expect before you open the answer.</p>';
-    h += '<button type="button" class="nh-btn nh-btn-sm nh-btn-primary" data-a="predict" aria-expanded="false">Reveal the answer</button>'
+    h += '<button type="button" class="nh-btn nh-btn-sm' + (ctx.calm ? "" : " nh-btn-primary") + '" data-a="predict" aria-expanded="false">Reveal the answer</button>'
       + '<div class="nh-predict-answer" data-r="a" aria-live="polite" hidden><div data-r="fb"></div>' + (b.answer != null ? "<p><b>Answer:</b> " + inline(String(b.answer), rctx(ctx)) + "</p>" : "") + prose(b.why, ctx) + "</div>";
     return live("nh-predict", ctx, b, h, ' data-kind="predict"');
   }

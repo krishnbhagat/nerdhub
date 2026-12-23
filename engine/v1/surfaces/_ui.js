@@ -146,7 +146,10 @@
         uid: pick.uid, why: q.concept && pick.concept === q.concept ? "Same pattern" : "Same sub-topic",
         mount: (el, state) => { mountQuestion(app, el, pick, Object.assign({}, o, { state, seed: undefined, onDone: undefined, chain: (o.chain || []).concat(q.uid) })); }
       };
-    } : null;
+    } : q.again && typeof q.again === "object" ? () => ({   /* a lesson's own check can carry its twin: the same idea with new numbers, never counted */
+      uid: q.again.id, why: "Same idea, new numbers",
+      mount: (el, state) => { mountQuestion(app, el, prep(q.again, q.topic), Object.assign({}, o, { state, seed: undefined, record: false, onDone: undefined, onRecord: undefined })); }
+    }) : null;
     /* a past question has a page of its own, in any mode it is shown in; a lesson check or a topic test question has none */
     const at = app.win && app.win.location;
     const link = at && app.copy && q.exam && q.uid && !S.parseUid(q.uid) ? { url: at.origin + at.pathname + app.href("pyq", { id: q.uid }), copy: app.copy } : null;
@@ -159,7 +162,7 @@
       lent: lent ? { blocks: [lent], title: lesson.title, href: app.href("topic.lesson", { id: q.topic, section: lesson.id }) } : null,
       view: app.pref ? { get: () => app.pref("solutionView", "split"), set: v => app.setPref("solutionView", v) } : null,
       link, mode: o.mode || "pyq", secondTry: !!o.secondTry, seed: o.seed != null ? o.seed : app.seed(q), pyq: o.pyq != null ? o.pyq : !!q.exam, conceptName: concept, badges: app.plugins.badgesFor(q),
-      state: o.state, keyStatus: !!(app.manifest.officialKeys && q.exam && q.paper), readonly: o.readonly, bare: o.bare, onDraw: el => app.math(el), similar, park, tags, confidence: o.confidence,
+      state: o.state, keyStatus: !!(app.manifest.officialKeys && q.exam && q.paper), readonly: o.readonly, bare: o.bare, calm: o.calm, onDraw: el => app.math(el), similar, park, tags, confidence: o.confidence,
       pinned: past && app.pins ? () => !!app.pins()[pinKey] : null,
       /* a device-only preference (prefs are never synced); the card itself leaves it out of mocks and tests */
       cover: o.cover || { get: () => !!(app.store.get().prefs || {}).coverOptions, set: on => app.store.update(s => { s.prefs.coverOptions = !!on; }) },

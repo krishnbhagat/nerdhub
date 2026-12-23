@@ -83,6 +83,103 @@
     return out;
   }
 
+  /* ---------- a lesson in steps, one idea to a screen ---------- */
+  /**
+   * A section with a `flow` is taught one idea at a time: [{ title, core: [indexes into core], check: "id of a quiz question", remember: true, goal: true }].
+   * What the flow leaves out of core waits under More with the word list and the clips, so nothing is lost.
+   * @returns {?{steps: object[], rest: object[]}} the blocks of each step (a picture stands before the block its `before` names), or null
+   */
+  function flowOf(app, topicId, s) {
+    if (!Array.isArray(s.flow) || !s.flow.length) return null;
+    const core = s.core || [], used = new Set();
+    const pictures = visualsOf(app).filter(v => v && v.topic === topicId && v.sec === s.id && Array.isArray(v.frames) && v.frames.length);
+    const at = i => { used.add(i); return pictures.filter(v => (v.before || 0) === i).map(v => Object.assign({}, v, { t: "player" })).concat(core[i] ? [core[i]] : []); };
+    const steps = s.flow.map(f => Object.assign({}, f, { blocks: [].concat(...(f.core || []).map(at)) }));
+    return { steps, rest: [].concat(...core.map((_, i) => (used.has(i) ? [] : at(i)))) };
+  }
+  /**
+   * @param {{no: number, of: number, title: string, steps: {title: string, html: string}[], all: boolean, more: string, nav: string}} o every html is already safe
+   */
+  function flowHtml(o) {
+    const n = o.steps.length;
+    return '<div class="nh-flow" data-view="' + (o.all ? "all" : "steps") + '">'
+      + '<header class="nh-flow-h"><h2 class="nh-flow-t"><span class="nh-muted">' + o.no + "/" + o.of + "</span> " + inline(o.title) + "</h2>"
+      + '<div class="nh-flow-bar nh-no-print"><button type="button" class="nh-flow-b" data-flow="all" aria-pressed="' + !!o.all + '">Read all</button><button type="button" class="nh-flow-b" data-flow="more" aria-expanded="false" aria-controls="nh-flow-more">More</button></div>'
+      + '<ol class="nh-flow-p nh-no-print" aria-label="Steps of this lesson">' + o.steps.map((s, i) => '<li><button type="button" data-go="' + i + '" aria-label="Step ' + (i + 1) + " of " + n + ": " + esc(R.plain(s.title)) + '"></button></li>').join("") + "</ol></header>"
+      + '<div class="nh-flow-more" id="nh-flow-more" hidden>' + o.more + "</div>"
+      + o.steps.map((s, i) => '<section class="nh-fs" data-step="' + i + '" aria-labelledby="nh-fs-' + i + '"><p class="nh-fs-n">Step ' + (i + 1) + " of " + n + '</p><h3 id="nh-fs-' + i + '" tabindex="-1">' + inline(s.title) + "</h3>" + s.html + "</section>").join("")
+      + '<div class="nh-flow-go nh-no-print"><button type="button" class="nh-btn" data-flow="back">Back</button><button type="button" class="nh-btn nh-btn-primary" data-flow="on">Continue</button></div>'
+      + '<div class="nh-flow-end">' + o.nav + "</div></div>";
+  }
+  /** which step opens: the one this device stopped at in this very lesson, else the first */
+  const stepAt = (kept, key, n) => (kept && kept.k === key && kept.i > 0 && kept.i < n ? kept.i | 0 : 0);
+  /**
+   * @param {Element} root @param {object} app
+   * @param {{key: string, next: string, cards: function(): object[], done: function(): void}} o `next` is where Continue goes after the last step
+   * @returns {function(): void} takes the listeners away
+   */
+  function mountFlow(root, app, o) {
+    const box = root.querySelector(".nh-flow");
+    if (!box) return () => {};
+    const win = app.win, steps = Array.from(box.querySelectorAll(".nh-fs")), go = Array.from(box.querySelectorAll("[data-go]")), last = steps.length - 1;
+    const on = box.querySelector('[data-flow="on"]'), back = box.querySelector('[data-flow="back"]'), end = box.querySelector(".nh-flow-end");
+    let at = stepAt(app.pref("lessonStep", null), o.key, steps.length), all = box.dataset.view === "all", timer = 0;
+    const card = () => (all ? null : o.cards().find(c => steps[at].contains(c.host)) || null);
+    /* a similar question opened under the first one is the one in hand; its own button answers it */
+    const open = () => { const c = card(); return c && c.state.phase !== "done" ? c : null; };
+    const bar = {
+      prev: () => move(at - 1), next: () => move(at + 1), submit: () => { const c = open(); if (c) c.submit(); },
+      state: () => ({ prev: at > 0, next: true, submit: open() ? "Submit" : "", words: { prev: "Back", next: at < last ? "Continue" : "Next lesson" } })
+    };
+    function paint() {
+      box.dataset.view = all ? "all" : "steps";
+      steps.forEach((s, i) => { s.hidden = !all && i !== at; });
+      go.forEach((b, i) => { b.dataset.at = all ? "" : i < at ? "past" : i === at ? "here" : ""; if (!all && i === at) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
+      box.querySelector('[data-flow="all"]').setAttribute("aria-pressed", String(all));
+      back.disabled = at === 0;
+      on.textContent = at < last ? "Continue" : "Next lesson";
+      end.hidden = !all;
+      if (app.questionBar) app.questionBar(all ? null : bar);
+      if (!all && at === last) o.done();
+    }
+    /* the new step starts at the top, under the site's bar, and is read out by its title */
+    function show(i, quiet) {
+      const h = steps[i].querySelector("h3");
+      if (quiet) return;
+      /* little stands above the lesson, so the page simply goes to its top */
+      if (!all && box.getBoundingClientRect().top + win.scrollY < 260) win.scrollTo(0, 0);
+      else (all ? steps[i] : box).scrollIntoView({ block: "start" });
+      if (!all) { steps[i].classList.add("nh-fs-in"); h.focus({ preventScroll: true }); }
+    }
+    function move(i) {
+      if (i < 0) return;
+      if (i > last) { app.setPref("lessonStep", null); win.location.hash = o.next.slice(o.next.indexOf("#")); return; }
+      at = i;
+      app.setPref("lessonStep", at ? { k: o.key, i: at } : null);
+      paint(); show(at);
+    }
+    box.addEventListener("click", e => {
+      const j = e.target.closest("[data-go]"), b = e.target.closest("button[data-flow]");
+      if (j) { if (all) show(+j.dataset.go); else move(+j.dataset.go); return; }
+      if (!b) { clearTimeout(timer); timer = setTimeout(() => { if (box.isConnected && app.paintQuestionBar) app.paintQuestionBar(); }); return; }   /* an answer was given: the phone's bar follows */
+      const k = b.dataset.flow;
+      if (k === "on") move(at + 1);
+      else if (k === "back") move(at - 1);
+      else if (k === "more") { const m = box.querySelector(".nh-flow-more"); m.hidden = !m.hidden; b.setAttribute("aria-expanded", String(!m.hidden)); }
+      else if (k === "all") {
+        if (all) { const i = steps.findIndex(s => s.getBoundingClientRect().bottom > win.innerHeight * .4); at = i < 0 ? last : i; }
+        all = !all;
+        app.setPref("readAll", all);
+        paint(); show(at);
+      }
+    });
+    /* read in one piece, it counts as read when its end has been on screen */
+    let io = null;
+    if (typeof IntersectionObserver !== "undefined") { io = new IntersectionObserver(es => { if (all && es.some(e => e.isIntersecting)) { o.done(); io.disconnect(); } }); io.observe(end); }
+    paint(); show(at, true);
+    return () => { clearTimeout(timer); if (io) io.disconnect(); };
+  }
+
   /* ---------- the past question a lesson opens and closes with ---------- */
   /**
    * The one past question this lesson leads to: the section's own `goal` (an id) when it names one, else the best of the past questions
@@ -136,12 +233,15 @@
   /**
    * @param {Element} root @param {object} app @param {object} q the goal question, already prepared
    * @param {function(object, Element, object, object): object} ask puts a question card into an element (_ui.js mountQuestion)
+   * @param {object} [o] options of the closing card where the lesson asks the question once
+   * @returns {?object} the closing card
    */
-  function mountGoal(root, app, q, ask) {
+  function mountGoal(root, app, q, ask, o) {
     const start = root.querySelector('[data-goalq="start"]'), end = root.querySelector('[data-goalq="end"]');
-    if (!q || !start || !end) return;
+    if (!q || !end) return null;
     /* one option order for both, so "the one I picked" means the same thing at the end */
     const seed = app.seed(q), first = surf("qcard").newState(), line = root.querySelector(".nh-goal-said");
+    if (!start) return ask(app, end, q, Object.assign({ mode: "pyq", seed, lend: false, onDone: res => { if (res.ok) line.textContent = said(null, res); } }, o));   /* a lesson in steps asks it once, at the end */
     ask(app, start, q, { mode: "mock", state: first, seed, record: false });
     const earlier = () => {
       const p = Q.present(q, seed), response = p.isText ? first.text.trim() : first.picked.length ? p.toOriginal(first.picked) : null;
@@ -149,9 +249,9 @@
       const g = Q.grade(q, response, { attempt: 1 });
       return g.ok == null ? null : g;
     };
-    ask(app, end, q, { mode: "pyq", seed, lend: false,   /* the lesson's stepper is already on this page */
+    return ask(app, end, q, { mode: "pyq", seed, lend: false,   /* the lesson's stepper is already on this page */
       onDone: res => { line.textContent = said(earlier(), res); } });
   }
 
-  return { rail, closedIn, plain, words, order, orderOf, file, coreOf, goalOf, goalStart, goalEnd, said, mountRail, mountGoal };
+  return { rail, closedIn, plain, words, order, orderOf, file, coreOf, flowOf, flowHtml, stepAt, mountFlow, goalOf, goalStart, goalEnd, said, mountRail, mountGoal };
 });
