@@ -31,7 +31,7 @@
     /* the newest paper is worth sitting unseen: ask once before showing it */
     if (N.keptPaper(app, ctx.exam, scores) === p.paper) {
       return {
-        title, html: crumbs(app, p.paper) + U.head(title) + U.notice("This is the newest paper. Keep it unseen if you want to sit it as a real mock.")
+        title, html: crumbs(app, p.paper) + U.head(title) + U.notice("This is the newest paper. Keep it unseen if you want to sit it as a real paper.")
           + '<p class="nh-row"><button type="button" class="nh-btn nh-btn-primary" data-a="show">Show its questions</button><a class="nh-btn" href="' + esc(app.href("home")) + '">Keep it for later</a></p>',
         mount: root => root.querySelector('[data-a="show"]').addEventListener("click", () => { app.openLatest(ctx.exam); app.refresh(); })
       };

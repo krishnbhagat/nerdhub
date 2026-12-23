@@ -238,16 +238,17 @@ const FORMULAS = [{ tex: "$a = b$", means: "What a is", breaksWhen: "$b$ is miss
 const noDeck = () => { const app = makeApp(); delete app.data.topics.t1.flash; app.data.topics.t1.remember = { formulas: FORMULAS }; return app; };
 
 test("a course with no flashcards gets one card a formula: asked by name or meaning, answered by the maths and when it breaks", () => {
-  const C = surface("cards"), cards = C.cardsOf(noDeck(), "e1");
+  const C = surface("_recall"), cards = C.cardsOf(noDeck(), "t1");
   assert.deepEqual(cards.map(c => [c.front, c.back, c.kind]), [["What a is", "$a = b$\n\n**Breaks when:** $b$ is missing", "formula"], ["The name of c", "$c$", "formula"]]);
   const reworded = noDeck();
   reworded.data.topics.t1.remember = { formulas: [{ tex: "$a = b$", means: "Said another way" }] };
-  assert.equal(C.cardsOf(reworded, "e1")[0].id, cards[0].id, "the id follows the maths, so a student's box survives new wording");
-  const page = C.render(ctxFor(noDeck(), "#cards"));
-  assert.ok(page.html.includes("Show the answer") && !page.html.includes("no flashcards"));
+  assert.equal(C.cardsOf(reworded, "t1")[0].id, cards[0].id, "the id follows the maths, so a student's box survives new wording");
+  const page = surface("topic").render(ctxFor(noDeck(), "#topic/t1/revise"));
+  assert.ok(page.html.includes("Quick recall") && page.html.includes("2 cards") && page.html.includes("Show the answer"));
+  assert.equal(C.html(noDeck(), "t2"), "", "a topic with nothing to recall shows no empty panel");
 });
 test("a deck the course wrote is used as it is, and no formula card is added to it", () => {
-  const cards = surface("cards").cardsOf(makeApp(), "e1");
+  const cards = surface("_recall").cardsOf(makeApp(), "t1");
   assert.equal(cards.length, 1);
   assert.ok(cards[0].front.startsWith("Front "));
 });

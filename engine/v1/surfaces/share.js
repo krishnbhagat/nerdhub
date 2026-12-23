@@ -14,7 +14,7 @@
   const R = core("render"), H = core("share");
   const U = surf("ui");
   const { esc } = R;
-  const NAMES = { practice: "Practice", mock: "Mock test", mistakes: "Your mistakes", cards: "Cards", cheat: "Cheat sheet", panic: "24 hours to go", today: "Today", glossary: "Glossary", sheet: "Last-night sheet", home: "The course" };
+  const NAMES = { practice: "Practice", mock: "Timed paper", mistakes: "Your mistakes", cards: "Practice", cheat: "Cheat sheet", panic: "24 hours to go", today: "Today", glossary: "Glossary", sheet: "Cheat sheet", board: "Cheat sheet", home: "The course" };
 
   /** a short, safe label for one step of a shared route */
   function stepLabel(app, r) {

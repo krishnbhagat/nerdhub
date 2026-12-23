@@ -1,11 +1,12 @@
-/* The Revise super-pages. Every older address keeps its own page; the pages of one group share a row of tabs,
+/* The Practice page and the Revise super-pages. Every older address keeps its own page; the pages of one group share a row of tabs,
    so #cheatsheet, #plan and #analysis each open a set of pages and every old link still works. Loaded after extra.js. */
 (function () {
   'use strict';
   const $ = (s, r) => (r || document).querySelector(s);
   const mk = (tag, cls, inner) => { const n = document.createElement(tag); if (cls) n.className = cls; if (inner != null) n.innerHTML = inner; return n; };
   const GROUPS = {
-    cheatsheet: { label: 'Cheatsheet & Traps', tabs: [['cheat', 'Cheatsheet'], ['traps', 'Trap bank'], ['things', 'Things to remember'], ['revise', 'Last-night sheets'], ['glossary', 'Glossary'], ['refresh', 'Maths refreshers'], ['examday', 'Exam day']] },
+    practice: { label: 'Practice', tabs: [['practice', 'Next question'], ['mistakes', 'My mistakes'], ['mock', 'Timed paper']] },
+    cheatsheet: { label: 'Cheatsheet & Traps', tabs: [['cheat', 'Cheatsheet'], ['traps', 'Trap bank'], ['things', 'Things to remember'], ['glossary', 'Glossary'], ['refresh', 'Maths refreshers'], ['examday', 'Exam day']] },
     plan: { label: 'Study Plan & 90% Route', tabs: [['plan', 'Study plan'], ['score', '90% route'], ['backup', 'Backup']] },
     analysis: { label: 'PYQ Analysis & Coverage', tabs: [['analysis', 'PYQ analysis'], ['coverage', 'Coverage']] }
   };
@@ -52,12 +53,16 @@
     document.body.classList.toggle('on-super', !!g);
     if (!g || !m) return;
     const col = m.querySelector(':scope > .col') || (m.firstElementChild && m.firstElementChild.matches('.cheat, div') ? m.firstElementChild : null);
+    /* the page's own title says what the tab above it says */
+    const own = col && (col.querySelector('.hero h1') || col.querySelector(':scope > h1'));
+    if (own && own.textContent.trim() === (GROUPS[g].tabs.find(t => t[0] === page(h)) || [])[1]) own.classList.add('nh-vh');
     if (!col || m.querySelector('.stabs')) return;
     /* wait for the page itself, so the tabs never sit on a bare loading line */
     if (col.children.length < 2) return;
-    const nav = mk('nav', 'stabs', '<b>' + GROUPS[g].label + '</b><span>' + GROUPS[g].tabs.map(t => '<a href="#' + t[0] + '"' + (t[0] === page(h) ? ' class="on" aria-current="page"' : '') + '>' + t[1] + '</a>').join('') + '</span>');
+    const nav = mk('nav', 'stabs', '<span>' + GROUPS[g].tabs.map(t => '<a href="#' + t[0] + '"' + (t[0] === page(h) ? ' class="on" aria-current="page"' : '') + '>' + t[1] + '</a>').join('') + '</span>');
     nav.setAttribute('aria-label', GROUPS[g].label);
-    m.insertBefore(nav, m.firstChild);
+    const top = mk('div', 'sp-head', '<h1>' + GROUPS[g].label + '</h1>'); top.appendChild(nav);
+    m.insertBefore(top, m.firstChild);
     const on = $('a.on', nav); if (on) on.parentNode.scrollLeft = on.offsetLeft - 40;
     if (page(h) === 'plan' && !$('.xt-exam', col)) { const hero = $('.hero', col); col.insertBefore(examCard(), hero ? hero.nextSibling : col.firstChild); guides(m); }
   }
@@ -66,7 +71,7 @@
   function init() {
     const m = $('#main'); if (!m) return;
     new MutationObserver(soon).observe(m, { childList: true, subtree: true });
-    window.addEventListener('hashchange', () => { const old = $('.stabs', m); if (old) old.remove(); soon(); });
+    window.addEventListener('hashchange', () => { const old = $('.sp-head', m); if (old) old.remove(); soon(); });
     soon();
   }
   window.SuperPages = { group, GROUPS };

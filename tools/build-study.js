@@ -312,7 +312,7 @@ ${ts.map(t => { const mine = t.pyqs.filter(q => q.week === undefined || q.week =
     title: S + " notes" + (noPyqs ? "" : " and past year questions") + " (IITM BS Quiz 2)",
     description: clip("Free " + C + " Quiz 2 study material for IIT Madras BS: topic notes, " + (noPyqs ? "" : all.length + " past year questions topic-wise" + (weeks.length ? " and" : ",") + " ") + (weeks.length ? "week-wise guides, " : "") + "practice and mock tests.", 158),
     body: `<p class="meta">Notes${noPyqs ? "" : ", " + all.length + " past questions"} and practice for Quiz 2.</p>
-<p>${appLink("../", "", "Open " + S)}${appLink("../", site.practice, "Practice")}${appLink("../", site.mock, "Mock test")}</p>
+<p>${appLink("../", "", "Open " + S)}${appLink("../", site.practice, "Practice")}${appLink("../", site.mock, "Timed paper")}</p>
 <h2>Topics</h2><ul class="cards">${topics.map(t => "<li><b>" + esc(t.name) + "</b><br>" + inline(t.why || "") + '<br><a href="' + t.id + '-notes/">Notes</a>' + (noPyqs ? "" : ' · <a href="' + t.id + '-pyq/">' + t.pyqs.length + " past questions</a>") + "</li>").join("")}</ul>
 ${weeks.length ? "<h2>Weeks</h2><ul>" + weeks.map(w => '<li><a href="week-' + w.num + '/">Week ' + w.num + ": " + esc(w.title) + "</a></li>").join("") + "</ul>" : ""}
 ${noPyqs ? "" : '<h2>Papers</h2><p class="meta">' + papers.map(esc).join(" · ") + "</p>"}

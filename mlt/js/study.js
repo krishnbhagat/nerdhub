@@ -130,7 +130,7 @@
     }
     /* readiness card */
     const at = $('.atlas', col) || $('section.sec', col);
-    const card = mk('section', 'readiness'); const draw = () => { card.innerHTML = '<div class="rd-h"><b>Your progress on this topic</b><small>Counts only what you have done on this device.</small></div><div class="rd-body">' + readinessHTML(readiness(topic)) + '</div><div class="rd-links"><a class="btn small" href="#cards-' + topic.id + '">Flashcards</a><a class="btn small sec" href="#revise-' + topic.id + '">Last-night sheet</a><a class="btn small sec" href="#plan">Study plan</a><a class="btn small sec" href="#glossary">Glossary</a></div>'; };
+    const card = mk('section', 'readiness'); const draw = () => { card.innerHTML = '<div class="rd-h"><b>Your progress on this topic</b><small>Counts only what you have done on this device.</small></div><div class="rd-body">' + readinessHTML(readiness(topic)) + '</div><div class="rd-links"><a class="btn small" href="#cards-' + topic.id + '">Flashcards</a><a class="btn small sec" href="#plan">Study plan</a><a class="btn small sec" href="#glossary">Glossary</a></div>'; };
     draw(); if (at) col.insertBefore(card, at); else col.appendChild(card);
     if (!window.__rdHooked) { window.__rdHooked = true; window.addEventListener('mltq-saved', () => { const c = $('.readiness'); if (c && c.__draw) c.__draw(); }); }
     card.__draw = draw;
@@ -138,7 +138,7 @@
   }
 
   /* ---------- page shell ---------- */
-  const NAV = [['plan', 'Study plan'], ['cards', 'Flashcards'], ['glossary', 'Glossary'], ['refresh', 'Maths refreshers'], ['revise', 'Last night']];
+  const NAV = [['plan', 'Study plan'], ['glossary', 'Glossary'], ['refresh', 'Maths refreshers']];
   function nav(active) { return '<nav class="stnav" aria-label="Study tools">' + NAV.map(n => '<a class="' + (n[0] === active ? 'on' : '') + '" href="#' + n[0] + '">' + n[1] + '</a>').join('') + '</nav>'; }
   function page(active, title, lead) {
     const a = A(); a.enter('study'); const m = a.main(); m.innerHTML = '';
@@ -162,7 +162,7 @@
       sec: s => item('s-' + s.id, s.title.replace(/:.*/, ''), readMin(t, s) + nQuiz(s), [t.id, 'sec-' + s.id], nQuiz(s) ? 'read + ' + nQuiz(s) + ' check questions' : ''),
       rem: rem ? item('rem', 'Things to remember', readMin(t, rem), [t.id, 'sec-remember']) : null,
       chs: chs ? item('chs', 'Cheatsheet from the past questions', readMin(t, chs), [t.id, 'sec-cheatsheet']) : null,
-      cards: item('cards', 'Flashcards: ' + deckN + ' cards', Math.max(2, Math.round(deckN / 4)), null, null),
+      cards: item('cards', 'Recall cards: ' + deckN + ' cards', Math.max(2, Math.round(deckN / 4)), null, null),
       pyq: p => item('p-' + p.id, p.exam.replace(/ \(.*/, '') + ' ' + p.qno + ' (' + p.marks + ' marks)', 6, [t.id, 'pyq-' + p.id]),
       test: test ? item('test', 'Topic test', readMin(t, test), [t.id, 'sec-test']) : null
     };
@@ -172,26 +172,26 @@
   function buildPlans(topics) {
     const M = topics.map(topicModel);
     const hour = M.map(m => ({ title: m.t.title, topic: m.t.id, items: [m.it.big, m.it.rem].filter(Boolean) }));
-    hour.push({ title: 'Recall', items: [{ key: 'h:cards', label: 'Flashcards: all topics', min: 12, href: '#cards', extra: 'as many as fit' }] });
+    hour.push({ title: 'Recall', items: [{ key: 'h:cards', label: 'Recall cards: all topics', min: 12, href: '#cards', extra: 'as many as fit' }] });
     const half = M.map(m => ({ title: m.t.title, topic: m.t.id, items: [m.it.big].concat(m.key.map(m.it.secR), [m.it.rem, m.it.chs]).filter(Boolean) }));
-    half.push({ title: 'Finish', items: [{ key: 'half:cards', label: 'Flashcards: all topics', min: 15, href: '#cards' }, { key: 'half:mock', label: 'Timed mock test', min: 30, href: '#mock', extra: 'assumed 30 minutes' }] });
+    half.push({ title: 'Finish', items: [{ key: 'half:cards', label: 'Recall cards: all topics', min: 15, href: '#cards' }, { key: 'half:mock', label: 'Timed paper', min: 30, href: '#mock', extra: 'assumed 30 minutes' }] });
     const day = M.map(m => ({ title: m.t.title, topic: m.t.id, items: [m.it.big].concat(m.key.map(m.it.sec), [m.it.rem, m.it.chs], topPyqs(m.t, 2).map(m.it.pyq)).filter(Boolean) }));
-    day.push({ title: 'Finish the day', items: [{ key: 'day:mock', label: 'Timed mock test', min: 30, href: '#mock', extra: 'assumed 30 minutes' }, { key: 'day:mist', label: 'Review your mistakes', min: 10, href: '#mistakes' }] });
+    day.push({ title: 'Finish the day', items: [{ key: 'day:mock', label: 'Timed paper', min: 30, href: '#mock', extra: 'assumed 30 minutes' }, { key: 'day:mist', label: 'Review your mistakes', min: 10, href: '#mistakes' }] });
     const by = id => M.find(m => m.t.id === id);
     const full = m => [m.it.big].concat(m.real.map(m.it.sec), [m.it.rem, m.it.chs, m.it.cards], (m.t.pyqs || []).map(m.it.pyq), [m.it.test]).filter(Boolean);
     const dayPlan = (title, ids) => ({ title, items: ids.reduce((acc, id) => acc.concat(by(id) ? full(by(id)) : []), []) });
     const week = [
       dayPlan('Day 1: Linear regression', ['linear-regression']), dayPlan('Day 2: Ridge, Lasso and MAP', ['ridge-lasso-map']),
       dayPlan('Day 3: Kernel regression and k-NN', ['kernel-regression', 'knn']), dayPlan('Day 4: Decision trees', ['decision-trees']),
-      dayPlan('Day 5: Naive Bayes', ['naive-bayes']), dayPlan('Day 6: Cross-validation, then a mock test', ['cross-validation']),
-      { title: 'Day 7: Mixed revision', items: [{ key: 'w7:mock', label: 'Timed mock test', min: 30, href: '#mock', extra: 'assumed 30 minutes' }, { key: 'w7:mist', label: 'Review your mistakes', min: 20, href: '#mistakes' }, { key: 'w7:cards', label: 'Flashcards: all topics', min: 20, href: '#cards' }, { key: 'w7:sheet', label: 'Read the last-night sheets', min: 30, href: '#revise' }] }
+      dayPlan('Day 5: Naive Bayes', ['naive-bayes']), dayPlan('Day 6: Cross-validation, then a timed paper', ['cross-validation']),
+      { title: 'Day 7: Mixed revision', items: [{ key: 'w7:mock', label: 'Timed paper', min: 30, href: '#mock', extra: 'assumed 30 minutes' }, { key: 'w7:mist', label: 'Review your mistakes', min: 20, href: '#mistakes' }, { key: 'w7:cards', label: 'Recall cards: all topics', min: 20, href: '#cards' }, { key: 'w7:sheet', label: 'Read the last-night sheets', min: 30, href: '#revise' }] }
     ];
-    week[5].items.push({ key: 'w6:mock', label: 'Timed mock test', min: 30, href: '#mock', extra: 'assumed 30 minutes' });
+    week[5].items.push({ key: 'w6:mock', label: 'Timed paper', min: 30, href: '#mock', extra: 'assumed 30 minutes' });
     return {
-      hour: { name: 'I have 1 hour', blurb: 'Emergency mode. For each topic: the big picture (story, mind map, where the marks are), then the "things to remember" page. End with flashcards.', groups: hour },
-      half: { name: 'I have half a day', blurb: 'Read only the key sections of each topic (the ones on the mind map), then its "things to remember" page. Finish with flashcards and a mock test.', groups: half },
-      day: { name: 'I have 1 day', blurb: 'Key sections with their check questions, the "things to remember" page, and the two highest-mark past questions for every topic. Finish with a mock test and your mistakes.', groups: day },
-      week: { name: 'I have 1 week', blurb: 'The full course in the order it is meant to be learned: every section, every flashcard, every past question, plus the topic test. One day for revision.', groups: week }
+      hour: { name: 'I have 1 hour', blurb: 'Emergency mode. For each topic: the big picture (story, mind map, where the marks are), then the "things to remember" page. End with recall cards.', groups: hour },
+      half: { name: 'I have half a day', blurb: 'Read only the key sections of each topic (the ones on the mind map), then its "things to remember" page. Finish with recall cards and a timed paper.', groups: half },
+      day: { name: 'I have 1 day', blurb: 'Key sections with their check questions, the "things to remember" page, and the two highest-mark past questions for every topic. Finish with a timed paper and your mistakes.', groups: day },
+      week: { name: 'I have 1 week', blurb: 'The full course in the order it is meant to be learned: every section, every recall card, every past question, plus the topic test. One day for revision.', groups: week }
     };
   }
   function viewPlan() {
@@ -248,7 +248,7 @@
   }
   const DAYS = [0, 1, 2, 4, 8, 16];
   function viewCards(only) {
-    const c = page('cards', 'Flashcards', 'Active recall beats re-reading. Try to answer in your head first, then flip. Cards you miss come back sooner; cards you know come back later (day 1, 2, 4, 8, 16).');
+    const c = page('cards', 'Recall cards', 'Active recall beats re-reading. Try to answer in your head first, then flip. Cards you miss come back sooner; cards you know come back later (day 1, 2, 4, 8, 16).');
     c.appendChild(mk('p', 'notice', 'Building your deck...'));
     loadAll().then(topics => {
       if (!$('.st-cards')) return; c.lastChild.remove();
@@ -345,20 +345,6 @@
     if (e.hooks) h += '<h3>Memory hooks</h3><ol class="rv-h">' + e.hooks.map(x => '<li>' + x + '</li>').join('') + '</ol>';
     return h + '</article>';
   }
-  function viewRevise(id) {
-    const c = page('revise', id ? 'Last-night sheet' : 'Last-night sheets', id ? 'Everything for one topic on one printable page: formulas, facts, exam moves, traps and memory hooks. Read it the night before, then again just before the exam.' : 'One printable page per topic: formulas, exam moves, traps and memory hooks. Use "Print" and choose "Save as PDF" to keep a copy offline. Open a single topic for the full version with facts and properties.');
-    const bar = mk('div', 'rvbar'); const pr = mk('button', 'btn', 'Print or save as PDF'); pr.addEventListener('click', () => window.print()); bar.appendChild(pr); c.appendChild(bar);
-    c.appendChild(mk('p', 'notice', 'Loading...'));
-    loadAll().then(topics => {
-      if (!$('.st-revise')) return; c.lastChild.remove();
-      const ts = id ? topics.filter(t => t.id === id) : topics;
-      if (!ts.length) { c.appendChild(mk('p', 'notice', 'No sheet for that topic.')); return; }
-      if (!id) bar.appendChild(mk('span', 'rvtopics', topics.map(t => '<a href="#revise-' + t.id + '">' + esc(t.title.replace(/ and .*| \(.*/, '')) + ' (full)</a>').join(' · ')));
-      else bar.appendChild(mk('a', 'btn sec', 'All topics', { href: '#revise' }));
-      ts.forEach(t => c.appendChild(mk('div', 'rvwrap', sheetHTML(t, !!id)))); math(c);
-    });
-  }
-
   /* ---------- cheatsheet built from the PYQs ---------- */
   const examName = e => String(e || '').replace(/ \(.*/, '');
   const num = x => (Math.round(x * 10) / 10).toString();
@@ -380,7 +366,7 @@
     const plink = p => '<a class="pylink" href="#t-' + t.id + '" data-t="' + t.id + '" data-p="' + esc(p.id) + '">' + esc(examName(p.exam)) + ' ' + esc(p.qno) + '</a>';
     const secOf = c => t.sections.find(s => s.id === c) || (c === 'structure' ? t.sections.find(s => s.id === 'struct') : null);
     let h = '<p class="lead">This page is built from the <b>' + st.ps.length + ' past-year questions</b> of this topic (<b>' + num(total) + ' marks</b>) in <b>' + exams.length + ' papers</b> (' + exams.join(', ') + '). It tells you what is asked, how often, and the fastest way to answer. Read it last, and again just before the exam.</p>';
-    h += '<div class="rm-links"><a class="btn small" href="#cards-' + t.id + '">Flashcards</a><a class="btn small sec" href="#revise-' + t.id + '">Printable version</a></div>';
+    h += '<div class="rm-links"><a class="btn small" href="#cards-' + t.id + '">Flashcards</a></div>';
     h += '<h3>1. What the questions test, ranked by marks</h3><div class="tablewrap"><table class="cs-t"><tr><th>#</th><th>Idea</th><th>Qs</th><th>Marks</th><th>Share of topic</th><th>Types</th><th>Seen in</th></tr>';
     st.cs.forEach((c, i) => {
       const sec = secOf(c.k), share = total ? Math.round(100 * c.m / total) : 0;
@@ -409,7 +395,7 @@
     const i = h.indexOf('-'), a = i < 0 ? h : h.slice(0, i), rest = i < 0 ? '' : h.slice(i + 1);
     window.__fcKeys = null;
     if (a === 'plan') viewPlan(); else if (a === 'cards') viewCards(rest); else if (a === 'glossary') viewGlossary(rest);
-    else if (a === 'refresh') viewRefresh(rest); else if (a === 'revise') viewRevise(rest);
+    else if (a === 'refresh') viewRefresh(rest); else if (a === 'revise') location.replace('#cheatsheet');   /* the printable sheets are part of the cheat sheet now */
   }
   window.Study = { cheatHTML, pyqStats, handles, view, decorate, readiness, readMin, deckFor, buildPlans, linkTerms };
 })();

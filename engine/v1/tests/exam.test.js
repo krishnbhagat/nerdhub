@@ -93,7 +93,7 @@ test("dailyPlan: eight days with a theme and tasks each; learning days share the
   assert.equal(new Set(seen).size, seen.length, "a topic is learned on one day only: " + seen.join(","));
   assert.ok(seen.length >= 5, "most topics get a day: " + seen.length);
   assert.equal(E.dailyPlan({ day: 3, topics: [] }).tasks[0].kind, "mock", "T-3 is the full mock");
-  assert.ok(E.dailyPlan({ day: 1, topics: [] }).tasks.some(t => t.route.name === "sheet"), "T-1 prints the last-night sheet");
+  assert.ok(E.dailyPlan({ day: 1, topics: [] }).tasks.some(t => t.route.name === "cheat"), "T-1 reads the cheat sheet");
   assert.ok(E.dailyPlan({ day: 0, topics: [] }).tasks.every(t => t.kind === "checklist"), "T-0 adds nothing new");
   assert.equal(E.dailyPlan({ day: 99, topics: [] }).day, 7, "days are clamped to T-7");
   assert.equal(E.dailyPlan({ day: 4, topics: TOPICS, mistakes: 0 }).tasks.some(t => t.route.name === "mistakes"), false, "no mistakes, no mistake drill");

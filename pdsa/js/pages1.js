@@ -112,15 +112,13 @@ P.guidesHTML=function(){
     +"<li><b>Test each option separately</b> in multiple-select questions.</li>"
     +'<li><b>Finish with the <a href="#cheatsheet">cheatsheet</a></b> and the <a href="#traps">trap bank</a>.</li></ol></section>';
 };
-var TOOLKIT=[["proof","proof","PYQ Proof","See how much of the latest paper earlier papers had already asked."],["analysis","map","PYQ Analysis & Coverage","See where the marks were and what you have covered."],["mock","mock","Mock exam","Sit a timed paper of past questions that marks itself."],["practice","practice","Practice","Get questions picked from your weak spots."],["cards","cards","Flashcards","Recall ideas, formulas and traps, spaced over days."],["cheatsheet","sheet","Cheatsheet & Traps","Every formula, trap and term in one place."],["plan","plan","Study Plan & 90% Route","A plan for your time, highest-mark ideas first."]];
-/* #home, in this order and nothing after it: header and quick strip, topic graph, topic cards, toolkit, marks preview */
+/* #home, in this order and nothing after it: header and quick strip, topic graph, topic cards, marks preview */
 P.pages.home=function(root){
   var M=P.manifest,S=P.load(),b=bank(),T=M.topics,nx=nextStep(),total=sum(b.all);
   root.innerHTML='<div class="page home">'
    +'<header class="home-top"><h1>PDSA Quiz 2 study guide</h1><p class="sub">'+b.all.length+" past questions from "+M.papers.length+" papers ("+total+' marks), taught from zero. <a class="home-videos ni-play" href="#videos">Watch videos</a></p>'+(P.marks?P.marks.homeLinks():"")+"</header>"
    +'<section class="mapcard" id="home-map"><h2 class="h2">How the topics connect</h2><p class="sub">An arrow points to the topic that builds on it. The ring fills as you learn. Click a circle to open it.</p><div class="mapwrap">'+courseGraph(T,nx.m&&nx.m.id)+'</div></section>'
    +'<section class="hsec" id="home-topics"><h2 class="h2">Topics</h2><ol class="nh-tcs" id="home-cards"></ol></section>'
-   +'<section class="hsec" id="home-toolkit"><h2 class="h2">Study toolkit</h2><div class="toolkit">'+TOOLKIT.map(function(x){return '<a class="tk" href="#'+x[0]+'">'+P.ico(x[1])+"<b>"+esc(x[2])+"</b><span>"+esc(x[3])+"</span></a>"}).join("")+"</div></section>"
    +'<section class="hsec" id="home-weight">'+topicBars(b)+heatmap(b)+'<p class="more-link"><a class="btn ghost" href="#analysis">View full PYQ analysis →</a></p></section>'
    +"</div>";
   $("#home-cards",root).innerHTML=T.map(function(m,i){
@@ -262,10 +260,9 @@ P.pages.topic=function(root,id,sub,arg){
   head.innerHTML='<nav class="crumb"><a href="#home">Course map</a><span>Topic '+(idx+1)+" of "+P.manifest.topics.length+'</span></nav>'
     +'<div class="t-top"><div class="t-main"><h1><span class="tmark big">'+(idx+1)+'</span> <span class="nh-mark">'+esc(t.name)+'</span></h1><p class="tag-line">'+P.inline(t.tagline)+'</p>'
     +'<p class="t-facts"><span><b>'+secs.length+'</b> lessons</span><span><b>'+t.pyqs.length+'</b> past questions</span><span><b>'+st.marks+'</b> marks</span><span>about <b>'+dur+'</b></span></p>'
-    +'<div class="t-cta"><a class="btn" href="'+contHref+'">'+contLab+'</a><a class="btn ghost" href="'+base+'/pyqs">Practise '+t.pyqs.length+' PYQs</a><a class="btn ghost" href="#cards" id="t-cards">Flashcards</a></div></div>'
+    +'<div class="t-cta"><a class="btn" href="'+contHref+'">'+contLab+'</a><a class="btn ghost" href="'+base+'/pyqs">Practise '+t.pyqs.length+' PYQs</a></div></div>'
     +'<aside class="t-ready '+state+'">'+readyInner(m,st)+'</aside></div>'
     +'<nav class="ttabs" aria-label="Topic sections">'+tabs.map(function(x){return '<a href="'+x[2]+'" class="'+(x[0]===view?"on":"")+'"'+(x[0]===view?' aria-current="page"':"")+">"+x[1]+(x[3]!=null?" <small>"+x[3]+"</small>":"")+"</a>"}).join("")+"</nav>";
-  head.querySelector("#t-cards").onclick=function(){var S2=P.load();S2.prefs.cardTopic=id;P.save()};
   wrap.appendChild(head);
   wrap.appendChild(videoSlot(id,{overview:view==="overview",lesson:cur>=0?secs[cur].id:null,closed:view==="teacher"||view==="rr"||(view==="learn"&&window.innerWidth<600)}));
   var body=el("div","t-body "+(rv==="test"?"rr test":view));wrap.appendChild(body);
@@ -313,7 +310,7 @@ P.pages.topic=function(root,id,sub,arg){
       if(rv==="test")buildTest(pane,t,m);
       else{if(rv==="remember")buildRemember(pane,t);if(rv==="traps")buildTraps(pane,t);if(rv==="compare")buildCompare(pane,t);var stp=S.steps[t.id]=S.steps[t.id]||{};stp.revise=1;P.save()}
       var at=RR.map(function(x){return x[0]}).indexOf(rv),pv=at?{href:base+"/"+RR[at-1][0],label:"← "+RR[at-1][1]}:{href:base+"/pyqs",label:"← Back to the PYQs"};
-      var nxt=at<RR.length-1?{href:base+"/"+RR[at+1][0],label:RR[at+1][1]+" →"}:idx2?{href:"#topic-"+idx2.id,label:"Next topic: "+idx2.short+" →"}:{href:"#mock",label:"Sit a mock exam →"};
+      var nxt=at<RR.length-1?{href:base+"/"+RR[at+1][0],label:RR[at+1][1]+" →"}:idx2?{href:"#topic-"+idx2.id,label:"Next topic: "+idx2.short+" →"}:{href:"#mock",label:"Sit a timed paper →"};
       pane.appendChild(lessonNav(pv,nxt));
     }
   }
@@ -407,6 +404,7 @@ function buildRemember(sr,t){
   var one=el("div");one.innerHTML='<div class="prose"><h4>One-page summary</h4></div>';one.appendChild(P.blocks(t.cheat));sr.appendChild(one);
   var cp=el("button","btn ghost","Copy the summary as text");cp.type="button";cp.onclick=function(){var txt=t.name+"\n\n"+r.facts.map(function(x){return "- "+P.plain(x)}).join("\n")+"\n\nFormulas:\n"+t.formulas.map(function(f){return "- "+f.name+": "+f.tex+(f.cond?" ("+f.cond+")":"")}).join("\n")+"\n\nTraps:\n"+r.traps.map(function(x){return "- "+P.plain(x)}).join("\n");try{navigator.clipboard.writeText(txt).then(function(){P.toast("Copied")},function(){P.toast("Copy blocked here")})}catch(e){P.toast("Copy blocked here")}};
   sr.appendChild(cp);
+  if((t.flash||[]).length){var rc=el("a","btn ghost","Recall cards: "+t.flash.length);rc.href="#cards";rc.id="t-cards";rc.onclick=function(){P.load().prefs.cardTopic=t.id;P.save()};sr.appendChild(rc)}
   P.math(sr);
 }
 function buildTraps(sr,t){

@@ -31,7 +31,7 @@
     need: ctx => ctx.app.ensureExam(ctx.exam),
     render(ctx) {
       const app = ctx.app, N = pool(app, ctx.exam);
-      const html = U.head("Practice next", "The question below is the one most worth your time right now. A wrong first try is not final: you get a second go, without the answer.")
+      const html = U.practiceHead(app, "practice", "The question below is the one most worth your time right now. A wrong first try is not final: you get a second go, without the answer.", S.mistakeCount(ctx.state, { exam: "all" }))
         + U.scopePill(app, ctx.exam) + (N.length ? '<div data-r="stage"></div><div data-r="card"></div><div class="nh-row" data-r="after" hidden><button type="button" class="nh-btn nh-btn-primary" data-a="next">Next question</button><span class="nh-small nh-muted" data-r="closure"></span></div>'
           : U.notice("There are no practice questions for this exam yet."));
       return {

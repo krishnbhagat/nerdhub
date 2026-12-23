@@ -35,7 +35,7 @@
       (rem.formulas || []).forEach(f => { if (typeof f === "string") rule("Formula", f, "", name, href); else if (f) rule("Formula", f.tex || f.means, f.tex ? f.means : "", name, href, f.when); });
       (rem.traps || []).forEach(x => { if (x) rule("Trap", x.text, x.cause ? "Why it happens: " + x.cause : "", name, href); });
       (t.methodCards || []).forEach(c => { if (c) rule("Method", c.qType, c.recipe, name, href); });
-      (t.flash || []).forEach(f => { if (f) rule("Card", f.front, f.back, name, app.href("cards")); });
+      (t.flash || []).forEach(f => { if (f) rule("Card", f.front, f.back, name, app.href("topic.revise", { id: t.id })); });
       const d = (app.data.cheat || {})[m.id];
       if (d) {
         (d.lookup || []).forEach(r => rule("Cheat sheet", r[0], r[1], name, app.href("cheat")));

@@ -26,8 +26,7 @@
 
   /* ================= header ================= */
   const MENUS = {
-    practice: { label: 'Practice', items: [['#practice', 'Practice next', 'Ranks ideas by the marks you are likely to lose'], ['#mock', 'Mock test', 'Timed past-paper questions'], ['#cards', 'Flashcards', 'Spaced recall of ideas and formulas'], ['#mistakes', 'Mistakes', 'Your wrong answers, confident ones first', 'mc']] },
-    revise: { label: 'Revise', items: [['#cheatsheet', 'Cheatsheet & Traps', 'Formulas, traps, last-night sheets and the glossary'], ['#plan', 'Study Plan & 90% Route', 'A plan for your time, highest-mark ideas first'], ['#analysis', 'PYQ Analysis & Coverage', 'Where the marks were and what you have covered'], ['#proof', 'PYQ Proof', 'Latest-paper backtest and your projected score']] }
+    revise: { label: 'Revise', items: [['#cheatsheet', 'Cheatsheet & Traps', 'Formulas, trap bank, things to remember, glossary'], ['#plan', 'Study Plan & 90% Route', 'A plan for your time, highest-mark ideas first'], ['#analysis', 'PYQ Analysis & Coverage', 'Where the marks were and what you have covered'], ['#proof', 'PYQ Proof', 'Latest-paper backtest and your projected score']] }
   };
   function closeMenus(except) { $$('.hm.open').forEach(m => { if (m !== except) { m.classList.remove('open'); const b = $('button', m); if (b) b.setAttribute('aria-expanded', 'false'); } }); }
   function dropdown(key, def) {
@@ -35,7 +34,7 @@
     const b = mk('button', 'hm-b', esc(def.label) + ICON.chev, { 'aria-haspopup': 'true', 'aria-expanded': 'false', type: 'button' });
     const p = mk('div', 'hm-p', null, { role: 'menu' });
     def.items.forEach(it => {
-      const a = mk('a', 'hm-i', '<b>' + esc(it[1]) + (it[3] === 'mc' ? ' <span class="mcnt" id="mc2"></span>' : it[3] === 'pc' ? '<em data-pin-count></em>' : '') + '</b><small>' + esc(it[2]) + '</small>', { href: it[0], role: 'menuitem', 'data-route': it[0].slice(1) });
+      const a = mk('a', 'hm-i', '<b>' + esc(it[1]) + '</b><small>' + esc(it[2]) + '</small>', { href: it[0], role: 'menuitem', 'data-route': it[0].slice(1) });
       a.addEventListener('click', () => closeMenus());
       p.appendChild(a);
     });
@@ -47,7 +46,7 @@
     const brand = $('#brand'); if (brand) brand.innerHTML = '<span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="2" y="2" width="20" height="20" rx="6" fill="var(--pen)"/><path d="M7 16.5 10 9l3 5 4-7" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>MLT</b><span class="bname">Study</span>';
     const nav = mk('nav', 'hnav', null, { 'aria-label': 'Main' });
     const learn = mk('a', 'hl', 'Learn', { href: '#home', 'data-route': 'home' });
-    nav.append(learn, dropdown('practice', MENUS.practice), dropdown('revise', MENUS.revise), mk('a', 'hl', '24h Panic', { href: '#panic', 'data-route': 'panic', title: '24h Panic Mode' }), mk('a', 'hl hstar ni-star', '<em data-pin-count></em>', { href: '#pinned', 'data-route': 'pinned', title: 'Pinned items', 'aria-label': 'Pinned items' }));
+    nav.append(learn, mk('a', 'hl', 'Practice <span class="mcnt" id="mc2"></span>', { href: '#practice', 'data-route': 'practice' }), dropdown('revise', MENUS.revise), mk('a', 'hl', '24h Panic', { href: '#panic', 'data-route': 'panic', title: '24h Panic Mode' }), mk('a', 'hl hstar ni-star', '<em data-pin-count></em>', { href: '#pinned', 'data-route': 'pinned', title: 'Pinned items', 'aria-label': 'Pinned items' }));
     /* outside the nav: it stays in the bar on a phone, where the nav is hidden */
     const vids = mk('a', 'hl hvid', '<span class="ni-play" aria-hidden="true"></span> Videos', { href: '#videos', 'data-route': 'videos' });
     const sbtn = mk('button', 'hsearch', ICON.search + '<span>Search notes, PYQs, terms</span><kbd>' + (/Mac|iP/.test(navigator.platform) ? '⌘' : 'Ctrl') + ' K</kbd>', { type: 'button', 'aria-label': 'Search' });
@@ -89,10 +88,10 @@
     window.addEventListener('hashchange', markActive); markActive();
   }
   function markActive() {
-    let h = (location.hash || '#hub').slice(1);
+    let h = (location.hash || '#home').slice(1);
     /* a page inside one of the four Revise super-pages lights the Revise menu */
     const sup = window.SuperPages && window.SuperPages.group(h); if (sup) h = sup;
-    $$('.hnav [data-route], .hvid').forEach(a => a.classList.toggle('on', a.getAttribute('data-route') === h.split('-')[0] || (a.getAttribute('data-route') === 'home' && (h === 'home' || h.indexOf('t-') === 0))));
+    $$('.hnav [data-route], .hvid, .mbar [data-route]').forEach(a => a.classList.toggle('on', a.getAttribute('data-route') === h.split('-')[0] || (a.getAttribute('data-route') === 'home' && (h === 'home' || h.indexOf('t-') === 0))));
     $$('.hnav .hm').forEach(m => m.classList.toggle('on', $$('[data-route]', m).some(a => a.getAttribute('data-route') === h.split('-')[0])));
   }
 
@@ -100,7 +99,7 @@
   let pal = null, palItems = [], palSel = 0;
   function sourceItems() {
     const a = A(), out = [];
-    [['#hub', 'Courses', 'Page'], ['#home', 'Quiz 2 home', 'Page'], ['#videos', 'Videos', 'Page'], ['#endterm', 'End term', 'Page'], ['#panic', '24h Panic Mode', 'Page'], ['#pinned', 'Pinned', 'Page'], ['#traps', 'Trap bank', 'Page'], ['#things', 'Things to remember', 'Page'], ['#revise', 'Last-night sheets', 'Page'], ['#glossary', 'Glossary', 'Page'], ['#refresh', 'Maths refreshers', 'Page'], ['#score', '90% route', 'Page'], ['#coverage', 'Coverage', 'Page'], ['#examday', 'Exam-day mode', 'Page'], ['#backup', 'Backup', 'Page']].concat(MENUS.practice.items.concat(MENUS.revise.items).map(i => [i[0], i[1], 'Tool'])).forEach(x => out.push({ t: x[1], k: x[2], href: x[0] }));
+    [['#home', 'Quiz 2 home', 'Page'], ['#videos', 'Videos', 'Page'], ['#panic', '24h Panic Mode', 'Page'], ['#pinned', 'Pinned', 'Page'], ['#traps', 'Trap bank', 'Page'], ['#things', 'Things to remember', 'Page'], ['#glossary', 'Glossary', 'Page'], ['#refresh', 'Maths refreshers', 'Page'], ['#score', '90% route', 'Page'], ['#coverage', 'Coverage', 'Page'], ['#examday', 'Exam-day mode', 'Page'], ['#backup', 'Backup', 'Page']].concat([['#practice', 'Practice'], ['#mistakes', 'My mistakes'], ['#mock', 'Timed paper']].concat(MENUS.revise.items).map(i => [i[0], i[1], 'Tool'])).forEach(x => out.push({ t: x[1], k: x[2], href: x[0] }));
     if (a) a.M().topics.filter(t => t.status === 'ready').forEach(t => out.push({ t: t.title, k: t.course === 'q1' ? 'Quiz 1 topic' : 'Quiz 2 topic', href: '#t-' + t.id, sub: t.blurb }));
     Object.keys(window.TOPICS || {}).forEach(id => { const tp = window.TOPICS[id]; (tp.sections || []).forEach(s => out.push({ t: s.title.replace(/<[^>]+>/g, ''), k: 'Section', sub: tp.title, go: [id, 'sec-' + s.id] })); });
     ((window.STUDY || {}).glossary || []).forEach(g => out.push({ t: g.t, k: 'Term', href: '#glossary-' + g.k }));
@@ -162,7 +161,7 @@
       a.insertAdjacentHTML('afterbegin', '<span class="sring" style="--tc:' + color(m[1]) + '" title="' + p + '% done">' + ring(p, 22, color(m[1])) + '</span>');
       a.insertAdjacentHTML('beforeend', '<span class="spct">' + p + '%</span>');
     });
-    $$('h4', s).forEach(h => { if (/^(Tools|Learn and revise)$/.test(h.textContent.trim())) h.classList.add('tool-link'); });
+    $$('h4', s).forEach(h => { if (/^(Tools|Revise)$/.test(h.textContent.trim())) h.classList.add('tool-link'); });
     s.__busy = false;
   }
   function repaintSide() { const s = $('#side'); if (s) { $$('.sring,.spct', s).forEach(n => n.remove()); polishSide(); } }
@@ -181,7 +180,6 @@
     const next = nodes.find(n => n.pct < 100);
     return window.NHEngine.topicmap.draw({ nodes, edges: MAP.edges, wide: MAP.wide, tall: MAP.tall, keepAll: true, next: next && next.id, flag: nodes.some(n => n.pct > 0) ? 'Next' : 'Start here' });
   }
-  const KIT = [['proof', 'PYQ Proof', 'See how much of the latest paper earlier papers had already asked.'], ['analysis', 'PYQ Analysis & Coverage', 'See where the marks were and what you have covered.'], ['mock', 'Mock test', 'Sit a timed paper of past questions that marks itself.'], ['practice', 'Practice next', 'Get questions on the ideas worth the most marks to you now.'], ['cards', 'Flashcards', 'Recall ideas and formulas, spaced over days.'], ['cheatsheet', 'Cheatsheet & Traps', 'Every formula, trap and term in one place.'], ['plan', 'Study Plan & 90% Route', 'A plan for your time, highest-mark ideas first.'], ['mistakes', 'Mistakes', 'Redo what you got wrong, confident misses first.']];
   function home(c) {
     const a = A(); if (!a || !c) return;
     const ts = Q2(), leg = a.M().topics.filter(t => t.course !== 'q1' && t.legacy && t.status === 'ready');
@@ -197,8 +195,7 @@
     };
     const drawCards = () => { g.innerHTML = ts.map(card).join(''); };
     grid.appendChild(g);
-    const kit = mk('section', 'stkit', '<h2>Study toolkit</h2><div class="kit">' + KIT.map(k => '<a class="kt' + (k[0] === 'proof' ? ' proof-entry' : '') + '" href="#' + k[0] + '"><b>' + k[1] + '</b><small>' + k[2] + '</small></a>').join('') + '</div>');
-    c.append(head, strip, map, grid, kit);
+    c.append(head, strip, map, grid);
     if (!a.persistent()) c.appendChild(mk('p', 'notice', 'Browser storage is blocked here, so progress lasts only for this session.'));
     drawMap(); drawCards();
     Promise.all(ts.concat(leg).map(t => a.loadTopic(t.id).catch(() => null))).then(() => {
@@ -209,7 +206,20 @@
   }
 
   /* ================= boot ================= */
-  function boot() { buildHeader(); watchSide(); }
+  /* the same five doors along the bottom of a phone as in the other subjects */
+  const DOORS = [
+    ['home', 'Learn', 'M6 8.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM18 8.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM12 20.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM8.500 6h7M7.300 8.200l3.500 7.500M16.700 8.200l-3.500 7.500'],
+    ['videos', 'Videos', 'M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM10 9.500v5l4.500-2.500z'],
+    ['practice', 'Practice', 'M4 12.500l5 5L20 6.500'],
+    ['cheatsheet', 'Revise', 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6']
+  ];
+  function phoneBar() {
+    const svg = d => '<svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
+    const bar = mk('nav', 'mbar', DOORS.map(n => '<a href="#' + n[0] + '" data-route="' + n[0] + '">' + svg(n[2]) + '<span>' + n[1] + '</span></a>').join('') + '<a href="#" role="button">' + svg('M5 12h.01M12 12h.01M19 12h.01').replace('1.75', '3') + '<span>More</span></a>', { 'aria-label': 'Main' });
+    bar.lastChild.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); document.body.classList.toggle('menu'); });
+    document.body.appendChild(bar);
+  }
+  function boot() { buildHeader(); phoneBar(); watchSide(); markActive(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   window.Shell = { home, openPalette, ring, pct, repaintSide };
 })();

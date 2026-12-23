@@ -8,7 +8,6 @@ APP.manifest = {
  "hubUrl": "../../",
  "legacyStorageKeys": [],
  "fullCourse": false,
- "courseUrl": "../#hub",
  "officialKeys": true,
  "conceptMap": {
   "wide": {

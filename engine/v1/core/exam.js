@@ -92,12 +92,12 @@
 
   /* ---------- the T-7 to T-0 plan ---------- */
   const THEMES = {
-    7: ["Find the gaps", "A first mock shows where you stand. Do not fix anything yet."],
+    7: ["Find the gaps", "A first timed paper shows where you stand. Do not fix anything yet."],
     6: ["Learn the biggest wins", "The topics where each minute earns the most marks."],
     5: ["Learn the biggest wins", "The next topics in the ranking."],
     4: ["Learn, then test yourself", "The last of the big topics, then your mistakes."],
-    3: ["A full mock", "Sit it under exam time, then read the pacing review."],
-    2: ["Fix and trap-proof", "Redo what the mock got wrong and read the trap sheet. Panic Mode opens today."],
+    3: ["A full timed paper", "Sit it under exam time, then read the pacing review."],
+    2: ["Fix and trap-proof", "Redo what the paper got wrong and read the trap sheet. Panic Mode opens today."],
     1: ["Light revision", "Nothing new. Cheat sheet, the one-page sheet, and an early night."],
     0: ["Exam day", "No new content. The checklist, then the paper."]
   };
@@ -113,7 +113,7 @@
     const add = (id, kind, label, minutes, route) => tasks.push({ id: "t" + day + "-" + id, kind, label, minutes, route });
     const mistakes = Math.max(0, num(o && o.mistakes));
     if (day === 7) {
-      add("mock", "mock", o && o.mocked ? "Take another mock, a short one, and compare" : "Take a first mock", 40, { name: "mock" });
+      add("mock", "mock", o && o.mocked ? "Take another timed paper, a short one, and compare" : "Take a first timed paper", 40, { name: "mock" });
       add("read", "review", "Read the pacing review and the list of weak topics", 15, { name: "mock" });
     } else if (day >= 4 && day <= 6) {
       /* the whole ranking is placed once, first fit, so a topic lands on one day only; this day shows its own share */
@@ -123,14 +123,13 @@
       if (day === 4 && mistakes) add("mistakes", "practice", "Redo your mistakes in a 10-minute drill", 10, { name: "mistakes" });
       if (!tasks.length) add("practice", "practice", "Practice the weakest concept next", 30, { name: "practice" });
     } else if (day === 3) {
-      add("mock", "mock", "Sit a full mock under exam time", 90, { name: "mock" });
+      add("mock", "mock", "Sit a full timed paper under exam time", 90, { name: "mock" });
       add("pacing", "review", "Read the pacing review: where did the time go?", 15, { name: "mock" });
     } else if (day === 2) {
       add("mistakes", "practice", mistakes ? "Redo your " + mistakes + " mistake" + (mistakes === 1 ? "" : "s") : "Practice the weakest concept", 40, { name: mistakes ? "mistakes" : "practice" });
       add("panic", "review", "Go through the trap sheet", 30, { name: "panic" });
     } else if (day === 1) {
       add("cheat", "cheat", "Read the cheat sheet once", 20, { name: "cheat" });
-      add("sheet", "print", "Print the one-page last-night sheet", 5, { name: "sheet" });
       add("panic", "review", "Open the 24-hours-to-go plan and stop at the checklist", 30, { name: "panic" });
     } else {
       add("panic", "checklist", "Run the exam-day checklist", 45, { name: "panic" });

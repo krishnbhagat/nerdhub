@@ -97,7 +97,7 @@
       h += '<h2>How many hours do you have?</h2><p class="nh-sub">Pick the time you have. The topics are ranked by the marks you can still win per minute, and packed in that order.</p><div class="nh-chips" role="group" aria-label="Hours available">'
         + HOURS.map(x => '<button type="button" class="nh-chip" data-hours="' + x + '" aria-pressed="' + (x === 3) + '">' + x + (x === 1 ? " hour" : " hours") + "</button>").join("") + '</div><div class="nh-field"><label for="nh-hours">Or type the hours</label><input id="nh-hours" class="nh-input nh-narrow" type="number" inputmode="decimal" min="0.5" max="48" step="0.5" data-r="hours"></div>'
         + '<div data-r="triage" aria-live="polite">' + triageHtml(app, rows, 3) + '</div><div class="nh-row nh-no-print"><button type="button" class="nh-btn nh-btn-sm" data-share="triage">Copy a link to this plan</button><span class="nh-small" data-r="share-msg" role="status"></span></div>';
-      h += '<h2>Take it with you</h2><ul class="nh-list"><li><a href="' + esc(app.href("sheet")) + '">The one-page last-night sheet</a>: your mistakes and the top-80% patterns, ready to print on A4.</li><li><a href="' + esc(app.href("settings")) + '">Offline exam pack</a>: save your mistake list as a file for a phone with no signal.</li></ul>';
+      h += '<h2>Take it with you</h2><ul class="nh-list"><li><a href="' + esc(app.href("cheat")) + '">The cheat sheet</a>: every formula and trap, topic by topic.</li><li><a href="' + esc(app.href("settings")) + '">Offline exam pack</a>: save your mistake list as a file for a phone with no signal.</li></ul>';
       return {
         title: "Today", html: h,
         mount(root) {

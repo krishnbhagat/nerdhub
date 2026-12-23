@@ -48,7 +48,7 @@ window.HOMEX = function (host, X) {
     const weak = []; all.forEach(t => { const T = TSx(t.id); Object.keys(T.concept || {}).forEach(k => { const s = T.concept[k]; if (s.tries >= 2 && s.miss > 0) weak.push({ t, k, name: ((t.concepts || {})[k] || {}).name || k, rate: s.miss / s.tries, miss: s.miss, tries: s.tries }); }); });
     weak.sort((a, b) => b.rate - a.rate || b.miss - a.miss);
     ph = '<section class="hx"><h2>Your progress</h2><div class="stats"><div><b>' + secsRead + '/' + secsAll + '</b><small>sections read</small></div><div><b>' + solved + '/' + n + '</b><small>PYQs solved</small></div><div><b>' + tried + '</b><small>PYQs attempted</small></div><div><b>' + ((Sx.s.mistakes || []).length) + '</b><small>in mistake review</small></div></div>';
-    ph += next ? '<p><b>Next step:</b> ' + L(next.t.id, esc(next.t.title)) + ' (' + (next.sa - next.sr) + ' sections unread, ' + (next.pn - next.ps) + ' PYQs left to solve).</p>' : '<p><b>All PYQs solved.</b> Use the timed mock test and quick-fire tests to keep them fresh.</p>';
+    ph += next ? '<p><b>Next step:</b> ' + L(next.t.id, esc(next.t.title)) + ' (' + (next.sa - next.sr) + ' sections unread, ' + (next.pn - next.ps) + ' PYQs left to solve).</p>' : '<p><b>All PYQs solved.</b> Use a timed paper and quick-fire tests to keep them fresh.</p>';
     ph += hbarsP(prow);
     ph += '<h3>Ideas to work on</h3>' + (weak.length ? '<ol>' + weak.slice(0, 5).map(w => '<li>' + L(w.t.id, esc(w.name)) + ' <small>(' + esc(w.t.title) + ': missed ' + w.miss + ' of ' + w.tries + ' tries)</small></li>').join('') + '</ol>' : '<p class="notice">Nothing flagged yet. After you answer a few quiz or PYQ questions, the ideas you miss most often appear here.</p>');
     ph += '</section>';

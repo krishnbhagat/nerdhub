@@ -126,7 +126,7 @@ function inspect(sel) {
 
   /* ---------- home: nothing of the videos ---------- */
   await size(1280); where = "home";
-  for (const h of MLF ? ["#home"] : ["#hub", "#home"]) {
+  for (const h of ["#home"]) {
     requests.length = 0; await load(h); await ev("(localStorage.clear(),true)"); requests.length = 0; await load(h); await sleep(1200);
     ok(videoFiles().length === 0, h + " fetched " + videoFiles());
     ok(await ev("!window.NHVideoData&&!window.NHVideos&&!document.querySelector('.nhv')"), h + " has video code");

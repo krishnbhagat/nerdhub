@@ -193,7 +193,7 @@ const PAGE = `window.T={
   const early = requests.filter(u => /\/topic-[\w-]+\.js|\/pyqs\/|\/patch-|backtest/.test(u));
   checks++; if (early.length) fail("lazy loading", "topic files fetched at #home: " + early.join(", "));
   await expect("home", `var m=document.getElementById("main"),order=[].map.call(m.querySelectorAll(".home>*"),function(e){return e.id||e.className});
-    if(order.join()!=="home-top,home-map,home-topics,home-toolkit,home-weight")return "home order "+order;
+    if(order.join()!=="home-top,home-map,home-topics,home-weight")return "home order "+order;
     var n=APP.examTopics(APP.exam()).length;if(m.querySelectorAll(".nh-map-wide .nh-map-n").length!==n||m.querySelectorAll(".nh-tc").length!==n)return "graph or cards miss a topic";
     if([].some.call(document.querySelectorAll(".xpbtn"),function(b){return b.getClientRects().length}))return "Expand all shown on #home";
     return /Push next|pastQuestions|open\\(\\)/.test(document.body.textContent)?"code-style label left":"ok"`);
@@ -255,7 +255,7 @@ const PAGE = `window.T={
   await ev(`(APP.setTheme(true),APP.setLarge(true),true)`);
   nRoutes += await everyRoute();
   await expect("dark mode", `return document.documentElement.getAttribute("data-theme")==="dark"&&(function(){var x=document.createElement("canvas").getContext("2d");x.fillStyle=getComputedStyle(document.body).backgroundColor;x.fillRect(0,0,1,1);return Math.max.apply(null,[].slice.call(x.getImageData(0,0,1,1).data,0,3))<60})()?"ok":"dark theme not applied"`);
-  await expect("phone chrome", `var b=document.querySelector(".mbar");if(getComputedStyle(b).display==="none")return "no phone bar";if(b.textContent.replace(/\\s/g,"")!=="CourseVideosPracticeMockCardsMore")return "phone bar reads "+b.textContent;return "ok"`);
+  await expect("phone chrome", `var b=document.querySelector(".mbar");if(getComputedStyle(b).display==="none")return "no phone bar";if(b.textContent.replace(/\\s/g,"")!=="LearnVideosPracticeReviseMore")return "phone bar reads "+b.textContent;return "ok"`);
   for (const u of uids.slice(0, 40)) { await visit("#pyq/" + u); await ev(`(T.card().reveal(),true)`); (await ev(CHECK)).forEach(x => fail(u + " solution at 360px", x)); }
 
   /* ---------- bundled fonts only ---------- */

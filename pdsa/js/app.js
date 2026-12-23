@@ -21,10 +21,11 @@ var ICON={
 };
 function ico(n){return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">'+ICON[n]+"</svg>"}
 P.ico=ico;
-var NAV=[["home","Course map","map","All five topics and your progress"],["videos","Videos","videos","Short clips for every topic, Hinglish or English"],["practice","Practice","practice","Questions picked from your weak spots"],["mock","Mock exam","mock","A timed paper that marks itself"],["cards","Flashcards","cards","Quick recall of ideas, formulas and traps"],["mistakes","Mistakes","mistakes","Wrong answers and guesses, to redo"],["panic","24h Panic Mode","panic","The night-before view: weight, traps, latest papers"],["pinned","Pinned","pin","Questions and lesson cards you starred"]];
+var NAV=[["home","Course map","map","All five topics and your progress"],["videos","Videos","videos","Short clips for every topic, Hinglish or English"],["practice","Practice","practice","The next question, your mistakes, and a timed paper"],["panic","24h Panic Mode","panic","The night-before view: weight, traps, latest papers"],["pinned","Pinned","pin","Questions and lesson cards you starred"]];
 var NAV2=[["cheatsheet","Cheatsheet & Traps","sheet","Formulas, trap bank, things to remember, glossary"],["plan","Study Plan & 90% Route","plan","A plan for your time, and the highest-mark patterns"],["analysis","PYQ Analysis & Coverage","map","What past papers asked, and what you have covered"],["proof","PYQ Proof","proof","The latest paper against earlier ones, and your likely score"]];
 /* the super-pages: every older address stays a deep link into its tab */
 var SUPERS={
+ practice:{title:"Practice",tabs:[["practice","Next question"],["mistakes","My mistakes"],["mock","Timed paper"]]},
  panic:{title:"24h Panic Mode",tabs:[["panic","Night-before view"],["examday","Exam-day mode"]]},
  cheatsheet:{title:"Cheatsheet & Traps",tabs:[["cheatsheet","Cheatsheet"],["traps","Trap bank"],["things","Things to remember"],["glossary","Glossary"],["refresh","Refreshers"]]},
  plan:{title:"Study Plan & 90% Route",tabs:[["plan","Study plan"],["score","90% route"]]},
@@ -40,7 +41,7 @@ function superTabs(root,page){
   var at=h;while(at.parentElement!==box)at=at.parentElement;at.insertAdjacentElement("afterend",nav);
 }
 var LOGO='<svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 9L24 9M8 9L16 23M24 9L16 23" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="9" r="4.2" fill="var(--visited)"/><circle cx="24" cy="9" r="4.2" fill="var(--visited)"/><circle cx="16" cy="23" r="4.2" fill="var(--frontier)"/></svg>';
-function link(n,cls){return '<a href="#'+n[0]+'" data-n="'+n[0]+'" class="'+(cls||"")+'" title="'+esc(n[1]+(n[3]?": "+n[3]:""))+'">'+ico(n[2])+'<span class="lt"><b>'+n[1]+(n[0]==="mistakes"?' <em class="mc"></em>':n[0]==="pinned"?' <em class="mk-count"></em>':"")+"</b>"+(n[3]?"<small>"+n[3]+"</small>":"")+"</span></a>"}
+function link(n,cls){return '<a href="#'+n[0]+'" data-n="'+n[0]+'" class="'+(cls||"")+'" title="'+esc(n[1]+(n[3]?": "+n[3]:""))+'">'+ico(n[2])+'<span class="lt"><b>'+n[1]+(n[0]==="practice"?' <em class="mc"></em>':n[0]==="pinned"?' <em class="mk-count"></em>':"")+"</b>"+(n[3]?"<small>"+n[3]+"</small>":"")+"</span></a>"}
 function ring(pct,state){var r=8,C=2*Math.PI*r;return '<svg class="mring '+state+'" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="'+r+'" class="tr"/>'+(pct?'<circle cx="11" cy="11" r="'+r+'" class="fg" stroke-dasharray="'+(C*pct/100).toFixed(1)+" "+C.toFixed(1)+'" transform="rotate(-90 11 11)"/>':"")+"</svg>"}
 P.topicColor=function(id){var i=P.manifest.topics.map(function(m){return m.id}).indexOf(id);return i<0?"var(--accent)":"var(--t"+(i%13+1)+")"};
 function railTopics(){
@@ -49,9 +50,9 @@ function railTopics(){
     return '<a href="#topic-'+m.id+'" class="'+(m.id===cur?"on":"")+'" style="--tc:'+P.topicColor(m.id)+'" title="'+esc(m.name)+": "+st.pct+'% done">'+ring(st.pct,state)+'<span class="lt"><b>'+(i+1)+". "+esc(m.short)+"</b></span><i>"+st.pct+"%</i></a>"}).join("");
 }
 function started(){var S=P.load();return !!(Object.keys(S.read).length||Object.keys(S.ans).length)}
-function updContinue(){var nx=P.nextStep?P.nextStep():null;if(!nx)return;var lab=nx.kind==="lesson"?nx.m.short+", lesson "+nx.no+": "+nx.sec.title:nx.kind==="pyqs"?nx.m.short+" PYQs":nx.kind==="test"?nx.m.short+" topic test":"Mock exam",verb=started()?"Continue":"Start learning";
+function updContinue(){var nx=P.nextStep?P.nextStep():null;if(!nx)return;var lab=nx.kind==="lesson"?nx.m.short+", lesson "+nx.no+": "+nx.sec.title:nx.kind==="pyqs"?nx.m.short+" PYQs":nx.kind==="test"?nx.m.short+" topic test":"Timed paper",verb=started()?"Continue":"Start learning";
   $$(".cont").forEach(function(a){a.href=nx.href;a.title=verb+": "+lab;var t=a.querySelector(".cl");if(t)t.textContent=lab;
-    var b=a.querySelector(".lt b");if(b)b.textContent=verb+" →";else if(a.classList.contains("mini"))a.textContent=verb+" →"})}
+    var b=a.querySelector(".lt b");if(b)b.textContent=verb+" →";else if(a.classList.contains("mini"))a.textContent=(started()?"Continue":"Start")+" →"})}
 P.refreshNav=function(){railTopics();updContinue()};
 function sw(id,label,sub){return '<div class="swrow"><span><b>'+label+"</b>"+(sub?"<small>"+sub+"</small>":"")+'</span><button class="switch" id="'+id+'" type="button" role="switch" aria-checked="false" aria-label="'+label+'"><i></i></button></div>'}
 function buildTop(){
@@ -67,9 +68,9 @@ function buildTop(){
    +'<div class="swrow keys"><span><b>Keyboard</b><small><kbd>Ctrl K</kbd> search, <kbd>A</kbd>–<kbd>E</kbd> pick an option, <kbd>Enter</kbd> submit</small></span></div>'
    +'<button class="linkbtn danger" id="b-reset2" type="button">Reset all progress</button></div></div></div>';
   var mb=el("nav","mbar");mb.setAttribute("aria-label","Main");
-  mb.innerHTML=NAV.slice(0,5).map(function(n){return '<a href="#'+n[0]+'" data-n="'+n[0]+'">'+ico(n[2])+"<span>"+n[1].split(" ")[0]+"</span></a>"}).join("")+'<a href="#" id="b-more" data-n="more">'+ico("more")+"<span>More</span></a>";
+  mb.innerHTML=[["home","Learn","map"],["videos","Videos","videos"],["practice","Practice","practice"],["cheatsheet","Revise","sheet"]].map(function(n){return '<a href="#'+n[0]+'" data-n="'+n[0]+'">'+ico(n[2])+"<span>"+n[1].split(" ")[0]+"</span></a>"}).join("")+'<a href="#" id="b-more" data-n="more">'+ico("more")+"<span>More</span></a>";
   document.body.appendChild(mb);
-  var mt=el("div","mtop");mt.innerHTML='<a class="brand" href="#home">'+LOGO+'<span><b>PDSA</b><small>Programming, Data Structures and Algorithms</small></span></a><span class="mt-r"><a class="cont mini btn sm" href="#home">Start learning →</a><button class="iconbtn" id="b-search2" type="button" aria-label="Search">'+ico("search")+"</button></span>";
+  var mt=el("div","mtop");mt.innerHTML='<a class="brand" href="#home">'+LOGO+'<span><b>PDSA</b><small>Programming, Data Structures and Algorithms</small></span></a><span class="mt-r"><a class="cont mini btn sm" href="#home">Start →</a><button class="iconbtn" id="b-search2" type="button" aria-label="Search">'+ico("search")+"</button></span>";
   document.body.insertBefore(mt,document.body.firstChild);
   $("#b-more").onclick=function(e){e.preventDefault();document.body.classList.toggle("railopen")};
   $("#b-search2").onclick=openSearch;

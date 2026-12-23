@@ -204,14 +204,15 @@ class CDP {
         where = `${sub} controls`;
         await go(sub, "#home");
         const top = await ev(`(function(){var has=function(s){return !!document.querySelector(s)},nav=function(h){return has('header a[href="'+h+'"], .topbar a[href="'+h+'"]')};
-          var f={learn:nav('#home'),videos:nav('#videos'),practice:['#practice','#mock','#cards','#mistakes'].every(nav),revise:['#cheatsheet','#plan','#analysis','#proof'].every(nav),panic:nav('#panic'),pinned:nav('#pinned'),
+          var f={learn:nav('#home'),videos:nav('#videos'),practice:nav('#practice'),revise:['#cheatsheet','#plan','#analysis','#proof'].every(nav),panic:nav('#panic'),pinned:nav('#pinned'),
             search:has('.tb-search,.hsearch'),continue:has('.cont,.hcont'),expand:has('.xpbtn')};
           var bar=[].map.call(document.querySelectorAll('header, .topbar'),function(e){return e.textContent}).join(' ');
           return {found:Object.keys(f).filter(function(k){return f[k]}),bar:bar}})()`);
         ok(top.found.join() === legend.top.join(), "top bar: guide says " + legend.top + ", site has " + top.found);
-        const mock = legend.text.match(/Mock (exam|test)/)[0];
-        ok(top.bar.includes(mock), "the site does not call it '" + mock + "'");
-        ok(top.bar.includes("Practice next") === legend.text.includes("Practice next"), "'Practice next' label differs from the site");
+        ok(top.bar.includes("Practice") && !/Mock|Flashcards/.test(top.bar), "the bar still has a door the Practice page took over");
+        await go(sub, "#practice"); await until("document.querySelectorAll('main .stabs a').length===3", "the three parts of Practice");
+        ok(await ev("[].map.call(document.querySelectorAll('main .stabs a'),function(a){return a.textContent.trim()}).join()") === "Next question,My mistakes,Timed paper", "Practice does not have its three parts");
+        ok(["My mistakes", "Timed paper"].every(t => legend.text.includes(t)), "the guide does not name the parts of Practice");
         await go(sub, cfg.topic);
         if (sub === "mlt") await ev("([].find.call(document.querySelectorAll('main button'),function(b){return /^PYQs/.test(b.textContent.trim())}).click(),true)");
         const tabs = await ev(`(function(){var t=[].map.call(document.querySelectorAll('main a,main button'),function(e){return e.textContent.trim().replace(/\\s*\\d+$/,'')});return [['lessons','Lessons'],['teacher','Teacher mode'],['pyqs','PYQs'],['remember','Remember & Revise']].filter(function(x){return t.indexOf(x[1])>=0}).map(function(x){return x[0]})})()`);

@@ -16,6 +16,7 @@ var ICON={
  traps:'<path d="M4 18l8-13 8 13z"/><path d="M9 14h6"/>',
  coverage:'<rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7" class="fillish"/>',
  examday:'<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>',
+ bolt:'<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>',
  search:'<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>',
  more:'<circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/>',
  f:'<path d="M14.5 4.5c-2.5-.6-4 .6-4.4 3L8.6 18c-.4 2.4-1.9 3.4-4.1 2.8M7 10h8"/>',
@@ -25,10 +26,11 @@ var ICON={
 function ico(n){return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">'+(ICON[n]||"")+"</svg>"}
 A.ico=ico;
 /* [route, label, icon, one-line description] */
-A.NAV=[["home","Course","map","The route through every topic and your progress"],["videos","Videos","videos","Short clips for every topic, Hinglish or English"],["panic","24h Panic Mode","examday","Night-before sheet: top topics, formulas, traps"],["practice","Practice next","practice","The question worth the most marks to you right now"],["mock","Mock exam","mock","A timed paper that marks itself"],["cards","Flashcards","cards","Quick recall of ideas, formulas and traps"],["mistakes","Mistakes","mistakes","Wrong answers and guesses, to redo"],["pinned","Pinned","things","Your starred questions, formulas and traps"]];
+A.NAV=[["home","Course","map","The route through every topic and your progress"],["videos","Videos","videos","Short clips for every topic, Hinglish or English"],["panic","24h Panic Mode","bolt","Night-before sheet: top topics, formulas, traps"],["practice","Practice","practice","The next question, your mistakes, and a timed paper"],["pinned","Pinned","things","Your starred questions, formulas and traps"]];
 A.NAV2=[["cheatsheet","Cheatsheet & Traps","sheet","Methods, trap bank, things to remember, glossary"],["plan","Study Plan & 90% Route","plan","A plan for your time, and the highest-mark ideas"],["analysis","PYQ Analysis & Coverage","coverage","What past papers asked, and what you have covered"],["proof","PYQ Proof","proof","How much of the latest paper earlier papers covered, and your score"]];
 /* the super-pages: every old route stays a deep link into its tab */
 A.SUPERS={
+ practice:{title:"Practice",tabs:[["practice","Next question"],["mistakes","My mistakes"],["mock","Timed paper"]]},
  panic:{title:"24h Panic Mode",tabs:[["panic","Night-before sheet"],["examday","Exam-day mode"]]},
  cheatsheet:{title:"Cheatsheet & Traps",tabs:[["cheatsheet","Cheatsheet"],["traps","Trap bank"],["things","Things to remember"],["glossary","Glossary"]]},
  plan:{title:"Study Plan & 90% Route",tabs:[["plan","Study plan"],["score","90% route"]]},
@@ -39,8 +41,8 @@ A.superTabs=function(page){var k=A.superOf(page);if(!k)return "";var cur=TAB_ALI
   return '<nav class="stabs" aria-label="'+esc(A.SUPERS[k].title)+' sections">'+A.SUPERS[k].tabs.map(function(x){var on=x[0]===cur;return '<a href="#'+x[0]+'" class="'+(on?"on":"")+'"'+(on?' aria-current="page"':"")+">"+esc(x[1])+"</a>"}).join("")+"</nav>"};
 var FL=A.flavour||{};
 var LOGO=FL.logo||"";
-function navCount(r){return r==="mistakes"?' <em class="mc"></em>':r==="pinned"?"<em data-pin-count></em>":""}
-function link(n){return '<a href="#'+n[0]+'" data-n="'+n[0]+'" title="'+esc(n[1]+": "+n[3])+'">'+ico(n[2])+'<span class="lt"><b>'+esc(n[1])+(n[0]==="mistakes"?' <em class="mc"></em>':n[0]==="pinned"?"<em data-pin-count></em>":"")+"</b><small>"+esc(n[3])+"</small></span></a>"}
+function navCount(r){return r==="practice"?' <em class="mc"></em>':r==="pinned"?"<em data-pin-count></em>":""}
+function link(n){return '<a href="#'+n[0]+'" data-n="'+n[0]+'" title="'+esc(n[1]+": "+n[3])+'">'+ico(n[2])+'<span class="lt"><b>'+esc(n[1])+(n[0]==="practice"?' <em class="mc"></em>':n[0]==="pinned"?"<em data-pin-count></em>":"")+"</b><small>"+esc(n[3])+"</small></span></a>"}
 function ring(pct,state){var r=8,C=2*Math.PI*r;return '<svg class="mring '+state+'" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="'+r+'" class="tr"/>'+(pct?'<circle cx="11" cy="11" r="'+r+'" class="fg" stroke-dasharray="'+(C*pct/100).toFixed(1)+" "+C.toFixed(1)+'" transform="rotate(-90 11 11)"/>':"")+"</svg>"}
 A.ring=ring;
 var siblings=A.siblings||{};
@@ -78,7 +80,7 @@ A.started=function(){var S=A.load();return !!(Object.keys(S.read).length||Object
 function updContinue(){var nx=A.nextStep(),lab=nx.label,verb=A.started()?"Continue":"Start learning";
   $$(".cont").forEach(function(a){a.href=nx.href;a.title=verb+": "+lab;var t=a.querySelector(".cl");if(t)t.textContent=lab;
     var b=a.querySelector(".lt b");if(b)b.textContent=verb;else if(a.classList.contains("mini"))b=a;
-    if(a.classList.contains("mini"))a.textContent=verb+" →";if(a.classList.contains("tb-cont"))a.setAttribute("aria-label",verb+": "+lab)})}
+    if(a.classList.contains("mini"))a.textContent=(verb==="Continue"?verb:"Start")+" →";if(a.classList.contains("tb-cont"))a.setAttribute("aria-label",verb+": "+lab)})}
 A.updContinue=updContinue;
 /* "Expand all" shows only where something can be expanded */
 var XP_SEL="details:not(.vstrip),.sr-steps,.stepper .all,.ht [data-a=show],.qcard";
@@ -100,7 +102,7 @@ function buildTop(){
   function xpBtn(id){return '<button class="xpbtn" id="'+id+'" type="button" aria-pressed="false" title="Open every solution, step and answer">Expand all</button>'}
   function menu(label,items){return '<div class="tmenu"><button type="button" class="tm-b" aria-expanded="false">'+label+' <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button><div class="tm-p" role="menu">'+items.map(function(n){return '<a role="menuitem" href="#'+n[0]+'" data-n="'+n[0]+'">'+ico(n[2])+'<span class="lt"><b>'+esc(n[1])+navCount(n[0])+"</b><small>"+esc(n[3])+"</small></span></a>"}).join("")+"</div></div>"}
   tb.innerHTML='<button class="iconbtn tb-rail" id="b-rail2" type="button" aria-label="Show or hide the topic list"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><a class="brand" href="#home">'+LOGO+'<span><b>'+esc(M.short||"MLF")+'</b></span><span class="tb-sub">Study</span></a>'
-    +'<nav class="tb-nav" aria-label="Main"><a href="#home" data-n="home" class="tb-l">Learn</a>'+menu("Practice",A.NAV.filter(function(n){return ["practice","mock","cards","mistakes"].indexOf(n[0])>=0}))+menu("Revise",A.NAV2)
+    +'<nav class="tb-nav" aria-label="Main"><a href="#home" data-n="home" class="tb-l">Learn</a>'+'<a href="#practice" data-n="practice" class="tb-l">Practice <em class="mc"></em></a>'+menu("Revise",A.NAV2)
       +'<a href="#panic" data-n="panic" class="tb-l tb-panic" title="24h Panic Mode: the night before the exam">24h Panic</a>'
       +'<a href="#pinned" data-n="pinned" class="tb-l tb-pin" title="Pinned: your starred questions and traps" aria-label="Pinned"><span class="ni-star" aria-hidden="true"></span><em data-pin-count></em></a>'
       +'<a href="#videos" data-n="videos" class="tb-l tb-videos" title="Videos: short clips for every topic" aria-label="Videos"><span class="ni-play" aria-hidden="true"></span><span class="tbv-t">Videos</span></a></nav>'
@@ -122,9 +124,9 @@ function buildTop(){
   $("#b-f2").onclick=function(e){e.preventDefault();openFormulas()};
   $("#b-rail2").onclick=function(){setRail(!document.body.classList.contains("railmin"))};
   var mb=el("nav","mbar");mb.setAttribute("aria-label","Main (phone)");
-  mb.innerHTML=[["home","Course","map"],["videos","Videos","videos"],["practice","Practice","practice"],["mock","Mock","mock"],["cards","Cards","cards"]].map(function(n){return '<a href="#'+n[0]+'" data-n="'+n[0]+'">'+ico(n[2])+"<span>"+n[1]+"</span></a>"}).join("")+'<a href="#" id="b-more" data-n="more">'+ico("more")+"<span>More</span></a>";
+  mb.innerHTML=[["home","Learn","map"],["videos","Videos","videos"],["practice","Practice","practice"],["cheatsheet","Revise","sheet"]].map(function(n){return '<a href="#'+n[0]+'" data-n="'+n[0]+'">'+ico(n[2])+"<span>"+n[1]+"</span></a>"}).join("")+'<a href="#" id="b-more" data-n="more">'+ico("more")+"<span>More</span></a>";
   document.body.appendChild(mb);
-  var mt=el("div","mtop");mt.innerHTML='<a class="brand" href="#home">'+LOGO+'<span><b>'+esc(M.short||"MLF")+'</b></span></a><span class="mt-r">'+xpBtn("b-xp2")+'<a class="cont mini btn sm" href="#home">Start learning →</a><button class="iconbtn" id="b-search2" type="button" aria-label="Search">'+ico("search")+"</button></span>";
+  var mt=el("div","mtop");mt.innerHTML='<a class="brand" href="#home">'+LOGO+'<span><b>'+esc(M.short||"MLF")+'</b></span></a><span class="mt-r">'+xpBtn("b-xp2")+'<a class="cont mini btn sm" href="#home">Start →</a><button class="iconbtn" id="b-search2" type="button" aria-label="Search">'+ico("search")+"</button></span>";
   document.body.insertBefore(mt,$("#main"));
   $$(".xpbtn").forEach(function(b){b.onclick=function(){A.setExpand(!A.load().prefs.expandAll)}});
   $("#b-more").onclick=function(e){e.preventDefault();document.body.classList.toggle("railopen")};

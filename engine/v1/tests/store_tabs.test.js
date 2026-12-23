@@ -130,7 +130,7 @@ function loadEngine() {
   vm.createContext(sandbox);
   const root = path.resolve(__dirname, "..");
   const run = f => vm.runInContext(fs.readFileSync(path.join(root, f), "utf8"), sandbox, { filename: f });
-  ["adapt", "merge", "quiz", "router", "store", "bank", "render", "select", "data", "plugins", "theme", "exam", "momentum", "pacing", "session", "share", "reading", "sheet", "report", "topicmap"].forEach(n => run("core/" + n + ".js"));
+  ["adapt", "merge", "quiz", "router", "store", "bank", "render", "select", "data", "plugins", "theme", "exam", "momentum", "pacing", "session", "share", "reading", "report", "topicmap"].forEach(n => run("core/" + n + ".js"));
   run("boot.js");
   return sandbox.self.NHEngine;
 }

@@ -1,4 +1,4 @@
-/* Timed mock test built from the PYQs on this site. */
+/* Timed paper built from the PYQs on this site. */
 window.MOCK = function (host, X) {
   const { el, esc, topics, M, Store, TS, renderMath, logMistake } = X;
   const all = topics.filter(Boolean).sort((a, b) => ((M().topics.find(t => t.id === a.id) || {}).n || 0) - ((M().topics.find(t => t.id === b.id) || {}).n || 0));
@@ -12,12 +12,12 @@ window.MOCK = function (host, X) {
   function setup() {
     stop(); c.innerHTML = '';
     const hist = (Store.s.mocks || []).slice(0, 5);
-    let h = '<div class="hero"><div class="eyebrow">Practice</div><h1>Timed mock test</h1><p class="lead">Questions are drawn from the past papers on this site. No solutions are shown until you submit, like the real exam. Full marks are given only for an exactly correct answer.</p></div>';
+    let h = '<div class="hero"><h1>Timed paper</h1><p class="lead">Questions are drawn from the past papers on this site. No solutions are shown until you submit, like the real exam. Full marks are given only for an exactly correct answer.</p></div>';
     h += '<div class="box"><h3 style="margin-top:0">1. Choose topics</h3><div class="mockt">' + all.map(t => '<label class="opt"><input type="checkbox" class="mt" value="' + t.id + '" checked><span class="optbody">' + esc(t.title) + ' <small>(' + t.pyqs.length + ' Qs)</small></span></label>').join('') + '</div>';
     h += '<h3>2. Choose size</h3><div class="row"><label>Questions <select id="mk-n"><option>5</option><option>10</option><option selected>15</option><option>20</option><option>30</option></select></label><label>Minutes <input id="mk-min" class="num" style="width:80px" type="text" inputmode="numeric" value="30"></label></div>';
     h += '<label class="opt"><input type="checkbox" id="mk-un"><span class="optbody">Only questions I have not solved correctly yet</span></label><label class="opt"><input type="checkbox" id="mk-mis"><span class="optbody">Only questions in my Mistake review</span></label>';
     h += '<p class="notice" id="mk-info"></p><button class="btn" id="mk-go">Start the test</button></div>';
-    if (hist.length) h += '<h3>Your recent mock tests</h3><div class="tablewrap"><table class="heat"><thead><tr><th>When</th><th>Questions</th><th>Score</th><th>Time used</th></tr></thead><tbody>' + hist.map(x => '<tr><td>' + new Date(x.when).toLocaleString() + '</td><td>' + x.n + '</td><td>' + x.score + ' / ' + x.total + ' (' + Math.round(100 * x.score / (x.total || 1)) + '%)</td><td>' + fmt(x.used) + ' of ' + x.minutes + ' min</td></tr>').join('') + '</tbody></table></div>';
+    if (hist.length) h += '<h3>Your recent timed papers</h3><div class="tablewrap"><table class="heat"><thead><tr><th>When</th><th>Questions</th><th>Score</th><th>Time used</th></tr></thead><tbody>' + hist.map(x => '<tr><td>' + new Date(x.when).toLocaleString() + '</td><td>' + x.n + '</td><td>' + x.score + ' / ' + x.total + ' (' + Math.round(100 * x.score / (x.total || 1)) + '%)</td><td>' + fmt(x.used) + ' of ' + x.minutes + ' min</td></tr>').join('') + '</tbody></table></div>';
     c.innerHTML = h;
     const pool = () => {
       const ids = Array.prototype.slice.call(c.querySelectorAll('.mt:checked')).map(i => i.value);
@@ -35,7 +35,7 @@ window.MOCK = function (host, X) {
   function run(list, mins) {
     stop(); c.innerHTML = '';
     const total = list.reduce((s, x) => s + (+x.p.marks || 0), 0), t0 = Date.now(); let left = mins * 60, finished = false;
-    const bar = el('div', { class: 'mockbar' }, '<b>Mock test</b><span id="mk-left"></span><span>' + list.length + ' questions, ' + total + ' marks</span>'); const sb = el('button', { class: 'btn' }, 'Submit test'); bar.appendChild(sb); c.appendChild(bar);
+    const bar = el('div', { class: 'mockbar' }, '<b>Timed paper</b><span id="mk-left"></span><span>' + list.length + ' questions, ' + total + ' marks</span>'); const sb = el('button', { class: 'btn' }, 'Submit test'); bar.appendChild(sb); c.appendChild(bar);
     const ans = list.map(() => ({ ch: [], val: '' })), cards = [];
     list.forEach((x, qi) => {
       const p = x.p, card = el('article', { class: 'pyq mq' }); cards.push(card);
@@ -66,7 +66,7 @@ window.MOCK = function (host, X) {
       if (window.nhTrack) nhTrack('mock_completed', { question_count: list.length, score_pct: Math.round(100 * score / (total || 1)), duration_sec: used, timed_out: !!auto });
       Store.s.mocks = (Store.s.mocks || []); Store.s.mocks.unshift({ when: Date.now(), n: list.length, total, score, used, minutes: mins }); Store.s.mocks.length = Math.min(Store.s.mocks.length, 30); Store.save();
       c.innerHTML = '';
-      let h = '<div class="hero"><div class="eyebrow">Result</div><h1>' + score + ' / ' + total + ' marks (' + Math.round(100 * score / (total || 1)) + '%)</h1><p class="lead">' + (auto ? 'Time ran out and the test was submitted. ' : '') + 'Time used: ' + fmt(used) + ' of ' + mins + ':00. Wrong answers were added to your Mistake review.</p></div>';
+      let h = '<div class="hero"><div class="eyebrow">Result</div><h1>' + score + ' / ' + total + ' marks (' + Math.round(100 * score / (total || 1)) + '%)</h1><p class="lead">' + (auto ? 'Time ran out and the test was submitted. ' : '') + 'Time used: ' + fmt(used) + ' of ' + mins + ':00. Wrong answers were added to My mistakes.</p></div>';
       h += '<h3>By topic</h3><div class="tablewrap"><table class="heat"><thead><tr><th>Topic</th><th>Marks</th></tr></thead><tbody>' + Object.keys(per).map(k => '<tr><td><a href="#t-' + k + '">' + esc(per[k].t.title) + '</a></td><td>' + per[k].got + ' / ' + per[k].of + '</td></tr>').join('') + '</tbody></table></div><h3>Question by question</h3>';
       c.innerHTML = h;
       res.forEach((r, i) => { const p = r.x.p; const d = el('details', { class: 'mres ' + (r.ok ? 'good' : 'bad') }); d.open = !r.ok; d.innerHTML = '<summary>' + (r.ok ? '✓' : '✗') + ' Q' + (i + 1) + ' &middot; ' + esc(p.exam) + ' ' + esc(p.qno) + ' &middot; ' + p.marks + ' mark(s) &middot; ' + esc(r.x.t.title) + '</summary><div class="qz-stem">' + p.wording + '</div><p><b>Your answer:</b> ' + esc(r.given) + '<br><b>Key:</b> ' + esc(keyTxt(p)) + ' <span class="tag ' + p.tag + '">[' + p.tag + ']</span></p>' + (p.sol && p.sol.rule ? '<div class="notice"><b>Rule:</b> ' + p.sol.rule + '</div>' : '') + '<p><a href="#t-' + r.x.t.id + '">Open the topic and the full solution</a></p>'; c.appendChild(d); });

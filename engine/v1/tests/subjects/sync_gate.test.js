@@ -57,7 +57,7 @@ function aggregateSites(bucket) {
 test("audit: the places that count topics[t].pyq are exactly the ones this gate runs; none count topics[t].q", () => {
   /* If this list changes, a counter was added or moved: audit it, add it to counters() below, then update the list. */
   assert.deepEqual(aggregateSites("pyq"), [
-    "mlt/js/courses.js:17", "mlt/js/engine.js:505", "mlt/js/home.js:46", "mlt/js/study.js:50", "dashboard.js:61"
+    "mlt/js/engine.js:505", "mlt/js/home.js:46", "mlt/js/study.js:50", "dashboard.js:61"
   ], "pyq aggregate sites changed");
   assert.deepEqual(aggregateSites("q"), [], "something now counts the keys of topics[t].q");
 });
@@ -68,10 +68,6 @@ function counters(state) {
   const L = loadLegacyMlt({ state });
   const c = {};
   L.q2ids.forEach(id => { c["topicStats " + id] = json(L.topicStats(id)); c["readiness " + id] = json(L.readiness(id)); });
-  const hub = textOf(L.hubHtml());
-  c["hub: Quiz 2 PYQs solved"] = (/(\d+) \/ (\d+) PYQs solved(?! across)/.exec(hub) || [])[0];
-  c["hub: End-term card PYQs solved"] = (/(\d+) \/ (\d+) PYQs solved across the course/.exec(hub) || [])[0];
-  c["hub: sections read"] = (/(\d+) of (\d+) sections read/.exec(hub) || [])[0];
   const homeRaw = L.homeHtml("analysis"), home = textOf(homeRaw);
   c["home: progress block"] = (/Your progress (\d+)\/(\d+) sections read (\d+)\/(\d+) PYQs solved (\d+) PYQs attempted (\d+) in mistake review/.exec(home) || [])[0];
   c["home: per-topic bars"] = (homeRaw.match(/<span class="hbt"><i style="width:\d+%"><\/i><\/span><span class="hbv">[^<]*</g) || []).join("|");
@@ -84,8 +80,6 @@ function differences(base, now) {
 const BASE = counters(Q2);
 
 test("baseline: the full Quiz 2 store reads back through the real legacy code (so a difference below is the End term entries)", () => {
-  assert.equal(BASE["hub: sections read"], "99 of 113 sections read");
-  assert.match(BASE["hub: Quiz 2 PYQs solved"], /^\d+ \/ 161 PYQs solved$/);
   assert.match(BASE["home: progress block"], /^Your progress 99\/99 sections read \d+\/161 PYQs solved \d+ PYQs attempted 300 in mistake review$/);
   Object.keys(BASE).forEach(k => assert.ok(BASE[k] !== undefined, "counter did not run: " + k));
 });
@@ -198,7 +192,7 @@ const PINNED = {
   /* new End term topic keys: the per-topic pages are untouched, but the hub's MLT card counts every topic */
   "pyq/newTopics": ["hub card (dashboard.js)"],
   /* End term entries under Quiz 2's own topic keys: every counter moves */
-  "pyq/existingTopics": ["home: per-topic bars", "home: progress block", "hub card (dashboard.js)", "hub: End-term card PYQs solved", "hub: Quiz 2 PYQs solved", "readiness", "topicStats"],
+  "pyq/existingTopics": ["home: per-topic bars", "home: progress block", "hub card (dashboard.js)", "readiness", "topicStats"],
   /* a status that is not "correct" or "wrong" stops the solved counters, but every counter of "attempted" still counts the key */
   "pyqNeutral/newTopics": [],
   "pyqNeutral/existingTopics": ["home: progress block", "topicStats"]

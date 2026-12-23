@@ -105,7 +105,7 @@ for (const split of [false, true]) test("isolated exam, sibling term and program
     const exam = route.split("/")[1];
     const study = read("" + route + "study/index.html");
     // this repository keeps the public half; the build writes the page with every older question
-    assert.ok(study.includes("The newest paper is reserved") && !study.includes("#pyq/"));
+    assert.ok(study.includes("The newest paper is kept") && !study.includes("#pyq/"));
     const tree = require(file("tools/lib/tree.js")).openTree(dir, split ? packs : null);
     const e = require(file("tools/lib/catalog.js")).exams.find(x => x.dir === route.slice(0, -1));
     const [[, full]] = require(file("tools/lib/exam-pages.js")).studyPages([e], tree, false);

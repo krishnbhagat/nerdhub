@@ -96,46 +96,80 @@
     return out;
   }
 
+  /** one topic's rows of "the question says this, so do that" */
+  function lookupRows(app, m, pins) {
+    return (((app.data.cheat || {})[m.id] || {}).lookup || []).map(r => {
+      const key = "cheat:" + m.id + ":" + slug(r[0]), res = RESULT[r[2]] || r[2] || "";
+      return item(m.id, key, '<span class="nh-look-shows">' + inline(r[0]) + '</span><span class="nh-look-rule">' + inline(r[1] || "") + "</span>" + (res ? '<span class="nh-look-res"><b>Result:</b> ' + esc(res) + "</span>" : "")
+        + '<span class="nh-look-acts">' + (r[3] ? '<button type="button" class="nh-btn nh-btn-sm nh-btn-quiet" data-jump="' + esc(m.id + ":" + r[3]) + '">Open card</button>' : "") + pinBtn(key, r[0], pins[key]) + "</span>", ' data-pinned="' + (pins[key] ? 1 : 0) + '"');
+    }).join("");
+  }
+  const hasCards = (app, id) => (((app.data.cheat || {})[id] || {}).cards || []).length > 0;
+  /** one topic's cheat cards; without any, its methods and traps */
+  function topicCards(app, m, exam, pins) {
+    if (!hasCards(app, m.id)) return '<div data-f-item data-topic="' + esc(m.id) + '" data-key="" data-pinned="0">' + fallback(app.data.topics[m.id] || {}) + "</div>";
+    return '<ul class="nh-lookup nh-cards">' + app.data.cheat[m.id].cards.map(c => {
+      const key = "cheat:" + m.id + ":card:" + c.id, on = ' data-pinned="' + (pins[key] ? 1 : 0) + '"', pin = pinBtn(key, c.title || c.id, pins[key]);
+      if (c.parts) return item(m.id, key, bento(c, m.id + ":" + c.id, drillOf(app, m.id, exam, c).length, pin), on);
+      return item(m.id, key, '<div class="nh-cardhead">' + card(c).replace('data-card="' + esc(c.id) + '"', 'data-card="' + esc(m.id + ":" + c.id) + '"') + pin + "</div>", on);
+    }).join("") + "</ul>";
+  }
+  /** the buttons on the cards: pin, open a card from a row, and drill its past questions */
+  function wire(root, app, exam, on) {
+    on = on || {};
+    /* the questions are built on the first press, under their card */
+    function drill(btn) {
+      const box = btn.closest("[data-card]").querySelector('[data-r="drill"]'), open = box.hidden, ids = btn.dataset.drill.split(":");
+      box.hidden = !open; btn.setAttribute("aria-expanded", String(open)); btn.textContent = open ? "Close the drill" : "Drill this formula";
+      if (!open || box.dataset.done) return;
+      const c = (((app.data.cheat || {})[ids[0]] || {}).cards || []).find(x => x.id === ids[1]);
+      if (!c) return;
+      box.dataset.done = "1";
+      const qs = drillOf(app, ids[0], exam, c).map(q => Object.assign({}, q));
+      box.innerHTML = qs.map((_, i) => U.slot(i)).join("");
+      U.mountAll(app, box, qs, { mode: "pyq" });
+    }
+    root.addEventListener("click", e => {
+      const p = e.target.closest("[data-pin]"), j = e.target.closest("[data-jump]"), dr = e.target.closest("[data-drill]");
+      if (p && p.dataset.pin.indexOf("cheat:") === 0) {
+        const now = app.togglePin(p.dataset.pin);
+        root.querySelectorAll("[data-f-item]").forEach(it => { if (it.dataset.key === p.dataset.pin) { it.dataset.pinned = now ? "1" : "0"; const b = it.querySelector("[data-pin]"); if (b) { b.setAttribute("aria-pressed", String(now)); b.textContent = now ? "Pinned" : "Pin"; } } });
+        if (on.pinned) on.pinned();
+      } else if (dr) drill(dr);
+      else if (j) {
+        const d = root.querySelector('[data-card="' + j.dataset.jump + '"]');
+        if (!d) return;
+        if (on.jump) on.jump();
+        d.open = true; d.scrollIntoView({ block: "start" });
+        const sm = d.querySelector("summary"); if (sm) sm.focus({ preventScroll: true });
+      }
+    });
+  }
+
   return {
-    routes: ["cheat"], pinItems,
+    routes: ["cheat"], pinItems, lookupRows, topicCards, hasCards, wire,
     need: ctx => Promise.all([ctx.app.ensureExam(ctx.exam), (ctx.app.manifest.coming || []).includes("cheat") ? null : ctx.app.loadData("js/data/cheat-data.js")]),
     render(ctx) {
       const app = ctx.app, DATA = app.data.cheat || {}, topics = S.examTopics(app.manifest, ctx.exam).filter(m => S.isReady(m) && app.data.topics[m.id]);
       const pins = app.pins ? app.pins() : {};
-      let h = U.head("Cheat sheet", "Type to find a rule. Pin the rows and cards you want on your last-night page.") + U.scopePill(app, ctx.exam);
+      let h = U.head("Cheat sheet", "Every formula, trap and method, topic by topic. Type to find a rule; star what you want to keep at hand.") + U.scopePill(app, ctx.exam);
       if (!topics.length) return { title: "Cheat sheet", html: h + U.notice("Nothing is ready for this exam yet."), mount: root => U.bindScope(root, app) };
       const withCards = topics.filter(m => DATA[m.id] && DATA[m.id].cards && DATA[m.id].cards.length);
       const written = t => !!((t.methodCards || []).length || ((t.remember || {}).traps || []).length);
       if (!withCards.length && !topics.some(m => written(app.data.topics[m.id]))) {
         return { title: "Cheat sheet", html: h + U.notice("The cheat sheet for this exam is coming. Until it is here, your past questions and your mistakes are the best revision.")
-          + '<p class="nh-row"><a class="nh-btn nh-btn-primary" href="' + esc(app.href("mistakes")) + '">Open my mistakes</a><a class="nh-btn" href="' + esc(app.href("sheet")) + '">Last-night sheet</a></p>', mount: root => U.bindScope(root, app) };
+          + '<p class="nh-row"><a class="nh-btn nh-btn-primary" href="' + esc(app.href("mistakes")) + '">Open my mistakes</a></p>', mount: root => U.bindScope(root, app) };
       }
-      const lookup = [];
-      withCards.forEach(m => (DATA[m.id].lookup || []).forEach(r => lookup.push({ m, r })));
+      const lookup = topics.map(m => lookupRows(app, m, pins)).join("");
       h += '<div class="nh-find nh-no-print"><label class="nh-field"><span>Find a rule, a trap or a method</span><input class="nh-input" type="search" data-f="find" autocomplete="off" spellcheck="false" placeholder="a word or two from the question"></label></div>';
       h += '<div class="nh-chips nh-no-print" role="group" aria-label="Show"><button type="button" class="nh-chip" data-chip="all" aria-pressed="true">All topics</button>'
         + '<button type="button" class="nh-chip" data-chip="pinned" aria-pressed="false">Pinned (<span data-r="npin">' + ownPins(pins) + "</span>)</button>"
         + topics.map(m => '<button type="button" class="nh-chip" data-chip="' + esc(m.id) + '" aria-pressed="false">' + esc(m.short || m.name) + "</button>").join("") + "</div>";
       h += '<div class="nh-row nh-no-print nh-gap"><button type="button" class="nh-btn nh-btn-sm" data-a="hide" aria-pressed="false">Hide answers</button><button type="button" class="nh-btn nh-btn-sm" data-a="open">Open all</button><button type="button" class="nh-btn nh-btn-sm" data-a="print">Print or save as PDF</button></div>';
       h += '<p class="nh-empty" data-r="none" hidden>Nothing matches. Clear the find box or pick another topic.</p>';
-      if (lookup.length) {
-        h += '<section data-sec="lookup"><h2>Exam lookup</h2><ul class="nh-lookup">' + lookup.map(x => {
-          const key = "cheat:" + x.m.id + ":" + slug(x.r[0]), res = RESULT[x.r[2]] || x.r[2] || "";
-          return item(x.m.id, key, '<span class="nh-look-shows">' + inline(x.r[0]) + '</span><span class="nh-look-rule">' + inline(x.r[1] || "") + "</span>" + (res ? '<span class="nh-look-res"><b>Result:</b> ' + esc(res) + "</span>" : "")
-            + '<span class="nh-look-acts">' + (x.r[3] ? '<button type="button" class="nh-btn nh-btn-sm nh-btn-quiet" data-jump="' + esc(x.m.id + ":" + x.r[3]) + '">Open card</button>' : "") + pinBtn(key, x.r[0], pins[key]) + "</span>", ' data-pinned="' + (pins[key] ? 1 : 0) + '"');
-        }).join("") + "</ul></section>";
-      }
-      topics.forEach(m => {
-        const d = DATA[m.id], t = app.data.topics[m.id];
-        h += '<section data-sec="topic" data-topic="' + esc(m.id) + '"><h2>' + esc(m.name) + "</h2>";
-        if (d && d.cards && d.cards.length) h += '<ul class="nh-lookup nh-cards">' + d.cards.map(c => {
-          const key = "cheat:" + m.id + ":card:" + c.id;
-          if (c.parts) return item(m.id, key, bento(c, m.id + ":" + c.id, drillOf(app, m.id, ctx.exam, c).length, pinBtn(key, c.title || c.id, pins[key])), 'data-pinned="' + (pins[key] ? 1 : 0) + '"');
-          return item(m.id, key, '<div class="nh-cardhead">' + card(c).replace('data-card="' + esc(c.id) + '"', 'data-card="' + esc(m.id + ":" + c.id) + '"') + pinBtn(key, c.title || c.id, pins[key]) + "</div>", ' data-pinned="' + (pins[key] ? 1 : 0) + '"');
-        }).join("") + "</ul>";
-        else h += '<div data-f-item data-topic="' + esc(m.id) + '" data-key="" data-pinned="0">' + fallback(t) + "</div>";
-        h += "</section>";
-      });
+      if (lookup) h += '<section data-sec="lookup"><h2>Exam lookup</h2><ul class="nh-lookup">' + lookup + "</ul></section>";
+      topics.forEach(m => { h += '<section data-sec="topic" data-topic="' + esc(m.id) + '" class="nh-in-topic ' + U.hueClass(app.manifest, m.id) + '"><h2><a href="' + esc(app.href("topic.revise", { id: m.id })) + '">' + esc(m.name) + "</a></h2>" + topicCards(app, m, ctx.exam, pins) + "</section>"; });
+      if ((app.data.glossary || []).length) h += '<p class="nh-row nh-no-print nh-gap-lg"><a class="nh-btn" href="' + esc(app.href("glossary")) + '">Look up a term</a><span class="nh-small nh-muted">Every word the lessons use, in one line each.</span></p>';
       return {
         title: "Cheat sheet", html: h,
         mount(root) {
@@ -156,31 +190,13 @@
             root.querySelectorAll("[data-chip]").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.chip === chip)));
           };
           find.addEventListener("input", apply);
-          /* the questions are built on the first press, under their card */
-          function drill(btn) {
-            const box = btn.closest("[data-card]").querySelector('[data-r="drill"]'), open = box.hidden, ids = btn.dataset.drill.split(":");
-            box.hidden = !open; btn.setAttribute("aria-expanded", String(open)); btn.textContent = open ? "Close the drill" : "Drill this formula";
-            if (!open || box.dataset.done) return;
-            const c = ((DATA[ids[0]] || {}).cards || []).find(x => x.id === ids[1]);
-            if (!c) return;
-            box.dataset.done = "1";
-            const qs = drillOf(app, ids[0], ctx.exam, c).map(q => Object.assign({}, q));
-            box.innerHTML = qs.map((_, i) => U.slot(i)).join("");
-            U.mountAll(app, box, qs, { mode: "pyq" });
-          }
+          wire(root, app, ctx.exam, {
+            pinned() { root.querySelector('[data-r="npin"]').textContent = String(ownPins(app.pins())); apply(); },
+            jump() { chip = "all"; find.value = ""; apply(); }
+          });
           root.addEventListener("click", e => {
-            const a = e.target.closest("[data-a]"), c = e.target.closest("[data-chip]"), p = e.target.closest("[data-pin]"), j = e.target.closest("[data-jump]");
+            const a = e.target.closest("[data-a]"), c = e.target.closest("[data-chip]");
             if (c) { chip = c.dataset.chip; apply(); return; }
-            if (p) {
-              const on = app.togglePin(p.dataset.pin);
-              p.setAttribute("aria-pressed", String(on)); p.textContent = on ? "Pinned" : "Pin";
-              items.forEach(it => { if (it.dataset.key === p.dataset.pin) { it.dataset.pinned = on ? "1" : "0"; const b = it.querySelector("[data-pin]"); if (b) { b.setAttribute("aria-pressed", String(on)); b.textContent = on ? "Pinned" : "Pin"; } } });
-              root.querySelector('[data-r="npin"]').textContent = String(ownPins(app.pins()));
-              apply(); return;
-            }
-            const dr = e.target.closest("[data-drill]");
-            if (dr) { drill(dr); return; }
-            if (j) { const d = root.querySelector('[data-card="' + j.dataset.jump + '"]'); if (d) { chip = "all"; find.value = ""; apply(); d.open = true; d.scrollIntoView({ block: "start" }); const sm = d.querySelector("summary"); if (sm) sm.focus({ preventScroll: true }); } return; }
             if (!a) return;
             if (a.dataset.a === "hide") { const on = a.getAttribute("aria-pressed") !== "true"; a.setAttribute("aria-pressed", String(on)); a.textContent = on ? "Show answers" : "Hide answers"; page.classList.toggle("nh-hide-ans", on); }
             else if (a.dataset.a === "open") { const all = Array.from(root.querySelectorAll("details.nh-fold")), open = all.some(d => !d.open); all.forEach(d => { d.open = open; }); a.textContent = open ? "Close all" : "Open all"; }

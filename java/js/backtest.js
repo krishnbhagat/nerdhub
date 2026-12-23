@@ -70,7 +70,7 @@ function view(root,data,env){
   function chips(list){return list.map(function(q){var a=M.answered(q),st=a?(a.ok?"solved":"missed"):"";return '<a class="bt-chip'+(st?" bt-"+st:"")+'" href="'+esc(q.href)+'">'+esc(q.date)+" · Q"+esc(q.qno)+(st?" <small>"+st+"</small>":"")+"</a>"}).join("")}
   function unsolvedFirst(a,b){var x=M.answered(a),y=M.answered(b);return (x&&x.ok?1:0)-(y&&y.ok?1:0)||b.t-a.t}
   function nextList(){
-    if(!M.top.length)return "<p>Your answers already cover this spread well. Keep it fresh with a timed mock.</p>";
+    if(!M.top.length)return "<p>Your answers already cover this spread well. Keep it fresh with a timed paper.</p>";
     return '<ol class="bt-next">'+M.top.map(function(o){
       var pool;
       if(open){var seen={};pool=[];o.items.forEach(function(x){x.it.priorIds.forEach(function(p){if(!seen[p.id]&&M.byId[p.id]){seen[p.id]=1;pool.push(M.byId[p.id])}})})}
@@ -95,7 +95,7 @@ function view(root,data,env){
   function draw(){
     q("next").innerHTML=nextList();
     q("detail").innerHTML=open?table():"";
-    q("state").innerHTML=open?"Revealed. Open any question or its earlier match.":"<strong>Locked.</strong> The latest paper stays unseen so you can sit it as a real mock. Revealing shows which patterns it asked.";
+    q("state").innerHTML=open?"Revealed. Open any question or its earlier match.":"<strong>Locked.</strong> The latest paper stays unseen so you can sit it against the clock. Revealing shows which patterns it asked.";
     var b=q("toggle");b.textContent=open?"Hide Latest Paper Breakdown":"Reveal Latest Paper Breakdown";b.setAttribute("aria-expanded",String(open));b.classList.toggle("ghost",open);
     env.math(page);
   }

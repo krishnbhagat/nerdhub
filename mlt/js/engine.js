@@ -488,7 +488,7 @@
     const leg = topics.filter(t => t.legacy);
     h += '<details class="side-legacy"' + (leg.some(t => t.id === activeId) ? ' open' : '') + '><summary>Legacy (last)</summary>' + leg.map(withToc).join('') + '</details>';
     if (!q1first) h += q1h;
-    h += '<h4>Tools</h4><a class="tlink" href="#practice">Practice next (adaptive)</a><a class="tlink" href="#panic">24h Panic Mode</a><a class="tlink" href="#pinned">Pinned<em data-pin-count></em></a><a class="tlink" href="#proof">PYQ Proof</a><a class="tlink" href="#mock">Timed mock test</a><a class="tlink" href="#cheat">Cheatsheet and exam revision</a><a class="tlink" href="#mistakes">Mistake review</a><h4>Learn and revise</h4><a class="tlink" href="#plan">Study plan (1 hour, 1 day, 1 week)</a><a class="tlink" href="#cards">Flashcards</a><a class="tlink" href="#glossary">Glossary</a><a class="tlink" href="#refresh">Maths refreshers</a><a class="tlink" href="#revise">Last-night sheets</a><a class="tlink" href="#home">Home and progress</a>';
+    h += '<h4>Tools</h4><a class="tlink" href="#practice">Practice</a><a class="tlink" href="#panic">24h Panic Mode</a><a class="tlink" href="#pinned">Pinned<em data-pin-count></em></a><h4>Revise</h4><a class="tlink" href="#cheatsheet">Cheatsheet &amp; Traps</a><a class="tlink" href="#plan">Study Plan &amp; 90% Route</a><a class="tlink" href="#analysis">PYQ Analysis &amp; Coverage</a><a class="tlink" href="#proof">PYQ Proof</a>';
     return h;
   }
   function paintSide(activeId, topic) {
@@ -671,7 +671,7 @@
     cur = { view: 'mistakes', topic: null }; paintSide(null, null);
     const m = main(); m.innerHTML = ''; const c = el('div', { class: 'col' }); m.appendChild(c);
     const all = Store.s.mistakes;
-    c.innerHTML = '<div class="hero"><div class="eyebrow">Review</div><h1>Mistake review</h1><p class="lead">Every quiz and PYQ miss is kept here with your confidence and an error tag. Fix the dangerous ones first.</p></div>';
+    c.innerHTML = '<div class="hero"><h1>My mistakes</h1><p class="lead">Every quiz and PYQ miss is kept here with your confidence and an error tag. Fix the dangerous ones first.</p></div>';
     if (!all.length) { c.appendChild(el('div', { class: 'notice' }, 'No mistakes recorded yet. Misses from quizzes and PYQs appear here.')); return; }
     const counts = {}; all.forEach(x => { const k = x.tag || 'UNTAGGED'; counts[k] = (counts[k] || 0) + 1; });
     const dang = all.filter(x => x.conf === 'Sure').length;
@@ -736,7 +736,7 @@
 
   function viewMock() {
     cur = { view: 'mock', topic: null }; paintSide(null, null);
-    const m = main(); m.innerHTML = '<div class="col"><p class="notice">Loading the mock test...</p></div>';
+    const m = main(); m.innerHTML = '<div class="col"><p class="notice">Loading the paper...</p></div>';
     Promise.all(M().topics.filter(t => t.status === 'ready').map(t => loadTopic(t.id))).then(ts => {
       if (cur.view !== 'mock') return;
       m.innerHTML = '';
@@ -855,8 +855,8 @@
 
   /* ---------- routing, prefs ---------- */
   function route() {
-    const h = (location.hash || '#hub').slice(1);
-    document.body.dataset.page = h === 'hub' || h === 'home' || !h ? 'home' : 'page';
+    const h = (location.hash || '#home').slice(1);
+    document.body.dataset.page = h === 'home' || !h ? 'home' : 'page';
     if (window.NHMarks) setTimeout(NHMarks.paint, 0);
     if (window.COURSEX && window.COURSEX.handles(h)) { window.COURSEX.view(h); return; }
     if (window.COURSEX) window.COURSEX.tabs(h);

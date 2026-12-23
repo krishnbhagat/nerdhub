@@ -163,9 +163,9 @@
     #nw svg { width:21px; height:21px; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; fill:none }
     html.nw-focus :is(main,.ns-page) :is(p,li,.nh-stem,.stem) { -webkit-text-stroke:.018em }
     body:has(.nh-mock[data-phase=run]) #nw div { bottom:calc(138px + env(safe-area-inset-bottom)) }
-    /* On a course page nothing floats over the text: its More menu, and the keys D and F, open these. An older page has no such menu, so
-       where the margin is wide enough they stand in it, and where it is not they fold into one small tab at the edge. */
-    body:has(.nh-app:not([data-chrome=mock])) > #nw div:first-of-type:not(:has([aria-pressed=true])) { display:none }
+    /* Nothing floats over the text: a pencil in the bar and the More menu, and the keys D and F, open these. Only a page with no such
+       bar keeps one small tab at the edge. */
+    body:is(:has(.nh-app:not([data-chrome=mock])),.nw-docked) > #nw div:first-of-type:not(:has([aria-pressed=true])) { display:none }
     body:not(:has(.nh-app)) > #nw div:first-of-type:not(:has([aria-pressed=true])) { right:0; bottom:calc(96px + env(safe-area-inset-bottom)); flex-direction:column; border-radius:10px 0 0 10px; padding:3px }
     body:not(:has(.nh-app)) > #nw div:first-of-type:not(:has([aria-pressed=true])) button { width:34px; height:36px }
     /* while drawing on a phone, the tools take the place of the bottom bar */
@@ -182,5 +182,29 @@
   function attach(host) { host.append(layer); }
   attach(document.body);
   update();
+  /* the five older sites: their bars are built by their own scripts, so the pencil goes in once those are up */
+  const drawn = (paths, words) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + paths + "</svg>" + (words || "");
+  const PEN = '<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>', FOCUS = '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>';
+  function dock() {
+    if (document.querySelector(".nh-app") || document.querySelector(".nh-pen")) return;
+    const slots = [...document.querySelectorAll("#tb-theme, .topbar #b-theme, #top #btn-theme")].concat([...document.querySelectorAll(".mtop .mt-r")]);
+    slots.forEach(slot => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "nh-pen"; b.title = "Draw on the page (D)"; b.setAttribute("aria-label", "Draw on the page"); b.innerHTML = drawn(PEN);
+      b.addEventListener("click", () => act("draw"));
+      if (slot.matches(".mt-r")) slot.prepend(b); else slot.before(b);
+    });
+    const menu = [...document.querySelectorAll(".topbar .tmenu .tm-p, #top .hmore .hm-p")].pop();
+    if (menu) {
+      const a = document.createElement("a");
+      a.href = "#"; a.className = "nh-pen-line" + (menu.matches(".hm-p") ? " hm-i" : ""); a.setAttribute("role", "menuitem");
+      const words = "<b>Focus on the question</b><small>Hides everything around it</small>";
+      a.innerHTML = menu.matches(".hm-p") ? words : drawn(FOCUS, '<span class="lt">' + words + "</span>");
+      a.addEventListener("click", e => { e.preventDefault(); act("focus"); });
+      menu.prepend(a);
+    }
+    document.body.classList.toggle("nw-docked", slots.length > 0);
+  }
+  if (document.readyState === "complete") setTimeout(dock, 60); else window.addEventListener("load", () => setTimeout(dock, 60));
   window.NHWriting = { attach, focus: () => act("focus"), draw: () => act("draw") };
 })();

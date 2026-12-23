@@ -13,11 +13,11 @@
 
   var SEEN = "nh_subject_guide_seen_v1";
   var SUBJECTS = {/* catalog:subjects */
-    pdsa: { name: "PDSA", topic1: "#topic-divide-conquer", practice: "Practice", mock: "Mock exam", mit: true },
-    mlt: { name: "MLT", topic1: "#t-linear-regression", practice: "Practice next", mock: "Mock test", resumes: true, sideMenu: true },
-    mad1: { name: "MAD 1", topic1: "#topic/web-arch", practice: "Practice next", mock: "Mock exam", mit: true },
-    mlf: { name: "MLF", topic1: "#topic/eigen-diagonalization", practice: "Practice next", mock: "Mock exam", mit: true },
-    java: { name: "Java", topic1: "#topic/oop-dispatch", practice: "Practice next", mock: "Mock exam" }
+    pdsa: { name: "PDSA", topic1: "#topic-divide-conquer", mit: true },
+    mlt: { name: "MLT", topic1: "#t-linear-regression", resumes: true, sideMenu: true },
+    mad1: { name: "MAD 1", topic1: "#topic/web-arch", mit: true },
+    mlf: { name: "MLF", topic1: "#topic/eigen-diagonalization", mit: true },
+    java: { name: "Java", topic1: "#topic/oop-dispatch" }
   /* end catalog:subjects */};
 
   var script = document.currentScript;
@@ -66,25 +66,25 @@
         ["Watch the topic clip", "<i>Watch Just Enough</i>, at the top of a topic. Try 1.5× in the player’s ⚙ menu."],
         ["Learn it", "Read <i>Lessons</i>, or take <i>Teacher mode</i> for a short guided class."],
         ["Solve its PYQs", "One subtopic at a time. Try each before opening the solution."],
-        ["Fix and test", "Redo <i>Mistakes</i>, then sit one timed <i>" + S.mock + "</i>."]
+        ["Fix and test", "On <i>Practice</i>: redo <i>My mistakes</i>, then sit one <i>Timed paper</i>."]
       ]) + '<button type="button" class="nh-guide-cta" data-cta="first_timer">Start Topic 1 →</button></section>'
       + '<section class="nh-guide-plan" data-rush tabindex="-1"><h3>Exam tomorrow <small>under 24 hours</small></h3>' + steps([
         ["Open 24h Panic", "Top-mark topics, traps and the latest papers on one page."],
         ["Skim the traps", "<i>Remember &amp; Revise</i> inside your weakest topics."],
         ["Recent PYQs", "In <i>PYQs</i>, set the <i>Year</i> filter to the newest years."],
-        ["One timed " + S.mock.toLowerCase(), "Then read only what you got wrong."]
+        ["One timed paper", "Then read only what you got wrong."]
       ]) + '<button type="button" class="nh-guide-cta" data-cta="rush_mode">Jump to 24h Panic →</button></section></div>';
   }
 
   function zones() {
     var phone = S.sideMenu
       ? "On a phone, the menu at the top left holds the topics, 24h Panic, practice and mistakes; the one at the right holds settings and sign-in."
-      : "On a phone, the bottom bar holds Course, Videos, Practice, Mock, " + (id === "pdsa" ? "Flashcards" : "Cards") + " and More.";
+      : "On a phone, the bottom bar holds Learn, Videos, Practice, Revise and More.";
     return [
       { key: "top", title: "Top bar", note: phone, items: [
         ["learn", "Learn", "The course home: every topic and your progress."],
         ["videos", "Videos", "Short clips for every topic, Hinglish or English."],
-        ["practice", "Practice menu", S.practice + " (picks questions for you), " + S.mock + " (timed), Flashcards and Mistakes (what you got wrong)."],
+        ["practice", "Practice", "One page: the next question picked for you, your mistakes, and a timed paper."],
         ["revise", "Revise menu", "Cheatsheet &amp; Traps, Study Plan &amp; 90% Route, PYQ Analysis and PYQ Proof."],
         ["panic", "24h Panic", "The night-before page."],
         ["pinned", "Pinned", "Everything you pinned."],
@@ -96,7 +96,7 @@
         ["lessons", "Lessons", "Short exam-focused notes: concepts from zero, worked examples and traps."],
         ["teacher", "Teacher mode", "A guided class on the same topic, one board at a time."],
         ["pyqs", "PYQs", "Real past exam questions, grouped by subtopic."],
-        ["remember", "Remember &amp; Revise", "The last-night sheet: key facts, formulas and common traps."]
+        ["remember", "Remember &amp; Revise", "Key facts, formulas, traps and recall cards for this topic."]
       ] },
       { key: "filters", title: "PYQ filters and groups", note: "Groups follow the order the lessons teach, so you can solve each right after learning it.", items: [
         ["subtopic", "Subtopic", "Show one group only."],

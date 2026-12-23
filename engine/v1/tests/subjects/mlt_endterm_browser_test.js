@@ -266,17 +266,13 @@ const MATHS = `(function(){var m=document.getElementById('nh-main'),raw='',n;
           await go("#topic/" + info.topic + "/pyqs");
           const shown = await ev('Array.from(document.querySelectorAll("[data-q-wrap]"), x => x.dataset.uid)');
           ok(shown.length && !shown.some(id => info.ids.includes(id)), "topic practice stays public");
-          for (const hash of ["#topic/" + info.topic + "/revise", "#cheat", "#panic", "#sheet"]) {
+          for (const hash of ["#topic/" + info.topic + "/revise", "#cheat", "#panic"]) {
             await go(hash);
             if (hash === "#panic") ok(await ev(`Array.from(document.querySelectorAll("[data-paper]")).every(b => b.dataset.paper !== nhApp.reservedPaper(nhApp.exam()))`), "Panic keeps the mock separate");
             ok(!/This page did not load/.test(await text()) && await ev(OVERFLOW) <= 0, hash + " loads and fits");
           }
-          ok(await ev(`(() => {
-            const a = nhApp, exam = a.exam(), all = a.pyqsFor(null, exam);
-            const ans = Object.fromEntries(all.map(q => [q.uid, { ok:false, n:1, t:1, pyq:true, exam, topic:q.topic, concept:q.concept }]));
-            const g = NHEngine.surfaces.sheet.gather(a, exam, {ans});
-            return g.mistakes === ${expected} && Object.keys(ans).length === all.length;
-          })()`), "sheet omits reserved mistakes and preserves attempts");
+          await go("#sheet");
+          ok(await ev("location.hash") === "#cheat" && !(await text()).includes(info.paper), "the old sheet address opens the cheat sheet, without the newest paper");
           if (exam === "et") {
             await go("#topic/et-ensembles");
             ok(await click("[data-bp-tab=marks]") && await ev(OVERFLOW) <= 0, "Ensembles marks fit");
@@ -367,7 +363,6 @@ const MATHS = `(function(){var m=document.getElementById('nh-main'),raw='',n;
   ok(await ev(`(function(){var s=${SEG},c=[].slice.call(s.children);return c.length===4&&c.every(function(e){return Math.abs(e.offsetTop-c[0].offsetTop)<2})})()`), "the four choices sit on one line");
   ok(await ev(`document.querySelectorAll('#nh-rail .nh-toprows li .nh-pring').length`) === 10, "every topic in the rail has a progress ring");
   ok(await ev(`document.querySelectorAll('#nh-main .nh-map-wide .nh-map-n').length`) === 10, "the topic map draws all ten topics");
-  ok(await ev(`document.querySelectorAll('#nh-main .nh-kit li').length`) === 8, "the study toolkit has eight cards");
   ok(await ev(`document.querySelectorAll('#nh-main .nh-mb li').length`) === 10, "marks by topic has a bar for every topic");
   await ev(`(document.querySelector('#nh-main [data-r=heat]').scrollIntoView(),true)`);
   ok(await until(`document.querySelectorAll('#nh-main .nh-heat tbody tr').length===10`, "the topics x paper table arrives when scrolled to"), "the topics x paper table has a row for every topic");
@@ -394,13 +389,6 @@ const MATHS = `(function(){var m=document.getElementById('nh-main'),raw='',n;
   ok(await ev(`document.querySelectorAll('#nh-main .nh-fstrip li').length`) === 52, "the formula strip lists all 52 formulas");
   await noted("#topic/et-regression/revise", "Revise");
   ok(/Forgetting the factor 2/.test(await text()) && /Method cards/.test(await text()), "the solved questions' traps and rules are on Revise");
-  /* The sheet takes just two traps per topic. Give it a known fraction regardless of solution order. */
-  await ev(`nhApp.data.topics["et-regression"].remember.traps.unshift({text: "Scale by $\\\\frac{1}{2}$."})`);
-  await go("#sheet");
-  await ev(`nhApp.data.topics["et-regression"].remember.traps.shift()`);
-  const paper = await ev(`document.querySelector('#nh-main .nh-sheet').innerText`);
-  ok(paper.includes("Trap: Scale by 1/2.") && !/frac\{/.test(paper), "the sheet writes a fraction as a/b");
-  ok(/from w = 0/.test(paper), "the sheet keeps an equals sign");
 
   await go("#paper/13%20Sep%202026");
   await click("[data-a=show]");
@@ -498,19 +486,19 @@ const MATHS = `(function(){var m=document.getElementById('nh-main'),raw='',n;
   ok(await ev(OVERFLOW) <= 0, "the review scrolls sideways");
   await shot("mock-review-360");
 
-  /* ======== the last-night sheet on A4 ======== */
+  /* ======== the cheat sheet on paper ======== */
   where = "print";
   await view(1280, false);
   await ev(`(function(){var l=nhApp.pyqsFor(null,'et');l.slice(10,50).forEach(function(q){nhApp.store.answer(q.uid,{ok:false,conf:'Sure',topic:q.topic,concept:q.concept,marks:q.marks,exam:'et',pyq:true})});return true})()`);
   await go("#home");
-  await go("#sheet");
+  await go("#cheat");
   for (const scheme of ["light", "dark"]) {
     await send("Emulation.setEmulatedMedia", { media: "print", features: [{ name: "prefers-color-scheme", value: scheme }] });
     await sleep(300);
     const pdf = Buffer.from((await send("Page.printToPDF", { preferCSSPageSize: true, printBackground: false })).data, "base64");
     const pages = (pdf.toString("latin1").match(/\/Type\s*\/Page(?![s\w])/g) || []).length;
-    ok(pages === 1, "the sheet with 40 mistakes prints on " + pages + " pages (" + scheme + "), not one A4 page");
-    if (SHOTS && scheme === "light") { fs.mkdirSync(SHOTS, { recursive: true }); fs.writeFileSync(path.join(SHOTS, "sheet-a4.pdf"), pdf); }
+    ok(pages >= 1 && await ev(`['.nh-top','.nh-bottom','.nh-foot','.nh-rail'].every(function(s){var e=document.querySelector(s);return !e||getComputedStyle(e).display==='none'})`), "the cheat sheet prints without the menus (" + scheme + ")");
+    if (SHOTS && scheme === "light") { fs.mkdirSync(SHOTS, { recursive: true }); fs.writeFileSync(path.join(SHOTS, "cheat-a4.pdf"), pdf); }
   }
 
   /* ======== Today ======== */
@@ -1186,7 +1174,9 @@ const MATHS = `(function(){var m=document.getElementById('nh-main'),raw='',n;
     await view(width, false);
     await send("Page.navigate", { url: "about:blank" });
     await send("Page.navigate", { url: ORIGIN + "/mlt/index.html#endterm" });
-    ok(await until(`!!document.querySelector('#main a[href="endterm/"]')`, "#endterm still works and links to the new page"), "legacy alias");
+    ok(await until(`location.pathname==='/mlt/endterm/'`, "#endterm opens the end term"), "legacy alias");
+    await send("Page.navigate", { url: ORIGIN + "/mlt/index.html" });
+    ok(await until(`!!document.querySelector('.ctabs a[href="endterm/"]')`, "the course opens on Quiz 2"), "no landing page before Quiz 2");
     ok(await ev(`!!document.querySelector('.ctabs a[href="endterm/"]')&&!!document.querySelector('.ctabs a[href="q1/"]')`), "the exam switcher");
     ok(await ev(OVERFLOW) <= 0, "scrolls sideways at " + width);
     await shot("quiz2-endterm-" + width);

@@ -97,13 +97,13 @@
       const rows = list.map(m => ({ m, q: app.findQuestion(m.uid) }));
       const found = rows.filter(r => r.q), qs = found.map(r => r.q);
       const unsure = M.rightButUnsure(state).map(a => app.findQuestion(a.uid)).filter(Boolean).map(q => Object.assign({}, q));
-      let h = U.head("Mistakes", "Questions whose latest attempt was wrong. Answer one right and it leaves this list. Only questions available in this course are shown.");
+      let h = U.practiceHead(app, "mistakes", "Questions whose latest attempt was wrong. Answer one right and it leaves this list. Only questions available in this course are shown.", list.length);
       const calHtml = '<div class="nh-calib" data-r="calibration"><p><b>' + R.inline(cal.line) + "</b></p>"
         + (cal.Unsure.n || cal.Guess.n ? '<p class="nh-small nh-muted">' + [cal.Unsure.n ? "Unsure: right " + cal.Unsure.pct + "% (" + cal.Unsure.n + ")" : "", cal.Guess.n ? "Guess: right " + cal.Guess.pct + "% (" + cal.Guess.n + ")" : ""].filter(Boolean).join(" · ") + "</p>" : "") + "</div>";
-      if (!list.length) return { title: "Mistakes", html: h + U.empty("No mistakes right now. When you get a question wrong, it will wait here.") + (cal.Sure.n + cal.Unsure.n + cal.Guess.n ? calHtml : "") + unsureHtml(unsure.length), mount: root => bindUnsure(app, root, unsure) };
+      if (!list.length) return { title: "My mistakes", html: h + U.empty("No mistakes right now. When you get a question wrong, it will wait here.") + (cal.Sure.n + cal.Unsure.n + cal.Guess.n ? calHtml : "") + unsureHtml(unsure.length), mount: root => bindUnsure(app, root, unsure) };
       h += U.stats([[String(sure.length), "wrong, but felt Sure"], [String(list.length), "to review"], [cal.enough ? cal.Sure.pct + "%" : "not yet", "right when Sure"]]) + calHtml + tagLine(app, list);
       h += '<div class="nh-row nh-gap-lg"><button type="button" class="nh-btn nh-btn-primary" data-drill="">Start a 10-minute mixed drill</button><span class="nh-small nh-muted">Your mistakes, mixed across patterns, one attempt each.</span></div>'
-        + '<div class="nh-row nh-no-print nh-gap"><button type="button" class="nh-btn nh-btn-sm" data-share="mistakes">Copy a link to this list</button><a class="nh-btn nh-btn-sm" href="' + esc(app.href("sheet")) + '">Print the last-night sheet</a><span class="nh-small" data-r="share-msg" role="status"></span></div>'
+        + '<div class="nh-row nh-no-print nh-gap"><button type="button" class="nh-btn nh-btn-sm" data-share="mistakes">Copy a link to this list</button><span class="nh-small" data-r="share-msg" role="status"></span></div>'
         + '<section data-r="drill" aria-live="polite"></section>';
       const idx = r => found.indexOf(r);
       if (sure.length) h += "<h2>Wrong, but felt Sure (" + sure.length + ")</h2><p class=\"nh-sub\">These are the dangerous ones: you would have written them in the exam without a second thought. Redo them first.</p>" + rows.filter(r => r.m.dangerous).map(r => mistakeSection(app, r, idx(r))).join("");
@@ -112,7 +112,7 @@
       if (rest.length) h += "<h2>" + (sure.length ? "Other mistakes (" + rest.length + ")" : "To redo (" + rest.length + ")") + "</h2>" + rest.map(r => mistakeSection(app, r, idx(r))).join("");
       h += unsureHtml(unsure.length);
       return {
-        title: "Mistakes", html: h,
+        title: "My mistakes", html: h,
         mount(root) {
           U.mountAll(app, root, qs, { mode: "pyq" });
           bindUnsure(app, root, unsure);

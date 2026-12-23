@@ -224,7 +224,7 @@
         var isLatest = p.id === m.latest, locked = isLatest && !unlocked;
         var marks = p.qs.reduce(function (s, q) { return s + q.marks; }, 0);
         return '<li data-paper' + (isLatest ? ' data-latest-paper' : '') + '><div class="nhp-top"><h3>' + esc(p.label) + (isLatest ? ' <span class="nhp-mute">latest</span>' : '') + '</h3><span>' + p.qs.length + ' questions · ' + num(marks) + ' marks</span></div><div class="nhp-links">' +
-          (locked ? '<button type="button" class="nhp-btn" data-unlock aria-expanded="false">Unlock the latest paper</button><span class="nhp-mute">Locked so it stays unseen for a mock.</span>'
+          (locked ? '<button type="button" class="nhp-btn" data-unlock aria-expanded="false">Unlock the latest paper</button><span class="nhp-mute">Locked so it stays unseen for a timed paper.</span>'
             : '<button type="button" class="nhp-btn" data-sprint="' + esc(p.id) + '" aria-pressed="' + (openPaper === p.id) + '">' + (openPaper === p.id ? 'Close the paper' : 'Sprint this paper') + '</button>' + (isLatest ? '<button type="button" class="nhp-btn" data-lock>Lock it again</button>' : '')) +
           '</div></li>';
       }).join('') + '</ul><div class="nhp-paper" data-nhp-paper></div><div class="nhp-links"><a class="nhp-btn" href="#proof">PYQ Proof: what the latest paper repeated</a></div></section>';

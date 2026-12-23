@@ -32,19 +32,19 @@
       f.clips && ["Watch a short clip", "<i>Watch just enough</i> on a topic page. Nothing loads until you press Play."],
       ["Learn it", "Read the lessons" + (f.teacher ? ", or take <i>Teacher mode</i> for a short guided class." : ".")],
       ["Solve its past questions", "Try each one before opening the worked method."],
-      ["Fix and test", "Redo <i>Mistakes</i>, then sit one timed <i>Mock test</i>."]
+      ["Fix and test", "Redo <i>My mistakes</i>, then sit one <i>Timed paper</i>, both on the Practice page."]
     ]) + (f.first ? '<button type="button" class="nh-btn nh-btn-primary" data-value="start">Start with ' + esc(f.first.short || f.first.name) + "</button>" : "") + "</section>"
       + "<section><h3>Exam tomorrow <small>under 24 hours</small></h3>" + steps([
-        ["Read the Revision board", "Every topic\u2019s takeaways and formulas on one page."],
+        ["Read the Cheat sheet", "Every formula and trap, topic by topic."],
         ["Open 24h Panic", "The top-mark topics and their traps."],
-        ["Sit one timed mock", "Then read only what you got wrong."]
-      ]) + '<div class="nh-row"><button type="button" class="nh-btn" data-value="board">Revision board</button><button type="button" class="nh-btn" data-value="panic">24h Panic</button></div></section></div>';
+        ["Sit one timed paper", "Then read only what you got wrong."]
+      ]) + '<div class="nh-row"><button type="button" class="nh-btn" data-value="cheat">Cheat sheet</button><button type="button" class="nh-btn" data-value="panic">24h Panic</button></div></section></div>';
   }
   function map(f) {
     return "<h3>Menus</h3>" + terms([
       ["Learn", "The course home: every topic and your progress."],
-      ["Practice", "Practice next (picks questions for you), Mock test, Flashcards and Mistakes."],
-      ["Revise", "Revision board, Cheat sheet and traps, Last-night A4 sheet" + (f.proof ? ", PYQ Proof" : "") + " and Glossary."],
+      ["Practice", "One page: the next question picked for you, your mistakes, and a timed paper."],
+      ["Revise", "Cheat sheet" + (f.proof ? ", PYQ Proof" : "") + " and Pinned."],
       ["24h Panic", "The night-before page."],
       ["Today", "A short plan for the day."],
       ["Search", "Notes, past questions and terms. Ctrl or \u2318 + K, or press /."]
@@ -52,7 +52,7 @@
       ["Lessons", "Short notes built for the exam: the idea first, then worked examples and traps."],
       f.teacher && ["Teacher mode", "A guided class, one idea per screen. Only some topics have it."],
       ["Past questions", "Real exam questions with worked methods."],
-      ["Topic test and Revise", "A quick check, and the topic\u2019s own summary."]
+      ["Topic test and Revise", "A quick check, then the topic\u2019s own cheat sheet and recall cards."]
     ]);
   }
   function save(f) {
@@ -87,7 +87,7 @@
       open = false;
       win.removeEventListener("hashchange", leave);
       if (v === "start" && f.first) app.go(U.topicHref(app, f.first.id));
-      else if (v === "board" || v === "panic") app.go(app.href(v));
+      else if (v === "cheat" || v === "panic") app.go(app.href(v));
       return v;
     });
   }

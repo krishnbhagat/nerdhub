@@ -1,4 +1,4 @@
-/* Mock test (#mock): a timed paper in the style of the exam's own screen (TCS iON): one question at a time, a clock that never leaves the
+/* Timed paper (#mock): a timed paper in the style of the exam's own screen (TCS iON): one question at a time, a clock that never leaves the
  * top of the screen, a question navigator, "mark for review", and nothing revealed until you finish. PR 3.5B.
  *
  *  Set-up      which questions (all, unsolved only, mistakes only), which topics, and how long: 15, 45 or 120 minutes. The paper is filled to
@@ -68,15 +68,15 @@
     let h = '<fieldset class="nh-set"><legend>Which questions?</legend><div class="nh-chips">' + WHICH.map(w => '<button type="button" class="nh-chip" data-which="' + w[0] + '" aria-pressed="' + (f.which === w[0]) + '">' + w[1] + " (" + countFor(w[0]) + ")</button>").join("") + "</div></fieldset>";
     h += '<fieldset class="nh-set"><legend>Topics</legend><div class="nh-chips"><button type="button" class="nh-chip" data-topic="" aria-pressed="' + (!f.topics.length) + '">All topics</button>'
       + topics.map(t => '<button type="button" class="nh-chip" data-topic="' + esc(t.id) + '" aria-pressed="' + (f.topics.indexOf(t.id) >= 0) + '">' + esc(t.name) + " (" + X.filterPool(pool, f.state, { topics: [t.id], which: f.which }).length + ")</button>").join("") + "</div></fieldset>";
-    if (!filtered.length) return h + '<p class="nh-notice" role="status">No question matches that mix. Try "Any question" or more topics.</p><button type="button" class="nh-btn" disabled>Start the mock</button>';
+    if (!filtered.length) return h + '<p class="nh-notice" role="status">No question matches that mix. Try "Any question" or more topics.</p><button type="button" class="nh-btn" disabled>Start the paper</button>';
     h += '<fieldset class="nh-set"><legend>How long?</legend><div class="nh-chips">' + MINUTES.map(z => '<button type="button" class="nh-chip" data-min="' + z + '" aria-pressed="' + (z === mins) + '">' + z + ' min<span class="nh-chip-n">' + R.plural(sizeOf(z), "question") + "</span></button>").join("") + "</div></fieldset>";
-    h += '<p class="nh-small nh-muted" data-r="eta" role="status"></p><button type="button" class="nh-btn' + (saved ? "" : " nh-btn-primary") + '" data-a="start">Start the mock</button>';
+    h += '<p class="nh-small nh-muted" data-r="eta" role="status"></p><button type="button" class="nh-btn' + (saved ? "" : " nh-btn-primary") + '" data-a="start">Start the paper</button>';
     return h;
   }
   function lastHtml(app) {
     const l = (app.pref("pacing", []) || [])[0];
     if (!l) return "";
-    return '<details class="nh-fold nh-last"><summary>Your last mock <span class="nh-small nh-muted">' + R.fmt(l.got) + " of " + R.fmt(l.total) + " marks</span></summary><ul>" + (l.callouts || []).map(c => "<li>" + esc(c) + "</li>").join("")
+    return '<details class="nh-fold nh-last"><summary>Your last paper <span class="nh-small nh-muted">' + R.fmt(l.got) + " of " + R.fmt(l.total) + " marks</span></summary><ul>" + (l.callouts || []).map(c => "<li>" + esc(c) + "</li>").join("")
       + '</ul><p class="nh-small nh-muted">Times are kept on this device only.</p></details>';
   }
 
@@ -92,12 +92,12 @@
       const app = ctx.app, pool = app.pyqsFor(null, ctx.exam).filter(q => !Q.isUnscored(q));
       const topics = S.examTopics(app.manifest, ctx.exam).filter(S.isReady).filter(m => pool.some(q => q.topic === m.id)).map(m => ({ id: m.id, name: m.short || m.name }));
       const saved = X.restore(app.pref("mockRun", null), { known: u => !!app.findQuestion(u) });
-      if (!pool.length && !saved) return { title: "Mock test", html: U.head("Mock test") + U.scopePill(app, ctx.exam) + U.notice("There are no past questions for a mock of this exam yet."), mount: root => U.bindScope(root, app) };
-      let h = U.head("Mock test", "A timed paper from the exam's past questions, one question at a time, more from the topics that carry more marks. One attempt at each, and nothing is shown until you finish.") + U.scopePill(app, ctx.exam);
-      if (!app.store.persistent) h += U.notice("This browser is not saving anything for this site, so a refresh would lose a running mock. Keep this tab open until you finish.", "alert");
+      if (!pool.length && !saved) return { title: "Timed paper", html: U.practiceHead(app, "mock", "A paper against the clock, with nothing shown until you finish.", S.mistakeCount(ctx.state, { exam: "all" })) + U.scopePill(app, ctx.exam) + U.notice("There are no past questions for a timed paper of this exam yet."), mount: root => U.bindScope(root, app) };
+      let h = U.practiceHead(app, "mock", "A paper from the exam's past questions against the clock, one question at a time, more from the topics that carry more marks. One attempt at each, and nothing is shown until you finish.", S.mistakeCount(ctx.state, { exam: "all" })) + U.scopePill(app, ctx.exam);
+      if (!app.store.persistent) h += U.notice("This browser is not saving anything for this site, so a refresh would lose a running paper. Keep this tab open until you finish.", "alert");
       h += '<div data-r="resume"></div><div data-r="setup"></div><div data-r="last">' + lastHtml(app) + '</div><div data-r="run" hidden></div>';
       return {
-        title: "Mock test", html: h,
+        title: "Timed paper", html: h,
         mount(root) {
           U.bindScope(root, app);
           const win = app.win, doc = win.document, now = () => app.now();
@@ -120,8 +120,8 @@
           function drawResume() {
             if (!saved || finished || running) { resumeBox.innerHTML = ""; return; }
             const c = X.counts(saved), left = X.leftMs(saved, now()), over = X.expired(saved, now());
-            resumeBox.innerHTML = '<div class="nh-notice nh-resume" role="status"><p><b>' + (over ? "A mock ran out of time while you were away." : "A mock is in progress.") + "</b> " + c.answered + " of " + c.total + " answered"
-              + (over ? ". Your answers are kept: see the result." : ", " + esc(U.fmtClock(left)) + " left. The clock kept running while you were away.") + '</p><div class="nh-row"><button type="button" class="nh-btn nh-btn-primary" data-a="resume">' + (over ? "See the result" : "Resume the mock") + '</button><button type="button" class="nh-btn" data-a="discard">Discard it</button></div></div>';
+            resumeBox.innerHTML = '<div class="nh-notice nh-resume" role="status"><p><b>' + (over ? "A timed paper ran out of time while you were away." : "A timed paper is in progress.") + "</b> " + c.answered + " of " + c.total + " answered"
+              + (over ? ". Your answers are kept: see the result." : ", " + esc(U.fmtClock(left)) + " left. The clock kept running while you were away.") + '</p><div class="nh-row"><button type="button" class="nh-btn nh-btn-primary" data-a="resume">' + (over ? "See the result" : "Resume the paper") + '</button><button type="button" class="nh-btn" data-a="discard">Discard it</button></div></div>';
           }
 
           /* ----- keeping the session ----- */
@@ -134,7 +134,7 @@
             return '<aside class="nh-palette" data-r="palette" aria-labelledby="nh-pal-h"><h2 id="nh-pal-h" class="nh-pal-h" tabindex="-1">Questions</h2>'
               + '<ul class="nh-legend" aria-label="What the marks mean">' + ["answered", "flagged", "answered-flagged", "seen", "new"].map(k => '<li><span class="nh-cell" data-s="' + k + '" aria-hidden="true">' + (GLYPH[k] || " ") + "</span> " + WORDS[k] + "</li>").join("") + "</ul>"
               + '<ol class="nh-pal-grid">' + sess.uids.map((u, i) => '<li><button type="button" class="nh-cell" data-go="' + i + '"></button></li>').join("") + "</ol>"
-              + '<p class="nh-small" data-r="counts" aria-live="polite"></p><div class="nh-row nh-pal-actions"><button type="button" class="nh-btn" data-a="finish">Finish the mock</button><button type="button" class="nh-btn" data-a="leave">Leave (the clock keeps running)</button><button type="button" class="nh-btn nh-btn-quiet nh-pal-close" data-a="close-pal">Close</button></div></aside>';
+              + '<p class="nh-small" data-r="counts" aria-live="polite"></p><div class="nh-row nh-pal-actions"><button type="button" class="nh-btn" data-a="finish">Finish the paper</button><button type="button" class="nh-btn" data-a="leave">Leave (the clock keeps running)</button><button type="button" class="nh-btn nh-btn-quiet nh-pal-close" data-a="close-pal">Close</button></div></aside>';
           }
           function paintPalette() {
             sess.uids.forEach((u, i) => {
@@ -154,7 +154,7 @@
             flag.textContent = sess.flag[uid] ? "Marked for review" : "Mark for review";
             run.querySelector('[data-a="prev"]').disabled = sess.cur === 0;
             const next = run.querySelector('[data-a="next"]');
-            next.textContent = last ? "Finish the mock" : "Save and next"; next.dataset.a = last ? "finish" : "next";
+            next.textContent = last ? "Finish the paper" : "Save and next"; next.dataset.a = last ? "finish" : "next";
             run.querySelector(".nh-mock").dataset.last = String(last);
             run.querySelector('[data-r="pos"]').textContent = String(sess.cur + 1);
           }
@@ -193,7 +193,7 @@
             run.innerHTML = '<div class="nh-mock" data-phase="run" data-last="false">'
               + '<div class="nh-mock-top"><span class="nh-pill" data-r="pill" data-low="false" role="timer" aria-live="off"><span class="nh-sr">Time left </span><b data-r="timer">' + esc(U.fmtClock(X.leftMs(sess, now()))) + '</b><span class="nh-small" data-r="low" hidden> last 5 minutes</span></span>'
               + '<span class="nh-mock-pos" aria-live="polite"><span class="nh-sr">Question </span><b data-r="pos">1</b> of ' + sess.uids.length + '</span>'
-              + '<button type="button" class="nh-btn nh-btn-sm nh-only-phone" data-a="palette" aria-haspopup="dialog" aria-expanded="false" aria-label="Question list">List</button><button type="button" class="nh-btn nh-btn-sm" data-a="finish" data-r="finish2" aria-label="Finish the mock">Finish</button></div>'
+              + '<button type="button" class="nh-btn nh-btn-sm nh-only-phone" data-a="palette" aria-haspopup="dialog" aria-expanded="false" aria-label="Question list">List</button><button type="button" class="nh-btn nh-btn-sm" data-a="finish" data-r="finish2" aria-label="Finish the paper">Finish</button></div>'
               + '<div class="nh-mock-grid"><div class="nh-mock-main">' + qs.map((q, i) => '<section class="nh-mq" data-i="' + i + '"' + (i ? " hidden" : "") + '><h2 class="nh-mq-h" tabindex="-1">' + esc(qHead(q, i, qs.length)) + '</h2><article class="nh-q" data-q="' + i + '"></article></section>').join("")
               + '<div class="nh-mock-bar" role="group" aria-label="Question actions"><div class="nh-bar-row"><button type="button" class="nh-btn" data-a="prev">Previous</button><button type="button" class="nh-btn nh-btn-primary" data-a="next">Save and next</button></div>'
               + '<div class="nh-bar-row"><button type="button" class="nh-btn" data-a="flag" aria-pressed="false">Mark for review</button><button type="button" class="nh-btn" data-a="clear">Clear answer</button></div></div></div>'
@@ -242,12 +242,12 @@
             const body = "<p>You have answered <b>" + c.answered + " of " + c.total + "</b> questions, with <b>" + esc(U.fmtClock(left)) + "</b> left.</p>"
               + (c.notAnswered ? "<p>Not answered: " + jumps + ".</p>" : "") + (c.flagged ? "<p>Marked for review: " + c.flagged + ".</p>" : "")
               + "<p>After you finish, the answers and solutions are shown and this cannot be undone.</p>";
-            const v = await U.dialog(app, { title: "Finish the mock?", body, actions: [{ value: "keep", label: "Keep going" }, { value: "finish", label: "Finish and see results", primary: true }], focus: "keep", cancel: "keep" });
+            const v = await U.dialog(app, { title: "Finish the paper?", body, actions: [{ value: "keep", label: "Keep going" }, { value: "finish", label: "Finish and see results", primary: true }], focus: "keep", cancel: "keep" });
             if (v === "finish") finish(false); else if (typeof v === "string" && v.indexOf("jump:") === 0) show(+v.slice(5) - 1);
           }
           async function askLeave() {
             closePalette();
-            const v = await U.dialog(app, { title: "Leave the mock?", body: "<p>Your answers are saved. <b>The clock keeps running</b> while you are away, and you can come back from Mock test until time is up.</p>", actions: [{ value: "stay", label: "Stay in the mock", primary: true }, { value: "leave", label: "Leave" }], focus: "stay", cancel: "stay" });
+            const v = await U.dialog(app, { title: "Leave the paper?", body: "<p>Your answers are saved. <b>The clock keeps running</b> while you are away, and you can come back from Timed paper until time is up.</p>", actions: [{ value: "stay", label: "Stay in the paper", primary: true }, { value: "leave", label: "Leave" }], focus: "stay", cancel: "stay" });
             if (v === "leave") { stopRun(); app.go(app.href("home")); }
           }
           function stopRun() {
@@ -286,8 +286,8 @@
             r.pace.perItem.forEach(p => { byUid[p.uid] = p; });
             run.innerHTML = '<div class="nh-mock" data-phase="review"><div class="nh-notice" role="status"><b>' + (r.auto ? "Time is up. " : "") + R.fmt(r.got) + " of " + R.fmt(r.total) + " marks.</b> " + r.right + " of " + qs.length + " right"
               + (r.answered < qs.length ? ", " + (qs.length - r.answered) + " not answered" : "") + ". The ones you missed are in Mistakes.</div>"
-              + '<div class="nh-row nh-gap">' + (r.wrong ? '<a class="nh-btn nh-btn-primary" href="' + esc(app.href("mistakes")) + '">Review your mistakes</a>' : '<button type="button" class="nh-btn nh-btn-primary" data-a="again">Take another mock</button>')
-              + (r.wrong ? '<button type="button" class="nh-btn" data-a="again">Take another mock</button>' : "") + "</div>"
+              + '<div class="nh-row nh-gap">' + (r.wrong ? '<a class="nh-btn nh-btn-primary" href="' + esc(app.href("mistakes")) + '">Review your mistakes</a>' : '<button type="button" class="nh-btn nh-btn-primary" data-a="again">Take another timed paper</button>')
+              + (r.wrong ? '<button type="button" class="nh-btn" data-a="again">Take another timed paper</button>' : "") + "</div>"
               + receiptHtml(r.receipt)
               + '<section class="nh-pacing" aria-labelledby="nh-pace-h"><h2 id="nh-pace-h">Pacing review</h2>'
               + (r.pace.enough ? '<p class="nh-sub">The paper allowed ' + esc(P.fmtMs(r.pace.allowedMs)) + " for " + R.plural(r.total, "mark") + ": about " + r.pace.secPerMark + " seconds a mark. You used " + esc(P.fmtMs(r.pace.usedMs)) + ".</p><ul class=\"nh-callouts\">" + r.pace.callouts.map(c => '<li data-kind="' + esc(c.kind) + '">' + esc(c.text) + "</li>").join("") + "</ul>" : '<p class="nh-sub">Not enough time was recorded to say anything useful about pacing.</p>')
@@ -331,14 +331,14 @@
               const paper = S.sampleMock(list, sizeFor(list, mins, typical), seed);
               const s = X.create({ exam: ctx.exam, seed, uids: paper.map(q => q.uid), now: now(), limitSec: mins * 60, filters: { which: f.which, topics: f.topics.slice() } });
               const begin = () => { sess = s; save(); startRun(s); };
-              if (saved && !finished) U.dialog(app, { title: "Start a new mock?", body: "<p>A mock is already in progress. Starting a new one replaces it, and its answers are not saved.</p>", actions: [{ value: "keep", label: "Keep the old one", primary: true }, { value: "new", label: "Start the new one" }], focus: "keep", cancel: "keep" }).then(v => { if (v === "new") begin(); });
+              if (saved && !finished) U.dialog(app, { title: "Start a new paper?", body: "<p>A timed paper is already in progress. Starting a new one replaces it, and its answers are not saved.</p>", actions: [{ value: "keep", label: "Keep the old one", primary: true }, { value: "new", label: "Start the new one" }], focus: "keep", cancel: "keep" }).then(v => { if (v === "new") begin(); });
               else begin();
             } else if (act === "resume") {
               const s = saved; if (!s) return;
               sess = s;
               if (X.expired(s, now())) { qs = s.uids.map(u => app.findQuestion(u)).filter(Boolean); setup.hidden = true; resumeBox.innerHTML = ""; lastBox.hidden = true; run.hidden = false; finish(true); } else { X.resume(s, now()); startRun(s); }
             } else if (act === "discard") {
-              U.dialog(app, { title: "Discard this mock?", body: "<p>The answers in it will not be saved, and this cannot be undone.</p>", actions: [{ value: "keep", label: "Keep it", primary: true }, { value: "discard", label: "Discard it" }], focus: "keep", cancel: "keep" })
+              U.dialog(app, { title: "Discard this paper?", body: "<p>The answers in it will not be saved, and this cannot be undone.</p>", actions: [{ value: "keep", label: "Keep it", primary: true }, { value: "discard", label: "Discard it" }], focus: "keep", cancel: "keep" })
                 .then(v => { if (v === "discard") { app.store.update(s => { delete s.prefs.mockRun; }); app.refresh(); } });
             } else if (act === "again") { app.refresh(); }
             else if (!running) return;

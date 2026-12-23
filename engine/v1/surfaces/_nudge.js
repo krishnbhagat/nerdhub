@@ -98,7 +98,7 @@
 
   /* ---------- the paper scoreboard ---------- */
   const paperHref = (app, paper) => app.href("paper", { paper });
-  /** the newest paper, while the student is still keeping it unseen for a mock; "" once they have opened it */
+  /** the newest paper, while the student is still keeping it unseen for a timed paper; "" once they have opened it */
   function keptPaper(app, exam, scores) {
     if (app.protectedPaper) return app.protectedPaper(exam);
     const st = app.store.get(), open = st.prefs && st.prefs.latestOpen && st.prefs.latestOpen[exam];
@@ -126,8 +126,8 @@
     } else h += U.notice("All available papers complete.");
     h += '<ol class="nh-score-list">' + scores.map(p => {
       const had = p.qs.length ? 100 * p.attempted / p.qs.length : 0;
-      const label = p.paper + ": " + progressLine(p) + (p.paper === keep ? ". Newest paper, kept for a mock" : "");
-      return '<li><a href="' + esc(paperHref(app, p.paper)) + '" aria-label="' + esc(label) + '"><span class="nh-score-name">' + esc(p.paper) + (p.paper === keep ? ' <small class="nh-muted">newest, kept for a mock</small>' : "") + "</span>"
+      const label = p.paper + ": " + progressLine(p) + (p.paper === keep ? ". Newest paper, kept for a timed paper" : "");
+      return '<li><a href="' + esc(paperHref(app, p.paper)) + '" aria-label="' + esc(label) + '"><span class="nh-score-name">' + esc(p.paper) + (p.paper === keep ? ' <small class="nh-muted">newest, kept for a timed paper</small>' : "") + "</span>"
         + '<span class="nh-score-v"><b>' + p.attempted + "</b> of " + p.qs.length + '</span><span class="nh-score-bar" aria-hidden="true"><i style="width:' + had.toFixed(1) + '%"></i></span></a></li>';
     }).join("") + "</ol></section>";
     return h;

@@ -160,10 +160,9 @@ A.pages.topic=function(root,parts){
   head.innerHTML='<nav class="crumb"><a href="#home">Course</a><span>'+esc(A.examLabel(ex))+"</span><span>Weeks "+m.weeks.join(", ")+"</span></nav>"
     +'<div class="t-top"><div class="t-main"><h1><span class="tmark big">'+(A.examTopics(ex).indexOf(m)+1||A.manifest.topics.indexOf(m)+1)+'</span> <span class="nh-mark">'+esc(t.name)+'</span></h1><p class="tag-line">'+A.inline(t.tagline)+'</p>'
     +'<p class="t-facts"><span><b>'+secs.length+'</b> lessons</span><span><b>'+pyqs.length+'</b> PYQs</span><span><b>'+A.fmt(st.marks)+'</b> marks</span><span title="Lessons at 170 words a minute plus interactives, each PYQ at its time budget (3 min if none), 2 min per test question">about <b>'+(mins>=60?Math.floor(mins/60)+" h ":"")+Math.round(mins%60)+' min</b> <small>(how: reading + PYQ time budgets + test)</small></span></p>'
-    +'<div class="t-cta"><a class="btn" href="'+contHref+'">'+contLab+' →</a><a class="btn ghost" href="'+base+'/pyqs">Practise '+pyqs.length+' PYQs</a><a class="btn ghost" href="#cards" id="t-cards">Flashcards for this topic</a></div></div>'
+    +'<div class="t-cta"><a class="btn" href="'+contHref+'">'+contLab+' →</a><a class="btn ghost" href="'+base+'/pyqs">Practise '+pyqs.length+' PYQs</a></div></div>'
     +'<aside class="t-ready '+state+'">'+readyInner(st,m)+"</aside></div>"
     +'<nav class="ttabs" aria-label="Topic sections">'+tabs.map(function(x){var on=x[0]===tabView;return '<a href="'+x[2]+'" data-tab="'+x[0]+'" class="'+(on?"on":"")+'"'+(on?' aria-current="page"':"")+">"+x[1]+(x[3]!=null?" <small>"+x[3]+"</small>":"")+"</a>"}).join("")+"</nav>";
-  head.querySelector("#t-cards").onclick=function(){var S2=A.load();S2.prefs.cardTopic=id;A.save()};
   wrap.appendChild(head);
   document.body.classList.toggle("quick",!!S.prefs.quick);
   var body=el("div","t-body "+tabView);
@@ -208,7 +207,7 @@ A.pages.topic=function(root,parts){
     var i2=A.examTopics(ex).filter(A.isReady),nxt=i2[i2.indexOf(m)+1];
     var NAVS={teacher:[[base+"/lesson/"+secs[0].id,"Open the full lessons"],[base+"/pyqs","Next: past questions →"]],pyqs:[[base+"/lesson/"+secs[0].id,"Back to the lessons"],[base+"/remember","Next: remember & revise →"]],
       remember:[[base+"/pyqs","Back to the PYQs"],[base+"/cheat","Next: cheatsheet & traps →"]],cheat:[[base+"/remember","Back"],[base+"/revise","Next: revise →"]],revise:[[base+"/cheat","Back"],[base+"/test","Next: topic test →"]],
-      test:[[base+"/revise","Back"],nxt?["#topic/"+nxt.id,"Next topic: "+nxt.short+" →"]:["#mock","Sit a mock exam →"]]};
+      test:[[base+"/revise","Back"],nxt?["#topic/"+nxt.id,"Next topic: "+nxt.short+" →"]:["#mock","Sit a timed paper →"]]};
     var nv=NAVS[view]||NAVS.pyqs;
     pane.appendChild(lessonNav({href:nv[0][0],label:nv[0][1],bare:true},{href:nv[1][0],label:nv[1][1]}));
   }
@@ -371,6 +370,7 @@ function buildCheat(sr,t,m){
 function buildRevise(sr,t,m){
   var pk=A.packOf(t.id)||{};
   sr.insertAdjacentHTML("beforeend",'<h2 class="pane-h">Revise</h2><p class="sub">What was asked, recall practice and every lesson in short.</p>');
+  if((t.flash||[]).length){var rc=el("p","","");rc.innerHTML='<a class="btn ghost" href="#cards" id="t-cards">Recall cards: '+t.flash.length+"</a>";rc.firstChild.onclick=function(){A.load().prefs.cardTopic=t.id;A.save()};sr.appendChild(rc)}
   function sec(a,b){rvSec(sr,a,b)}
   var words=[];(t.sections||[]).forEach(function(x){(x.terms||[]).forEach(function(w){words.push(w)})});
   var cm=A.conceptMarks(t.id),ck=Object.keys(cm).sort(function(a,b){return cm[b].marks-cm[a].marks}),cmt=ck.reduce(function(a,k){return a+cm[k].marks},0);

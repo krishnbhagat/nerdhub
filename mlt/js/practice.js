@@ -29,13 +29,13 @@ window.PRACTICE = function (host, X) {
   }
 
   const col = el('div', { class: 'col' }); host.appendChild(col);
-  col.appendChild(el('h1', {}, 'Practice next'));
+  col.appendChild(el('h1', {}, 'Next question'));
   col.appendChild(el('p', { class: 'lead' }, 'This page ranks the ideas by how many marks you are expected to lose on them. It uses your answers, how sure you said you were, how long ago you practised each idea, and how many marks the idea carries in past papers.'));
 
   const sum = el('div', { class: 'stats' });
   sum.innerHTML = '<div><b>' + pct(ready) + '%</b><small>Estimated paper score today</small></div><div><b>' + n + '</b><small>Answers the model has seen</small></div><div><b>' + concepts.length + '</b><small>Ideas tracked</small></div>';
   col.appendChild(sum);
-  col.appendChild(el('p', { class: 'notice' }, n < 20 ? 'You have answered only ' + n + ' question(s), so this estimate is mostly the model\'s starting guess. It gets more useful after about 20 answers (quiz questions, PYQs or the mock test all count).' : 'The estimate comes from your own answers only. It is a planning aid, not a prediction of your real marks.'));
+  col.appendChild(el('p', { class: 'notice' }, n < 20 ? 'You have answered only ' + n + ' question(s), so this estimate is mostly the model\'s starting guess. It gets more useful after about 20 answers (quiz questions, PYQs or a timed paper all count).' : 'The estimate comes from your own answers only. It is a planning aid, not a prediction of your real marks.'));
 
   col.appendChild(el('h2', {}, 'Practise these next'));
   const panel = el('div', { class: 'ppanel' });

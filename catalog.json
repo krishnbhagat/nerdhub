@@ -9,7 +9,7 @@
       "title": "Programming, Data Structures and Algorithms using Python",
       "level": "programming",
       "accent": "sapphire",
-      "guide": { "topic1": "#topic-divide-conquer", "practice": "Practice", "mock": "Mock exam", "mit": true },
+      "guide": { "topic1": "#topic-divide-conquer", "mit": true },
       "exams": { "q2": { "route": "pdsa", "engine": "legacy", "tier": "C", "questions": 159, "progress": true } }
     },
     {
@@ -18,7 +18,7 @@
       "title": "Machine Learning Techniques",
       "level": "data-science",
       "accent": "amethyst",
-      "guide": { "topic1": "#t-linear-regression", "practice": "Practice next", "mock": "Mock test", "resumes": true, "sideMenu": true },
+      "guide": { "topic1": "#t-linear-regression", "resumes": true, "sideMenu": true },
       "exams": {
         "q1": { "route": "mlt/q1", "engine": "v1", "tier": "C" },
         "q2": { "route": "mlt", "engine": "legacy", "tier": "C", "questions": 161, "progress": true, "searchName": "MLT Quiz 2" },
@@ -44,7 +44,7 @@
       "title": "Modern Application Development I",
       "level": "programming",
       "accent": "jade",
-      "guide": { "topic1": "#topic/web-arch", "practice": "Practice next", "mock": "Mock exam", "mit": true },
+      "guide": { "topic1": "#topic/web-arch", "mit": true },
       "exams": { "q2": { "route": "mad1", "engine": "legacy", "tier": "C", "questions": 160, "progress": true } }
     },
     {
@@ -53,7 +53,7 @@
       "title": "Machine Learning Foundations",
       "level": "data-science",
       "accent": "ruby",
-      "guide": { "topic1": "#topic/eigen-diagonalization", "practice": "Practice next", "mock": "Mock exam", "mit": true },
+      "guide": { "topic1": "#topic/eigen-diagonalization", "mit": true },
       "exams": {
         "q1": { "route": "mlf/q1", "engine": "v1", "tier": "C" },
         "q2": { "route": "mlf", "engine": "legacy", "tier": "C", "questions": 140, "progress": true },
@@ -66,7 +66,7 @@
       "title": "Programming Concepts using Java",
       "level": "programming",
       "accent": "aquamarine",
-      "guide": { "topic1": "#topic/oop-dispatch", "practice": "Practice next", "mock": "Mock exam" },
+      "guide": { "topic1": "#topic/oop-dispatch" },
       "exams": { "q2": { "route": "java", "engine": "legacy", "tier": "C", "questions": 135, "progress": true } }
     }
   ]

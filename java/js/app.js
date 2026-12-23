@@ -27,10 +27,11 @@ var ICON={
 function ico(n){return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">'+(ICON[n]||"")+"</svg>"}
 A.ico=ico;
 /* [route, label, icon, one-line description] */
-A.NAV=[["home","Course","map","The route through every topic and your progress"],["videos","Videos","videos","Short clips for every topic, Hinglish or English"],["panic","24h Panic Mode","panic","The night before: top marks, traps, latest papers"],["practice","Practice next","practice","The question worth the most marks to you right now"],["mock","Mock exam","mock","A timed paper that marks itself"],["cards","Flashcards","cards","Quick recall of ideas and traps"],["mistakes","Mistakes","mistakes","Wrong answers and guesses, to redo"],["pinned","Pinned","pin","Questions and lesson cards you starred"]];
+A.NAV=[["home","Course","map","The route through every topic and your progress"],["videos","Videos","videos","Short clips for every topic, Hinglish or English"],["panic","24h Panic Mode","panic","The night before: top marks, traps, latest papers"],["practice","Practice","practice","The next question, your mistakes, and a timed paper"],["pinned","Pinned","pin","Questions and lesson cards you starred"]];
 /* Revise: four super-pages. The older routes stay deep links into their tabs. */
 A.NAV2=[["cheatsheet","Cheatsheet & Traps","sheet","Methods, traps, things to remember, glossary"],["plan","Study Plan & 90% Route","plan","A plan for your time, and the highest-mark ideas"],["analysis","PYQ Analysis & Coverage","coverage","What past papers asked, and what you have covered"],["proof","PYQ Proof","proof","How much of the latest paper earlier papers covered, and your score"]];
 A.SUPERS={
+ practice:{title:"Practice",tabs:[["practice","Next question"],["mistakes","My mistakes"],["mock","Timed paper"]]},
  panic:{title:"24h Panic Mode",tabs:[["panic","Night-before sheet"],["examday","Exam-day mode"]]},
  cheatsheet:{title:"Cheatsheet & Traps",tabs:[["cheatsheet","Cheatsheet"],["traps","Trap bank"],["things","Things to remember"],["glossary","Glossary"]]},
  plan:{title:"Study Plan & 90% Route",tabs:[["plan","Study plan"],["score","90% route"]]},
@@ -41,7 +42,7 @@ A.superTabs=function(page){var k=A.superOf(page);if(!k)return "";var cur=TAB_ALI
   return '<nav class="stabs" aria-label="'+esc(A.SUPERS[k].title)+' sections">'+A.SUPERS[k].tabs.map(function(x){var on=x[0]===cur;return '<a href="#'+x[0]+'" class="'+(on?"on":"")+'"'+(on?' aria-current="page"':"")+">"+esc(x[1])+"</a>"}).join("")+"</nav>"};
 var FL=A.flavour||{};
 var LOGO=FL.logo||'<svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="5" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
-function link(n){return '<a href="#'+n[0]+'" data-n="'+n[0]+'" title="'+esc(n[1]+": "+n[3])+'">'+ico(n[2])+'<span class="lt"><b>'+esc(n[1])+(n[0]==="mistakes"?' <em class="mc"></em>':n[0]==="pinned"?' <em class="mk-count"></em>':"")+"</b><small>"+esc(n[3])+"</small></span></a>"}
+function link(n){return '<a href="#'+n[0]+'" data-n="'+n[0]+'" title="'+esc(n[1]+": "+n[3])+'">'+ico(n[2])+'<span class="lt"><b>'+esc(n[1])+(n[0]==="practice"?' <em class="mc"></em>':n[0]==="pinned"?' <em class="mk-count"></em>':"")+"</b><small>"+esc(n[3])+"</small></span></a>"}
 /* progress mark in the menu: the theme draws it */
 function ring(st,state){var r=8,C=2*Math.PI*r;return '<svg class="mring '+state+'" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="'+r+'" class="tr"/>'+(st.pct?'<circle cx="11" cy="11" r="'+r+'" class="fg" stroke-dasharray="'+(C*st.pct/100).toFixed(1)+" "+C.toFixed(1)+'" transform="rotate(-90 11 11)"/>':"")+"</svg>"}
 /* one operand slot for each lesson, filled as they are read: this subject's own mark, at the right end of the row */
@@ -96,9 +97,9 @@ function buildTop(){
    +'<a class="setlink" href="#settings" data-n="settings" title="Settings">'+ico("gear")+'<span class="lt"><b>Settings</b><small>Theme, text size, exam dates, backup</small></span></a></div>';
   var tb=el("div","topbar");
   function xpBtn(id){return '<button class="xpbtn" id="'+id+'" type="button" aria-pressed="false" title="Open every solution, step and answer">Expand all</button>'}
-  function menu(label,items){return '<div class="tmenu"><button type="button" class="tm-b" aria-expanded="false">'+label+' <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button><div class="tm-p" role="menu">'+items.map(function(n){return '<a role="menuitem" href="#'+n[0]+'" data-n="'+n[0]+'">'+ico(n[2])+'<span class="lt"><b>'+esc(n[1])+(n[0]==="mistakes"?' <em class="mc"></em>':n[0]==="pinned"?' <em class="mk-count"></em>':"")+"</b><small>"+esc(n[3])+"</small></span></a>"}).join("")+"</div></div>"}
+  function menu(label,items){return '<div class="tmenu"><button type="button" class="tm-b" aria-expanded="false">'+label+' <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button><div class="tm-p" role="menu">'+items.map(function(n){return '<a role="menuitem" href="#'+n[0]+'" data-n="'+n[0]+'">'+ico(n[2])+'<span class="lt"><b>'+esc(n[1])+(n[0]==="practice"?' <em class="mc"></em>':n[0]==="pinned"?' <em class="mk-count"></em>':"")+"</b><small>"+esc(n[3])+"</small></span></a>"}).join("")+"</div></div>"}
   tb.innerHTML='<button class="iconbtn tb-rail" id="b-rail2" type="button" aria-label="Show or hide the topic list"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><a class="brand" href="#home">'+LOGO+'<span><b>'+esc(M.short)+'</b></span><span class="tb-sub">Study</span></a>'
-    +'<nav class="tb-nav" aria-label="Main"><a href="#home" data-n="home" class="tb-l">Learn</a>'+menu("Practice",A.NAV.filter(function(n){return ["practice","mock","cards","mistakes"].indexOf(n[0])>=0}))+menu("Revise",A.NAV2)
+    +'<nav class="tb-nav" aria-label="Main"><a href="#home" data-n="home" class="tb-l">Learn</a>'+'<a href="#practice" data-n="practice" class="tb-l">Practice <em class="mc"></em></a>'+menu("Revise",A.NAV2)
       +'<a href="#panic" data-n="panic" class="tb-l tb-panic" title="24h Panic Mode: the night before the exam">24h Panic</a>'
       +'<a href="#pinned" data-n="pinned" class="tb-l tb-pins" title="Pinned: your starred questions and lesson cards" aria-label="Pinned items"><span class="ni-star" aria-hidden="true"></span><em class="mk-count"></em></a>'
       +'<a href="#videos" data-n="videos" class="tb-l tb-videos" title="Videos: short clips for every topic" aria-label="Videos"><span class="ni-play" aria-hidden="true"></span><span class="tbv-t">Videos</span></a></nav>'
@@ -122,7 +123,7 @@ function buildTop(){
   $("#b-f2").onclick=function(e){e.preventDefault();openFormulas()};
   $("#b-rail2").onclick=function(){setRail(!document.body.classList.contains("railmin"))};
   var mb=el("nav","mbar");mb.setAttribute("aria-label","Main (phone)");
-  mb.innerHTML=[["home","Course","map"],["videos","Videos","videos"],["practice","Practice","practice"],["mock","Mock","mock"],["cards","Cards","cards"]].map(function(n){return '<a href="#'+n[0]+'" data-n="'+n[0]+'">'+ico(n[2])+"<span>"+n[1]+"</span></a>"}).join("")+'<a href="#" id="b-more" data-n="more">'+ico("more")+"<span>More</span></a>";
+  mb.innerHTML=[["home","Learn","map"],["videos","Videos","videos"],["practice","Practice","practice"],["cheatsheet","Revise","sheet"]].map(function(n){return '<a href="#'+n[0]+'" data-n="'+n[0]+'">'+ico(n[2])+"<span>"+n[1]+"</span></a>"}).join("")+'<a href="#" id="b-more" data-n="more">'+ico("more")+"<span>More</span></a>";
   document.body.appendChild(mb);
   var mt=el("div","mtop");mt.innerHTML='<a class="brand" href="#home">'+LOGO+'<span><b>'+esc(M.short)+'</b></span></a><span class="mt-r">'+xpBtn("b-xp2")+'<a class="cont mini btn sm" href="#home">Start →</a><button class="iconbtn" id="b-search2" type="button" aria-label="Search">'+ico("search")+"</button></span>";
   document.body.insertBefore(mt,$("#main"));

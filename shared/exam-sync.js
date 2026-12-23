@@ -127,7 +127,7 @@
       if (!got) return;
       /* redraw only pages where nothing is half-done */
       var r = app.route();
-      if (r && ["home", "exam", "mistakes", "today", "panic", "sheet"].indexOf(r.name) >= 0) app.refresh();
+      if (r && ["home", "exam", "mistakes", "today", "panic"].indexOf(r.name) >= 0) app.refresh();
     }
     var out = N.writer({
       read: function () { return kind.mine(store.get()); },

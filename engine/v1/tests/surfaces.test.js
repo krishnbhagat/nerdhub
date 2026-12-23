@@ -22,17 +22,18 @@ function bootTables() {
   sandbox.window = sandbox.self;
   vm.createContext(sandbox);
   vm.runInContext(fs.readFileSync(path.join(FILES, "boot.js"), "utf8"), sandbox, { filename: "boot.js" });
-  return { OWNER: sandbox.self.NHEngine.OWNER, FILES: sandbox.self.NHEngine.FILES };
+  return { MOVED: sandbox.self.NHEngine.MOVED, OWNER: sandbox.self.NHEngine.OWNER, FILES: sandbox.self.NHEngine.FILES };
 }
 
 const HASHES = ["#home", "#exam/e1", "#exam/all", "#week/1", "#topic/t1", "#topic/t1/sub/sa", "#topic/t1/lesson/s1", "#topic/t1/lesson/s2", "#topic/t1/lesson/zzz", "#topic/t1/pyqs", "#topic/t1/test", "#topic/t1/revise",
   "#topic/t2", "#topic/nope", "#pyq/e1:1", "#pyq/e1:nope", "#practice", "#mock", "#mistakes", "#cards", "#glossary", "#search", "#settings", "#panic", "#proof", "#cheat", "#board", "#plan", "#things", "#traps", "#coverage", "#examday", "#pinned", "#nowhere", "#today", "#sheet", "#pack", "#sprint", "#tonight", "#paper/P1", "#paper/nope", "#paper/P1/t1", "#paper/P1/nope", "#share/v1.broken", "#share/" + H.mistakesToken([{ uid: "e1:1", topic: "t1" }, { uid: "e1:zz", topic: "t1" }], { exam: "e1", title: "Mine" }), "#share/" + H.routeToken("A route", ["#topic/t1", "#practice", "#nonsense"])];
 
 test("every route the router knows is drawn by a surface or stubbed, and every surface file in the map exists", () => {
-  const { OWNER, FILES: F } = bootTables();
+  const { OWNER, MOVED, FILES: F } = bootTables();
   const names = require("../core/router.js").createRouter().names();
   const stubbed = ["plan", "things", "traps", "coverage", "examday"];
-  names.forEach(n => assert.ok(OWNER[n] || stubbed.includes(n), "route " + n + " has no surface"));
+  names.forEach(n => assert.ok(OWNER[n] || OWNER[MOVED[n]] || stubbed.includes(n), "route " + n + " has no surface"));
+  Object.keys(MOVED).forEach(n => assert.ok(names.includes(n) && !OWNER[n], "an old link to " + n + " still opens, on the page that took it over"));
   Object.keys(OWNER).forEach(n => assert.ok(names.includes(n), "OWNER names a route the router does not have: " + n));
   Object.values(OWNER).concat("stub").forEach(s => assert.ok(F[s], "no file list for surface " + s));
   Object.values(F).flat().forEach(f => assert.ok(fs.existsSync(path.join(FILES, f.includes("/") ? "" : "surfaces", f + ".js")), "missing surface file " + f));
@@ -52,7 +53,7 @@ test("every surface draws every route without throwing, with an h1, escaped data
   const { OWNER } = bootTables();
   for (const h of HASHES) {
     const r = app.router.parse(h);
-    const name = OWNER[r.name] || "stub";
+    const name = OWNER[r.name] || OWNER[bootTables().MOVED[r.name]] || "stub";
     const s = surface(name);
     const ctx = { app, route: r, exam: "e1", state: app.store.get(), now: NOW };
     if (s.need) await s.need(ctx);

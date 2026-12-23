@@ -28,7 +28,7 @@
   function header(t, meta, active, pick) {
     const c = ((window.GUIDE || {})[t.id] || {}).color || 'var(--pen)';
     const C = (window.COUNTS || {})[t.id] || {};
-    const head = mk('header', 'th', '<nav class="crumb"><a href="#hub">Courses</a><span>/</span><a href="#home">Quiz 2</a><span>/</span><span>Topic ' + esc(meta.n) + '</span></nav>' +
+    const head = mk('header', 'th', '<nav class="crumb"><a href="#home">Quiz 2</a><span>/</span><span>Topic ' + esc(meta.n) + '</span></nav>' +
       '<h1><span class="th-n">' + esc(meta.n) + '</span>' + esc(t.title) + '</h1>' +
       '<p class="th-meta"><span>' + (C.marks || 0) + ' marks in past papers</span></p>' + readyHTML(t), { style: '--tc:' + c });
     const n = { lessons: lessonsOf(t).length, pyqs: (t.pyqs || []).length };

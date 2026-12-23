@@ -183,7 +183,7 @@
           return '<li><div class="pqp-top"><b>' + (k + 1) + '. ' + esc(ad.topicName(s.topicId)) + '</b><span class="pqp-gain">+' + num(s.gain) + ' marks</span></div><div class="pqp-links">' +
             s.ids.map(function (id) { var q = D.earlier[id]; return link(id, q.t, showDate(q.d) + ' · Q' + q.q + (res[id] === false ? ' · redo' : ''), 'data-pqp-prior="1"'); }).join('') +
             '<a class="pqp-link" href="' + esc(ad.lessonHref(s.topicId)) + '">Topic lessons</a></div></li>';
-        }).join('') + '</ol>' : '<p>You have solved every earlier question this estimate draws on. Sit the latest paper as a mock.</p>') +
+        }).join('') + '</ol>' : '<p>You have solved every earlier question this estimate draws on. Sit the latest paper against the clock.</p>') +
       '<p class="pqp-mute">Topic pages also list the ' + esc(date) + ' questions. Skip those if you want to keep that paper unseen.</p></section>';
 
     var detail = '';
@@ -195,7 +195,7 @@
         link(i.latestId, i.topicId, 'Latest question Q' + q, 'data-pqp-latest="1"') + '</div></li>';
     }).join('') + '</ol>';
     var lock = '<section class="pqp-card" data-pqp="reveal" aria-labelledby="pqp-h-reveal"><h2 id="pqp-h-reveal">Question-by-question matches</h2>' +
-      '<p>' + (revealed ? 'Each question on the latest paper, its category and the earlier questions it builds on.' : 'Locked, so the ' + esc(date) + ' paper stays unseen for a mock. Revealing shows what each of its ' + S.n + ' questions repeats.') + '</p>' +
+      '<p>' + (revealed ? 'Each question on the latest paper, its category and the earlier questions it builds on.' : 'Locked, so the ' + esc(date) + ' paper stays unseen for a timed paper. Revealing shows what each of its ' + S.n + ' questions repeats.') + '</p>' +
       '<button type="button" class="btn' + (revealed ? ' ghost' : '') + '" id="pqp-toggle" aria-expanded="' + revealed + '">' + (revealed ? 'Lock it again' : 'Reveal Latest Paper Breakdown') + '</button>' + detail + '</section>';
 
     host.innerHTML = '<div class="pqp" data-state="' + (revealed ? 'open' : 'locked') + '"><h1>PYQ Proof</h1><p>The ' + esc(date) + ' paper, checked against every earlier paper in this bank.</p>' + head + proj + next + lock + '</div>';

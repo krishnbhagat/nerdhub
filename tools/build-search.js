@@ -133,7 +133,7 @@ function build(tree = siteTree(), without = publicOnly) {
       }
     }
   }
-  index.push(["OPPE", "Subject", "Programming practice", "PDSA timed mocks", "oppe/"]);
+  index.push(["OPPE", "Subject", "Programming practice", "PDSA timed papers", "oppe/"]);
   for (const e of oppes) index.push([e.short + " OPPE", "Subject", e.title, e.detail, e.dir + "/"]);
   return index;
 }

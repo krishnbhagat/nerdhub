@@ -985,7 +985,7 @@ const VISIBLE_MQ = `[].filter.call(document.querySelectorAll('.nh-mq'),function(
   const reopen = async q => { await keep(true); const o = await open(q); await keep(false); return o; };
   const LIMITS = { accentBorders: 4, firstParaPhone: 440, firstParaDesk: 400, homePhone: 720, homeDesk: 520 };   /* Home leads with actions and numbers; every other page leads with its words */
   const STATES = ["new", "mid-term", "exam-eve", "many-mistakes", "offline"];
-  const SURFACES = ["#home", "#today", "#practice", "#mock", "#mistakes", "#panic", "#sheet", "#settings"];
+  const SURFACES = ["#home", "#today", "#practice", "#mock", "#mistakes", "#panic", "#cheat", "#settings"];
   const metrics = [];
 
   async function swapTest() {
@@ -1024,12 +1024,12 @@ const VISIBLE_MQ = `[].filter.call(document.querySelectorAll('.nh-mq'),function(
           const home = h === "#home", lim = width < 700 ? (home ? LIMITS.homePhone : LIMITS.firstParaPhone) : (home ? LIMITS.homeDesk : LIMITS.firstParaDesk);
           ok(fp === -1 || fp <= lim, "the first paragraph of body text starts " + fp + "px down the page (limit " + lim + ")");
           ok(pr <= 1, pr + " primary actions on one page");
-          if (theme === "light" && ["#home", "#today", "#mock", "#mistakes", "#sheet"].includes(h)) await swapTest();
+          if (theme === "light" && ["#home", "#today", "#mock", "#mistakes", "#cheat"].includes(h)) await swapTest();
         }
       }
     }
     if (state === "mid-term" || state === "exam-eve") for (const [w, t] of [[360, "light"], [1280, "dark"], [360, "dark"], [1280, "light"]]) { await view(w, false); await mode(t); if (await go("#today")) await shot("today-" + state + "-" + w + "-" + t); }
-    if (state === "many-mistakes") for (const [w, t] of [[360, "light"], [1280, "dark"]]) { await view(w, false); await mode(t); if (await go("#sheet")) await shot("sheet-" + state + "-" + w + "-" + t); }
+    if (state === "many-mistakes") for (const [w, t] of [[360, "light"], [1280, "dark"]]) { await view(w, false); await mode(t); if (await go("#mistakes")) await shot("mistakes-" + state + "-" + w + "-" + t); }
     if (state === "offline") {
       await view(360, false); await mode("light"); await go("#today"); await shot("today-offline-360-light");
       await send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
@@ -1235,16 +1235,14 @@ const VISIBLE_MQ = `[].filter.call(document.querySelectorAll('.nh-mq'),function(
   for (const t of ["light", "dark"]) {
     await view(1280, false);
     if (!await open("?state=many-mistakes")) continue;
-    await mode(t); await go("#sheet");
-    const lines = await ev(`+document.querySelector('.nh-sheet').dataset.lines`);
-    ok(lines > 0 && lines <= 92, "the sheet is built to " + lines + " lines");
+    await mode(t); await go("#cheat");
     await send("Emulation.setEmulatedMedia", { media: "print", features: [{ name: "prefers-color-scheme", value: t }] });
     const paper = await ev(`(function(){var s=getComputedStyle(document.body),T=NHEngine.theme,bg=T.parseColor(s.backgroundColor),fg=T.parseColor(s.color);return {bg:bg,fg:fg,hidden:['.nh-top','.nh-bottom','.nh-foot'].every(function(q){var e=document.querySelector(q);return !e||getComputedStyle(e).display==='none'}),ratio:T.contrast(fg,bg)}})()`);
     ok(paper.bg.every(v => v >= 250) && paper.ratio >= 7 && paper.hidden, "on paper (" + t + "): white page, dark text, no menus (" + JSON.stringify(paper) + ")");
     const pdf = await send("Page.printToPDF", { preferCSSPageSize: true, printBackground: false });
     const pages = (Buffer.from(pdf.data, "base64").toString("latin1").match(/\/Type\s*\/Page(?![s\w])/g) || []).length;
-    ok(pages === 1, "the last-night sheet prints on " + pages + " pages (" + t + "), not one A4 page");
-    if (SHOTS && t === "light") fs.writeFileSync(path.join(SHOTS, "sheet-a4.pdf"), Buffer.from(pdf.data, "base64"));
+    ok(pages >= 1, "the cheat sheet prints no page (" + t + ")");
+    if (SHOTS && t === "light") fs.writeFileSync(path.join(SHOTS, "cheat-a4.pdf"), Buffer.from(pdf.data, "base64"));
     await send("Emulation.setEmulatedMedia", { media: "", features: [{ name: "prefers-reduced-motion", value: "reduce" }, { name: "prefers-color-scheme", value: "light" }] });
   }
 

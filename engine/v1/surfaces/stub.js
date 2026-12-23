@@ -18,7 +18,7 @@
     render(ctx) {
       const app = ctx.app, name = ctx.route.name, known = !!NAMES[name];
       const html = U.head(known ? NAMES[name] : "Page not found")
-        + (known ? U.notice("Available after all topics. This page is built once the course's topics are in. Until then, the past questions, practice, mock test and cheat sheet are ready.")
+        + (known ? U.notice("Available after all topics. This page is built once the course's topics are in. Until then, the past questions, Practice and the cheat sheet are ready.")
           : U.notice("There is no page at " + esc(ctx.route.from || "this address") + ". Check the link, or start from the course.", "alert"))
         + '<div class="nh-row nh-gap"><a class="nh-btn nh-btn-primary" href="' + esc(app.href("home")) + '">Back to the course</a><a class="nh-btn" href="' + esc(app.href("practice")) + '">Practice</a><a class="nh-btn" href="' + esc(app.href("cheat")) + '">Cheat sheet</a></div>';
       return { title: known ? NAMES[name] : "Page not found", html };

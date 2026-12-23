@@ -21,6 +21,9 @@
   /** @param {{href: string, label: string, current?: boolean}[]} items */
   const tabs = (items, label) => '<nav class="nh-tabs" aria-label="' + esc(label || "Sections") + '">' + items.map(t => '<a href="' + esc(t.href) + '"' + (t.current ? ' aria-current="page"' : "") + ">" + esc(t.label) + (t.more ? "<span>" + esc(t.more) + "</span>" : "") + "</a>").join("") + "</nav>";
 
+  /** Practice is one page in three parts: the next question, what went wrong, and a paper against the clock. `say` is the line under them. */
+  const practiceHead = (app, cur, say, wrong) => head("Practice") + tabs([["practice", "Next question"], ["mistakes", "My mistakes", wrong], ["mock", "Timed paper"]].map(t => ({ href: app.href(t[0]), label: t[1], more: t[2] ? " (" + t[2] + ")" : "", current: t[0] === cur })), "Practice") + '<p class="nh-sub">' + esc(say) + "</p>";
+
   /** The exam switcher. An exam a student can open here is a chip. One that lives on another page (the manifest gives it a `url`) is a
    * chip that goes there. One marked `soon` is a plain label, never a link. Any other planned exam is not listed. "Full course" is left
    * out when the manifest says fullCourse: false. */
@@ -35,12 +38,11 @@
     if (app.manifest.fullCourse !== false) list.push(chip(app.href("exam", { exam: "all" }), "Full course", current === "all"));
     return '<div class="nh-chips" role="group" aria-label="Exam">' + list.join("") + "</div>";
   }
-  /** The same switcher as one tucked row for the course rail: Home, then the exams. The rules of examChips() apply. "Home" goes to the
-   * subject's own front page (manifest.courseUrl), else to the hub. */
+  /** The same switcher as one tucked row for the course rail. The rules of examChips() apply. */
   function examSeg(app, current) {
     const man = app.manifest, info = man.exams || {};
     const item = (href, label, here) => '<a href="' + esc(href) + '"' + (here ? ' aria-current="true"' : "") + ">" + esc(label) + "</a>";
-    const list = [item(man.courseUrl || man.hubUrl || "../", "Home", false)];
+    const list = [];
     S.examList(man).forEach(e => {
       if (e.open) list.push(item(app.href("exam", { exam: e.key }), e.label, e.key === current));
       else if (info[e.key].url) list.push(item(info[e.key].url, e.label, false));
@@ -53,8 +55,8 @@
   /* line icons of the pages, on the same 24 px grid and stroke as the ones in boot.js */
   const ICONS = {
     panic: "M13 3L5 13.500h6L10 21l8-10.500h-6z", today: "M5 5.500h14v14H5zM5 10h14M9 3v4M15 3v4M9 14.500l2 2 4-4", sprint: "M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16zM12 8.500a3.500 3.500 0 1 1 0 7 3.500 3.500 0 0 1 0-7zM12 12h.01",
-    practice: "M4 20l1-4L16 5l3 3L8 19zM14 7l3 3", mock: "M12 5.500a7.500 7.500 0 1 1 0 15 7.500 7.500 0 0 1 0-15zM12 9v4l2.500 2M9.500 2.500h5", cards: "M4 8h12v12H4zM8 8V4h12v12h-4", mistakes: "M5 9h9a5 5 0 0 1 0 10H9M5 9l4-4M5 9l4 4",
-    board: "M4 5h16v11H4zM12 16v4M8 20h8M8 9h5M8 12h8", cheat: "M4 4h7v9H4zM15 4h5v5h-5zM15 13h5v7h-5zM4 17h7v3H4z", sheet: "M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6", proof: "M4 20h16M7 16v-5M12 16V5M17 16V9",
+    practice: "M4 20l1-4L16 5l3 3L8 19zM14 7l3 3", mock: "M12 5.500a7.500 7.500 0 1 1 0 15 7.500 7.500 0 0 1 0-15zM12 9v4l2.500 2M9.500 2.500h5", mistakes: "M5 9h9a5 5 0 0 1 0 10H9M5 9l4-4M5 9l4 4",
+    cheat: "M4 4h7v9H4zM15 4h5v5h-5zM15 13h5v7h-5zM4 17h7v3H4z", sheet: "M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6", proof: "M4 20h16M7 16v-5M12 16V5M17 16V9",
     pinned: "M7 4h10v16l-5-4-5 4z", glossary: "M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12M9 8h6", go: "M5 12h14M13 6l6 6-6 6", search: "M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM16 16l4 4"
   };
   const icon = n => ICONS[n] ? '<svg class="nh-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + ICONS[n] + '"/></svg>' : "";
@@ -277,5 +279,5 @@
   }
   const fmtClock = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s % 60).padStart(2, "0"); };
 
-  return { questionBar, submitLabel, notice, empty, link, head, tabs, examChips, examSeg, icon, hueClass, ring, scopePill, bindScope, meter, stats, learnFirst, topicHref, topicCard, lessonFor, prep, mountQuestion, mountAll, slot, dialog, trap, setInert, fmtClock };
+  return { questionBar, submitLabel, notice, empty, link, head, tabs, practiceHead, examChips, examSeg, icon, hueClass, ring, scopePill, bindScope, meter, stats, learnFirst, topicHref, topicCard, lessonFor, prep, mountQuestion, mountAll, slot, dialog, trap, setInert, fmtClock };
 });

@@ -39,7 +39,7 @@ A new subject starts by finding its picture. If a lesson could be moved to anoth
 - Separate beats sleek. If the eye cannot tell where one thing ends, add a box, a gap or a colour back.
 - True beats complete. A gap that says "coming" is better than a page that fills it with something unchecked.
 - Fast beats rich. A picture loads when it is needed. The first screen never waits for it.
-- The paper kept for the mock test stays unseen, whatever else would be nicer.
+- The paper kept for the timed paper stays unseen, whatever else would be nicer.
 
 ## How to tell that a change is good
 

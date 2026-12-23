@@ -110,7 +110,6 @@ function loadLegacyMlt(o) {
     ctx: win, storage, api, Store, topics, q2ids, counts: win.COUNTS,
     topicStats: id => api.topicStats(id),
     readiness: id => win.Study.readiness(win.TOPICS[id]),
-    hubHtml: () => html(() => win.COURSEX.view("hub")),
     homeHtml: mode => { const host = recorder(); win.HOMEX(host, { el: api.el, esc: api.esc, topics, M: api.M, renderMath() {}, Store, TS: api.TS, mode }); return host.innerHTML; },
     dashboardMlt
   };

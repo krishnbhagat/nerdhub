@@ -1,4 +1,4 @@
-/* MLF pages: progress model, home (header and quick strip, route graph, topic cards, toolkit, weightage preview), the pieces of the Revise super-pages, week page. */
+/* MLF pages: progress model, home (header and quick strip, route graph, topic cards, weightage preview), the pieces of the Revise super-pages, week page. */
 (function(){
 "use strict";
 var A=window.APP,esc=A.esc,el=A.el,$=A.$,$$=A.$$;
@@ -35,7 +35,7 @@ A.nextStep=function(){
     if(!(S.steps[m.id]||{}).test)return {kind:"test",m:m,href:"#topic/"+m.id+"/test",label:m.short+" topic test"};
   }
   if(!T.length)return {kind:"none",href:"#home",label:"No topic is built yet"};
-  return {kind:"done",href:"#mock",label:"Mock exam"};
+  return {kind:"done",href:"#mock",label:"Timed paper"};
 };
 
 /* ---------- how the topics connect ---------- */
@@ -112,10 +112,6 @@ A.topIdeas=function(ex,T,n){
   all.sort(function(a,b){return b.mk-a.mk||b.n-a.n});
   return all.length?'<h3 class="h3">Top highest-mark ideas</h3><ol class="prose ideas">'+all.slice(0,n||10).map(function(x){return '<li><a href="'+x.href+'">'+esc(x.m.short)+" / "+A.inline(x.name)+"</a> ("+A.fmt(x.mk)+" marks, "+x.n+" Qs)</li>"}).join("")+"</ol>":"";
 };
-A.toolkit=function(){
-  var items=[["proof","proof","PYQ Proof","See how much of the latest paper earlier papers had already asked."],["analysis","coverage","PYQ Analysis & Coverage","See where the marks were and what you have covered."],["mock","mock","Mock exam","Sit a timed paper of past questions that marks itself."],["practice","practice","Practice","Get the one question worth the most marks to you now."],["cards","cards","Flashcards","Recall ideas, formulas and traps, spaced over days."],["cheatsheet","sheet","Cheatsheet & Traps","Every method, trap and term, one tab each."],["plan","plan","Study Plan & 90% Route","A plan for your time, highest-mark ideas first."]];
-  return '<section class="hsec" id="home-toolkit"><h2 class="h2">Study toolkit</h2><div class="toolkit">'+items.map(function(x){return '<a class="tk" href="#'+x[0]+'">'+A.ico(x[1])+"<b>"+esc(x[2])+"</b><span>"+esc(x[3])+"</span></a>"}).join("")+"</div></section>";
-};
 A.studyGuides=function(ex,T){
   var byT=T.filter(function(m){return A.pyqMeta(m.id,ex).length}).map(function(m){var q=A.pyqMeta(m.id,ex);return {m:m,mk:q.reduce(function(a,x){return a+(+x.marks||0)},0)}}).sort(function(a,b){return b.mk-a.mk});
   var tot=byT.reduce(function(a,x){return a+x.mk},0),top=byT.slice(0,3),topMk=top.reduce(function(a,x){return a+x.mk},0);
@@ -175,7 +171,7 @@ A.countdown=function(ex){
   T.forEach(function(m){var st=A.topicStats(m,ex);tot.p+=st.pyqs;tot.s+=st.solved});
   return countdown(ex,tot);
 };
-/* #home, in this order and nothing after it: header and quick strip, topic graph, topic cards, toolkit, weightage preview */
+/* #home, in this order and nothing after it: header and quick strip, topic graph, topic cards, weightage preview */
 A.topicCard=function(m,i,ex){
   var S=A.load(),st=A.topicStats(m,ex),ready=A.isReady(m);
   return NHEngine.topicmap.card({id:m.id,num:i+1,name:m.name,whyHtml:A.inline(m.why||""),href:"#topic/"+m.id,color:A.topicColor(m.id),pct:st.pct,ready:ready,pic:((A.flavour||{}).pic||function(){return ""})(m.id),
@@ -192,7 +188,6 @@ A.pages.home=function(root){
     +'<a class="qs-pins" href="#pinned"><span class="qs-star ni-star" aria-hidden="true"></span><span><b>Pinned<em data-pin-count></em></b><small>Your starred questions, formulas and traps.</small></span></a></div></header>'
     +'<section class="mapcard" id="home-map"><h2 class="h2">How the topics connect</h2><p class="sub">An arrow points to the topic that builds on it. The ring fills as you learn. Click a circle to open it.</p><div class="mapwrap">'+A.topicGraph(T,nx.m&&nx.m.id)+'</div></section>'
     +'<section class="hsec" id="home-topics"><h2 class="h2">Topics</h2><ol class="nh-tcs" id="home-cards">'+T.map(function(m,i){return A.topicCard(m,i,ex)}).join("")+'</ol></section>'
-    +A.toolkit()
     +(bars?'<section class="hsec" id="home-weight">'+bars+heat+'<p class="more-link"><a class="btn ghost" href="#analysis">View full PYQ analysis →</a></p></section>':"")
 
     +"</div>";

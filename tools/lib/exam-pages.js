@@ -12,7 +12,7 @@ function markAttr(e) {
 }
 
 function page(e, study, siblings) {
-  const title = esc(e.short + " " + e.label + (study ? " study guide" : " practice and mock test"));
+  const title = esc(e.short + " " + e.label + (study ? " study guide" : " practice and timed paper"));
   const url = "https://nerdhub.tech/" + e.dir + (study ? "/study/" : "/");
   const head = `<!doctype html>
 ${marker}
@@ -41,7 +41,7 @@ ${marker}
 <link rel="stylesheet" href="../../../study.css">
 </head>
 <body><header><nav aria-label="Breadcrumb"><a href="../../../">NerdHub</a> / ${esc(e.short + " " + e.label)}</nav>
-<h1>${title}</h1><p>${esc(e.title)}. The newest paper is reserved for the mock.</p><p><a class="btn" href="../">Open practice</a></p></header>
+<h1>${title}</h1><p>${esc(e.title)}. The newest paper is kept for the timed paper.</p><p><a class="btn" href="../">Open practice</a></p></header>
 <main>
 ${sections.join("\n")}
 </main>

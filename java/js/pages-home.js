@@ -52,7 +52,7 @@ A.nextStep=function(){
     if(!(S.steps[m.id]||{}).test)return {kind:"test",m:m,href:"#topic/"+m.id+"/test",label:m.short+" topic test"};
   }
   if(!T.length)return {kind:"none",href:"#home",label:"No topic is built yet"};
-  return {kind:"done",href:"#mock",label:"Mock exam"};
+  return {kind:"done",href:"#mock",label:"Timed paper"};
 };
 function countdown(ex,tot){
   if(ex==="all")return '<div class="cd"><span><b>Full course</b><small>Pick an exam to see its countdown</small></span></div>';
@@ -110,10 +110,6 @@ A.topIdeas=function(ex,T,n){
   all.sort(function(a,b){return b.mk-a.mk});
   return all.length?'<h3 class="h3">Highest-mark ideas</h3><ol class="prose ideas">'+all.slice(0,n||10).map(function(x){return '<li><a href="'+x.href+'">'+esc(x.m.short)+" / "+A.inline(x.name)+"</a> ("+A.fmt(x.mk)+" marks)</li>"}).join("")+"</ol>":"";
 };
-A.toolkit=function(){
-  var items=[["practice","practice","Practice next","One question at a time, where your marks are at risk."],["mock","mock","Mock exam","A timed paper of past questions that marks itself."],["cards","cards","Flashcards","Recall ideas and traps, spaced over days."],["mistakes","mistakes","Mistakes","Redo what you missed or guessed."],["cheatsheet","sheet","Cheatsheet & Traps","Every method, trap and term in one place."],["plan","plan","Study Plan & 90% Route","What to study with the time you have."],["analysis","coverage","PYQ Analysis & Coverage","Where the marks were and what you covered."],["proof","proof","PYQ Proof","Would earlier papers have prepared you for the latest?"]];
-  return '<section class="hsec" id="home-toolkit"><h2 class="h2">Study toolkit</h2><div class="toolkit compact">'+items.map(function(x){return '<a class="tk" href="#'+x[0]+'">'+A.ico(x[1])+"<b>"+esc(x[2])+"</b><span>"+esc(x[3])+"</span></a>"}).join("")+'</div><p class="note">Progress is stored in this browser only; <a href="#settings">back it up to a file</a> to move it.</p></section>';
-};
 A.weekMap=function(ex,T){
   var E=A.examInfo(ex),M=A.manifest,C=A.countsFor(ex),weeks=M.weeks.filter(function(w){return E.weeks.indexOf(w.num)>=0}),later=M.weeks.filter(function(w){return E.weeks.indexOf(w.num)<0});
   var rows=weeks.map(function(w){
@@ -157,7 +153,7 @@ A.topicCard=function(m,i,ex){
   return NHEngine.topicmap.card({id:m.id,num:i+1,name:m.name,whyHtml:A.inline(m.why||""),href:"#topic/"+m.id,color:A.topicColor(m.id),pct:st.pct,ready:ready,pic:((A.flavour||{}).pic||function(){return ""})(m.id),
     read:ready?A.sectionsOf(m.id).map(function(s){return !!S.read[m.id+":"+s.id]}):[],solved:st.solved,pyqs:st.pyqs,marks:st.marks,more:m.weeks&&m.weeks.length?(m.weeks.length===1?"week ":"weeks ")+m.weeks.join(", "):""});
 };
-/* #home, in this order and nothing after it: header and quick strip, topic graph, topic cards, toolkit, marks preview */
+/* #home, in this order and nothing after it: header and quick strip, topic graph, topic cards, marks preview */
 A.pages.home=function(root){
   var M=A.manifest,S=A.load(),ex=A.exam(),E=A.examInfo(ex),T=A.examTopics(ex),C=A.countsFor(ex),nx=A.nextStep();
   var soon=E.status&&E.status!=="ready"&&E.status!=="in-progress";
@@ -171,7 +167,6 @@ A.pages.home=function(root){
     +'<a class="qs-pins" href="#pinned"><span class="qs-star ni-star" aria-hidden="true"></span><span><b>Pinned <em class="mk-count"></em></b><small>Your starred questions.</small></span></a></nav></header>'
     +'<section class="mapcard" id="home-map" aria-labelledby="home-map-h"><h2 class="h2" id="home-map-h">How the topics connect</h2><p class="sub">An arrow points to the topic that builds on it. The ring fills as you learn. Click a circle to open it.</p><div class="mapwrap">'+A.topicGraph(T,nid)+'</div></section>'
     +'<section class="hsec" id="home-topics"><h2 class="h2">Topics</h2><ol class="nh-tcs">'+T.map(function(m,i){return A.topicCard(m,i,ex)}).join("")+"</ol></section>"
-    +A.toolkit()
     +(bars?'<section class="hsec" id="home-weight">'+bars+heat+'<p class="more-link"><a class="btn ghost" href="#analysis">View full PYQ analysis →</a></p></section>':"");
   root.appendChild(p);
 };

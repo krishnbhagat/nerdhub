@@ -11,12 +11,12 @@
  * the past-questions tab opens with "Patterns and your first move" (from the pack, else the topic's cues, else its method cards). */
 (function (root, factory) {
   "use strict";
-  if (typeof module === "object" && module.exports) module.exports = factory(n => require("../core/" + n + ".js"), n => require("./_" + n + ".js"));
-  else { root.NHEngine = root.NHEngine || {}; root.NHEngine.surfaces = root.NHEngine.surfaces || {}; root.NHEngine.surfaces.topic = factory(n => root.NHEngine[n], n => root.NHEngine[n]); }
+  if (typeof module === "object" && module.exports) module.exports = factory(n => require("../core/" + n + ".js"), n => require("./" + (n === "cheat" ? "" : "_") + n + ".js"));
+  else { root.NHEngine = root.NHEngine || {}; root.NHEngine.surfaces = root.NHEngine.surfaces || {}; root.NHEngine.surfaces.topic = factory(n => root.NHEngine[n], n => (n === "cheat" ? root.NHEngine.surfaces.cheat : root.NHEngine[n])); }
 })(typeof self !== "undefined" ? self : this, function (core, surf) {
   "use strict";
   const R = core("render"), S = core("select"), Q = core("quiz"), M = core("momentum");
-  const U = surf("ui"), B = surf("blocks"), C = surf("charts"), T = surf("teacher"), O = surf("overview"), V = surf("videos"), L = surf("lesson");
+  const U = surf("ui"), B = surf("blocks"), C = surf("charts"), T = surf("teacher"), O = surf("overview"), V = surf("videos"), L = surf("lesson"), RC = surf("recall"), CH = surf("cheat");
   const { esc, inline, rich } = R;
   const num = x => parseFloat(String(x).replace(/[^\d.]/g, "")) || 0;
 
@@ -391,14 +391,19 @@
     const app = ctx.app, rem = t.remember || {}, bctx = app.blockCtx(t.id);
     let h = header(ctx, m, t, "revise");
     const part = (title, items) => (items && items.length ? "<h2>" + title + "</h2>" + items.join("") : "");
-    h += part("Facts to keep", rem.facts && rem.facts.length ? ["<ul>" + rem.facts.map(x => "<li>" + inline(x, bctx) + "</li>").join("") + "</ul>"] : []);
-    h += part("Traps", rem.traps && rem.traps.length ? ["<ul>" + rem.traps.map(x => "<li><b>" + inline(x.text, bctx) + "</b>" + (x.cause ? '<br><span class="nh-muted">Why it happens: ' + inline(x.cause, bctx) + "</span>" : "") + "</li>").join("") + "</ul>"] : []);
-    h += part("Rules and when they break", rem.formulas && rem.formulas.length ? [R.table(["Rule", "What it means", "When it breaks"], rem.formulas.map(f => [f.tex || "", f.means || "", f.breaksWhen || ""]))] : []);
-    h += part("Method cards", t.methodCards && t.methodCards.length ? [R.table(["Question type", "Recipe"], t.methodCards.map(c => [c.qType, c.recipe]))] : []);
-    h += part("Cues", rem.cues && rem.cues.length ? [R.table(["If the question says", "First move"], rem.cues)] : []);
-    h += part("I can", t.checklist && t.checklist.length ? ["<ul>" + t.checklist.map(x => "<li>" + inline(x, bctx) + "</li>").join("") + "</ul>"] : []);
-    if (!rem.facts && !rem.traps && !rem.formulas && !t.methodCards && !t.checklist) h += U.empty("Nothing to revise for this topic yet.");
-    return h + '<p><a class="nh-btn" href="' + esc(app.href("cards")) + '">Practise with flashcards</a></p>';
+    const list = (title, xs) => part(title, xs && xs.length ? ["<ul>" + xs.map(x => "<li>" + inline(x, bctx) + "</li>").join("") + "</ul>"] : []);
+    const cards = CH.hasCards(app, m.id), pins = app.pins ? app.pins() : {}, rows = CH.lookupRows(app, m, pins);
+    if (cards) h += part("Cheat sheet", [CH.topicCards(app, m, ctx.exam, pins)]);
+    h += part("If the question says", rows ? ['<ul class="nh-lookup">' + rows + "</ul>"] : rem.cues && rem.cues.length ? [R.table(["If the question says", "First move"], rem.cues)] : []);
+    h += list("Facts to keep", rem.facts);
+    if (!cards) {
+      h += part("Traps", rem.traps && rem.traps.length ? ["<ul>" + rem.traps.map(x => "<li><b>" + inline(x.text, bctx) + "</b>" + (x.cause ? '<br><span class="nh-muted">Why it happens: ' + inline(x.cause, bctx) + "</span>" : "") + "</li>").join("") + "</ul>"] : []);
+      h += part("Rules and when they break", rem.formulas && rem.formulas.length ? [R.table(["Rule", "What it means", "When it breaks"], rem.formulas.map(f => [f.tex || "", f.means || "", f.breaksWhen || ""]))] : []);
+      h += part("Method cards", t.methodCards && t.methodCards.length ? [R.table(["Question type", "Recipe"], t.methodCards.map(c => [c.qType, c.recipe]))] : []);
+    }
+    h += RC.html(app, m.id) + list("I can", t.checklist);
+    if (!cards && !rows && !rem.facts && !rem.traps && !rem.formulas && !t.methodCards && !t.checklist) h += U.empty("Nothing to revise for this topic yet.");
+    return h;
   }
 
   /* ---------- teacher mode ---------- */
@@ -443,7 +448,9 @@
       const clips = (n === "topic" || n === "topic.lesson") && V.file(ctx.app.manifest) ? ctx.app.loadData(V.file(ctx.app.manifest)) : null;
       /* and a subject's interactive pictures, for lessons: without them the lesson still reads */
       const visuals = n === "topic.lesson" && L.file(ctx.app.manifest) ? ctx.app.loadData(L.file(ctx.app.manifest)) : null;
-      return Promise.all([ctx.app.ensureTopic(id), ctx.app.ensurePyqs(id, ctx.exam), slides, clips, visuals]);
+      /* a topic's cheat sheet is read on its Revise tab; without the file the lessons' own rules and traps are shown */
+      const cheat = n === "topic.revise" && !(ctx.app.manifest.coming || []).includes("cheat") ? ctx.app.loadData("js/data/cheat-data.js") : null;
+      return Promise.all([ctx.app.ensureTopic(id), ctx.app.ensurePyqs(id, ctx.exam), slides, clips, visuals, cheat]);
     },
     ordered,
     render(ctx) {
@@ -488,7 +495,7 @@
         const list = ordered(studyQuestions(app, m.id, ctx.exam)).map(q => U.prep(q, m.id));
         const kept = app.reservedPaper ? app.reservedPaper(ctx.exam) : app.protectedPaper && app.protectedPaper(ctx.exam);
         const notice = kept && app.pyqsFor(m.id, ctx.exam).length > list.length
-          ? '<p class="nh-small"><a href="' + esc(app.href("paper", { paper: kept })) + '">' + esc(kept) + '</a> is available separately as a mock paper.</p>' : "";
+          ? '<p class="nh-small"><a href="' + esc(app.href("paper", { paper: kept })) + '">' + esc(kept) + '</a> is kept as a full unseen paper.</p>' : "";
         const patterns = patternsHtml(app, m, t, ctx.exam);
         return {
           /* a topic whose front page is its questions has nowhere else for its clips: folded, above them */
@@ -529,7 +536,7 @@
           }
         };
       }
-      return { title: "Revise · " + m.name, html: revise(ctx, m, t), mount: mountScope };
+      return { title: "Revise · " + m.name, html: revise(ctx, m, t), mount(root) { mountScope(root); CH.wire(root, app, ctx.exam); RC.mount(root, app, m.id); app.math(root); } };
     }
   };
 });

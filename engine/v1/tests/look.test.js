@@ -55,27 +55,25 @@ test("the topic map is drawn from manifest.conceptMap, for the exam's topics onl
   noRaw(h, "the map");
 });
 
-test("the rail's exam switcher: Home first, the current exam marked, a 'soon' exam is words and not a link", () => {
+test("the rail's exam switcher: only exams, no separate home page, the current exam marked, a 'soon' exam is words and not a link", () => {
   const app = makeApp();
-  app.manifest.courseUrl = "../#hub";
   app.manifest.exams = { q1: { label: "Quiz 1", status: "planned", soon: true }, q2: { label: "Quiz 2", status: "elsewhere", url: "../" }, e1: { label: "End term " + EVIL, status: "ready", weeks: [1] }, x: { label: "Hidden", status: "planned" } };
   app.manifest.fullCourse = false;
   const h = U.examSeg(app, "e1");
-  assert.ok(h.indexOf(">Home<") < h.indexOf("Quiz 1") && h.includes('href="../#hub"'));
+  assert.ok(!h.includes(">Home<"));
   assert.ok(/<span class="nh-seg-soon">Quiz 1 /.test(h) && h.includes('<a href="../">Quiz 2</a>'));
   assert.equal((h.match(/aria-current="true"/g) || []).length, 1);
   assert.ok(!h.includes("Hidden") && !h.includes("Full course"));
   noRaw(h, "the switcher");
 });
 
-test("Home: a study-guide title, two ways in, the toolkit and marks by topic; no switcher and no empty score board", () => {
+test("Home: a study-guide title, two ways in and marks by topic; no second menu, no switcher and no empty score board", () => {
   const app = makeApp();
   app.manifest.coming = ["proof"];
   const html = surface("home").render({ app, route: app.router.parse("#home"), exam: "e1", state: app.store.get(), now: NOW }).html;
   assert.ok(/<h1>Demo [^<]*study guide<\/h1>/.test(html));
   assert.ok(html.includes('href="#panic"') && html.includes('href="#today"'));
-  assert.equal((html.match(/<ul class="nh-kit">([\s\S]*?)<\/ul>/)[1].match(/<li>/g) || []).length, 8);
-  assert.ok(html.includes("Not ready for this course yet."));
+  assert.ok(!/Study toolkit|href="#(mock|cards|sheet|board|proof)"/.test(html), "the menu is in the bar, not a second time on the page");
   assert.ok(html.includes("Marks by topic") && html.includes('data-r="heat"'));
   assert.ok(!/aria-label="Exam"/.test(html), "the exam switcher lives in the rail");
   assert.ok(!/none yet|questions answered/.test(html), "nothing answered, nothing to report");
@@ -100,4 +98,22 @@ test("videos in two languages get a switch that shows one language at a time; on
   noRaw(both.slice(both.indexOf("nh-vids")), "a video row");
   sec.videos = [{ id: "abcdefghijk", title: "One", lang: "english" }];
   assert.ok(!draw().includes("data-vlang"));
+});
+
+test("Practice is one page in three parts, and each part shows where it is", () => {
+  for (const [hash, cur] of [["#practice", "Next question"], ["#mistakes", "My mistakes"], ["#mock", "Timed paper"]]) {
+    const app = makeApp(), html = surface(hash.slice(1)).render({ app, route: app.router.parse(hash), exam: "e1", state: app.store.get(), now: NOW }).html;
+    assert.ok(html.includes("<h1>Practice</h1>"), hash);
+    const nav = html.match(/<nav class="nh-tabs" aria-label="Practice">([\s\S]*?)<\/nav>/)[1];
+    assert.equal((nav.match(/<a /g) || []).length, 3, hash);
+    assert.match(nav, new RegExp('aria-current="page">' + cur), hash);
+  }
+});
+
+test("a topic's Revise tab holds that topic's cheat sheet, and only that topic's", () => {
+  const app = makeApp();
+  app.data.cheat = { t1: { lookup: [["it says one", "do this", "", "c1"]], cards: [{ id: "c1", title: "Card of one", formula: "a", parts: [["a", "what a is", 1]] }] }, t2: { cards: [{ id: "c2", title: "Card of two", parts: [["b", "b"]] }] } };
+  const html = surface("topic").render({ app, route: app.router.parse("#topic/t1/revise"), exam: "e1", state: app.store.get(), now: NOW }).html;
+  assert.ok(html.includes("Card of one") && html.includes("it says one") && !html.includes("Card of two"));
+  assert.equal((html.match(/class="nh-tabs"/g) || []).length, 1, "one row of tabs, never a second bar under it");
 });

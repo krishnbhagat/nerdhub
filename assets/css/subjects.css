@@ -52,12 +52,12 @@ html[data-large="on"], html[data-large="true"] { --nh-size: 20px; }
 
 /* ---------- depth and touch: the same recipes as the engine (tokens.css), for the controls all five sites share.
  * This file loads before a site's own, so each rule starts at html:root to win over it. ---------- */
-html:root :is(.box, .qcard, .tcard, .card, .tk) { border-color: transparent; border-radius: var(--nh-radius); background: var(--nh-card); box-shadow: var(--nh-shadow); }
+html:root :is(.box, .qcard, .tcard, .card) { border-color: transparent; border-radius: var(--nh-radius); background: var(--nh-card); box-shadow: var(--nh-shadow); }
 html:root .qcard { border-top-color: transparent; }
 html:root .qcard.ok { box-shadow: var(--nh-emit); }
 html:root .qcard.bad { box-shadow: var(--nh-absorb); }
-html:root a:is(.box, .tcard, .card, .tk) { transition: transform .18s var(--nh-ease), box-shadow .18s ease; }
-html:root a:is(.box, .tcard, .card, .tk):hover { transform: translateY(-2px); box-shadow: var(--nh-lift); }
+html:root a:is(.box, .tcard, .card) { transition: transform .18s var(--nh-ease), box-shadow .18s ease; }
+html:root a:is(.box, .tcard, .card):hover { transform: translateY(-2px); box-shadow: var(--nh-lift); }
 /* a card has a hairline, a quiet control only its tone; a coloured edge that says something stays */
 /* the topic map, the path and the rings: teal is done, cobalt is where to go next */
 html:root :is(.mapcard, .route, .mring, .t-ready) { --in: var(--nh-example); --in-soft: var(--nh-example-wash); --out: var(--nh-accent); --out-soft: var(--nh-accent-soft); --wait: var(--nh-accent); --wait-soft: var(--nh-accent-soft); }
@@ -146,7 +146,7 @@ html:root pre { border-radius: var(--nh-radius-sm); }
 html:root :is(.bar, .bar-track, .hb-t, .hbt, .ptrack) i { background: var(--nh-example) !important; }
 html:root :is(.logo, .brand .logo, #brand .logo) { --visited: var(--nh-jewel); --frontier: var(--nh-jewel); --unvisited: var(--nh-jewel); --in: var(--nh-jewel); --out: var(--nh-jewel); --req: var(--nh-jewel); --res: var(--nh-jewel); --stack: var(--nh-jewel); --heap: var(--nh-jewel); --pen: var(--nh-jewel-fill); }
 html:root :is(h1, h2) { letter-spacing: -.021em; text-wrap: balance; }
-@media (prefers-reduced-motion: reduce) { html:root :is(.btn, .opt, .box, .tcard, .card, .tk) { transition: none; } }
+@media (prefers-reduced-motion: reduce) { html:root :is(.btn, .opt, .box, .tcard, .card) { transition: none; } }
 
 /* ---------- on paper ----------
  * tokens.css already prints in its light set, whatever the theme on screen. Every sheet and box of a printed page is the paper itself. */
@@ -160,3 +160,39 @@ html:root .nh-in-topic .nhv button:is([aria-pressed="true"], .nhv-play) { border
 html:root .mtop .cont.mini { border: 0; border-radius: var(--nh-radius-sm); background: var(--nh-cta); color: var(--nh-cta-ink); box-shadow: var(--nh-key); }
 /* the video strip is a sheet like the rest, not a framed box */
 html:root .vstrip { border: 0; background: var(--nh-card); box-shadow: var(--nh-shadow); }
+/* said to a screen reader, not shown: the tab above already carries these words */
+.nh-vh { position: absolute !important; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- the same bars in all five ----------
+ * One row of tabs, one phone bar and one phone header, as on the exam pages (engine/v1/theme/surfaces.css). */
+html:root nav.stabs { max-width: none; overflow-x: auto; margin: 10px 0 20px; padding: 0; border: 0; border-bottom: 1px solid var(--nh-line); border-radius: 0; background: none; scrollbar-width: none; }
+html:root nav.stabs, html:root nav.stabs > span { display: flex; flex-wrap: nowrap; gap: 2px; }
+html:root nav.stabs > span { padding: 0; border: 0; border-radius: 0; background: none; }
+html:root nav.stabs a { position: relative; display: flex; flex: none; gap: 6px; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border-radius: var(--nh-radius-sm); background: none; box-shadow: none; color: var(--nh-ink-2); font: 600 .88rem/1.3 var(--nh-font-ui); text-decoration: none; white-space: nowrap; }
+html:root nav.stabs a:hover { color: var(--nh-ink); }
+html:root nav.stabs a.on { background: none; box-shadow: none; color: var(--nh-ink); }
+html:root nav.stabs a.on::after { content: ""; position: absolute; right: 12px; bottom: 0; left: 12px; height: 2px; border-radius: 1px; background: var(--nh-accent); }
+@media (max-width: 480px) { html:root nav.stabs a { padding: 0 8px; font-size: .84rem; } html:root nav.stabs a.on::after { right: 8px; left: 8px; } }
+/* the line under a heading is the interface speaking, so it is set in the interface's face; the serif is for lessons and questions */
+html:root .sub { font-family: var(--nh-font-ui); }
+@media (max-width: 1000px) {
+  html:root .mbar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; inset: auto 0 0; z-index: 70; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); border-top: 1px solid var(--nh-line); background: var(--nh-card); }
+  html:root .mbar a, html:root .mbar a.on { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 44px; padding: 0; box-shadow: none; text-decoration: none; color: var(--nh-ink-2); font: 600 .72rem/1.3 var(--nh-font-ui); }
+  html:root .mbar a.on { color: var(--nh-ink); }
+  html:root .mbar a.on .ico { color: var(--nh-accent); }
+  html:root .mtop { border-bottom: 1px solid var(--nh-line); }
+  html:root .mtop .brand :is(.logo, span) { display: block; }
+  html:root .mtop .brand :is(small, .tb-sub) { display: none; }
+  html:root .mtop .btn { white-space: nowrap; }
+}
+@media (max-width: 480px) { html:root .mtop .xpbtn { display: none; } }
+/* the pencil shared/writing.js puts in the bar */
+html:root .nh-pen { display: grid; place-items: center; width: 40px; height: 40px; min-width: 40px; padding: 0; border: 0; border-radius: var(--nh-radius-sm); background: none; color: var(--nh-ink-2); cursor: pointer; }
+html:root .nh-pen:hover { background: var(--nh-hover); color: var(--nh-ink); }
+html:root .nh-pen svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+html:root .nh-pen-line svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* what drops down, and the box the map stands in, have the same corners everywhere */
+html:root :is(.tm-p, .hm-p) { padding: 6px; border: 0; border-radius: var(--nh-radius); background: var(--nh-card); box-shadow: var(--nh-lift); }
+html:root :is(.tm-p, .hm-p) a { border-radius: var(--nh-radius-sm); }
+html:root .mapcard { border: 0; border-radius: var(--nh-radius); }
+html:root .sync-chip { min-height: 40px; padding: 0 12px; border: 0; border-radius: var(--nh-radius-sm); background: var(--nh-card); box-shadow: var(--nh-key); color: var(--nh-ink); font: 600 .82rem var(--nh-font-ui); text-align: center; cursor: pointer; }

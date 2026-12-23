@@ -5,13 +5,13 @@
 var A=window.APP,esc=A.esc,el=A.el,$=A.$,$$=A.$$;
 /* a page of a super-page gets the shared title and tabs, then its own heading */
 function wrap(root,title,sub){var p=el("div","page"),page=document.body.dataset.page,k=A.superOf(page);
-  p.innerHTML=(k?"<h1>"+esc(A.SUPERS[k].title)+"</h1>"+A.superTabs(page)+(title?'<h2 class="pane-h">'+esc(title)+"</h2>":""):"<h1>"+esc(title)+"</h1>")+(sub?'<p class="sub">'+sub+"</p>":"");root.appendChild(p);return p}
+  p.innerHTML=(k?"<h1>"+esc(A.SUPERS[k].title)+"</h1>"+A.superTabs(page)+'<h2 class="nh-vh">'+esc(title)+"</h2>":"<h1>"+esc(title)+"</h1>")+(sub?'<p class="sub">'+sub+"</p>":"");root.appendChild(p);return p}
 function readyTopics(){return A.examTopics(A.exam()).filter(A.isReady)}
 function none(p){p.appendChild(el("div","box",'<p>No topic of '+esc(A.examLabel(A.exam()))+' is built yet. This tool fills in as topics are added. <a href="#home">Back to the course</a></p>'))}
 
 /* ---------- practice next ---------- */
 A.pages.practice=function(root){
-  var p=wrap(root,"Practice next","The next question comes from the concept with the most marks at risk for "+esc(A.examLabel(A.exam()))+": marks the exam puts on it times the chance you do not know it today (it fades if you have not practised).");
+  var p=wrap(root,"Next question","The next question comes from the concept with the most marks at risk for "+esc(A.examLabel(A.exam()))+": marks the exam puts on it times the chance you do not know it today (it fades if you have not practised).");
   var R=readyTopics();if(!R.length)return none(p);
   var sc=A.scopePill(function(){A.route()});if(sc)p.appendChild(sc);
   var area=el("div");p.appendChild(area);var recent=[];
@@ -25,7 +25,7 @@ A.pages.practice=function(root){
     var S=A.load(),now=Date.now(),cs=concepts(),ex=[],tries=0,ch,pool;
     while(tries++<cs.length){ch=A.adapt.pickConcept(cs,S.bkt,now,ex);if(!ch)break;var c=cs.find(function(x){return x.key===ch.key});pool=poolFor(c.topic,c.c,A.adapt.stageFor(S.bkt[ch.key]));if(pool.length)break;ex.push(ch.key)}
     area.innerHTML="";
-    if(!ch||!pool||!pool.length){area.innerHTML='<div class="box">You have worked through everything here. Try a <a href="#mock">timed mock</a>.</div>';return}
+    if(!ch||!pool||!pool.length){area.innerHTML='<div class="box">You have worked through everything here. Try a <a href="#mock">timed paper</a>.</div>';return}
     var parts=ch.key.split(":"),t=A.topics[parts[0]],con=t.concepts[parts[1]]||{name:parts[1]},rec=S.bkt[ch.key],rule=A.adapt.ruleOf3(rec),stage=A.adapt.stageFor(rec);
     if(rule==="repair"){var rp=el("div","box repair-box",'<h3>Three misses on "'+esc(con.name)+'": read this first</h3><div class="prose">'+A.renderRich(con.repair||"")+'</div><button class="btn" type="button">I have read it: continue</button>');
       rp.querySelector("button").onclick=function(){var S2=A.load();S2.bkt[ch.key]=Object.assign({},S2.bkt[ch.key],{miss:0});A.save();next()};area.appendChild(rp);return}
@@ -38,7 +38,7 @@ A.pages.practice=function(root){
 };
 /* ---------- mock ---------- */
 A.pages.mock=function(root){
-  var ex=A.exam(),p=wrap(root,"Mock exam",esc(A.examLabel(ex))+": pick how many questions and minutes. The paper submits itself when time is up. Enter never submits the whole paper.");
+  var ex=A.exam(),p=wrap(root,"Timed paper",esc(A.examLabel(ex))+": pick how many questions and minutes. The paper submits itself when time is up. Enter never submits the whole paper.");
   var R=readyTopics();if(!R.length)return none(p);
   var sc=A.scopePill(function(){A.route()});if(sc)p.appendChild(sc);
   var cfg=el("div","box");
@@ -71,7 +71,7 @@ A.pages.mock=function(root){
 };
 /* ---------- mistakes ---------- */
 A.pages.mistakes=function(root){
-  var p=wrap(root,"Mistakes","Wrong answers and guesses, to redo until each one is secure. Shared across exams.");
+  var p=wrap(root,"My mistakes","Wrong answers and guesses, to redo until each one is secure. Shared across exams.");
   var S=A.load(),ids=Object.keys(S.ans).filter(function(k){return A.qIndex[k]&&!S.ans[k].unscored}),danger=[],missed=[],shaky=[];
   ids.forEach(function(k){var a=S.ans[k];if(!a.ok&&a.conf==="Sure")danger.push(k);else if(!a.ok)missed.push(k);else if(a.conf==="Unsure"||a.conf==="Guess")shaky.push(k)});
   Object.keys(S.shaky).forEach(function(k){if(A.qIndex[k]&&shaky.indexOf(k)<0&&danger.indexOf(k)<0&&missed.indexOf(k)<0)shaky.push(k)});
@@ -83,7 +83,7 @@ A.pages.mistakes=function(root){
 };
 /* ---------- flashcards (Space flips, ← again, ↓ almost, → got it) ---------- */
 A.pages.cards=function(root){
-  var p=wrap(root,"Flashcards","Answer in your head, then flip. Space flips; ← again, ↓ almost, → got it. Cards you miss come back soon.");
+  var p=wrap(root,"Recall cards","Answer in your head, then flip. Space flips; ← again, ↓ almost, → got it. Cards you miss come back soon.");
   var S=A.load(),all=[];
   A.manifest.topics.filter(A.isReady).forEach(function(m){(A.topics[m.id].flash||[]).forEach(function(c,i){c.topic=m.id;c.cid=c.id||m.id+":f"+i;all.push(c)})});
   if(!all.length)return none(p);
@@ -159,7 +159,7 @@ A.pages.plan=function(root){
       rows.push(['<a href="#topic/'+m.id+'/test">'+esc(m.short)+": topic test</a>",String(Math.round(b*0.12))]);
       rows.push(['<a href="#topic/'+m.id+'/revise">'+esc(m.short)+": revise</a>",String(Math.round(b*0.08))]);
     });
-    area.innerHTML=A.rawTable(["Step","Minutes"],rows)+'<p class="sub">Finished early? Use <a href="#practice">Practice next</a>.</p>';
+    area.innerHTML=A.rawTable(["Step","Minutes"],rows)+'<p class="sub">Finished early? Use <a href="#practice">Practice</a>.</p>';
   }
   draw();
   var more=el("div","plan-more");
@@ -195,7 +195,7 @@ A.pages.settings=function(root){
   var b=el("div","box settings");
   b.innerHTML='<h2 class="h3">Look</h2>'+sw("s-theme","Dark mode","",document.documentElement.getAttribute("data-theme")==="dark")+sw("s-large","Larger text","",S.prefs.large)+sw("s-tags","Show source tags","[SRC], [DERIVED], [ADDED] and [FLAG] in notes",S.prefs.tags)+sw("s-deep","Open \"Go deeper\" by default","",S.prefs.deepOpen)+sw("s-xp","Expand all","Open every solution, worked step, trace and hidden answer on every page. Shown this way, a question does not count as an attempt.",S.prefs.expandAll)
     +'<h2 class="h3">Exam</h2><div class="swrow"><span><b>Active exam</b></span>'+A.examSelect("set-exam")+"</div>"+dates
-    +'<h2 class="h3">Keyboard</h2><p><kbd>/</kbd> or <kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>K</kbd> search · <kbd>A</kbd>–<kbd>E</kbd> or <kbd>1</kbd>–<kbd>5</kbd> pick an option · <kbd>Enter</kbd> submit one question (never a whole mock) · flashcards: <kbd>Space</kbd> flip, <kbd>←</kbd> again, <kbd>↓</kbd> almost, <kbd>→</kbd> got it</p>'
+    +'<h2 class="h3">Keyboard</h2><p><kbd>/</kbd> or <kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>K</kbd> search · <kbd>A</kbd>–<kbd>E</kbd> or <kbd>1</kbd>–<kbd>5</kbd> pick an option · <kbd>Enter</kbd> submit one question (never a whole paper) · recall cards: <kbd>Space</kbd> flip, <kbd>←</kbd> again, <kbd>↓</kbd> almost, <kbd>→</kbd> got it</p>'
     +'<h2 class="h3">Your progress</h2><p>Saved in this browser only'+(A.storeOK?"":" (storage is blocked here, so it lasts only for this visit)")+'. Last saved: <b id="s-saved">'+(S.savedAt?new Date(S.savedAt).toLocaleString():"never")+"</b>. Store key <code>"+esc(A.storeKey())+'</code>. Export it to move it to another device.</p>'
     +'<textarea id="s-exp" class="field" rows="4" aria-label="Progress export text"></textarea><p><button class="btn sm ghost" id="s-export" type="button">Export</button> <button class="btn sm ghost" id="s-import" type="button">Restore from the text above</button> <button class="btn sm ghost" id="s-dl" type="button">Download a backup file</button> <span id="s-msg" role="status"></span></p>'
     +'<p><button class="linkbtn danger" id="s-reset" type="button">Reset all progress</button></p>'

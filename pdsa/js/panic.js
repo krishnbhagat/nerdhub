@@ -76,7 +76,7 @@ function sprint(box){
     paintBar();body.innerHTML="";
     if(!cur){body.innerHTML='<p class="pm-small">Pick a paper to work through it here, question by question.</p>';return}
     if(locked(cur)){
-      body.innerHTML='<div class="pm-lock"><p><b>The latest paper is locked.</b> Keep it unseen if you still want to sit it as a real mock.</p><button type="button" class="btn" data-pm="unlock">Unlock the latest paper</button> <a href="#proof">PYQ Proof</a></div>';
+      body.innerHTML='<div class="pm-lock"><p><b>The latest paper is locked.</b> Keep it unseen if you still want to sit it against the clock.</p><button type="button" class="btn" data-pm="unlock">Unlock the latest paper</button> <a href="#proof">PYQ Proof</a></div>';
       body.querySelector("[data-pm=unlock]").onclick=function(){P.marks.latestOpen=true;draw()};return;
     }
     qs(cur).forEach(function(q){body.appendChild(P.qcard(q))});P.math(body);

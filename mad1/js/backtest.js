@@ -86,7 +86,7 @@ function forecast(M){
 function nextList(M){
   var L=actions(M),gain=sum(L,function(o){return o.gain});
   var h='<section class="pf-sec" id="pf-next" aria-labelledby="pf-h3"><h2 class="h2" id="pf-h3">Next +10 marks</h2>';
-  if(!L.length)return h+'<p class="note">Every earlier question matched to this paper is solved and secure. Reveal the breakdown below, or sit a <a href="#mock">timed mock</a>.</p></section>';
+  if(!L.length)return h+'<p class="note">Every earlier question matched to this paper is solved and secure. Reveal the breakdown below, or sit a <a href="#mock">timed paper</a>.</p></section>';
   var run=0,need=0;L.some(function(o,i){run+=o.gain;need=i+1;return run>=10});
   h+='<p class="sub">'+(gain>=10?(need===1?"The first topic below holds":"The first "+need+" topics below hold")+" about "+one(run)+" marks you have not secured.":"These hold about "+one(gain)+" marks you have not secured, less than 10: you are close to the ceiling that earlier papers can give.")+" Ranked by marks still at risk on patterns that earlier papers had asked.</p><ol class=\"pf-next\">";
   return h+L.map(function(o){
@@ -115,7 +115,7 @@ A.pages.proof=function(root){
   function draw(){
     var b=$("#pf-toggle",root);b.textContent=open?"Hide Latest Paper Breakdown":"Reveal Latest Paper Breakdown";b.setAttribute("aria-expanded",open);b.className=open?"btn ghost":"btn";
     $("#pf-lock",root).textContent=open?"Unlocked until you hide it or reload the page. The matches are judgements made by reading both questions."
-      :"Locked, so you can still sit this paper as an unseen mock. Unlocking shows every question's match and links to the paper. Topic pages, search and the mock exam include these questions too.";
+      :"Locked, so you can still sit this paper unseen. Unlocking shows every question's match and links to the paper. Topic pages, search and the timed paper include these questions too.";
     $("#pf-detail",root).innerHTML=open?breakdown(M):"";
   }
   $("#pf-toggle",root).onclick=function(){open=!open;draw()};

@@ -26,35 +26,40 @@
 (function (root) {
   "use strict";
   const NH = root.NHEngine = root.NHEngine || {};
-  const VERSION = "1.30.0";   /* bumped on every engine change (M-2.1 rule 4) */
+  const VERSION = "1.31.0";   /* bumped on every engine change (M-2.1 rule 4) */
   const SELF = typeof document !== "undefined" && document.currentScript ? document.currentScript.src : "";
-  const CORE = ["adapt", "merge", "quiz", "router", "store", "bank", "render", "select", "data", "plugins", "theme", "exam", "momentum", "pacing", "session", "share", "reading", "sheet", "report", "topicmap"];
+  const CORE = ["adapt", "merge", "quiz", "router", "store", "bank", "render", "select", "data", "plugins", "theme", "exam", "momentum", "pacing", "session", "share", "reading", "report", "topicmap"];
   /* a route name -> the surface that draws it; the files each surface needs, in the order they must load */
   const OWNER = {
     home: "home", exam: "home",
     classroom: "topic", topic: "topic", "topic.sub": "topic", "topic.lesson": "topic", "topic.teacher": "topic", "topic.pyqs": "topic", "topic.test": "topic", "topic.revise": "topic", pyq: "topic", week: "topic",
-    practice: "practice", mock: "mock", mistakes: "mistakes", panic: "panic", proof: "proof", pinned: "pinned", cheat: "cheat", board: "board", cards: "cards", glossary: "glossary", search: "search", settings: "settings",
-    today: "today", sheet: "sheet", share: "share", pack: "share", paper: "run", "paper.topic": "run", sprint: "run", tonight: "run"
+    practice: "practice", mock: "mock", mistakes: "mistakes", panic: "panic", proof: "proof", pinned: "pinned", cheat: "cheat", glossary: "glossary", search: "search", settings: "settings",
+    today: "today", share: "share", pack: "share", paper: "run", "paper.topic": "run", sprint: "run", tonight: "run"
   };
+  /* pages that became part of another one: an old link or bookmark lands where the content is now */
+  const MOVED = { cards: "practice", board: "cheat", sheet: "cheat" };
   const FILES = {
-    home: ["_ui", "_charts", "_qcard", "_nudge", "home"], topic: ["_ui", "_charts", "_qcard", "_interactive", "_motion", "_blocks", "_teacher", "_overview", "_videos", "_lesson", "topic"], practice: ["_ui", "_qcard", "practice"], run: ["_ui", "_qcard", "_nudge", "run"], mock: ["_ui", "_qcard", "mock"], mistakes: ["_ui", "_qcard", "mistakes"],
-    panic: ["_ui", "_qcard", "panic"], proof: ["_ui", "_qcard", "proof"], pinned: ["_ui", "_qcard", "_interactive", "_blocks", "cheat", "pinned"], cheat: ["_ui", "_qcard", "_interactive", "_blocks", "cheat"], cards: ["_ui", "cards"], glossary: ["_ui", "glossary"], board: ["_ui", "_blocks", "_teacher", "board"], guide: ["_ui", "guide"], search: ["_ui", "search"], settings: ["_ui", "settings"], stub: ["_ui", "stub"],
-    today: ["_ui", "_qcard", "_nudge", "today"], palette: ["_ui", "_palette"], sheet: ["_ui", "_qcard", "panic", "sheet"], share: ["_ui", "_qcard", "share"],
+    home: ["_ui", "_charts", "_qcard", "_nudge", "home"], topic: ["_ui", "_charts", "_qcard", "_interactive", "_motion", "_blocks", "_teacher", "_overview", "_videos", "_lesson", "_recall", "cheat", "topic"], practice: ["_ui", "_qcard", "practice"], run: ["_ui", "_qcard", "_nudge", "run"], mock: ["_ui", "_qcard", "mock"], mistakes: ["_ui", "_qcard", "mistakes"],
+    panic: ["_ui", "_qcard", "panic"], proof: ["_ui", "_qcard", "proof"], pinned: ["_ui", "_qcard", "_interactive", "_blocks", "cheat", "pinned"], cheat: ["_ui", "_qcard", "_interactive", "_blocks", "cheat"], glossary: ["_ui", "glossary"], guide: ["_ui", "guide"], search: ["_ui", "search"], settings: ["_ui", "settings"], stub: ["_ui", "stub"],
+    today: ["_ui", "_qcard", "_nudge", "today"], palette: ["_ui", "_palette"], share: ["_ui", "_qcard", "share"],
     doubt: ["_ui", "ai/tutorPrompt", "ai/doubtDrawer"]   /* not a page: the AI follow-up, fetched when its button is pressed */
   };
   /* the top bar: a link, or a group that opens ([name, items]). The phone gets the bottom bar and the menu instead. */
-  const PYQ_ONLY_ROUTES = new Set(["practice", "mock", "mistakes", "proof", "sheet", "panic"]);
-  const filterNav = (items, showPyq) => showPyq ? items : items.map(n => Array.isArray(n[1]) ? [n[0], n[1].filter(x => !PYQ_ONLY_ROUTES.has(x[0]))] : n).filter(n => !PYQ_ONLY_ROUTES.has(n[0]) && (!Array.isArray(n[1]) || n[1].length));
-  const NAV = [["home", "Learn"], ["Practice", [["practice", "Practice next"], ["mock", "Mock test"], ["cards", "Flashcards"], ["mistakes", "Mistakes"]]],
-    ["Revise", [["board", "Revision board"], ["cheat", "Cheat sheet and traps"], ["sheet", "Last-night A4 sheet"], ["proof", "PYQ Proof"], ["pinned", "Pinned"], ["glossary", "Glossary"]]], ["panic", "24h Panic"], ["today", "Today"]];
-  const BOTTOM = [["home", "Learn", "map"], ["today", "Today", "day"], ["practice", "Practice", "check"], ["mock", "Mock", "clock"]];
-  const MORE = [["panic", "24h Panic mode"], ["mistakes", "Mistakes"], ["cards", "Flashcards"], ["board", "Revision board"], ["cheat", "Cheat sheet"], ["sheet", "Last-night sheet"], ["glossary", "Glossary"], ["proof", "PYQ Proof"], ["pinned", "Pinned"], ["search", "Search"], ["settings", "Settings"]];
+  const PYQ_ONLY_ROUTES = new Set(["practice", "mock", "mistakes", "proof", "panic"]);
+  const filterNav = (items, showPyq) => showPyq ? items : items.map(n => Array.isArray(n[1]) ? [n[0], n[1].filter(x => !PYQ_ONLY_ROUTES.has(x[0])), n[2]] : n).filter(n => !PYQ_ONLY_ROUTES.has(n[0]) && (!Array.isArray(n[1]) || n[1].length));
+  const NAV = [["home", "Learn"], ["practice", "Practice"],
+    ["Revise", [["cheat", "Cheat sheet", "Formulas, traps and methods, topic by topic", "sheet"], ["proof", "PYQ Proof", "How much of the newest paper had been asked before", "proof"], ["pinned", "Pinned", "The questions and cards you starred", "pin"]]],
+    ["panic", "24h Panic"], ["today", "Today"]];
+  const BOTTOM = [["home", "Learn", "map"], ["today", "Today", "day"], ["practice", "Practice", "check"], ["cheat", "Revise", "sheet"]];
+  /* what the phone's bottom bar has no room for; on a wide screen the bar at the top already shows all of it */
+  const MORE = [["panic", "24h Panic", "The night before: marks, traps, newest papers", "bolt"]].concat(NAV[2][1].slice(1));
   /* line icons, drawn with the text colour */
   const PATHS = {
     menu: "M4 7h16M4 12h16M4 17h16", search: "M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM16 16l4 4", more: "M5 12h.01M12 12h.01M19 12h.01", chevron: "M7 10l5 5 5-5",
     moon: "M20 14.5A8 8 0 0 1 9.500 4 8 8 0 1 0 20 14.500z", sun: "M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.500 17.500L5 19",
     map: "M12 3l3 5H9zM6 15a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM18 15a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM10.500 8l-3.500 7M13.500 8l3.500 7", day: "M5 6h14v14H5zM5 10h14M9 3v4M15 3v4",
-    check: "M5 12.5l4.5 4.5L19 7.500", clock: "M12 5a8 8 0 1 1 0 16 8 8 0 0 1 0-16zM12 9v4l3 2M9 2h6"
+    check: "M5 12.5l4.5 4.5L19 7.500", sheet: "M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6", proof: "M4 20h16M7 16v-5M12 16V5M17 16V9", pin: "M7 4h10v16l-5-4-5 4z", bolt: "M13 3L5 13.500h6L10 21l8-10.500h-6z",
+    pen: "M4 20l1-4L16 5l3 3L8 19zM14 7l3 3", focus: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5", gear: "M4 8h9M17 8h3M4 16h3M11 16h9M13 6v4h4V6zM7 14v4h4v-4z", grid: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z", read: "M3 18l5-12 5 12M5 14h6M15 18l3-7 3 7M16 16h4"
   };
   const icon = n => '<svg class="nh-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + PATHS[n] + '"/></svg>';
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -318,8 +323,13 @@
 
     /* ---------- the shell ---------- */
     const short = manifest.short || manifest.subject || manifest.slug;
-    const navLink = (n, extra) => '<a href="' + esc(app.href(n[0])) + '" data-nav="' + n[0] + '">' + (extra || "") + esc(n[1]) + (n[0] === "mistakes" ? ' <span class="nh-count" data-r="mis" hidden></span>' : "") + "</a>";
-    const navGroup = n => '<details class="nh-dd" data-group="' + n[1].map(x => x[0]).join(" ") + '"><summary>' + esc(n[0]) + (n[1].some(x => x[0] === "mistakes") ? ' <span class="nh-count" data-r="mis" hidden></span>' : "") + icon("chevron") + '</summary><div class="nh-dd-list">' + n[1].map(x => navLink(x)).join("") + "</div></details>";
+    /* the number of mistakes waiting stands on Practice, which is where they are redone */
+    const count = n => (n[0] === "practice" ? ' <span class="nh-count" data-r="mis" hidden></span>' : "");
+    const navLink = (n, extra) => '<a href="' + esc(app.href(n[0])) + '" data-nav="' + n[0] + '">' + (extra || "") + esc(n[1]) + count(n) + "</a>";
+    /* a line in a menu: an icon, the name, and one line that says what is behind it */
+    const line = (tag, attrs, ic, name, say, cls) => "<" + tag + " " + attrs + (cls ? ' class="' + cls + '"' : "") + ">" + icon(ic) + '<span class="nh-line"><b>' + esc(name) + "</b><small>" + esc(say) + "</small></span></" + tag + ">";
+    const navLine = (n, cls) => line("a", 'href="' + esc(app.href(n[0])) + '" data-nav="' + n[0] + '"', n[3], n[1], n[2], cls);
+    const navGroup = n => '<details class="nh-dd" data-group="' + n[1].map(x => x[0]).join(" ") + '"><summary>' + esc(n[0]) + icon("chevron") + '</summary><div class="nh-dd-list">' + n[1].map(x => navLine(x)).join("") + "</div></details>";
     mount.classList.add("nh-app");
     mount.innerHTML = '<a class="nh-skip" href="#nh-main">Skip to content</a>'
       + '<header class="nh-top" id="nh-top"><button type="button" class="nh-keep nh-iconbtn nh-burger" data-drawer aria-expanded="false" aria-controls="nh-rail" aria-label="Topics and exams">' + icon("menu") + "</button>"
@@ -329,6 +339,7 @@
       + '<div class="nh-tools"><button type="button" class="nh-keep nh-account" data-tool="account" hidden></button>'
       + '<button type="button" class="nh-keep nh-iconbtn nh-guidebtn" data-tool="guide" aria-haspopup="dialog" aria-label="Guide: how to use this course">?<span class="nh-wide-only">\u00a0Guide</span></button>'
       + '<button type="button" class="nh-keep nh-iconbtn nh-roomy" data-tool="reading" aria-expanded="false" aria-controls="nh-reading" aria-label="Reading and focus options">Aa</button>'
+      + (win.NHWriting ? '<button type="button" class="nh-keep nh-iconbtn nh-roomy nh-penbtn" data-write="draw" aria-label="Draw on the page" title="Draw on the page">' + icon("pen") + "</button>" : "")
       + '<button type="button" class="nh-keep nh-iconbtn nh-roomy" data-tool="theme"></button>'
       + '<button type="button" class="nh-keep nh-iconbtn nh-morebtn" data-menu aria-expanded="false" aria-controls="nh-menu" aria-label="More">' + icon("more") + "</button></div>"
       + '<a class="nh-keep nh-cta" data-r="cta" href="' + esc(app.href("home")) + '">Start learning</a>'
@@ -340,13 +351,16 @@
       + '<div class="nh-row"><button type="button" class="nh-btn nh-btn-sm" data-read="focus:toggle" aria-pressed="false">Focus mode</button><span class="nh-small nh-muted">Hides the menus and leaves the reading column. Press Escape to bring them back.</span></div></div>'
       + '<div class="nh-bar" id="nh-bar" hidden></div><p class="nh-offline" id="nh-offline" role="status" hidden>You are offline. Pages you have already opened still work, and your progress is saved on this device.</p>'
       + '<button type="button" class="nh-focus-exit" data-tool="focus-off">Exit focus</button>'
-      + '<div class="nh-menu" id="nh-menu" hidden><div class="nh-menu-nav">' + filterNav(BOTTOM, hasQuestionPacks).map(n => navLink(n)).join("") + "</div>" + filterNav(MORE, hasQuestionPacks).map(n => '<a href="' + esc(app.href(n[0])) + '" data-nav="' + n[0] + '">' + n[1] + (n[0] === "mistakes" ? ' <span class="nh-count" data-r="mis2" hidden></span>' : "") + "</a>").join("")
-      + '<button type="button" data-open="guide">? Guide</button><button type="button" data-open="reading">Reading options</button><button type="button" data-open="theme">Light or dark</button>' + (win.NHWriting ? '<button type="button" data-write="draw">Draw on the page</button><button type="button" data-write="focus">Focus on the question</button>' : "") + '<a href="' + esc(manifest.hubUrl || "../") + '">All subjects</a></div>'
+      + '<div class="nh-menu" id="nh-menu" hidden><div class="nh-menu-nav">' + filterNav(BOTTOM, hasQuestionPacks).map(n => navLink(n)).join("") + "</div>" + filterNav(MORE, hasQuestionPacks).map(n => navLine(n, "nh-phone")).join("")
+      + (win.NHWriting ? line("button", 'type="button" data-write="draw"', "pen", "Draw on the page", "A pen and an eraser, on this page", "nh-phone") + line("button", 'type="button" data-write="focus"', "focus", "Focus on the question", "Hides everything around it") : "")
+      + line("button", 'type="button" data-open="reading"', "read", "Reading options", "Text size, soft paper, another font", "nh-phone") + line("button", 'type="button" data-open="theme"', "moon", "Light or dark", "Changes the whole site", "nh-phone")
+      + line("a", 'href="' + esc(app.href("settings")) + '" data-nav="settings"', "gear", "Settings", "Exam date, sync, offline, your data")
+      + line("a", 'href="' + esc(manifest.hubUrl || "../") + '"', "grid", "All subjects", "Back to the front page") + "</div>"
       + '<div class="nh-scrim" data-drawer-close hidden></div>'
       + '<div class="nh-shell"><aside class="nh-rail" id="nh-rail" aria-label="Exams, topics and lessons" tabindex="-1"><div class="nh-rail-body"></div><div class="nh-rail-end"><a class="nh-back" href="' + esc(manifest.hubUrl || "../") + '">All subjects</a><div data-dock="rail"></div></div></aside><main id="nh-main" class="nh-main" tabindex="-1" aria-live="off"></main></div><div class="nh-sr" id="nh-live" role="status"></div>'
       + '<footer class="nh-foot"><div data-dock="foot"></div><a href="/privacy.html">Privacy</a> · Unofficial study site</footer>'
       + '<p class="nh-toast" id="nh-toast" role="status" hidden></p>'
-      + '<nav class="nh-bottom" aria-label="Quick">' + filterNav(BOTTOM, hasQuestionPacks).map(n => navLink(n, icon(n[2]))).join("") + '<button type="button" data-menu aria-expanded="false" aria-controls="nh-menu">' + icon("more") + 'More <span class="nh-count" data-r="mis3" hidden></span></button></nav>'
+      + '<nav class="nh-bottom" aria-label="Quick">' + filterNav(BOTTOM, hasQuestionPacks).map(n => navLink(n, icon(n[2]))).join("") + '<button type="button" data-menu aria-expanded="false" aria-controls="nh-menu">' + icon("more") + "More</button></nav>"
       /* on a phone a page of questions swaps the bar above for this one: the only thing that stays on screen */
       + '<div class="nh-qnav" role="group" aria-label="This question"><button type="button" data-qnav-to="prev">Previous</button><button type="button" data-qnav-to="submit">Submit</button><button type="button" data-qnav-to="next">Next</button><button type="button" data-menu aria-expanded="false" aria-controls="nh-menu" aria-label="More">' + icon("more") + "</button></div>";
     const main = mount.querySelector("#nh-main"), menu = mount.querySelector("#nh-menu");
@@ -451,7 +465,7 @@
       if (rail.dataset.h !== h) { rail.innerHTML = h; rail.dataset.h = h; }
     }
     function paintNav(r) {
-      const key = r.name === "exam" || r.name === "week" || r.name.indexOf("topic") === 0 || r.name === "pyq" ? "home" : r.name;
+      const key = r.name === "exam" || r.name === "week" || r.name.indexOf("topic") === 0 || r.name === "pyq" ? "home" : r.name === "mistakes" || r.name === "mock" ? "practice" : r.name === "glossary" ? "cheat" : r.name;
       mount.querySelectorAll("[data-nav]").forEach(a => { if (a.dataset.nav === key) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
       mount.querySelectorAll(".nh-dd").forEach(d => { if (d.dataset.group.split(" ").indexOf(key) >= 0) d.setAttribute("data-current", "true"); else d.removeAttribute("data-current"); });
     }
@@ -464,7 +478,7 @@
       const bar = mount.querySelector("#nh-bar");
       if (!bar) return;
       const exam = app.exam(), c = app.examClock(exam), key = exam + ":" + c.days;
-      const hide = !c.panic || !r || ["panic", "mock", "sheet", "today"].indexOf(r.name) >= 0 || prefs().panicBar === key;
+      const hide = !c.panic || !r || ["panic", "mock", "today"].indexOf(r.name) >= 0 || prefs().panicBar === key;
       bar.hidden = hide;
       if (hide) return;
       bar.innerHTML = '<span>' + (c.days === 0 ? "Exam day. No new content: the checklist is ready." : "Under " + (c.hoursLeft <= 24 ? 24 : 48) + " hours to the exam. The 24-hours-to-go plan is ready.") + '</span> <a href="' + esc(app.href("panic")) + '">Open it</a> <button type="button" class="nh-btn nh-btn-quiet nh-btn-sm" data-bar-dismiss="' + esc(key) + '">Not now</button>';
@@ -621,6 +635,8 @@
     const retryView = (msg, why) => '<div class="nh-page"><h1>' + esc(msg) + '</h1><p class="nh-notice" role="alert">' + esc(why) + '</p><p><button type="button" class="nh-btn nh-btn-primary" data-retry>Try again</button> <a class="nh-btn" href="' + esc(app.href("home")) + '">Back to the course</a></p></div>';
     async function route(r, keepScroll) {
       const no = ++routeNo;
+      const moved = Object.prototype.hasOwnProperty.call(MOVED, r.name) && MOVED[r.name];
+      if (moved) { r = { name: moved, params: {} }; try { win.history.replaceState(win.history.state, "", app.href(moved)); } catch { /* the page is right even if the address stays old */ } }
       current = r;
       if (unmount) { try { unmount(); } catch { /* a page's cleanup must not block the next page */ } unmount = null; }
       closeMenu(); closeGroups(); setDrawer(false); closePop(); app.chrome(""); app.questionBar(null);
@@ -653,7 +669,7 @@
 
     /* ---------- another tab, and no signal ---------- */
     /* a save from another tab of this site is taken at once (core/store.js watch); the pages where nothing is half-done are redrawn */
-    const REDRAW = ["home", "exam", "mistakes", "today", "panic", "sheet"];
+    const REDRAW = ["home", "exam", "mistakes", "today", "panic"];
     const unwatch = store.watch(win, () => { if (current && REDRAW.indexOf(current.name) >= 0) app.refresh(); });
     /* every file this course needs, as the service worker should keep them: what the page has loaded, every surface, every topic and past paper */
     function offlineUrls() {
@@ -725,6 +741,7 @@
   NH.version = VERSION;
   NH.start = start;
   NH.OWNER = OWNER;
+  NH.MOVED = MOVED;
   NH.FILES = FILES;
   NH.CORE = CORE;
 }(typeof self !== "undefined" ? self : this));

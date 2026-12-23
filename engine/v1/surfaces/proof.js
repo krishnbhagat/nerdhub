@@ -58,7 +58,7 @@
         + '<ul class="nh-proofkey">' + ORDER.filter(k => by[k]).map(k => '<li data-cat="' + k + '"><b>' + esc(CATS[k]) + ":</b> " + R.plural(by[k].n, "question") + ", " + R.plural(R.fmt(by[k].marks), "mark") + " (" + S.pct(by[k].marks, total) + "%)</li>").join("") + "</ul>";
       h += byTopic(app, items) + forecast(app, S.proofEstimate(b, ctx.state), items.length);
       if (!open) {
-        h += '<div class="nh-notice"><b>The latest paper (' + esc(b.latest || "newest") + ') is hidden.</b> Reveal it only when you are ready: it is the best unseen mock you have.</div><p><button type="button" class="nh-btn nh-btn-primary" data-a="reveal">Reveal the latest paper</button></p>';
+        h += '<div class="nh-notice"><b>The latest paper (' + esc(b.latest || "newest") + ') is hidden.</b> Reveal it only when you are ready: it is the best unseen paper you have.</div><p><button type="button" class="nh-btn nh-btn-primary" data-a="reveal">Reveal the latest paper</button></p>';
       } else {
         const at = it => +((app.findQuestion(it.latestId) || {}).qno) || 0;
         h += "<h2>The latest paper, question by question</h2>" + items.slice().sort((a, b) => at(a) - at(b)).map(it => {

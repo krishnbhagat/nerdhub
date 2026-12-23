@@ -210,7 +210,7 @@
   function rememberHTML(topic, g) {
     const e = g.end || {};
     let h = '<p class="lead">Everything you should be able to say without looking: properties, formulas with their conditions, traps, and the first move for each kind of question. Read this the night before and again just before the exam.</p>';
-    h += '<div class="rm-links"><a class="btn small" href="#cards-' + topic.id + '">Flashcards for this topic</a><a class="btn small sec" href="#revise-' + topic.id + '">Printable last-night sheet</a><a class="btn small sec" href="#glossary">Glossary</a></div>';
+    h += '<div class="rm-links"><a class="btn small" href="#cards-' + topic.id + '">Recall cards</a><a class="btn small sec" href="#glossary">Glossary</a></div>';
     if (e.props && e.props.length) h += '<h3>Properties and facts</h3><div class="tablewrap"><table><tr><th>Idea</th><th>What to remember</th></tr>' + e.props.map(r => '<tr><td><b>' + r[0] + '</b></td><td>' + r[1] + '</td></tr>').join('') + '</table></div>';
     if (topic.formulas && topic.formulas.length) h += '<h3>∑ Formulas, with their conditions</h3><div class="fgrid2">' + topic.formulas.map(f => '<div class="fc"><b>' + clean(f.name) + '</b><div>$$' + f.tex + '$$</div>' + (f.note ? '<small>' + clean(f.note) + '</small>' : '') + '</div>').join('') + '</div>';
     if (e.cues && e.cues.length) h += '<h3>Wording → first move</h3><div class="tablewrap"><table><tr><th>If the question says…</th><th>Do this first</th></tr>' + e.cues.map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>').join('') + '</table></div>';

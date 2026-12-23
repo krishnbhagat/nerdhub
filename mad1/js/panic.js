@@ -133,7 +133,7 @@ function papersHTML(){
     var mk=p.q.reduce(function(a,q){return a+(+q.marks||0)},0),ok=p.q.filter(function(q){var a=S.ans[q.uid];return a&&a.ok}).length,locked=p.latest&&!unlocked;
     return '<li data-paper="'+esc(p.paper)+'"'+(p.latest?' data-latest-paper':"")+"><b>"+esc(p.paper)+(p.latest?' <span class="pill">latest</span>':"")+"</b><small>"+p.q.length+" questions · "+A.fmt(mk)+" marks"+(locked?" · locked":" · "+ok+" solved")+"</small>"
       +(locked?'<button type="button" class="btn sm ghost" data-unlock>Unlock latest paper</button>':'<a class="btn sm" href="#panic/paper/'+encodeURIComponent(p.paper)+'">Start sprint</a>')+"</li>"}).join("")
-    +'</ul><p class="pn-small">The lock covers this page and <a href="#proof">PYQ Proof</a>. Topic pages, search and the mock exam include the latest paper too.</p>';
+    +'</ul><p class="pn-small">The lock covers this page and <a href="#proof">PYQ Proof</a>. Topic pages, search and the timed paper include the latest paper too.</p>';
 }
 function stripHTML(){
   return '<div class="pn-cards"><div class="pn-card pn-status"><h3 class="h3">Status codes</h3>'+A.rawTable(["Code","Name","When"],STATUS.map(function(s){return ["<b>"+s[0]+"</b>",esc(s[1]),A.inline(s[2])]}),"pn-t")+"</div>"
@@ -172,7 +172,7 @@ function sprint(root,paper){
   w.innerHTML='<nav class="crumb"><a href="#home">Course</a><a href="#panic">24h Panic Mode</a><span>'+esc(p.paper)+"</span></nav><h1>"+esc(p.paper)+" sprint</h1>";
   root.appendChild(w);
   if(p.latest&&!unlocked){
-    var box=el("div","box pn-lock",'<p>This is the latest paper. It stays hidden so you can sit it as an unseen mock.</p><button type="button" class="btn" data-unlock>Unlock latest paper</button> <a class="btn ghost" href="#panic">Back</a>');
+    var box=el("div","box pn-lock",'<p>This is the latest paper. It stays hidden so you can sit it unseen.</p><button type="button" class="btn" data-unlock>Unlock latest paper</button> <a class="btn ghost" href="#panic">Back</a>');
     box.querySelector("[data-unlock]").onclick=function(){unlocked=true;A.route()};w.appendChild(box);return;
   }
   w.appendChild(el("p","sub",p.q.length+" questions · "+A.fmt(mk)+" marks. Answer before opening any solution."));

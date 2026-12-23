@@ -222,7 +222,7 @@
             btns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.paper === cur)));
             if (!cur) { body.innerHTML = '<p class="nh-muted">Pick a paper to work through it here, question by question.</p>'; return; }
             if (cur === latest && !isOpen(app.store.get(), exam)) {
-              body.innerHTML = '<div class="nh-notice"><b>The latest paper is locked.</b> Keep it unseen if you still want to sit it as a real mock.</div><p><button type="button" class="nh-btn" data-a="unlock">Unlock the latest paper</button> <a href="' + esc(app.href("proof")) + '">PYQ Proof</a></p>';
+              body.innerHTML = '<div class="nh-notice"><b>The latest paper is locked.</b> Keep it unseen if you still want to sit it as a real paper.</div><p><button type="button" class="nh-btn" data-a="unlock">Unlock the latest paper</button> <a href="' + esc(app.href("proof")) + '">PYQ Proof</a></p>';
               body.querySelector('[data-a="unlock"]').addEventListener("click", () => { app.openLatest(exam); draw(); });
               return;
             }

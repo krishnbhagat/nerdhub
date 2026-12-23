@@ -19,11 +19,11 @@ async function draw(name, hash, o) {
 }
 const primaries = html => (html.replace(/<article class="nh-q"[\s\S]*?<\/article>/g, "").match(/class="[^"]*\bnh-btn-primary\b/g) || []).length;
 
-test("Today with no exam date asks for one and still offers the triage and the sheet", async () => {
+test("Today with no exam date asks for one and still offers the triage and the cheat sheet", async () => {
   const { out, text } = await draw("today", "#today", { examDate: "" });
   assert.ok(/data-r="date"/.test(out.html), "a date form");
   assert.ok(/How many hours do you have/.test(text));
-  assert.ok(/href="#sheet"/.test(out.html));
+  assert.ok(/href="#cheat"/.test(out.html));
   assert.ok(!/nh-tstrip/.test(out.html), "no day strip without a date");
   assert.ok(primaries(out.html) <= 1, "one primary action");
 });
@@ -62,18 +62,6 @@ test("Today after the exam date asks for a later one instead of counting down", 
 test("the readiness line says so when there is too little data and never shows a bare percentage", async () => {
   const { text } = await draw("today", "#today", { now: Date.UTC(2026, 11, 15, 10) });
   assert.ok(!/about \d+% ±/.test(text), "no estimate from an empty record");
-});
-
-test("the last-night sheet fits its line budget and puts the wrong-but-sure patterns first", async () => {
-  const answers = {};
-  for (let i = 1; i <= 4; i++) answers["e1:" + i] = WRONG(i);
-  const { out } = await draw("sheet", "#sheet", { answers });
-  const lines = +(/data-lines="(\d+)"/.exec(out.html) || [])[1];
-  assert.ok(lines > 0 && lines <= 92, "lines " + lines);
-  assert.ok(/class="nh-sheet"/.test(out.html) && /Print this sheet/.test(out.html));
-  assert.equal(primaries(out.html), 1);
-  const empty = await draw("sheet", "#sheet");
-  assert.ok(/No mistakes on record/.test(empty.out.html), "an empty record still gives a sheet");
 });
 
 test("the mock page is a shell the set-up is drawn into: no primary action until it is, no test chrome words", async () => {

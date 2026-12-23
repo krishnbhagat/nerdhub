@@ -188,9 +188,7 @@ section.final-sec>h2{background:none!important}
 .tc-ft span:last-child{margin-left:auto;color:var(--ink);font-weight:600}
 .tc.leg{opacity:.8}
 .col.home .coursemap{margin-bottom:40px!important}
-.col.home .stkit .hh{font:700 21px var(--sans)!important;text-transform:none!important;letter-spacing:-.015em!important;color:var(--ink)!important}
-.kt,.rdc,.rfc,.pg,.gle,.fcard,.rv,.mq,.readiness{box-shadow:none!important}
-.kt span,.rfi{filter:grayscale(.2)}
+.rdc,.rfc,.pg,.gle,.fcard,.rv,.mq,.readiness{box-shadow:none!important}
 
 /* ---------------- study pages ---------------- */
 .stnav a{border-radius:8px!important}
@@ -233,8 +231,6 @@ h1,section.sec>h2,.tc b{text-wrap:balance;hyphens:manual}
 @media (max-width:900px){.hsearch kbd{display:none}.hsearch{width:40px;justify-content:center;padding:0}}
 #top{z-index:40!important}
 @media (max-width:900px){#side{position:fixed!important;top:var(--head-h)!important;bottom:0!important;height:calc(100dvh - var(--head-h))!important;overflow:auto!important;z-index:36}}
-.kit-compact .kt{display:grid;grid-template-columns:28px 1fr;column-gap:10px;align-items:start}
-.kit-compact .kt span{grid-row:1/span 2;font-size:20px}
 
 /* tools shared with the MLF site */
 .xt-card{border:1px solid var(--rule);border-radius:14px;background:var(--surface);padding:14px 18px;margin:14px 0}
@@ -268,14 +264,14 @@ body.quick .secbody .box.analogy,body.quick .secbody .box.notice,body.quick .why
 .nhv-host{margin:0 0 18px}.nhv-host>.nhv{margin:0}
 .nhv-wait{border:2px solid var(--pen,var(--accent));border-radius:12px;background:var(--surface);color:var(--ink);padding:10px 14px;margin:0;font-size:16px;font-weight:700;line-height:1.5}
 .nhv-wait small{font-weight:400;color:var(--muted)}
-.videos-cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 18px;padding:12px 16px;border:2px solid var(--pen,var(--accent));border-radius:12px;background:var(--surface);color:var(--ink)}
-.videos-cta p{margin:0;flex:1;min-width:200px;font-size:.92rem}
 .vgroup{margin:0 0 20px}.vgroup .nhv-host{margin-bottom:6px}.vgo{margin:0;font-size:.9rem}
 .vjump-row{display:flex;margin:0 0 8px}
-@media print{.nhv-host,.vgroup,.videos-cta,.vjump-row{display:none}}
+@media print{.nhv-host,.vgroup,.vjump-row{display:none}}
 .hvid{white-space:nowrap}
 @media (max-width:420px){#top{padding:0 6px;gap:2px}.hvid{padding:0 3px;font-size:13px}#btn-menu{width:32px}}
 @media (max-width:359px){#top .hvid{font-size:0;padding:0}#top .hvid::before{font-size:13px;margin:0 5px}}
 
 /* nothing on the home page to expand */
 body[data-page="home"] .xpbtn,body[data-page="home"] #btn-xp{display:none!important}
+@media (min-width:901px){html:root .mbar{display:none}}
+@media (max-width:900px){.hvid,#top .xpbtn{display:none!important}body{padding-bottom:calc(62px + env(safe-area-inset-bottom))}#side{padding-bottom:80px!important}}

@@ -186,9 +186,6 @@ body:not(.showtags) .qh .tag{display:inline-block}
 @media (max-width:700px){.hbar{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.hbar .hb-t{grid-column:1/-1;grid-row:2}}
 .reading{font:400 1.14rem/1.7 var(--serif)}
 .wmap td{vertical-align:top;font-size:.92rem}
-.toolkit{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr));gap:12px;margin:0 0 16px}
-.tk{display:flex;flex-direction:column;gap:4px;padding:14px;border:1px solid var(--rule);background:var(--card);text-decoration:none;color:var(--ink)}
-.tk:hover{border-color:var(--in)}.tk .ico{color:var(--in)}.tk span{font-size:.86rem;color:var(--muted)}
 .heat td{text-align:center;background:color-mix(in srgb,var(--out) calc(var(--h,0)*28%),transparent)}
 .heat td:first-child{text-align:left}
 .guide .steps li{margin:.55em 0}
@@ -528,7 +525,6 @@ body[data-page="home"] .xpbtn{display:none!important}
 .qstrip .ico{color:var(--req)}
 .qs-star{color:var(--wait);font-size:1.25rem}
 @media (max-width:640px){.qstrip a{gap:8px;padding:8px 10px}.qstrip small{display:none}}
-.home .toolkit{grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr))}
 .home .hsec{margin-top:32px}
 #home-weight>.h3:first-child{margin-top:0}
 .more-link{margin:14px 0 0}
@@ -537,12 +533,6 @@ body[data-page="home"] .xpbtn{display:none!important}
 .hsec.first{margin-top:0}
 @media (min-width:1001px){.home .home-ex{display:none}}
 /* super-pages and sub-tabs */
-.stabs{display:flex;gap:4px;overflow-x:auto;margin:6px 0 18px;padding:4px;border:1px solid var(--rule);border-radius:var(--r);background:var(--sunk);scrollbar-width:thin}
-.stabs a{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:40px;padding:6px 14px;border-radius:7px;font:600 .88rem var(--sans);color:var(--muted);text-decoration:none;white-space:nowrap}
-.stabs a:hover{color:var(--ink)}
-.stabs a.on{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--rule2)}
-.stabs small{font:500 .74rem var(--sans)}
-@media (max-width:640px){.stabs{flex-wrap:wrap}.stabs a{flex:1 1 auto;justify-content:center;padding:6px 10px}}
 .plan-cd{margin:0 0 12px}
 .plan-d{margin:14px 0;border:1px solid var(--rule);border-radius:var(--r);background:var(--card);padding:0 14px}
 .plan-d>summary{cursor:pointer;min-height:48px;padding:13px 0;font:650 .95rem var(--sans)}

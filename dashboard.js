@@ -112,7 +112,7 @@
   function routeLabel(s) {
     var h = s.route;
     if (!h) return "Course home";
-    var fixed = { "#panic": "24h Panic Mode", "#proof": "PYQ Proof", "#mock": "Mock exam", "#practice": "Practice", "#mistakes": "Mistakes", "#pinned": "Pinned", "#cards": "Flashcards", "#plan": "Study plan", "#glossary": "Glossary" };
+    var fixed = { "#panic": "24h Panic Mode", "#proof": "PYQ Proof", "#mock": "Timed paper", "#practice": "Practice", "#mistakes": "My mistakes", "#pinned": "Pinned", "#cards": "Recall cards", "#plan": "Study plan", "#glossary": "Glossary" };
     var head = h.split("/")[0];
     if (head === "#pyq") return "Past question " + h.slice(5);
     if (head.indexOf("#teach-") === 0) return words(head.slice(7)) + " · slide " + (h.split("/")[1] || "1");

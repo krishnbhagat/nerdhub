@@ -17,7 +17,7 @@ function none(p){p.appendChild(el("div","box","<p>No topics are built yet.</p>")
 
 /* ---------- flashcards ---------- */
 P.pages.cards=function(root){
-  var p=wrap(root,"Flashcards","Answer in your head first, then flip. Cards you miss come back soon; cards you know come back later.");
+  var p=wrap(root,"Recall cards","Answer in your head first, then flip. Cards you miss come back soon; cards you know come back later.");
   var S=P.load(),all=[];
   ready().forEach(function(m){(P.topics[m.id].flash||[]).forEach(function(c){c.topic=m.id;all.push(c)})});
   if(!all.length)return none(p);
@@ -87,7 +87,7 @@ P.pages.plan=function(root){
       var days=["Day 1","Day 2","Day 3","Day 4","Day 5"];h+="";
       var perDay=R.map(function(m,i){return steps.slice(i*4,i*4+4)});
       h+=perDay.map(function(d,i){return "<h3 style='margin:18px 0 6px;font-size:1.1rem'>Day "+(i+1)+": "+esc(R[i].short)+"</h3>"+rawTable(["Step","Minutes"],d.map(function(s){return ['<a href="'+planHref(s)+'">'+esc(s.t)+"</a>",String(s.m)]}))}).join("");
-      h+="<h3 style='margin:18px 0 6px;font-size:1.1rem'>Day 6: mixed practice</h3>"+rawTable(["Step","Minutes"],[['<a href="#mock">Mock exam on all topics</a>',"90"],['<a href="#mistakes">Review every mistake</a>',"45"],['<a href="#cards">Flashcards</a>',"30"]]);
+      h+="<h3 style='margin:18px 0 6px;font-size:1.1rem'>Day 6: mixed practice</h3>"+rawTable(["Step","Minutes"],[['<a href="#mock">Timed paper on all topics</a>',"90"],['<a href="#mistakes">Review every mistake</a>',"45"],['<a href="#cards">Recall cards</a>',"30"]]);
       h+="<h3 style='margin:18px 0 6px;font-size:1.1rem'>Day 7: light revision</h3>"+rawTable(["Step","Minutes"],[['<a href="#sheet">Read the last-night sheet</a>',"40"],['<a href="#practice">Practice, only your weak spots</a>',"60"],["Rest. Sleep matters more than one more question.","-"]]);
     }else{
       h+=rawTable(["Step","Minutes"],steps.map(function(s){return ['<a href="'+planHref(s)+'">'+esc(s.t)+"</a>",String(s.m)]}));
@@ -100,7 +100,7 @@ P.pages.plan=function(root){
 
 /* ---------- mock ---------- */
 P.pages.mock=function(root){
-  var p=wrap(root,"Mock exam","Pick topics, how many questions and how many minutes. The test submits itself when time is up.");
+  var p=wrap(root,"Timed paper","Pick topics, how many questions and how many minutes. The test submits itself when time is up.");
   var R=ready();if(!R.length)return none(p);
   var cfg=el("div","box");
   cfg.innerHTML='<b>Topics</b><div style="display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 12px">'+R.map(function(m){return '<label class="chk"><input type="checkbox" class="mt" value="'+m.id+'" checked> '+esc(m.short)+"</label>"}).join("")+'</div><label>Questions <input type="number" id="mn" class="field" value="15" min="3" max="60" style="width:80px"></label> &nbsp; <label>Minutes <input type="number" id="mm" class="field" value="40" min="5" max="240" style="width:80px"></label> &nbsp; <label class="chk" style="display:inline-flex"><input type="checkbox" id="mq"> include concept quiz questions</label><p style="margin:12px 0 0"><button class="btn" id="mgo">Start the test</button></p>';
@@ -166,7 +166,7 @@ P.pages.practice=function(root){
   function why(q){var a=S.ans[q.id];if(!a)return "You have not tried this one yet.";if(!a.ok)return "You missed this before.";if(a.conf&&a.conf!=="Sure"&&a.conf!=="none")return "You got it right but were not sure.";return "A refresher: you solved it, but it is worth marks."}
   function next(){
     var ids=Object.keys(P.qIndex),ws=ids.map(function(k){return weight(P.qIndex[k])}),sum=ws.reduce(function(a,b){return a+b},0);
-    if(sum<=0){area.innerHTML='<div class="box">You have worked through everything. Try a <a href="#mock">timed mock</a>.</div>';return}
+    if(sum<=0){area.innerHTML='<div class="box">You have worked through everything. Try a <a href="#mock">timed paper</a>.</div>';return}
     var r=Math.random()*sum,i=0;while(r>ws[i]){r-=ws[i];i++}
     var q=P.qIndex[ids[i]];lastId=q.id;area.innerHTML="";
     area.appendChild(el("div",null,'<p style="color:var(--mute);font-size:.9rem">'+esc(P.topics[q.topicId].name)+" · "+why(q)+"</p>"));
