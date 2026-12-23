@@ -434,7 +434,7 @@
         {
           "id": "spread",
           "title": "Which direction keeps the most?",
-          "plain": "Turn a line through the middle of the data. Keep the direction in which the shadows of the points spread out most.",
+          "plain": "Turn the line. Keep the direction where the shadows spread most.",
           "concepts": [
             "variance-eigenvalues-of-covariance-matrix",
             "principal-component-directions-orthogonality",
@@ -465,23 +465,21 @@
           ],
           "core": [
             {
-              "t": "predict",
-              "title": "One number per point",
-              "prompt": "You may keep only one number per point: its position along a single line. Which line loses least?",
-              "choices": [
-                "The one along which the points are most spread out",
-                "The one through the most points",
-                "Always the first feature"
-              ],
-              "key": 0,
-              "answer": "The one along which the points are most spread out",
-              "why": "Total spread is fixed. Whatever the shadows do not show is exactly what is lost."
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 170\" role=\"img\" aria-label=\"Four points around the centre with two lines through it: a flat line and a slanted line that runs along the longest stretch of the cloud\"><path d=\"M20 85H300\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:2\"/><path d=\"M44.8 142.6L275.2 27.4\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:2.5\"/><circle cx=\"256\" cy=\"37\" r=\"6\" style=\"fill:var(--nh-example)\"/><circle cx=\"64\" cy=\"133\" r=\"6\" style=\"fill:var(--nh-example)\"/><circle cx=\"136\" cy=\"37\" r=\"6\" style=\"fill:var(--nh-example)\"/><circle cx=\"184\" cy=\"133\" r=\"6\" style=\"fill:var(--nh-example)\"/><text x=\"312\" y=\"105\" text-anchor=\"end\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink-2)\">flat</text><text x=\"314\" y=\"20\" text-anchor=\"end\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-accent)\">slanted</text></svg>"
             },
             {
-              "t": "co",
-              "kind": "analogy",
-              "title": "A story first: the shadow of a bicycle",
-              "text": "Hold a bicycle in front of a lamp. From the side its shadow shows two wheels and a frame. From the front it is a thin stripe.\n\nThe bicycle has not changed. The direction of the light decides how much of it you can still recognise. PCA turns the lamp until the shadow is as wide as possible.\n\n| The lamp | PCA |\n| --- | --- |\n| the bicycle | the data |\n| its shadow | the projected points |\n| width of the shadow | variance |\n| the best angle | the first component |\n\nWhere it stops fitting: a wide shadow is not always the useful one. PCA never looks at labels."
+              "t": "predict",
+              "title": "Keep one number per point",
+              "prompt": "Keep only shadows on one line. Which keeps more?",
+              "choices": [
+                "The flat line",
+                "The slanted line",
+                "Both keep the same"
+              ],
+              "key": 1,
+              "answer": "The slanted line",
+              "why": "Its shadows lie further apart. What the shadows do not show is lost."
             },
             {
               "t": "player",
@@ -498,17 +496,17 @@
                 ],
                 "eq": true
               },
-              "data": "Fresh centred data: (4, 2), (−4, −2), (−1, 2), (1, −2). Blue points, green shadows. Dashed: what is lost.",
+              "data": "(4, 2), (−4, −2), (−1, 2), (1, −2)",
               "frames": [
                 {
                   "el": [
                     {
                       "t": "line",
                       "p": [
-                        -5.0,
-                        -0.0,
-                        5.0,
-                        0.0
+                        -5,
+                        0,
+                        5,
+                        0
                       ],
                       "c": "hi",
                       "w": 2.5
@@ -518,8 +516,8 @@
                       "p": [
                         4,
                         2,
-                        4.0,
-                        0.0
+                        4,
+                        0
                       ],
                       "c": "mut",
                       "w": 1.5,
@@ -528,8 +526,8 @@
                     {
                       "t": "pt",
                       "p": [
-                        4.0,
-                        0.0
+                        4,
+                        0
                       ],
                       "c": "out",
                       "r": 5
@@ -539,8 +537,8 @@
                       "p": [
                         -4,
                         -2,
-                        -4.0,
-                        -0.0
+                        -4,
+                        0
                       ],
                       "c": "mut",
                       "w": 1.5,
@@ -549,8 +547,8 @@
                     {
                       "t": "pt",
                       "p": [
-                        -4.0,
-                        -0.0
+                        -4,
+                        0
                       ],
                       "c": "out",
                       "r": 5
@@ -560,8 +558,8 @@
                       "p": [
                         -1,
                         2,
-                        -1.0,
-                        -0.0
+                        -1,
+                        0
                       ],
                       "c": "mut",
                       "w": 1.5,
@@ -570,8 +568,8 @@
                     {
                       "t": "pt",
                       "p": [
-                        -1.0,
-                        -0.0
+                        -1,
+                        0
                       ],
                       "c": "out",
                       "r": 5
@@ -581,8 +579,8 @@
                       "p": [
                         1,
                         -2,
-                        1.0,
-                        0.0
+                        1,
+                        0
                       ],
                       "c": "mut",
                       "w": 1.5,
@@ -591,8 +589,8 @@
                     {
                       "t": "pt",
                       "p": [
-                        1.0,
-                        0.0
+                        1,
+                        0
                       ],
                       "c": "out",
                       "r": 5
@@ -634,7 +632,7 @@
                       "r": 6
                     }
                   ],
-                  "say": "Along the first feature the shadows sit at 4, −4, −1 and 1.",
+                  "say": "On feature 1: shadows at 4, −4, −1, 1.",
                   "math": [
                     [
                       "variance",
@@ -648,10 +646,10 @@
                     {
                       "t": "line",
                       "p": [
-                        -0.0,
-                        -5.0,
-                        0.0,
-                        5.0
+                        0,
+                        -5,
+                        0,
+                        5
                       ],
                       "c": "hi",
                       "w": 2.5
@@ -661,8 +659,8 @@
                       "p": [
                         4,
                         2,
-                        0.0,
-                        2.0
+                        0,
+                        2
                       ],
                       "c": "mut",
                       "w": 1.5,
@@ -671,8 +669,8 @@
                     {
                       "t": "pt",
                       "p": [
-                        0.0,
-                        2.0
+                        0,
+                        2
                       ],
                       "c": "out",
                       "r": 5
@@ -682,8 +680,8 @@
                       "p": [
                         -4,
                         -2,
-                        -0.0,
-                        -2.0
+                        0,
+                        -2
                       ],
                       "c": "mut",
                       "w": 1.5,
@@ -692,8 +690,8 @@
                     {
                       "t": "pt",
                       "p": [
-                        -0.0,
-                        -2.0
+                        0,
+                        -2
                       ],
                       "c": "out",
                       "r": 5
@@ -703,8 +701,8 @@
                       "p": [
                         -1,
                         2,
-                        0.0,
-                        2.0
+                        0,
+                        2
                       ],
                       "c": "mut",
                       "w": 1.5,
@@ -713,8 +711,8 @@
                     {
                       "t": "pt",
                       "p": [
-                        0.0,
-                        2.0
+                        0,
+                        2
                       ],
                       "c": "out",
                       "r": 5
@@ -724,8 +722,8 @@
                       "p": [
                         1,
                         -2,
-                        -0.0,
-                        -2.0
+                        0,
+                        -2
                       ],
                       "c": "mut",
                       "w": 1.5,
@@ -734,8 +732,8 @@
                     {
                       "t": "pt",
                       "p": [
-                        -0.0,
-                        -2.0
+                        0,
+                        -2
                       ],
                       "c": "out",
                       "r": 5
@@ -777,7 +775,7 @@
                       "r": 6
                     }
                   ],
-                  "say": "Along the second feature they are much closer together.",
+                  "say": "On feature 2 the shadows crowd together.",
                   "math": [
                     [
                       "variance",
@@ -805,8 +803,8 @@
                       "p": [
                         4,
                         2,
-                        4.0,
-                        2.0
+                        4,
+                        2
                       ],
                       "c": "mut",
                       "w": 1.5,
@@ -815,8 +813,8 @@
                     {
                       "t": "pt",
                       "p": [
-                        4.0,
-                        2.0
+                        4,
+                        2
                       ],
                       "c": "out",
                       "r": 5
@@ -826,8 +824,8 @@
                       "p": [
                         -4,
                         -2,
-                        -4.0,
-                        -2.0
+                        -4,
+                        -2
                       ],
                       "c": "mut",
                       "w": 1.5,
@@ -836,8 +834,8 @@
                     {
                       "t": "pt",
                       "p": [
-                        -4.0,
-                        -2.0
+                        -4,
+                        -2
                       ],
                       "c": "out",
                       "r": 5
@@ -847,8 +845,8 @@
                       "p": [
                         -1,
                         2,
-                        0.0,
-                        0.0
+                        0,
+                        0
                       ],
                       "c": "mut",
                       "w": 1.5,
@@ -857,8 +855,8 @@
                     {
                       "t": "pt",
                       "p": [
-                        0.0,
-                        0.0
+                        0,
+                        0
                       ],
                       "c": "out",
                       "r": 5
@@ -868,8 +866,8 @@
                       "p": [
                         1,
                         -2,
-                        0.0,
-                        0.0
+                        0,
+                        0
                       ],
                       "c": "mut",
                       "w": 1.5,
@@ -878,8 +876,8 @@
                     {
                       "t": "pt",
                       "p": [
-                        0.0,
-                        0.0
+                        0,
+                        0
                       ],
                       "c": "out",
                       "r": 5
@@ -921,7 +919,7 @@
                       "r": 6
                     }
                   ],
-                  "say": "Along (2, 1) two points lie on the line and the other two fall onto the centre. No other direction gives more.",
+                  "say": "Along (2, 1): the widest spread there is.",
                   "math": [
                     [
                       "variance λ₁",
@@ -949,8 +947,8 @@
                       "p": [
                         4,
                         2,
-                        -0.0,
-                        0.0
+                        0,
+                        0
                       ],
                       "c": "mut",
                       "w": 1.5,
@@ -959,8 +957,8 @@
                     {
                       "t": "pt",
                       "p": [
-                        -0.0,
-                        0.0
+                        0,
+                        0
                       ],
                       "c": "out",
                       "r": 5
@@ -970,8 +968,8 @@
                       "p": [
                         -4,
                         -2,
-                        -0.0,
-                        0.0
+                        0,
+                        0
                       ],
                       "c": "mut",
                       "w": 1.5,
@@ -980,8 +978,8 @@
                     {
                       "t": "pt",
                       "p": [
-                        -0.0,
-                        0.0
+                        0,
+                        0
                       ],
                       "c": "out",
                       "r": 5
@@ -991,8 +989,8 @@
                       "p": [
                         -1,
                         2,
-                        -1.0,
-                        2.0
+                        -1,
+                        2
                       ],
                       "c": "mut",
                       "w": 1.5,
@@ -1001,8 +999,8 @@
                     {
                       "t": "pt",
                       "p": [
-                        -1.0,
-                        2.0
+                        -1,
+                        2
                       ],
                       "c": "out",
                       "r": 5
@@ -1012,8 +1010,8 @@
                       "p": [
                         1,
                         -2,
-                        1.0,
-                        -2.0
+                        1,
+                        -2
                       ],
                       "c": "mut",
                       "w": 1.5,
@@ -1022,8 +1020,8 @@
                     {
                       "t": "pt",
                       "p": [
-                        1.0,
-                        -2.0
+                        1,
+                        -2
                       ],
                       "c": "out",
                       "r": 5
@@ -1065,16 +1063,12 @@
                       "r": 6
                     }
                   ],
-                  "say": "The second component stands at a right angle to the first. It holds everything that was left.",
+                  "say": "At a right angle: all that was left.",
                   "math": [
                     [
-                      "variance λ₂",
-                      "(0 + 0 + 5 + 5) ÷ 4 = 2.5",
+                      "λ₂, then both",
+                      "2.5, and 10 + 2.5 = 12.5",
                       "on"
-                    ],
-                    [
-                      "both together",
-                      "10 + 2.5 = 12.5"
                     ]
                   ],
                   "ask": "The total spread is 8.5 + 4 = 12.5. How much is left for the second direction?"
@@ -1082,64 +1076,63 @@
               ]
             },
             {
-              "t": "p",
-              "text": "**Three facts to keep.**\n\n1. The variance along a component is its **eigenvalue**.\n2. All eigenvalues add up to the **total variance**: the sum of the variances of the features, $8.5+4=10+2.5$.\n3. The share you keep with $k$ components is the sum of the $k$ largest eigenvalues over the sum of all."
-            },
-            {
-              "t": "co",
-              "kind": "extra",
-              "title": "What is lost is what you drop",
-              "text": "Keep only the direction $(2,1)$ above. The points $(4,2)$ and $(-4,-2)$ come back exactly. The other two come back as $(0,0)$, a squared distance of $1+4=5$ each.\n\nThe average error is $(0+0+5+5)/4=2.5$. That is the eigenvalue you dropped. In general the mean squared reconstruction error is the **sum of the dropped eigenvalues**."
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 132\" role=\"img\" aria-label=\"Two bars of the same length. Spread along the two axes is 8.5 plus 4. Spread along the two components is 10 plus 2.5. Both make 12.5.\"><text x=\"20\" y=\"16\" text-anchor=\"start\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink-2)\">along the two axes</text><rect x=\"20\" y=\"24\" width=\"163.2\" height=\"30\" rx=\"4\" style=\"fill:var(--nh-ink-2);fill-opacity:0.22;stroke:var(--nh-ink-2)\"/><rect x=\"183.2\" y=\"24\" width=\"76.8\" height=\"30\" rx=\"4\" style=\"fill:var(--nh-ink-2);fill-opacity:0.1;stroke:var(--nh-ink-2)\"/><text x=\"101.6\" y=\"44\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">8.5</text><text x=\"221.6\" y=\"44\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">4</text><text x=\"20\" y=\"80\" text-anchor=\"start\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink-2)\">along the two components</text><rect x=\"20\" y=\"88\" width=\"192\" height=\"30\" rx=\"4\" style=\"fill:var(--nh-accent);fill-opacity:0.22;stroke:var(--nh-accent)\"/><rect x=\"212\" y=\"88\" width=\"48\" height=\"30\" rx=\"4\" style=\"fill:var(--nh-pattern);fill-opacity:0.22;stroke:var(--nh-pattern)\"/><text x=\"116\" y=\"108\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-ink)\">λ₁ = 10</text><text x=\"236\" y=\"108\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">2.5</text><text x=\"268\" y=\"44\" text-anchor=\"start\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">12.5</text><text x=\"268\" y=\"108\" text-anchor=\"start\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">12.5</text></svg>"
             },
             {
               "t": "p",
-              "text": "**When is the error zero?** When every dropped eigenvalue is 0, so when the centred data never leaves the directions you kept. Points built as $a_i\\,p+b_i\\,q$ from two fixed vectors need at most two components, however many features they have."
+              "text": "The variance along component $j$ is its eigenvalue $\\lambda_j$. All of them add to the **total variance**.\n\n**Share kept** = kept eigenvalues ÷ all of them. The first component alone keeps $10/12.5=80\\%$."
             },
             {
-              "t": "trace",
-              "title": "Eigenvalues 12, 5, 3 and 0: how many components?",
-              "cols": [
-                "Keep",
-                "Variance kept",
-                "Share",
-                "Error"
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 180\" role=\"img\" aria-label=\"The same four points and the slanted line. Two points are on the line. The other two drop to the centre, each a squared distance of 5.\"><path d=\"M40 150L280 30\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:2.5\"/><path d=\"M136 42L160 90M184 138L160 90\" style=\"fill:none;stroke:var(--nh-trap);stroke-width:2;stroke-dasharray:5 4\"/><circle cx=\"256\" cy=\"42\" r=\"6\" style=\"fill:var(--nh-example)\"/><circle cx=\"64\" cy=\"138\" r=\"6\" style=\"fill:var(--nh-example)\"/><circle cx=\"136\" cy=\"42\" r=\"6\" style=\"fill:var(--nh-example)\"/><circle cx=\"184\" cy=\"138\" r=\"6\" style=\"fill:var(--nh-example)\"/><circle cx=\"160\" cy=\"90\" r=\"4\" style=\"fill:var(--nh-ink)\"/><text x=\"124\" y=\"38\" text-anchor=\"end\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-trap)\">lost: 1² + 2² = 5</text><text x=\"196\" y=\"154\" text-anchor=\"start\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-trap)\">lost: 5</text><text x=\"228\" y=\"30\" text-anchor=\"end\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink-2)\">lost: 0</text><text x=\"92\" y=\"164\" text-anchor=\"start\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink-2)\">lost: 0</text></svg>"
+            },
+            {
+              "t": "p",
+              "text": "Keep only the slanted line. Average squared loss: $(0+0+5+5)/4=2.5$. That is the eigenvalue you dropped.\n\n**Error = sum of the dropped eigenvalues.**"
+            },
+            {
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 120\" role=\"img\" aria-label=\"A flat sheet spanned by two arrows p and q. All the data points lie on the sheet.\"><path d=\"M40 104L220 104L280 22L100 22z\" style=\"fill:var(--nh-accent);fill-opacity:.12;stroke:var(--nh-accent)\"/><circle cx=\"110\" cy=\"48\" r=\"5\" style=\"fill:var(--nh-example)\"/><circle cx=\"150\" cy=\"82\" r=\"5\" style=\"fill:var(--nh-example)\"/><circle cx=\"190\" cy=\"40\" r=\"5\" style=\"fill:var(--nh-example)\"/><circle cx=\"232\" cy=\"50\" r=\"5\" style=\"fill:var(--nh-example)\"/><circle cx=\"182\" cy=\"72\" r=\"5\" style=\"fill:var(--nh-example)\"/><circle cx=\"100\" cy=\"88\" r=\"5\" style=\"fill:var(--nh-example)\"/><path d=\"M130.0 66.0L201.0 66.0\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:2\"/><path d=\"M206.0 66.0L198.0 70.4L198.0 61.6z\" style=\"fill:var(--nh-ink)\"/><path d=\"M130.0 66.0L149.0 40.0\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:2\"/><path d=\"M152.0 36.0L150.8 45.1L143.7 39.8z\" style=\"fill:var(--nh-ink)\"/><text x=\"212\" y=\"71\" text-anchor=\"start\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-ink)\">p</text><text x=\"146\" y=\"34\" text-anchor=\"end\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-ink)\">q</text><text x=\"8\" y=\"16\" text-anchor=\"start\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink-2)\">every point = a·p + b·q</text></svg>"
+            },
+            {
+              "t": "p",
+              "text": "If every point is $a\\,p+b\\,q$, the data is flat: at most **2** eigenvalues are not 0, even in $\\mathbb R^{100}$. Two components give **zero error**.\n\nKeep all $d$ components and the error is 0 too, but nothing has been reduced."
+            },
+            {
+              "t": "yourMove",
+              "id": "pca-spr-move",
+              "title": "No matrix in sight",
+              "prompt": "The data are $\\{-3u,-u,u,3u\\}$ with $u$ of length 1 in $\\mathbb R^6$. You need the variance along the first component. What is the quickest start?",
+              "choices": [
+                "Write the 6 by 6 covariance matrix",
+                "Say it is 0, because the mean is 0",
+                "See that all points lie along $u$ and use the numbers −3, −1, 1, 3"
               ],
-              "rows": [
-                [
-                  "1",
-                  "12",
-                  "12 / 20 = 60%",
-                  "8"
-                ],
-                [
-                  "2",
-                  "17",
-                  "85%",
-                  "3"
-                ],
-                [
-                  "3",
-                  "20",
-                  "100%",
-                  "0"
-                ],
-                [
-                  "4",
-                  "20",
-                  "100%",
-                  "0"
-                ]
-              ],
-              "notes": [
-                "The sum of all is 20.",
-                "Add the next eigenvalue.",
-                "The rest is 0, so nothing is lost although there are 4 features.",
-                "Keeping all of them is a rotation. The number of dimensions has not gone down."
+              "key": 2,
+              "why": [
+                "It works, but takes far longer: only one eigenvalue is not zero.",
+                "A mean of 0 says where the middle is, not how wide the data are.",
+                "The variance is $(9+1+1+9)/4=5$. If $u$ did not have length 1, multiply by its squared length."
               ]
             },
             {
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 170\" role=\"img\" aria-label=\"Three points far to the right of the origin, one above the other. The data sits to the right but spreads only up and down, so the first component is vertical.\"><circle cx=\"30\" cy=\"85\" r=\"4\" style=\"fill:var(--nh-ink)\"/><path d=\"M30.0 85.0L231.0 85.0\" style=\"fill:none;stroke:var(--nh-trap);stroke-width:2;stroke-dasharray:5 4\"/><path d=\"M236.0 85.0L228.0 89.4L228.0 80.6z\" style=\"fill:var(--nh-trap)\"/><circle cx=\"246\" cy=\"37\" r=\"6\" style=\"fill:var(--nh-example)\"/><circle cx=\"246\" cy=\"85\" r=\"6\" style=\"fill:var(--nh-example)\"/><circle cx=\"246\" cy=\"133\" r=\"6\" style=\"fill:var(--nh-example)\"/><path d=\"M268.0 85.0L268.0 35.0\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:2.5\"/><path d=\"M268.0 30.0L272.4 38.0L263.6 38.0z\" style=\"fill:var(--nh-accent)\"/><path d=\"M268.0 85.0L268.0 135.0\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:2.5\"/><path d=\"M268.0 140.0L263.6 132.0L272.4 132.0z\" style=\"fill:var(--nh-accent)\"/><text x=\"30\" y=\"108\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink-2)\">origin</text><text x=\"132\" y=\"75\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-trap)\">where the data sits</text><text x=\"278\" y=\"89\" text-anchor=\"start\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-accent)\">PC1</text><text x=\"312\" y=\"18\" text-anchor=\"end\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-accent)\">where it spreads</text></svg>"
+            },
+            {
+              "t": "co",
+              "kind": "warn",
+              "title": "The trap: skipping the mean",
+              "text": "Subtract the mean **first**. Here PC1 points up, $(0,1)$. Forget the mean and the big first coordinate looks like spread."
+            },
+            {
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 150\" role=\"img\" aria-label=\"Two arrows of length 1 at a right angle, v1 and v2, and a dashed arrow minus v1 on the same line as v1.\"><path d=\"M160.0 80.0L219.5 50.2\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:2.5\"/><path d=\"M224.0 48.0L218.8 55.5L214.9 47.6z\" style=\"fill:var(--nh-accent)\"/><path d=\"M160.0 80.0L130.2 20.5\" style=\"fill:none;stroke:var(--nh-pattern);stroke-width:2.5\"/><path d=\"M128.0 16.0L135.5 21.2L127.6 25.1z\" style=\"fill:var(--nh-pattern)\"/><path d=\"M160.0 80.0L100.5 109.8\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:2;stroke-dasharray:5 4\"/><path d=\"M96.0 112.0L101.2 104.5L105.1 112.4z\" style=\"fill:var(--nh-accent)\"/><path d=\"M169 75.5L164.5 66.5L155.5 71\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1.5\"/><text x=\"232\" y=\"48\" text-anchor=\"start\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-accent)\">v₁</text><text x=\"120\" y=\"20\" text-anchor=\"end\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-pattern)\">v₂</text><text x=\"96\" y=\"134\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink-2)\">−v₁: same line</text></svg>"
+            },
+            {
               "t": "p",
-              "text": "**Directions.** Each component has length 1 and is at a right angle to all the others. If $v$ is a component, so is $-v$: it is the same line. To test a candidate, take the dot product with each known component. Every one must be 0, and the vector itself must not be zero."
+              "text": "A component has **length 1**, at **right angles** to earlier ones.\n\n$-v$ works too. $0$ is no direction."
             },
             {
               "t": "handTrace",
@@ -1202,23 +1195,6 @@
               ]
             },
             {
-              "t": "yourMove",
-              "id": "pca-spr-move",
-              "title": "No matrix in sight",
-              "prompt": "The data are $\\{-3u,-u,u,3u\\}$ with $u$ of length 1 in $\\mathbb R^6$. You need the variance along the first component. What is the quickest start?",
-              "choices": [
-                "Write the 6 by 6 covariance matrix",
-                "Say it is 0, because the mean is 0",
-                "See that all points lie along $u$ and use the numbers −3, −1, 1, 3"
-              ],
-              "key": 2,
-              "why": [
-                "It works, but takes far longer: only one eigenvalue is not zero.",
-                "A mean of 0 says where the middle is, not how wide the data are.",
-                "The variance is $(9+1+1+9)/4=5$. If $u$ did not have length 1, multiply by its squared length."
-              ]
-            },
-            {
               "t": "whatIf",
               "title": "Turn one knob",
               "base": "The four points have eigenvalues $10$ and $2.5$.",
@@ -1250,10 +1226,153 @@
                 "Divide by the sum of all."
               ],
               "sol": {
-                "idea": "Share = kept eigenvalues over all.",
+                "idea": "Share = kept eigenvalues ÷ all of them.",
                 "steps": [
-                  "$(8+6)/20=0.7$, so **70** percent."
+                  "All four add to $8+6+4+2=20$.",
+                  "The first two are the largest: $8+6=14$.",
+                  "The share is $14/20=0.7$, so **70** percent."
+                ],
+                "trap": "Quoting the share that is lost, or counting components instead of adding eigenvalues.",
+                "slips": [
+                  {
+                    "answer": "30",
+                    "why": "That is $6/20$, the share you **lose**. Add the two largest, not the two smallest.",
+                    "step": 2
+                  },
+                  {
+                    "answer": "40",
+                    "why": "That is $8/20$, the first component alone. Two components means two eigenvalues.",
+                    "step": 2
+                  },
+                  {
+                    "answer": "50",
+                    "why": "That is 2 components out of 4. They are not equal: weigh each by its eigenvalue.",
+                    "step": 2
+                  },
+                  {
+                    "answer": "14",
+                    "why": "That is the kept sum itself. A percentage needs it divided by the total.",
+                    "step": 3
+                  }
                 ]
+              },
+              "again": {
+                "id": "pca-spr-q12",
+                "type": "SA",
+                "stem": "The eigenvalues of a covariance matrix are $9,\\,6,\\,3,\\,2$. What percentage of the variance do the first two components keep?",
+                "key": [
+                  "75"
+                ],
+                "hints": [
+                  "Add all four first."
+                ],
+                "sol": {
+                  "idea": "Share = kept eigenvalues ÷ all of them.",
+                  "steps": [
+                    "All four add to $9+6+3+2=20$.",
+                    "The first two are the largest: $9+6=15$.",
+                    "The share is $15/20=0.75$, so **75** percent."
+                  ],
+                  "trap": "Quoting the share that is lost, or counting components instead of adding eigenvalues.",
+                  "slips": [
+                    {
+                      "answer": "25",
+                      "why": "That is $5/20$, the share you **lose**. The question asks what is kept.",
+                      "step": 2
+                    },
+                    {
+                      "answer": "45",
+                      "why": "That is $9/20$, the first component alone.",
+                      "step": 2
+                    },
+                    {
+                      "answer": "50",
+                      "why": "That is 2 components out of 4. Weigh each by its eigenvalue.",
+                      "step": 2
+                    },
+                    {
+                      "answer": "15",
+                      "why": "That is the kept sum. Divide it by the total.",
+                      "step": 3
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "pca-spr-err",
+              "type": "MCQ",
+              "stem": "A covariance matrix has eigenvalues $9,\\,5,\\,3,\\,1$. You keep the top two components. What is the mean squared reconstruction error?",
+              "options": [
+                "$14$",
+                "$1$",
+                "$4$",
+                "$10$"
+              ],
+              "key": "C",
+              "hints": [
+                "Which eigenvalues did you throw away?"
+              ],
+              "sol": {
+                "idea": "The error is the sum of the dropped eigenvalues.",
+                "steps": [
+                  "Keeping two drops the eigenvalues $3$ and $1$.",
+                  "An eigenvalue is already a squared spread, so add them as they are.",
+                  "The error is $3+1=$ **4**."
+                ],
+                "trap": "Adding the eigenvalues that are kept, or squaring the dropped ones.",
+                "optionNotes": {
+                  "A": {
+                    "why": "$9+5$ is what you **keep**. The error is made of what you drop.",
+                    "step": 1
+                  },
+                  "B": {
+                    "why": "Both dropped directions lose something, not only the smallest.",
+                    "step": 1
+                  },
+                  "D": {
+                    "why": "$3^2+1^2$ squares them again. An eigenvalue is already a squared distance.",
+                    "step": 2
+                  }
+                }
+              },
+              "again": {
+                "id": "pca-spr-err2",
+                "type": "MCQ",
+                "stem": "A covariance matrix has eigenvalues $12,\\,7,\\,4,\\,2,\\,1$. You keep the top three components. What is the mean squared reconstruction error?",
+                "options": [
+                  "$3$",
+                  "$23$",
+                  "$1$",
+                  "$5$"
+                ],
+                "key": "A",
+                "hints": [
+                  "Add what is dropped."
+                ],
+                "sol": {
+                  "idea": "The error is the sum of the dropped eigenvalues.",
+                  "steps": [
+                    "Keeping three drops the eigenvalues $2$ and $1$.",
+                    "Add them as they are.",
+                    "The error is $2+1=$ **3**."
+                  ],
+                  "trap": "Adding the eigenvalues that are kept, or squaring the dropped ones.",
+                  "optionNotes": {
+                    "B": {
+                      "why": "$12+7+4$ is what you keep. The error is what you drop.",
+                      "step": 1
+                    },
+                    "C": {
+                      "why": "Two directions are dropped, so both count.",
+                      "step": 1
+                    },
+                    "D": {
+                      "why": "$2^2+1^2$ squares them again. Add the eigenvalues as they are.",
+                      "step": 2
+                    }
+                  }
+                }
               }
             },
             {
@@ -1263,33 +1382,153 @@
               "options": [
                 "$\\tfrac15(4,3,0)$",
                 "$\\tfrac15(-4,3,0)$",
-                "$\\tfrac15(-3,-4,0)$"
+                "$\\tfrac15(-3,-4,0)$",
+                "$(0,0,0)$"
               ],
               "key": "B",
               "hints": [
-                "Take the dot product."
+                "Dot product 0 and length 1."
               ],
               "sol": {
-                "idea": "The two directions must be at a right angle.",
+                "idea": "A new component is a unit vector at a right angle to the earlier ones.",
                 "steps": [
-                  "$3(-4)+4(3)=0$, and the length is 1: **the second vector**."
+                  "The dot product with $\\tfrac15(3,4,0)$ must be $0$.",
+                  "For $\\tfrac15(-4,3,0)$ it is $(3\\cdot(-4)+4\\cdot3)/25=0$.",
+                  "Its length is $\\sqrt{16+9}/5=1$, so it can be the second."
                 ],
+                "trap": "Testing only the dot product, or only the length.",
                 "optionNotes": {
                   "A": {
-                    "why": "The dot product is $24/25$."
+                    "why": "Its dot product with the first is $24/25$, not $0$. Swapping two entries is not enough; one sign must flip.",
+                    "step": 2
                   },
                   "C": {
-                    "why": "This is the first component again, pointing backwards."
+                    "why": "This is the first component pointing backwards: the same line.",
+                    "step": 1
+                  },
+                  "D": {
+                    "why": "Its dot product is $0$, but its length is $0$. A direction needs length $1$.",
+                    "step": 3
+                  }
+                }
+              },
+              "again": {
+                "id": "pca-spr-q22",
+                "type": "MCQ",
+                "stem": "The first component is $\\tfrac13(1,2,2)$. Which vector may be the second?",
+                "options": [
+                  "$\\tfrac13(2,1,2)$",
+                  "$\\tfrac13(-1,-2,-2)$",
+                  "$(2,-1,0)$",
+                  "$\\tfrac13(2,1,-2)$"
+                ],
+                "key": "D",
+                "hints": [
+                  "Check both tests."
+                ],
+                "sol": {
+                  "idea": "Right angle first, then length 1.",
+                  "steps": [
+                    "The dot product with $\\tfrac13(1,2,2)$ must be $0$.",
+                    "For $\\tfrac13(2,1,-2)$ it is $(2+2-4)/9=0$.",
+                    "Its length is $\\sqrt{4+1+4}/3=1$, so it can be the second."
+                  ],
+                  "trap": "Testing only the dot product, or only the length.",
+                  "optionNotes": {
+                    "A": {
+                      "why": "Its dot product with the first is $8/9$, so they are not at a right angle.",
+                      "step": 2
+                    },
+                    "B": {
+                      "why": "This is the first component pointing backwards: the same line.",
+                      "step": 1
+                    },
+                    "C": {
+                      "why": "The dot product is $0$, but the length is $\\sqrt5$. A component has length $1$.",
+                      "step": 3
+                    }
                   }
                 }
               }
             }
           ],
           "remember": [
-            "Variance along a component = its eigenvalue. All of them add to the total.",
-            "Mean squared error = sum of the dropped eigenvalues.",
-            "Components have length 1, right angles between them, and a free sign.",
-            "Keeping all components loses nothing and reduces nothing."
+            "Variance along a component = its eigenvalue. Share = kept ÷ all. Error = sum of the dropped ones.",
+            "Centre first. A component has length 1, at right angles to the earlier ones; either sign."
+          ],
+          "flow": [
+            {
+              "title": "Which line loses least?",
+              "core": [
+                0,
+                1
+              ]
+            },
+            {
+              "title": "Turn the line",
+              "core": [
+                2
+              ],
+              "plain": true
+            },
+            {
+              "title": "An eigenvalue is a spread",
+              "core": [
+                3,
+                4
+              ]
+            },
+            {
+              "title": "Your turn: what share?",
+              "check": "pca-spr-q1"
+            },
+            {
+              "title": "What you drop, you lose",
+              "core": [
+                5,
+                6
+              ]
+            },
+            {
+              "title": "Zero error: count directions",
+              "core": [
+                7,
+                8
+              ]
+            },
+            {
+              "title": "Your turn: the error",
+              "check": "pca-spr-err"
+            },
+            {
+              "title": "Points on one line",
+              "core": [
+                9
+              ]
+            },
+            {
+              "title": "Centre first",
+              "core": [
+                10,
+                11
+              ]
+            },
+            {
+              "title": "The rules for a direction",
+              "core": [
+                12,
+                13
+              ],
+              "remember": true
+            },
+            {
+              "title": "Your turn: the next direction",
+              "check": "pca-spr-q2"
+            },
+            {
+              "title": "Now a real one",
+              "goal": true
+            }
           ]
         },
         {
@@ -1318,9 +1557,13 @@
           ],
           "core": [
             {
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 132\" role=\"img\" aria-label=\"A large square table, pixels by pixels, next to a tiny square table, photos by photos.\"><rect x=\"30\" y=\"8\" width=\"100\" height=\"100\" rx=\"4\" style=\"fill:var(--nh-ink-2);fill-opacity:0.18;stroke:var(--nh-ink-2)\"/><rect x=\"218\" y=\"48\" width=\"22\" height=\"22\" rx=\"4\" style=\"fill:var(--nh-accent);fill-opacity:0.35;stroke:var(--nh-accent)\"/><text x=\"80\" y=\"62\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">covariance</text><text x=\"80\" y=\"126\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink-2)\">pixels × pixels</text><text x=\"229\" y=\"90\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-accent)\">?</text><text x=\"229\" y=\"126\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-accent)\">photos × photos</text></svg>"
+            },
+            {
               "t": "predict",
               "title": "Which table is smaller?",
-              "prompt": "You have 50 photos, each with 10,000 pixels. The covariance matrix is 10,000 by 10,000. How large is the table of dot products between the photos?",
+              "prompt": "50 photos of 10,000 pixels. How big is the table of dot products between photos?",
               "choices": [
                 "10,000 by 10,000",
                 "50 by 10,000",
@@ -1328,13 +1571,44 @@
               ],
               "key": 2,
               "answer": "50 by 50",
-              "why": "One row and one column per photo. For few points with many features this table is far cheaper."
+              "why": "One row and one column per photo. That small table is called the **kernel matrix** $K$."
             },
             {
-              "t": "co",
-              "kind": "analogy",
-              "title": "A story first: a map from travel times",
-              "text": "Somebody gives you no coordinates at all, only a table of how close any two cities are. From that table alone you can still draw the map, up to turning it.\n\nThe table of dot products works the same way. PCA does not need the points themselves.\n\nNow change how closeness is measured, say by train and not by road. The same method draws a different map, and things that were tangled may lie apart. That is kernel PCA.\n\nWhere it stops fitting: not every table of numbers comes from a real map. Some contradict themselves."
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 128\" role=\"img\" aria-label=\"From the data X come two tables. C is d by d, one row per feature. K is n by n, one row per point. They share their non-zero eigenvalues up to a factor of n.\"><rect x=\"8\" y=\"8\" width=\"120\" height=\"62\" rx=\"4\" style=\"fill:var(--nh-accent);fill-opacity:0.14;stroke:var(--nh-accent)\"/><rect x=\"192\" y=\"8\" width=\"120\" height=\"62\" rx=\"4\" style=\"fill:var(--nh-pattern);fill-opacity:0.14;stroke:var(--nh-pattern)\"/><text x=\"68\" y=\"30\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-ink)\">C = XXᵀ / n</text><text x=\"68\" y=\"56\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink-2)\">d × d features</text><text x=\"252\" y=\"30\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-ink)\">K = XᵀX</text><text x=\"252\" y=\"56\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink-2)\">n × n points</text><path d=\"M132 39H188M138 34L132 39L138 44M182 34L188 39L182 44\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1.5\"/><text x=\"160\" y=\"92\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">same non-zero eigenvalues,</text><text x=\"160\" y=\"114\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">K’s are n times bigger</text></svg>"
+            },
+            {
+              "t": "p",
+              "text": "$X$ holds one centred point per **column**. So $\\lambda(K)=n\\,\\lambda(C)$, and both give the **same** directions. Use the smaller table.\n\nAn eigenvector $v$ of $K$ has $n$ entries; the direction itself is $Xv$, made length 1."
+            },
+            {
+              "t": "p",
+              "text": "**Which tables can be a $K$?** It must be symmetric with **no negative eigenvalue**. For 2 × 2: both diagonal entries and the determinant are at least 0."
+            },
+            {
+              "t": "table",
+              "head": [
+                "Rows",
+                "det",
+                "Can be $K$?"
+              ],
+              "rows": [
+                [
+                  "$(5,2);(2,1)$",
+                  "$1$",
+                  "yes"
+                ],
+                [
+                  "$(1,2);(2,1)$",
+                  "$-3$",
+                  "no"
+                ],
+                [
+                  "$(-2,1);(1,-3)$",
+                  "$5$",
+                  "no: diagonal $<0$"
+                ]
+              ]
             },
             {
               "t": "player",
@@ -1361,7 +1635,7 @@
                 ],
                 "xl": "x"
               },
-              "data": "Fresh data on a line: circles near the middle, squares outside.",
+              "data": "Circles inside, squares outside.",
               "frames": [
                 {
                   "el": [
@@ -1556,8 +1830,8 @@
                           0.011
                         ],
                         [
-                          0.0,
-                          0.0
+                          0,
+                          0
                         ],
                         [
                           0.104,
@@ -1856,8 +2130,8 @@
                           0.011
                         ],
                         [
-                          0.0,
-                          0.0
+                          0,
+                          0
                         ],
                         [
                           0.104,
@@ -2064,12 +2338,97 @@
               ]
             },
             {
-              "t": "p",
-              "text": "**The two tables.** With one centred point per column of $X$, the covariance matrix $C=\\tfrac1nXX^\\top$ has size $d\\times d$ and the kernel matrix $K=X^\\top X$ has size $n\\times n$. They have the same non-zero eigenvalues, up to the factor $n$:\n\n$$\\lambda(K)=n\\,\\lambda(C)$$\n\nSo with the plain dot product both roads lead to the **same** principal directions. Use $K$ when there are fewer points than features."
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 120\" role=\"img\" aria-label=\"Two routes from x and y to the same number. The long route builds phi of x and phi of y and takes their dot product. The short route applies the kernel to x and y directly.\"><rect x=\"8\" y=\"44\" width=\"66\" height=\"32\" rx=\"4\" style=\"fill:var(--nh-ink-2);fill-opacity:0.14;stroke:var(--nh-ink-2)\"/><rect x=\"124\" y=\"8\" width=\"100\" height=\"32\" rx=\"4\" style=\"fill:var(--nh-accent);fill-opacity:0.14;stroke:var(--nh-accent)\"/><rect x=\"246\" y=\"44\" width=\"66\" height=\"32\" rx=\"4\" style=\"fill:var(--nh-example);fill-opacity:0.18;stroke:var(--nh-example)\"/><text x=\"41\" y=\"65\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">x, y</text><text x=\"174\" y=\"29\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">φ(x), φ(y)</text><text x=\"279\" y=\"65\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">number</text><path d=\"M74.0 48.0L117.5 28.1\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:2\"/><path d=\"M122.0 26.0L116.6 33.3L112.9 25.3z\" style=\"fill:var(--nh-accent)\"/><path d=\"M226.0 26.0L240.7 42.3\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:2\"/><path d=\"M244.0 46.0L235.4 43.0L241.9 37.1z\" style=\"fill:var(--nh-accent)\"/><path d=\"M78.0 68.0L237.0 68.0\" style=\"fill:none;stroke:var(--nh-pattern);stroke-width:2.5\"/><path d=\"M242.0 68.0L234.0 72.4L234.0 63.6z\" style=\"fill:var(--nh-pattern)\"/><text x=\"160\" y=\"90\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-pattern)\">k(x, y): the shortcut</text><text x=\"160\" y=\"112\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-accent)\">long route: build lists, then dot</text></svg>"
             },
             {
               "t": "p",
-              "text": "**Can this table be a kernel matrix?** It must be symmetric, and no eigenvalue may be negative. For 2 by 2 that is quick: no negative number on the diagonal, and a determinant of at least 0."
+              "text": "A kernel is a dot product of longer lists: $k(x,y)=\\phi(x)^\\top\\phi(y)$. $\\phi$ is usually **longer** than $x$, even infinitely long (Gaussian).\n\nPlain PCA is $k=x^\\top y$. A squared kernel finds **different** components."
+            },
+            {
+              "t": "p",
+              "text": "Write each term as (part in $x$) × (the same part in $y$). A number in front is shared: its **square root** goes to each side."
+            },
+            {
+              "t": "table",
+              "head": [
+                "Term of $k$",
+                "Entry of $\\phi(x)$",
+                "Entry of $\\phi(y)$"
+              ],
+              "rows": [
+                [
+                  "$4$",
+                  "$2$",
+                  "$2$"
+                ],
+                [
+                  "$x_1y_1$",
+                  "$x_1$",
+                  "$y_1$"
+                ],
+                [
+                  "$9x_2^2y_2^2$",
+                  "$3x_2^2$",
+                  "$3y_2^2$"
+                ]
+              ]
+            },
+            {
+              "t": "p",
+              "text": "So $k=4+x_1y_1+9x_2^2y_2^2$ has $\\phi(x)=(2,\\;x_1,\\;3x_2^2)$."
+            },
+            {
+              "t": "p",
+              "text": "Multiply out $(x^\\top y+1)^2$ for two features. Each term gives one entry:"
+            },
+            {
+              "t": "table",
+              "head": [
+                "Terms of $k$",
+                "Entries of $\\phi(x)$"
+              ],
+              "rows": [
+                [
+                  "$1$",
+                  "$1$"
+                ],
+                [
+                  "$2x_1y_1,\\ 2x_2y_2$",
+                  "$\\sqrt2x_1,\\ \\sqrt2x_2$"
+                ],
+                [
+                  "$x_1^2y_1^2,\\ x_2^2y_2^2$",
+                  "$x_1^2,\\ x_2^2$"
+                ],
+                [
+                  "$2x_1x_2y_1y_2$",
+                  "$\\sqrt2x_1x_2$"
+                ]
+              ]
+            },
+            {
+              "t": "co",
+              "kind": "warn",
+              "title": "The trap: a lost √2",
+              "text": "Check any $\\phi$ fast: the sum of its squared entries must equal $k(x,x)$."
+            },
+            {
+              "t": "yourMove",
+              "id": "pca-ker-move",
+              "title": "Where do you look first?",
+              "prompt": "Four maps to pick from, for one kernel. Check what first?",
+              "choices": [
+                "Each map is as long as $x$",
+                "One entry per term, with its root",
+                "The entries add up to $k$"
+              ],
+              "key": 1,
+              "why": [
+                "A feature map is usually longer than the point.",
+                "Three terms need three entries: $1$, $\\sqrt3x_1$ and $x_1x_2$, whose square gives the last term.",
+                "You need the dot product of two maps, not the sum of one."
+              ]
             },
             {
               "t": "handTrace",
@@ -2144,65 +2503,7 @@
             },
             {
               "t": "p",
-              "text": "The last one shows why the diagonal matters: its determinant is positive, but a point cannot have a negative dot product with itself."
-            },
-            {
-              "t": "p",
-              "text": "**Finding $\\phi$ from a kernel.** Write the kernel as a sum. Each term must split into *something of $x$* times *the same thing of $y$*. Those things are the entries of $\\phi$. A number in front is shared: its **square root** goes into each half."
-            },
-            {
-              "t": "trace",
-              "title": "Take 4 + x₁y₁ + 9x₂²y₂² apart",
-              "cols": [
-                "Term",
-                "Half for x",
-                "Half for y"
-              ],
-              "rows": [
-                [
-                  "4",
-                  "2",
-                  "2"
-                ],
-                [
-                  "x₁y₁",
-                  "x₁",
-                  "y₁"
-                ],
-                [
-                  "9x₂²y₂²",
-                  "3x₂²",
-                  "3y₂²"
-                ]
-              ],
-              "notes": [
-                "Two times two.",
-                "Nothing in front, nothing to share.",
-                "So φ(x) = (2, x₁, 3x₂²). Test with x = (1, 2), y = (3, 1): the kernel gives 4 + 3 + 36 = 43, and (2, 1, 12)·(2, 3, 3) = 43."
-              ]
-            },
-            {
-              "t": "co",
-              "kind": "extra",
-              "title": "Why $(x^\\top y+1)^2$ has roots of two in it",
-              "text": "With two features, multiply out:\n\n$$1+2x_1y_1+2x_2y_2+x_1^2y_1^2+x_2^2y_2^2+2x_1x_2y_1y_2$$\n\nThree terms carry a 2, so three entries of $\\phi$ carry $\\sqrt2$:\n\n$$\\phi(x)=(1,\\sqrt2x_1,\\sqrt2x_2,x_1^2,x_2^2,\\sqrt2x_1x_2)$$\n\nThat is 6 entries for 2 features. The kernel needs one dot product, one addition and one square."
-            },
-            {
-              "t": "yourMove",
-              "id": "pca-ker-move",
-              "title": "Where do you look first?",
-              "prompt": "A question lists four maps and a kernel $k(x,y)=1+3x_1y_1+x_1^2x_2^2y_1^2y_2^2$. What do you check first?",
-              "choices": [
-                "That the map has as many entries as $x$",
-                "That each term of $k$ has its own entry, with the root of its number",
-                "That the entries add up to $k$"
-              ],
-              "key": 1,
-              "why": [
-                "A feature map is usually longer than the point.",
-                "Three terms need three entries: $1$, $\\sqrt3x_1$ and $x_1x_2$, whose square gives the last term.",
-                "You need the dot product of two maps, not the sum of one."
-              ]
+              "text": "The last row shows why the diagonal matters: its determinant is positive, but a point cannot have a negative dot product with itself."
             },
             {
               "t": "whatIf",
@@ -2232,23 +2533,71 @@
               "options": [
                 "$\\begin{bmatrix}1&3\\\\3&4\\end{bmatrix}$",
                 "$\\begin{bmatrix}5&2\\\\1&5\\end{bmatrix}$",
-                "$\\begin{bmatrix}3&-2\\\\-2&2\\end{bmatrix}$"
+                "$\\begin{bmatrix}3&-2\\\\-2&2\\end{bmatrix}$",
+                "$\\begin{bmatrix}-2&1\\\\1&-3\\end{bmatrix}$"
               ],
               "key": "C",
               "hints": [
-                "Symmetric? Then the determinant."
+                "Symmetric? Diagonal? Determinant?"
               ],
               "sol": {
                 "idea": "Symmetric, diagonal not negative, determinant not negative.",
                 "steps": [
-                  "The third is symmetric with determinant $6-4=2$: **the third**."
+                  "$X^\\top X$ is always symmetric.",
+                  "For 2 by 2, no diagonal entry and no determinant may be negative.",
+                  "The matrix with rows $(3,-2),(-2,2)$ is symmetric, with determinant $6-4=2$: it works."
                 ],
+                "trap": "Accepting a matrix because it is symmetric, or because the determinant alone is positive.",
                 "optionNotes": {
                   "A": {
-                    "why": "The determinant is $4-9=-5$, so one eigenvalue is negative."
+                    "why": "The determinant is $4-9=-5$, so one eigenvalue is negative.",
+                    "step": 2
                   },
                   "B": {
-                    "why": "It is not symmetric, but the dot product does not care about order."
+                    "why": "It is not symmetric, but $x_1^\\top x_2$ and $x_2^\\top x_1$ are the same number.",
+                    "step": 1
+                  },
+                  "D": {
+                    "why": "The determinant is $5$, but a diagonal entry is a squared length and cannot be negative.",
+                    "step": 2
+                  }
+                }
+              },
+              "again": {
+                "id": "pca-ker-q12",
+                "type": "MCQ",
+                "stem": "Which matrix can be written as $X^\\top X$?",
+                "options": [
+                  "$\\begin{bmatrix}5&3\\\\3&2\\end{bmatrix}$",
+                  "$\\begin{bmatrix}2&3\\\\3&2\\end{bmatrix}$",
+                  "$\\begin{bmatrix}4&1\\\\3&4\\end{bmatrix}$",
+                  "$\\begin{bmatrix}-1&0\\\\0&-4\\end{bmatrix}$"
+                ],
+                "key": "A",
+                "hints": [
+                  "Three tests."
+                ],
+                "sol": {
+                  "idea": "Symmetric, diagonal not negative, determinant not negative.",
+                  "steps": [
+                    "$X^\\top X$ is always symmetric.",
+                    "No diagonal entry and no determinant may be negative.",
+                    "The matrix with rows $(5,3),(3,2)$ passes: determinant $10-9=1$."
+                  ],
+                  "trap": "Accepting a matrix because it is symmetric, or because the determinant alone is positive.",
+                  "optionNotes": {
+                    "B": {
+                      "why": "The determinant is $4-9=-5$, so one eigenvalue is negative.",
+                      "step": 2
+                    },
+                    "C": {
+                      "why": "The two corner entries differ, so it is not symmetric.",
+                      "step": 1
+                    },
+                    "D": {
+                      "why": "The determinant is $4$, but both eigenvalues are negative: the diagonal shows it.",
+                      "step": 2
+                    }
                   }
                 }
               }
@@ -2266,16 +2615,223 @@
               "sol": {
                 "idea": "Each half takes the square root.",
                 "steps": [
-                  "$c\\cdot c=16$, so $c=$ **4**."
+                  "The first product in $\\phi(x)^\\top\\phi(y)$ is $(c\\,x_1)(c\\,y_1)=c^2x_1y_1$.",
+                  "It must equal $16x_1y_1$, so $c^2=16$.",
+                  "With $c>0$, $c=$ **4**."
+                ],
+                "trap": "Putting the whole number into one half. The number is shared between x and y.",
+                "slips": [
+                  {
+                    "answer": "16",
+                    "why": "That puts the whole number into each half, and $16\\times16$ is far too big. Take the root.",
+                    "step": 2
+                  },
+                  {
+                    "answer": "8",
+                    "why": "That halves the number. The two halves **multiply**, so take the square root.",
+                    "step": 3
+                  },
+                  {
+                    "answer": "256",
+                    "why": "That squares the number. Go the other way: the square root.",
+                    "step": 3
+                  }
                 ]
+              },
+              "again": {
+                "id": "pca-ker-q22",
+                "type": "SA",
+                "stem": "For $k(x,y)=x_1y_1+36x_2^2y_2^2$ the feature map is $\\phi(x)=(x_1,\\,c\\,x_2^2)$ with $c>0$. What is $c$?",
+                "key": [
+                  "6"
+                ],
+                "hints": [
+                  "Two equal halves multiply to the number."
+                ],
+                "sol": {
+                  "idea": "Each half takes the square root.",
+                  "steps": [
+                    "The second product in $\\phi(x)^\\top\\phi(y)$ is $(c\\,x_2^2)(c\\,y_2^2)=c^2x_2^2y_2^2$.",
+                    "It must equal $36x_2^2y_2^2$, so $c^2=36$.",
+                    "With $c>0$, $c=$ **6**."
+                  ],
+                  "trap": "Putting the whole number into one half. The number is shared between x and y.",
+                  "slips": [
+                    {
+                      "answer": "36",
+                      "why": "That puts the whole number into each half. Take its square root.",
+                      "step": 2
+                    },
+                    {
+                      "answer": "18",
+                      "why": "That halves the number. The halves multiply, so take the root.",
+                      "step": 3
+                    },
+                    {
+                      "answer": "1296",
+                      "why": "That squares the number. Take the square root instead.",
+                      "step": 3
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "pca-ker-eig",
+              "type": "MCQ",
+              "stem": "$X$ holds $8$ centred points with $200$ features, one point per column. $K=X^\\top X$ has the eigenvalue $24$. What is the matching eigenvalue of $C=\\tfrac1nXX^\\top$?",
+              "options": [
+                "$24$",
+                "$3$",
+                "$192$",
+                "$0.12$"
+              ],
+              "key": "B",
+              "hints": [
+                "What is n here?"
+              ],
+              "sol": {
+                "idea": "C carries a 1/n that K does not.",
+                "steps": [
+                  "$XX^\\top$ and $X^\\top X$ have the same non-zero eigenvalues.",
+                  "$C$ divides by $n=8$, the number of points.",
+                  "So the eigenvalue is $24/8=$ **3**."
+                ],
+                "trap": "Forgetting the factor n, or using the number of features in place of the number of points.",
+                "optionNotes": {
+                  "A": {
+                    "why": "$K$ has no $1/n$ but $C$ does, so they differ by the factor $n$.",
+                    "step": 2
+                  },
+                  "C": {
+                    "why": "$24\\times8$ goes the wrong way. $C$ is the one that divides by $n$.",
+                    "step": 3
+                  },
+                  "D": {
+                    "why": "$24/200$ divides by the features. $n$ counts the points.",
+                    "step": 2
+                  }
+                }
+              },
+              "again": {
+                "id": "pca-ker-eig2",
+                "type": "MCQ",
+                "stem": "$X$ holds $6$ centred points with $50$ features, one point per column. $C=\\tfrac1nXX^\\top$ has the eigenvalue $7$. What is the matching eigenvalue of $K=X^\\top X$?",
+                "options": [
+                  "$7$",
+                  "$350$",
+                  "$42$",
+                  "$\\tfrac76$"
+                ],
+                "key": "C",
+                "hints": [
+                  "K has no 1/n."
+                ],
+                "sol": {
+                  "idea": "K is n times C on the non-zero eigenvalues.",
+                  "steps": [
+                    "$C$ divides by $n$, and $K$ does not.",
+                    "Here $n=6$, the number of points.",
+                    "So the eigenvalue of $K$ is $6\\times7=$ **42**."
+                  ],
+                  "trap": "Forgetting the factor n, or using the number of features in place of the number of points.",
+                  "optionNotes": {
+                    "A": {
+                      "why": "They are equal only if $n=1$. $K$ is missing the $1/n$.",
+                      "step": 1
+                    },
+                    "B": {
+                      "why": "$50$ counts the features. The factor is the number of points.",
+                      "step": 2
+                    },
+                    "D": {
+                      "why": "This divides by $n$. From $C$ to $K$ you multiply.",
+                      "step": 3
+                    }
+                  }
+                }
               }
             }
           ],
           "remember": [
-            "K has one row per point, C one row per feature: use the smaller.",
-            "Same directions with the plain dot product. Eigenvalues of K are n times those of C.",
-            "Valid K: symmetric, no negative eigenvalue.",
-            "φ from k: one entry per term, with the square root of its number."
+            "K has a row per point, C per feature. Same non-zero eigenvalues; those of K are n times bigger.",
+            "Valid K: symmetric, no negative eigenvalue. φ: one entry per term, square root of its number."
+          ],
+          "flow": [
+            {
+              "title": "Which table is smaller?",
+              "core": [
+                0,
+                1
+              ]
+            },
+            {
+              "title": "Same directions, smaller table",
+              "core": [
+                2,
+                3
+              ],
+              "plain": true
+            },
+            {
+              "title": "Your turn: the eigenvalue",
+              "check": "pca-ker-eig"
+            },
+            {
+              "title": "Not every table is allowed",
+              "core": [
+                4,
+                5
+              ]
+            },
+            {
+              "title": "Your turn: which can it be?",
+              "check": "pca-ker-q1"
+            },
+            {
+              "title": "Lift the points",
+              "core": [
+                6
+              ]
+            },
+            {
+              "title": "The kernel is a shortcut",
+              "core": [
+                7,
+                8
+              ]
+            },
+            {
+              "title": "Read φ off the kernel",
+              "core": [
+                9,
+                10,
+                11
+              ]
+            },
+            {
+              "title": "Your turn: the number in front",
+              "check": "pca-ker-q2"
+            },
+            {
+              "title": "Where the √2 comes from",
+              "core": [
+                12,
+                13,
+                14
+              ]
+            },
+            {
+              "title": "What to check first",
+              "core": [
+                15
+              ],
+              "remember": true
+            },
+            {
+              "title": "Now a real one",
+              "goal": true
+            }
           ]
         },
         {
@@ -2297,66 +2853,125 @@
           ],
           "core": [
             {
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 132\" role=\"img\" aria-label=\"A new point is compared with three training points. Each similarity is multiplied by that point’s weight alpha, and the three results are added.\"><rect x=\"8\" y=\"6\" width=\"70\" height=\"28\" rx=\"4\" style=\"fill:var(--nh-ink-2);fill-opacity:0.14;stroke:var(--nh-ink-2)\"/><text x=\"43\" y=\"25\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">x₁</text><path d=\"M78.0 20.0L245.2 64.7\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:1.5\"/><path d=\"M250.0 66.0L241.1 68.2L243.4 59.7z\" style=\"fill:var(--nh-accent)\"/><text x=\"102\" y=\"16\" text-anchor=\"start\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink-2)\">α₁ k₁</text><rect x=\"8\" y=\"52\" width=\"70\" height=\"28\" rx=\"4\" style=\"fill:var(--nh-ink-2);fill-opacity:0.14;stroke:var(--nh-ink-2)\"/><text x=\"43\" y=\"71\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">x₂</text><path d=\"M78.0 66.0L245.0 66.0\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:1.5\"/><path d=\"M250.0 66.0L242.0 70.4L242.0 61.6z\" style=\"fill:var(--nh-accent)\"/><text x=\"102\" y=\"60\" text-anchor=\"start\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink-2)\">α₂ k₂</text><rect x=\"8\" y=\"98\" width=\"70\" height=\"28\" rx=\"4\" style=\"fill:var(--nh-ink-2);fill-opacity:0.14;stroke:var(--nh-ink-2)\"/><text x=\"43\" y=\"117\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">x₃</text><path d=\"M78.0 112.0L245.2 67.3\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:1.5\"/><path d=\"M250.0 66.0L243.4 72.3L241.1 63.8z\" style=\"fill:var(--nh-accent)\"/><text x=\"102\" y=\"124\" text-anchor=\"start\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink-2)\">α₃ k₃</text><rect x=\"252\" y=\"50\" width=\"60\" height=\"32\" rx=\"4\" style=\"fill:var(--nh-example);fill-opacity:0.2;stroke:var(--nh-example)\"/><text x=\"282\" y=\"71\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-ink)\">add</text></svg>"
+            },
+            {
               "t": "predict",
               "title": "Do you need the long feature list?",
-              "prompt": "A model's weights are $w=\\phi(X)\\alpha$, where $\\phi(x)$ is a long list of features. To predict for a new point, must you write out $\\phi$?",
+              "prompt": "The weights are $w=\\phi(X)\\alpha$, and $\\phi(x)$ is a very long list. To predict at a new point, must you write out $\\phi$?",
               "choices": [
                 "No, kernel values are enough",
                 "Yes, $w$ lives among the features"
               ],
               "key": 0,
               "answer": "No, kernel values are enough",
-              "why": "Multiplying $w$ by $\\phi(x')$ turns every product of feature lists into one kernel value."
-            },
-            {
-              "t": "co",
-              "kind": "analogy",
-              "title": "A story first: asking past customers",
-              "text": "A shop guesses what a new buyer will spend. It asks how **similar** the new buyer is to each past buyer, multiplies each similarity by that past buyer's weight, and adds.\n\nSimilarities 4 and 9 with weights 2 and −1 give $2\\times4-1\\times9=-1$.\n\nThe similarity is the kernel. The weights are $\\alpha$."
+              "why": "In $w^\\top\\phi(x^*)$, every dot product of two lists is one kernel value."
             },
             {
               "t": "p",
-              "text": "**Predicting.** With $w=\\phi(X)\\alpha$,\n\n$$\\begin{aligned}\\hat y(x') &= w^\\top\\phi(x')\\\\ &= \\sum_i \\alpha_i\\, k(x_i,x')\\end{aligned}$$\n\nOne kernel value per training point (per column of $X$). A point with $\\alpha_i=0$ adds nothing. The fitting step is in Kernel regression (Quiz 2), linked at the top of this page."
+              "text": "With $w=\\phi(X)\\alpha$:\n\n$$\\hat y(x^*)=\\sum_i\\alpha_i\\,k(x_i,x^*)$$\n\nOne kernel value **per training point**, times its $\\alpha_i$, then add. A point with $\\alpha_i=0$ adds nothing."
             },
             {
-              "t": "trace",
-              "title": "Worked: three training points, kernel (xᵀx′ + 1)², new point x′ = (1, 1)",
-              "cols": [
-                "Point, α",
-                "xᵢᵀx′ + 1",
-                "Squared",
-                "α × value"
+              "t": "p",
+              "text": "Kernel $(x^\\top x^*+1)^2$, new point $x^*=(1,1)$:"
+            },
+            {
+              "t": "table",
+              "head": [
+                "Point, $\\alpha$",
+                "Kernel value",
+                "$\\alpha$ × value"
               ],
               "rows": [
                 [
-                  "(1, 0), α = 2",
-                  "2",
-                  "4",
-                  "8"
+                  "$(1,0),\\ 2$",
+                  "$(1+1)^2=4$",
+                  "$8$"
                 ],
                 [
-                  "(0, 2), α = −1",
-                  "3",
-                  "9",
-                  "−9"
+                  "$(0,2),\\ {-1}$",
+                  "$(2+1)^2=9$",
+                  "$-9$"
                 ],
                 [
-                  "(1, 1), α = 0.5",
-                  "3",
-                  "9",
-                  "4.5"
+                  "$(1,1),\\ 0.5$",
+                  "$(2+1)^2=9$",
+                  "$4.5$"
                 ]
+              ]
+            },
+            {
+              "t": "p",
+              "text": "Add the last column: $\\hat y=8-9+4.5=$ **3.5**."
+            },
+            {
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 128\" role=\"img\" aria-label=\"A data matrix with two rows and three columns. Each column is framed: one column is one point and has one alpha.\"><rect x=\"70\" y=\"28\" width=\"56\" height=\"66\" rx=\"4\" style=\"fill:var(--nh-accent);fill-opacity:0.14;stroke:var(--nh-accent)\"/><text x=\"98\" y=\"52\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-ink)\">2</text><text x=\"98\" y=\"80\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-ink)\">0</text><text x=\"98\" y=\"18\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-accent)\">x₁</text><text x=\"98\" y=\"116\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-pattern)\">α₁</text><rect x=\"134\" y=\"28\" width=\"56\" height=\"66\" rx=\"4\" style=\"fill:var(--nh-accent);fill-opacity:0.14;stroke:var(--nh-accent)\"/><text x=\"162\" y=\"52\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-ink)\">0</text><text x=\"162\" y=\"80\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-ink)\">1</text><text x=\"162\" y=\"18\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-accent)\">x₂</text><text x=\"162\" y=\"116\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-pattern)\">α₂</text><rect x=\"198\" y=\"28\" width=\"56\" height=\"66\" rx=\"4\" style=\"fill:var(--nh-accent);fill-opacity:0.14;stroke:var(--nh-accent)\"/><text x=\"226\" y=\"52\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-ink)\">1</text><text x=\"226\" y=\"80\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-ink)\">1</text><text x=\"226\" y=\"18\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-accent)\">x₃</text><text x=\"226\" y=\"116\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-pattern)\">α₃</text><text x=\"52\" y=\"66\" text-anchor=\"end\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">X =</text></svg>"
+            },
+            {
+              "t": "co",
+              "kind": "warn",
+              "title": "The trap: rows read as points",
+              "text": "Count the $\\alpha$s: there is one per **column**. And add the 1 **before** you square."
+            },
+            {
+              "t": "p",
+              "text": "**Which degrees never go negative?** Put $z=x^\\top y+1$. It can be negative, and the kernel is $z^p$."
+            },
+            {
+              "t": "table",
+              "head": [
+                "$z$",
+                "$z^2$",
+                "$z^3$"
               ],
-              "notes": [
-                "Dot product 1, then add 1.",
-                "A negative α pulls the prediction down.",
-                "Add the last column: 8 − 9 + 4.5 = 3.5."
+              "rows": [
+                [
+                  "$-2$",
+                  "$4$",
+                  "$-8$"
+                ],
+                [
+                  "$3$",
+                  "$9$",
+                  "$27$"
+                ]
+              ]
+            },
+            {
+              "t": "p",
+              "text": "Only **even** $p$ is never negative. An odd-degree kernel is still **valid**: validity is about the eigenvalues of $K$, not the sign of each entry."
+            },
+            {
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 124\" role=\"img\" aria-label=\"The relation x3 squared equals x1 squared plus x1 times x2 squared. In the last term the powers add to 1 plus 2, so degree 3 is needed.\"><rect x=\"16\" y=\"36\" width=\"70\" height=\"36\" rx=\"4\" style=\"fill:var(--nh-ink-2);fill-opacity:0.14;stroke:var(--nh-ink-2)\"/><rect x=\"116\" y=\"36\" width=\"70\" height=\"36\" rx=\"4\" style=\"fill:var(--nh-ink-2);fill-opacity:0.14;stroke:var(--nh-ink-2)\"/><rect x=\"216\" y=\"36\" width=\"88\" height=\"36\" rx=\"4\" style=\"fill:var(--nh-accent);fill-opacity:0.2;stroke:var(--nh-accent)\"/><text x=\"51\" y=\"59\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-ink)\">x₃²</text><text x=\"151\" y=\"59\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-ink)\">x₁²</text><text x=\"260\" y=\"59\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-ink)\">x₁x₂²</text><text x=\"101\" y=\"59\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">=</text><text x=\"201\" y=\"59\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">+</text><text x=\"51\" y=\"94\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink-2)\">degree 2</text><text x=\"151\" y=\"94\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink-2)\">degree 2</text><text x=\"260\" y=\"94\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-accent)\">1 + 2 = 3</text><text x=\"160\" y=\"20\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink-2)\">add the powers in each term</text><text x=\"160\" y=\"118\" text-anchor=\"middle\" style=\"font:700 13px var(--nh-font-ui);fill:var(--nh-accent)\">smallest p = 3</text></svg>"
+            },
+            {
+              "t": "p",
+              "text": "Kernel PCA sees a relation only if $\\phi$ has **every** product in it. Choose the smallest $p$ that reaches the longest one.\n\nPlain PCA ($p=1$) sees only straight-line relations."
+            },
+            {
+              "t": "yourMove",
+              "id": "pca-x-move",
+              "title": "Which degree?",
+              "prompt": "The features obey $x_4 = x_1x_2x_3 + x_1^2$. You want the smallest polynomial degree that lets kernel PCA see this relation.",
+              "choices": [
+                "Degree 2",
+                "Degree 4",
+                "Degree 3"
+              ],
+              "key": 2,
+              "why": [
+                "Degree 2 builds $x_1^2$ but not $x_1x_2x_3$, which multiplies three variables.",
+                "Degree 4 would also work, but it is not the smallest.",
+                "The longest term, $x_1x_2x_3$, multiplies three variables."
               ]
             },
             {
               "t": "handTrace",
               "title": "Same model, new point",
-              "prompt": "Keep the three points and their α. Now x′ = (2, 0). For each point write the kernel value (xᵢᵀx′ + 1)², then the prediction. Use - for a minus sign.",
+              "prompt": "Three training points $(1,0)$, $(0,2)$, $(1,1)$ with $\\alpha=(2,-1,0.5)$ and kernel $(x^\\top x^*+1)^2$. Now $x^*=(2,0)$. Write each kernel value, then the prediction.",
               "cols": [
                 "Work out",
                 "Value"
@@ -2405,63 +3020,9 @@
               ]
             },
             {
-              "t": "p",
-              "text": "**Even or odd degree.** Some questions ask which polynomial kernels can never output a negative number. Put $z=x^\\top y+1$. The kernel is $z^p$, and $z$ can be negative.\n\nAn odd-degree kernel is still a **valid** kernel. Validity is about the whole matrix $K$ having no negative eigenvalue, not about every entry being positive."
-            },
-            {
-              "t": "table",
-              "head": [
-                "$z$",
-                "$z^2$",
-                "$z^3$",
-                "$z^4$"
-              ],
-              "rows": [
-                [
-                  "$-2$",
-                  "$4$",
-                  "$-8$",
-                  "$16$"
-                ],
-                [
-                  "$0$",
-                  "$0$",
-                  "$0$",
-                  "$0$"
-                ],
-                [
-                  "$3$",
-                  "$9$",
-                  "$27$",
-                  "$81$"
-                ]
-              ]
-            },
-            {
-              "t": "p",
-              "text": "**Picking the degree for kernel PCA.** If the features obey a relation, the kernel must build every product that appears in it. Count the variables multiplied in each term, and take the largest count.\n\nFor $x_3^2=x_1^2+x_1x_2$, every term multiplies two variables, so $p=2$. Standard PCA ($p=1$) only finds straight-line relations."
-            },
-            {
-              "t": "yourMove",
-              "id": "pca-x-move",
-              "title": "Which degree?",
-              "prompt": "The features obey $x_4 = x_1x_2x_3 + x_1^2$. You want the smallest polynomial degree that lets kernel PCA see this relation.",
-              "choices": [
-                "Degree 2",
-                "Degree 4",
-                "Degree 3"
-              ],
-              "key": 2,
-              "why": [
-                "Degree 2 builds $x_1^2$ but not $x_1x_2x_3$, which multiplies three variables.",
-                "Degree 4 would also work, but it is not the smallest.",
-                "The longest term, $x_1x_2x_3$, multiplies three variables."
-              ]
-            },
-            {
               "t": "whatIf",
               "title": "Change one thing",
-              "base": "The worked model: three points, $\\alpha=(2,-1,0.5)$, prediction 3.5 at $x'=(1,1)$.",
+              "base": "The worked model: three points, $\\alpha=(2,-1,0.5)$, prediction 3.5 at $x^*=(1,1)$.",
               "twists": [
                 {
                   "change": "The second weight $\\alpha_2$ becomes 0.",
@@ -2482,7 +3043,7 @@
             {
               "id": "pca-x-q",
               "type": "SA",
-              "stem": "Training points $(1,1)$ and $(2,0)$ have $\\alpha=(1,-1)$, with kernel $(x^\\top y+1)^2$. What is the prediction at $x'=(0,1)$?",
+              "stem": "Training points $(1,1)$ and $(2,0)$ have $\\alpha=(1,-1)$, with kernel $(x^\\top y+1)^2$. What is the prediction at $x^*=(0,1)$?",
               "key": [
                 "3"
               ],
@@ -2494,17 +3055,302 @@
                 "steps": [
                   "The dot products with $(0,1)$ are $1$ and $0$.",
                   "Add 1 and square: $4$ and $1$.",
-                  "$1(4)-1(1)=$ **3**."
+                  "Weigh and add: $1(4)-1(1)=$ **3**."
                 ],
-                "trap": "Forgetting to add 1 before squaring."
+                "trap": "Leaving out the added one, or losing the sign of a weight.",
+                "slips": [
+                  {
+                    "answer": "5",
+                    "why": "That is $4+1$. The second weight is $-1$, so its term is taken away.",
+                    "step": 3
+                  },
+                  {
+                    "answer": "4",
+                    "why": "That is the first point alone. Every training point with $\\alpha\\neq0$ adds its term.",
+                    "step": 3
+                  },
+                  {
+                    "answer": "-3",
+                    "why": "That is $1-4$: the two weights changed places. Keep $\\alpha_i$ with its own point.",
+                    "step": 3
+                  }
+                ]
+              },
+              "again": {
+                "id": "pca-x-q2",
+                "type": "SA",
+                "stem": "Training points $(1,2)$ and $(3,0)$ have $\\alpha=(3,-2)$, with kernel $(x^\\top y+1)^2$. What is the prediction at $x^*=(0,1)$?",
+                "key": [
+                  "25"
+                ],
+                "hints": [
+                  "Dot, add 1, square, weigh."
+                ],
+                "sol": {
+                  "idea": "Weighted sum of kernel values.",
+                  "steps": [
+                    "The dot products with $(0,1)$ are $2$ and $0$.",
+                    "Add 1 and square: $9$ and $1$.",
+                    "Weigh and add: $3(9)-2(1)=$ **25**."
+                  ],
+                  "trap": "Leaving out the added one, or losing the sign of a weight.",
+                  "slips": [
+                    {
+                      "answer": "12",
+                      "why": "That is $3(4)-2(0)$: the $+1$ inside the bracket was left out.",
+                      "step": 2
+                    },
+                    {
+                      "answer": "7",
+                      "why": "That is $3(3)-2(1)$: the bracket was not squared.",
+                      "step": 2
+                    },
+                    {
+                      "answer": "13",
+                      "why": "That is $3(5)-2(1)$: the 1 was added after squaring. Add it first.",
+                      "step": 2
+                    },
+                    {
+                      "answer": "29",
+                      "why": "That is $27+2$. The second weight is negative, so take its term away.",
+                      "step": 3
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "pca-x-sum",
+              "type": "SA",
+              "stem": "$X=\\begin{bmatrix}2&0&1\\\\0&1&1\\end{bmatrix}$ holds one point per column, $\\alpha=(1,3,-1)$ and the kernel is $(x^\\top y+1)^2$. What is the prediction at $x^*=(1,2)$?",
+              "key": [
+                "20"
+              ],
+              "hints": [
+                "Three columns, three kernel values."
+              ],
+              "sol": {
+                "idea": "One kernel value per column of X.",
+                "steps": [
+                  "The points are $(2,0)$, $(0,1)$ and $(1,1)$; their dot products with $(1,2)$ are $2,2,3$.",
+                  "Add 1 and square: $9,\\,9,\\,16$.",
+                  "Weigh and add: $1(9)+3(9)-1(16)=$ **20**."
+                ],
+                "trap": "Reading the rows of X as points, or adding the one after squaring.",
+                "slips": [
+                  {
+                    "answer": "7",
+                    "why": "That is $4+12-9$: the $+1$ inside the bracket was left out.",
+                    "step": 2
+                  },
+                  {
+                    "answer": "8",
+                    "why": "That is $3+9-4$: the bracket was not squared.",
+                    "step": 2
+                  },
+                  {
+                    "answer": "10",
+                    "why": "That is $5+15-10$: the 1 was added after squaring. Add it first.",
+                    "step": 2
+                  },
+                  {
+                    "answer": "52",
+                    "why": "That is $9+27+16$. The last weight is $-1$, so take that term away.",
+                    "step": 3
+                  },
+                  {
+                    "answer": "34",
+                    "why": "That is $9+9+16$: the weights were left out.",
+                    "step": 3
+                  }
+                ]
+              },
+              "again": {
+                "id": "pca-x-sum2",
+                "type": "SA",
+                "stem": "$X=\\begin{bmatrix}1&0&2\\\\1&2&0\\end{bmatrix}$ holds one point per column, $\\alpha=(2,-1,1)$ and the kernel is $(x^\\top y+1)^2$. What is the prediction at $x^*=(2,1)$?",
+                "key": [
+                  "48"
+                ],
+                "hints": [
+                  "Take the columns one at a time."
+                ],
+                "sol": {
+                  "idea": "One kernel value per column of X.",
+                  "steps": [
+                    "The points are $(1,1)$, $(0,2)$ and $(2,0)$; their dot products with $(2,1)$ are $3,2,4$.",
+                    "Add 1 and square: $16,\\,9,\\,25$.",
+                    "Weigh and add: $2(16)-1(9)+1(25)=$ **48**."
+                  ],
+                  "trap": "Reading the rows of X as points, or adding the one after squaring.",
+                  "slips": [
+                    {
+                      "answer": "30",
+                      "why": "That is $18-4+16$: the $+1$ inside the bracket was left out.",
+                      "step": 2
+                    },
+                    {
+                      "answer": "10",
+                      "why": "That is $8-3+5$: the bracket was not squared.",
+                      "step": 2
+                    },
+                    {
+                      "answer": "32",
+                      "why": "That is $20-5+17$: the 1 was added after squaring. Add it first.",
+                      "step": 2
+                    },
+                    {
+                      "answer": "66",
+                      "why": "That is $32+9+25$. The middle weight is $-1$, so take that term away.",
+                      "step": 3
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "pca-x-sign",
+              "type": "MSQ",
+              "stem": "Which kernels can output a negative number for some $x$ and $y$? Choose all.",
+              "options": [
+                "$(x^\\top y+1)^3$",
+                "$(x^\\top y)^2$",
+                "$x^\\top y$",
+                "$(x^\\top y+1)^4$"
+              ],
+              "key": "AC",
+              "hints": [
+                "Make the inside negative."
+              ],
+              "sol": {
+                "idea": "An odd power keeps the sign of the inside; an even power removes it.",
+                "steps": [
+                  "Take $x^\\top y=-3$: the inside can be negative.",
+                  "Powers 3 and 1 are odd: $(-2)^3=-8$ and $(-3)^1=-3$.",
+                  "Powers 2 and 4 are even, so they are never below $0$."
+                ],
+                "trap": "Thinking a valid kernel can never give a negative number.",
+                "optionNotes": {
+                  "B": {
+                    "why": "A square is never negative, with or without the $+1$.",
+                    "step": 3
+                  },
+                  "D": {
+                    "why": "A fourth power is even: $(-2)^4=16$.",
+                    "step": 3
+                  }
+                }
+              },
+              "again": {
+                "id": "pca-x-sign2",
+                "type": "MSQ",
+                "stem": "Which kernels can **never** output a negative number? Choose all.",
+                "options": [
+                  "$(x^\\top y+1)^5$",
+                  "$(x^\\top y+1)^6$",
+                  "$x^\\top y+1$",
+                  "$(x^\\top y-1)^2$"
+                ],
+                "key": "BD",
+                "hints": [
+                  "Look at the outer power."
+                ],
+                "sol": {
+                  "idea": "Only an even outer power is sure to be non-negative.",
+                  "steps": [
+                    "Take $x^\\top y=-3$, so $x^\\top y+1=-2$.",
+                    "Odd powers 5 and 1 give $-32$ and $-2$.",
+                    "Even powers 6 and 2 give $64$ and $16$."
+                  ],
+                  "trap": "Thinking a valid kernel can never give a negative number.",
+                  "optionNotes": {
+                    "A": {
+                      "why": "5 is odd, so a negative inside stays negative: $-32$.",
+                      "step": 2
+                    },
+                    "C": {
+                      "why": "The $+1$ does not keep it positive: with $x^\\top y=-3$ it is $-2$.",
+                      "step": 2
+                    }
+                  }
+                }
               }
             }
           ],
           "remember": [
-            "Predict with the sum of alpha times kernel value, one per training point.",
-            "Only even powers are never negative.",
-            "Choose the degree from the longest product in the relation."
-          ]
+            "Predict: add α × kernel value, one per training point (one per column of X).",
+            "Only even powers are never negative. Degree = the longest product in the relation."
+          ],
+          "flow": [
+            {
+              "title": "Do you need the long list?",
+              "core": [
+                0,
+                1
+              ]
+            },
+            {
+              "title": "One kernel value per point",
+              "core": [
+                2
+              ],
+              "plain": true
+            },
+            {
+              "title": "One prediction, start to end",
+              "core": [
+                3,
+                4,
+                5
+              ]
+            },
+            {
+              "title": "Your turn: predict",
+              "check": "pca-x-q"
+            },
+            {
+              "title": "In a matrix, points are columns",
+              "core": [
+                6,
+                7
+              ]
+            },
+            {
+              "title": "Your turn: from a matrix",
+              "check": "pca-x-sum"
+            },
+            {
+              "title": "Even powers stay positive",
+              "core": [
+                8,
+                9,
+                10
+              ]
+            },
+            {
+              "title": "Your turn: which can dip?",
+              "check": "pca-x-sign"
+            },
+            {
+              "title": "Pick the degree",
+              "core": [
+                11,
+                12
+              ],
+              "remember": true
+            },
+            {
+              "title": "Your turn: the degree",
+              "core": [
+                13
+              ]
+            },
+            {
+              "title": "Now a real one",
+              "goal": true
+            }
+          ],
+          "goal": "6406531250791"
         }
       ],
       "remember": {

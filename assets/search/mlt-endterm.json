@@ -1,6 +1,6 @@
 [
 ["Topic","PCA and kernel methods","Eigenvalues and variance, reconstruction error, valid kernels and kernel PCA.","#topic/et-pca"],
-["Lesson","Which direction keeps the most?","PCA and kernel methods Turn a line through the middle of the data. Keep the direction in which the shadows of the points spread out most.","#topic/et-pca/lesson/spread"],
+["Lesson","Which direction keeps the most?","PCA and kernel methods Turn the line. Keep the direction where the shadows spread most.","#topic/et-pca/lesson/spread"],
 ["Lesson","PCA from a table of similarities","PCA and kernel methods Everything PCA needs can be read from the dot products between points. Change the dot product, and PCA can see curves.","#topic/et-pca/lesson/similar"],
 ["Lesson","Endterm extras: predict with a kernel, and pick its degree","PCA and kernel methods Use a kernel to predict a number, and choose how high the power has to be.","#topic/et-pca/lesson/extras"],
 ["Topic","Clustering and mixture models","Running k-means by hand, the shape of its clusters, and the E-step of a Gaussian mixture.","#topic/et-clustering"],
