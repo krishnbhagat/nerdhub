@@ -329,7 +329,7 @@
         + para("Floor ρσ² = " + fix(m.floor, 2) + ", plus (1−ρ)σ²/B = " + fix(m.rest, 2) + " (σ² = " + short(s.sigma2) + ").");
       h += m.rho >= 1 ? say("bad", "Identical trees: adding more changes nothing.")
         : m.rho <= 0 ? say("good", "Unrelated trees: the floor is 0, so every extra tree keeps helping.")
-          : para("More trees shrink only the second part. To lower the floor, the trees have to become less alike.", "nh-ia-note");
+          : para("Only less alike trees lower the floor.", "nh-ia-note");
       return h;
     },
     valueText: (s, m) => "variance " + fix(m.total, 2) + ", floor " + fix(m.floor, 2)

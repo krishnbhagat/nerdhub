@@ -31805,7 +31805,7 @@
           "concepts": [
             "feature-subsampling-tree-correlation-variance"
           ],
-          "goal": "640653701285",
+          "goal": "6406531045148",
           "terms": [
             [
               "Feature",
@@ -31856,98 +31856,108 @@
           "core": [
             {
               "t": "predict",
-              "title": "Commit to a guess",
-              "prompt": "A shop's model is rebuilt on 100 different samples of its sales. The true demand is 100 units, and every rebuild predicts somewhere near 90. Will averaging all 100 bring the answer to about 100?",
+              "title": "Will averaging fix this?",
+              "prompt": "A shop’s model is rebuilt on 100 reshuffled copies of its sales. True demand is **100**. Every copy says about **90**. You average all 100. What do you get?",
               "choices": [
-                "Yes, averaging cancels the error",
-                "No, it stays near 90"
+                "About 100: the errors cancel",
+                "About 90: nothing cancels"
               ],
               "key": 1,
-              "answer": "No, it stays near 90",
-              "why": "Averaging cancels errors that point in different directions. Here all 100 point the same way."
+              "answer": "About 90",
+              "why": "Errors cancel only when they point different ways. Here all 100 are low together."
             },
             {
-              "t": "co",
-              "kind": "analogy",
-              "title": "A story first: guessing the jar",
-              "text": "A jar holds 60 sweets. Three friends guess 50, 72 and 61. Their average is **61**. The high guess and the low guess pull against each other.\n\nNow all three look through glass that magnifies. They guess 74, 80 and 77. The average is **77**, still 17 too high. Averaging removes scatter. It cannot remove a lean that everyone shares.\n\nThe story stops here: friends are different people. We have one data set, so we must make our models differ."
-            },
-            {
-              "t": "co",
-              "kind": "extra",
-              "title": "From zero: what a tree does",
-              "text": "Think of past house sales as a table. Each row is one house. Its columns, such as area and age, are **features**. The price is what we want to predict.\n\nA **decision tree** asks questions in turn: *is the area above 900? is the house newer than 10 years?* Each new house follows its answers down to a leaf. The leaf predicts the average price of the training rows that landed there, or their most common class.\n\nA **deep** tree keeps asking until each leaf holds very few rows. It can then copy their quirks. A **stump** asks once."
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 160\" role=\"img\" aria-label=\"Two models, five retrainings each, truth 50. Model P predicts 38, 61, 47, 66 and 38: widely spread, average 50. Model Q predicts 41, 40, 42, 39 and 38: tightly packed, average 40.\"><text x=\"10\" y=\"14\" text-anchor=\"start\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">P: jumps around</text><text x=\"10\" y=\"90\" text-anchor=\"start\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">Q: steady</text><path d=\"M160 24V138\" style=\"fill:none;stroke:var(--nh-good);stroke-width:2;stroke-dasharray:4 4\"/><text x=\"160\" y=\"154\" text-anchor=\"middle\" style=\"fill:var(--nh-good);font:12px var(--nh-font-ui)\">truth 50</text><path d=\"M10 44H310\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1\"/><path d=\"M10 112H310\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1\"/><circle cx=\"70\" cy=\"44\" r=\"4\" style=\"fill:var(--nh-accent)\"/><circle cx=\"242.5\" cy=\"44\" r=\"4\" style=\"fill:var(--nh-accent)\"/><circle cx=\"137.5\" cy=\"44\" r=\"4\" style=\"fill:var(--nh-accent)\"/><circle cx=\"280\" cy=\"44\" r=\"4\" style=\"fill:var(--nh-accent)\"/><circle cx=\"70\" cy=\"35\" r=\"4\" style=\"fill:var(--nh-accent)\"/><circle cx=\"92.5\" cy=\"112\" r=\"3.5\" style=\"fill:var(--nh-trap)\"/><circle cx=\"85\" cy=\"112\" r=\"3.5\" style=\"fill:var(--nh-trap)\"/><circle cx=\"100\" cy=\"112\" r=\"3.5\" style=\"fill:var(--nh-trap)\"/><circle cx=\"77.5\" cy=\"112\" r=\"3.5\" style=\"fill:var(--nh-trap)\"/><circle cx=\"70\" cy=\"112\" r=\"3.5\" style=\"fill:var(--nh-trap)\"/><text x=\"168\" y=\"66\" text-anchor=\"start\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">its average: 50</text><text x=\"85\" y=\"134\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">its average: 40</text></svg>",
+              "caption": "Five retrainings each. Each dot is one prediction."
             },
             {
               "t": "p",
-              "text": "**Two ways to be wrong.** The true value at some point is 50. We retrain two kinds of model five times, each on fresh data, and read their predictions there."
+              "text": "**P** jumps, but its average hits the truth. **Q** barely moves, and stays 10 low."
             },
             {
               "t": "table",
               "head": [
-                "Retraining",
+                "",
                 "Model P",
                 "Model Q"
               ],
               "rows": [
                 [
-                  "1",
-                  "38",
-                  "41"
+                  "Predictions",
+                  "jump",
+                  "agree, but off"
                 ],
                 [
-                  "2",
-                  "61",
-                  "40"
+                  "Trouble",
+                  "high variance",
+                  "high bias"
                 ],
                 [
-                  "3",
-                  "47",
-                  "42"
+                  "Model is",
+                  "too flexible",
+                  "too simple"
                 ],
                 [
-                  "4",
-                  "66",
-                  "39"
-                ],
-                [
-                  "5",
-                  "38",
-                  "38"
-                ],
-                [
-                  "Average",
-                  "50",
-                  "40"
+                  "Called",
+                  "overfitting",
+                  "underfitting"
                 ]
               ]
             },
             {
               "t": "p",
-              "text": "**P** jumps around but centres on the truth. That jumping is **variance**. **Q** barely moves but centres 10 too low. That steady miss is **bias**.\n\nA model with high variance and low bias is said to **overfit**: it follows its training rows too closely. High bias and low variance is **underfitting**: it is too simple to follow the pattern."
+              "text": "**Overfit**: low bias, high variance. **Underfit** is the reverse."
             },
             {
               "t": "p",
-              "text": "**One tree is jumpy.** Grow a tree deep and it can follow every quirk of its training rows. Change a few rows and its questions change. If three such trees guess a house price as 62, 74 and 68 lakh, their average, **68**, depends less on any one tree's quirks."
+              "text": "A **deep** tree asks until each leaf holds very few rows, so it may **overfit**. A **stump** asks once. A learner only slightly better than random guessing is called **weak**."
             },
             {
-              "t": "p",
-              "text": "**Where do different trees come from?** We have one data set. So we make new ones from it. Draw one row at random, write it down, **put it back**, and repeat until you have as many rows as before. This is a **bootstrap sample**.\n\nPutting the row back matters. Without it, five draws from five rows give the same five rows every time, so every tree would be the same."
-            },
-            {
-              "t": "co",
-              "kind": "extra",
-              "title": "By hand: one bootstrap sample",
-              "text": "Rows are numbered 1 to 5. Five random draws give 2, 5, 2, 1, 5.\n\nThe new data set holds row 2 twice, row 5 twice and row 1 once. Rows 3 and 4 are left out. This tree never sees them. The next tree draws again and gets a different mix."
-            },
-            {
-              "t": "p",
-              "text": "Train one tree on each sample, then combine them. This is **bagging**, short for bootstrap aggregating. For a number (regression), average the answers. For a class (classification), take a vote or average the class probabilities. No tree waits for another, so they can all be trained **in parallel**."
+              "t": "table",
+              "head": [
+                "Tree",
+                "Bias",
+                "Variance"
+              ],
+              "rows": [
+                [
+                  "Deep",
+                  "low",
+                  "high"
+                ],
+                [
+                  "Stump",
+                  "high",
+                  "low"
+                ]
+              ]
             },
             {
               "t": "fig",
-              "caption": "Each tree sees its own sample. No tree waits for another, so they can be trained in parallel.",
-              "svg": "<svg viewBox=\"0 0 300 178\" role=\"img\" aria-label=\"Five training rows are resampled with replacement three times. Each sample trains its own tree and the three predictions are averaged.\" style=\"display:block;width:100%;max-width:420px;height:auto\"><text x=\"150\" y=\"16\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:400 13px var(--nh-font-ui)\">training rows 1 2 3 4 5</text><path d=\"M150 22L50 44\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:2\"/><path d=\"M6 46h88v30h-88z\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:2\"/><text x=\"50\" y=\"66\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:400 13px var(--nh-font-ui)\">2 5 2 1 5</text><path d=\"M50 76v20\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:2\"/><path d=\"M12 96h76v28h-76z\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:2\"/><text x=\"50\" y=\"115\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:400 13px var(--nh-font-ui)\">tree 1</text><path d=\"M50 124L150 152\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:2\"/><path d=\"M150 22L150 44\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:2\"/><path d=\"M106 46h88v30h-88z\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:2\"/><text x=\"150\" y=\"66\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:400 13px var(--nh-font-ui)\">4 1 3 3 2</text><path d=\"M150 76v20\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:2\"/><path d=\"M112 96h76v28h-76z\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:2\"/><text x=\"150\" y=\"115\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:400 13px var(--nh-font-ui)\">tree 2</text><path d=\"M150 124L150 152\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:2\"/><path d=\"M150 22L250 44\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:2\"/><path d=\"M206 46h88v30h-88z\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:2\"/><text x=\"250\" y=\"66\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:400 13px var(--nh-font-ui)\">5 4 4 1 3</text><path d=\"M250 76v20\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:2\"/><path d=\"M212 96h76v28h-76z\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:2\"/><text x=\"250\" y=\"115\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:400 13px var(--nh-font-ui)\">tree 3</text><path d=\"M250 124L150 152\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:2\"/><text x=\"150\" y=\"170\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:700 13px var(--nh-font-ui)\">average the three predictions</text></svg>"
+              "svg": "<svg viewBox=\"0 0 320 118\" role=\"img\" aria-label=\"Five rows numbered 1 to 5. Five draws with replacement give 2, 5, 2, 1, 5. Rows 3 and 4 are never drawn.\"><text x=\"8\" y=\"39\" text-anchor=\"start\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">data</text><rect x=\"52\" y=\"22\" width=\"36\" height=\"26\" rx=\"4\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:2\"/><text x=\"70\" y=\"40\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">1</text><rect x=\"96\" y=\"22\" width=\"36\" height=\"26\" rx=\"4\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:2\"/><text x=\"114\" y=\"40\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">2</text><rect x=\"140\" y=\"22\" width=\"36\" height=\"26\" rx=\"4\" style=\"fill:none;stroke:var(--nh-trap);stroke-width:2;stroke-dasharray:4 3\"/><text x=\"158\" y=\"40\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">3</text><rect x=\"184\" y=\"22\" width=\"36\" height=\"26\" rx=\"4\" style=\"fill:none;stroke:var(--nh-trap);stroke-width:2;stroke-dasharray:4 3\"/><text x=\"202\" y=\"40\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">4</text><rect x=\"228\" y=\"22\" width=\"36\" height=\"26\" rx=\"4\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:2\"/><text x=\"246\" y=\"40\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">5</text><text x=\"160\" y=\"14\" text-anchor=\"middle\" style=\"fill:var(--nh-trap);font:12px var(--nh-font-ui)\">rows 3 and 4 are never drawn</text><text x=\"160\" y=\"70\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">draw 5 times, putting each back</text><text x=\"8\" y=\"101\" text-anchor=\"start\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">drawn</text><rect x=\"52\" y=\"84\" width=\"36\" height=\"26\" rx=\"4\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:2\"/><text x=\"70\" y=\"102\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">2</text><rect x=\"96\" y=\"84\" width=\"36\" height=\"26\" rx=\"4\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:2\"/><text x=\"114\" y=\"102\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">5</text><rect x=\"140\" y=\"84\" width=\"36\" height=\"26\" rx=\"4\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:2\"/><text x=\"158\" y=\"102\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">2</text><rect x=\"184\" y=\"84\" width=\"36\" height=\"26\" rx=\"4\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:2\"/><text x=\"202\" y=\"102\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">1</text><rect x=\"228\" y=\"84\" width=\"36\" height=\"26\" rx=\"4\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:2\"/><text x=\"246\" y=\"102\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">5</text></svg>"
+            },
+            {
+              "t": "p",
+              "text": "A **bootstrap sample**: draw a row, **put it back**, repeat until you have as many as before. Some rows repeat, some are missed."
+            },
+            {
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 148\" role=\"img\" aria-label=\"Three bootstrap samples train three trees side by side. Their answers are averaged or put to a vote.\"><rect x=\"8\" y=\"6\" width=\"90\" height=\"28\" rx=\"4\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:2\"/><text x=\"53\" y=\"25\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">sample 1</text><path d=\"M53 34V54\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:2\"/><rect x=\"8\" y=\"54\" width=\"90\" height=\"28\" rx=\"4\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:2\"/><text x=\"53\" y=\"73\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">tree 1</text><path d=\"M53 82L160 112\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:2\"/><rect x=\"115\" y=\"6\" width=\"90\" height=\"28\" rx=\"4\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:2\"/><text x=\"160\" y=\"25\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">sample 2</text><path d=\"M160 34V54\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:2\"/><rect x=\"115\" y=\"54\" width=\"90\" height=\"28\" rx=\"4\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:2\"/><text x=\"160\" y=\"73\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">tree 2</text><path d=\"M160 82L160 112\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:2\"/><rect x=\"222\" y=\"6\" width=\"90\" height=\"28\" rx=\"4\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:2\"/><text x=\"267\" y=\"25\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">sample 3</text><path d=\"M267 34V54\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:2\"/><rect x=\"222\" y=\"54\" width=\"90\" height=\"28\" rx=\"4\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:2\"/><text x=\"267\" y=\"73\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">tree 3</text><path d=\"M267 82L160 112\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:2\"/><rect x=\"76\" y=\"112\" width=\"168\" height=\"30\" rx=\"4\" style=\"fill:none;stroke:var(--nh-example);stroke-width:2\"/><text x=\"160\" y=\"132\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">average, or vote</text></svg>"
+            },
+            {
+              "t": "p",
+              "text": "**Bagging**: one model per sample, then **average** (numbers) or **vote** (classes). No tree waits for another, so they train **in parallel**."
+            },
+            {
+              "t": "p",
+              "text": "If every tree is centred on $90$, their average is centred on $90$. Averaging cuts **variance** only, and only when the trees **differ**."
+            },
+            {
+              "t": "co",
+              "kind": "warn",
+              "title": "“More models, less error”",
+              "text": "A thousand copies that always say 90 still say 90. A shared miss needs a richer model, or boosting."
             },
             {
               "t": "handTrace",
@@ -32002,40 +32012,7 @@
             },
             {
               "t": "p",
-              "text": "Look at house B. The three trees agree closely and are all far too high. Averaging had little to cancel. At house C they disagreed widely, and the average landed much nearer than the worst tree."
-            },
-            {
-              "t": "table",
-              "head": [
-                "Base model",
-                "Bias",
-                "Variance",
-                "Does averaging help?"
-              ],
-              "rows": [
-                [
-                  "Deep tree",
-                  "low",
-                  "high",
-                  "A lot: there is wobble to cancel"
-                ],
-                [
-                  "Stump",
-                  "high",
-                  "low",
-                  "Little: the shared miss stays"
-                ]
-              ]
-            },
-            {
-              "t": "p",
-              "text": "**The rule.** If the learners have the same expected prediction, their average has that expected prediction too, so **bias does not change**. Variance falls only to the extent that the learners disagree. Three models that always say 90 average to 90: the same as one of them."
-            },
-            {
-              "t": "co",
-              "kind": "extra",
-              "title": "Why averaging cannot move the centre",
-              "text": "Suppose each tree, retrained many times, predicts 90 on average. Four trees then add to 360 on average, and 360 / 4 is **90** again.\n\nUsing 400 trees changes nothing: 36 000 / 400 is still 90. The number of trees cancels. So bagging leaves bias where it was."
+              "text": "House B’s trees agree closely and are all far too high: little to cancel. House C’s trees disagree widely, and the average lands much nearer than the worst tree."
             },
             {
               "t": "yourMove",
@@ -32057,13 +32034,86 @@
           ],
           "quiz": [
             {
+              "id": "en-avg-l",
+              "type": "MCQ",
+              "stem": "Training error is near zero. A new sample changes the predictions a lot. This is:",
+              "options": [
+                "High bias, low variance: underfitting",
+                "Low bias, high variance: underfitting",
+                "Low bias, high variance: overfitting",
+                "High bias, low variance: overfitting"
+              ],
+              "key": "C",
+              "hints": [
+                "What does a change of sample measure?"
+              ],
+              "sol": {
+                "idea": "Jumping between samples is variance. Following the training rows closely is low bias.",
+                "steps": [
+                  "Almost no training error: it can follow the data, so bias is low.",
+                  "Predictions change a lot between samples: variance is high.",
+                  "Low bias with high variance is called overfitting."
+                ],
+                "trap": "Swapping the labels: overfitting goes with high variance, underfitting with high bias.",
+                "optionNotes": {
+                  "A": {
+                    "why": "This describes the opposite model: too simple, off even on training data, and steady.",
+                    "step": 1
+                  },
+                  "B": {
+                    "why": "The bias and variance are right, the name is not. That pair is overfitting.",
+                    "step": 3
+                  },
+                  "D": {
+                    "why": "The name is right, but the labels are swapped. Overfitting means low bias and high variance.",
+                    "step": 3
+                  }
+                }
+              },
+              "again": {
+                "id": "en-avg-l2",
+                "type": "MCQ",
+                "stem": "A model misses its training data badly, and gives nearly the same wrong answers whichever sample it is trained on. Which describes it?",
+                "options": [
+                  "High bias, low variance: underfitting",
+                  "Low bias, high variance: overfitting",
+                  "High bias, high variance: overfitting",
+                  "Low bias, low variance: a good fit"
+                ],
+                "key": "A",
+                "sol": {
+                  "idea": "A steady miss is bias. Little change between samples is low variance.",
+                  "steps": [
+                    "It misses even the training data, so bias is high.",
+                    "It barely changes between samples, so variance is low.",
+                    "High bias with low variance is underfitting."
+                  ],
+                  "trap": "Calling every bad model overfitted. A model too simple to follow the data is underfitted.",
+                  "optionNotes": {
+                    "B": {
+                      "why": "An overfitted model follows its training data closely. This one misses it badly.",
+                      "step": 1
+                    },
+                    "C": {
+                      "why": "A high variance would make the answers change between samples. They hardly do.",
+                      "step": 2
+                    },
+                    "D": {
+                      "why": "A low bias would let it match the training data. It misses badly.",
+                      "step": 1
+                    }
+                  }
+                }
+              }
+            },
+            {
               "id": "en-avg-g",
               "type": "MCQ",
-              "stem": "Five trees are trained on bootstrap samples. At a point whose true value is 30, they predict 22, 41, 27, 35 and 25. What does averaging give, and what does this show?",
+              "stem": "Five trees, each grown on its own bootstrap sample, predict 22, 41, 27, 35 and 25 at one point. The true value is 30. What does averaging give, and what does it show?",
               "options": [
-                "30, and errors in opposite directions cancelled",
-                "22, the lowest tree is the safest",
-                "150, the predictions add up"
+                "30: the high and low errors cancelled",
+                "30: so this forest has no bias anywhere",
+                "27: the middle tree, so the extremes are ignored"
               ],
               "key": "A",
               "hints": [
@@ -32072,44 +32122,184 @@
               "sol": {
                 "idea": "An average lets high and low guesses offset each other.",
                 "steps": [
-                  "The sum is 150 and there are five trees.",
-                  "150 / 5 = 30. Some trees were high and some low, which is the situation bagging is built for. One point does not prove the forest is unbiased."
-                ]
+                  "The sum is 22 + 41 + 27 + 35 + 25 = 150.",
+                  "150 / 5 = 30, which matches the truth here: the scatter cancelled."
+                ],
+                "trap": "Reading one good point as proof of no bias, or taking the middle value instead of the mean.",
+                "optionNotes": {
+                  "B": {
+                    "why": "One point where the average lands well says nothing about other points. A shared lean would stay.",
+                    "step": 2
+                  },
+                  "C": {
+                    "why": "27 is the median, the middle value after sorting. Bagging takes the mean: add all of them and divide.",
+                    "step": 1
+                  }
+                }
+              },
+              "again": {
+                "id": "en-avg-g2",
+                "type": "MCQ",
+                "stem": "Four bagged trees predict 48, 61, 53 and 66 at one point. The true value is 50. What does averaging give, and what does it show?",
+                "options": [
+                  "50: averaging always lands on the truth",
+                  "57: the scatter shrank, but it is still 7 too high",
+                  "228: the predictions add up"
+                ],
+                "key": "B",
+                "sol": {
+                  "idea": "The average lands where the trees are centred, not where the truth is.",
+                  "steps": [
+                    "The sum is 48 + 61 + 53 + 66 = 228.",
+                    "228 / 4 = 57, which is 7 above the truth: a lean the trees share stays."
+                  ],
+                  "trap": "Expecting averaging to remove a miss that the models share.",
+                  "optionNotes": {
+                    "A": {
+                      "why": "An average cannot know the truth. It lands at the centre of the trees.",
+                      "step": 2
+                    },
+                    "C": {
+                      "why": "That is the sum. Divide it by the number of trees.",
+                      "step": 1
+                    }
+                  }
+                }
               }
             },
             {
               "id": "en-avg-t",
               "type": "MCQ",
-              "stem": "A team's one-split stump misses a clearly curved pattern. Every bootstrap sample gives almost the same stump. A teammate proposes bagging 500 of them. What should you expect?",
+              "stem": "A team’s one-split stump misses a clearly curved pattern. Every bootstrap sample gives almost the same stump. A teammate proposes bagging 500 of them. What should you expect?",
               "options": [
-                "Almost no improvement",
                 "A large fall in bias",
+                "Almost no improvement",
                 "The curve is fitted exactly, since 500 is large"
               ],
-              "key": "A",
+              "key": "B",
               "hints": [
-                "Ask two things: do the 500 models disagree, and can their average bend more than they share?"
+                "Do the 500 models disagree?"
               ],
               "sol": {
                 "idea": "Bagging needs disagreement to cancel. It does not repair a shared miss.",
                 "steps": [
                   "The stumps nearly coincide, so their average is nearly one stump.",
-                  "The pattern is missed by all of them alike. A method that lowers bias, such as boosting, is the thing to try."
+                  "All of them miss the curve alike, and averaging keeps that miss. Try boosting instead."
                 ],
+                "trap": "Trusting the number of models. What counts is whether they disagree.",
                 "optionNotes": {
-                  "B": {
-                    "why": "Averaging models with the same expected prediction leaves that expectation where it was."
+                  "A": {
+                    "why": "Averaging models centred on the same value leaves that centre where it was, so bias stays.",
+                    "step": 2
                   },
                   "C": {
-                    "why": "More identical models add no new information."
+                    "why": "More identical stumps add nothing new. Their average bends no more than one does.",
+                    "step": 1
+                  }
+                }
+              },
+              "again": {
+                "id": "en-avg-t2",
+                "type": "MCQ",
+                "stem": "Retrained on fresh samples, a model says 70, 71, 69 and 70 at one point. The truth is 52. You bag 300 copies. Where does the bagged answer land?",
+                "options": [
+                  "About 70",
+                  "About 52",
+                  "About 61, halfway between"
+                ],
+                "key": "A",
+                "sol": {
+                  "idea": "A bagged answer sits where the single models are centred.",
+                  "steps": [
+                    "The models barely differ and are centred on 70.",
+                    "Their average is about 70 too, still about 18 too high. Averaging cannot move the centre."
+                  ],
+                  "trap": "Expecting more copies to pull the answer towards the truth.",
+                  "optionNotes": {
+                    "B": {
+                      "why": "No model ever sees the true value. The average stays with the models.",
+                      "step": 2
+                    },
+                    "C": {
+                      "why": "Averaging does not split the gap: nothing in the average is near the truth.",
+                      "step": 2
+                    }
                   }
                 }
               }
             }
           ],
           "remember": [
-            "Bootstrap: sample with replacement. Bagging: one model per sample, then average or vote.",
-            "Averaging cuts variance, leaves bias, and needs learners that differ."
+            "Bagging: bootstrap samples, one model each, average or vote, in parallel.",
+            "Averaging cuts variance, not bias. The models must differ."
+          ],
+          "flow": [
+            {
+              "title": "Guess first",
+              "core": [
+                0
+              ]
+            },
+            {
+              "title": "Two ways to be wrong",
+              "core": [
+                1,
+                2
+              ],
+              "plain": true
+            },
+            {
+              "title": "Which label is which",
+              "core": [
+                3,
+                4
+              ]
+            },
+            {
+              "title": "Your turn: name it",
+              "check": "en-avg-l"
+            },
+            {
+              "title": "Deep tree or stump?",
+              "core": [
+                5,
+                6
+              ]
+            },
+            {
+              "title": "New data from old",
+              "core": [
+                7,
+                8
+              ]
+            },
+            {
+              "title": "Bagging: average the trees",
+              "core": [
+                9,
+                10
+              ]
+            },
+            {
+              "title": "Your turn: average them",
+              "check": "en-avg-g"
+            },
+            {
+              "title": "The centre never moves",
+              "core": [
+                11,
+                12
+              ],
+              "remember": true
+            },
+            {
+              "title": "Your turn: 500 stumps",
+              "check": "en-avg-t"
+            },
+            {
+              "title": "Now a real one",
+              "goal": true
+            }
           ]
         },
         {
@@ -32142,210 +32332,56 @@
           "core": [
             {
               "t": "predict",
-              "title": "Weaker trees, better forest?",
-              "prompt": "Forest A: each tree has variance 12, and any two trees have correlation 0.5. Forest B: each tree is a bit worse, variance 14, with correlation 0.25. Each has 4 trees. Which average has less variance?",
+              "title": "Will 500 trees differ much?",
+              "prompt": "For house prices, **area** predicts far better than age or floor. You bag 500 trees. What do their first questions look like?",
               "choices": [
-                "Forest A, its trees are better",
-                "Forest B, its trees differ more"
+                "Nearly all ask about area",
+                "They differ: each sample is different"
               ],
-              "key": 1,
-              "answer": "Forest B, its trees differ more",
-              "why": "A gives 7.5 and B gives 6.125. The calculation is below."
+              "key": 0,
+              "answer": "Nearly all ask about area",
+              "why": "A new sample rarely dethrones a strong feature. So the trees are alike, and err together."
             },
             {
-              "t": "co",
-              "kind": "analogy",
-              "title": "A story first: one newspaper",
-              "text": "Five people forecast an election. All five read the same newspaper. When it is wrong, all five are wrong together. Asking fifty such readers would not help.\n\nTo get different opinions, some must be made to use other sources. In a tree, the loud newspaper is **one strong feature**."
-            },
-            {
-              "t": "p",
-              "text": "**The catch with plain bagging.** Say houses have four features: area, age, distance and floor. Area predicts price far better than the rest. Then almost every bagged tree asks about area first. The samples differ, yet the trees look alike."
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 158\" role=\"img\" aria-label=\"Top: three bagged trees all start by asking about area. Bottom: three random forest trees start with area, age and floor.\"><text x=\"160\" y=\"14\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">bagging: same first question</text><rect x=\"24\" y=\"22\" width=\"72\" height=\"24\" rx=\"4\" style=\"fill:none;stroke:var(--nh-trap);stroke-width:2\"/><text x=\"60\" y=\"38\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">area?</text><path d=\"M44 46L34 64M76 46L86 64\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:2\"/><circle cx=\"34\" cy=\"67\" r=\"4\" style=\"fill:var(--nh-ink-2)\"/><circle cx=\"86\" cy=\"67\" r=\"4\" style=\"fill:var(--nh-ink-2)\"/><rect x=\"124\" y=\"22\" width=\"72\" height=\"24\" rx=\"4\" style=\"fill:none;stroke:var(--nh-trap);stroke-width:2\"/><text x=\"160\" y=\"38\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">area?</text><path d=\"M144 46L134 64M176 46L186 64\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:2\"/><circle cx=\"134\" cy=\"67\" r=\"4\" style=\"fill:var(--nh-ink-2)\"/><circle cx=\"186\" cy=\"67\" r=\"4\" style=\"fill:var(--nh-ink-2)\"/><rect x=\"224\" y=\"22\" width=\"72\" height=\"24\" rx=\"4\" style=\"fill:none;stroke:var(--nh-trap);stroke-width:2\"/><text x=\"260\" y=\"38\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">area?</text><path d=\"M244 46L234 64M276 46L286 64\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:2\"/><circle cx=\"234\" cy=\"67\" r=\"4\" style=\"fill:var(--nh-ink-2)\"/><circle cx=\"286\" cy=\"67\" r=\"4\" style=\"fill:var(--nh-ink-2)\"/><text x=\"160\" y=\"98\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">random forest: they differ</text><rect x=\"24\" y=\"106\" width=\"72\" height=\"24\" rx=\"4\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:2\"/><text x=\"60\" y=\"122\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">area?</text><path d=\"M44 130L34 148M76 130L86 148\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:2\"/><circle cx=\"34\" cy=\"151\" r=\"4\" style=\"fill:var(--nh-ink-2)\"/><circle cx=\"86\" cy=\"151\" r=\"4\" style=\"fill:var(--nh-ink-2)\"/><rect x=\"124\" y=\"106\" width=\"72\" height=\"24\" rx=\"4\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:2\"/><text x=\"160\" y=\"122\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">age?</text><path d=\"M144 130L134 148M176 130L186 148\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:2\"/><circle cx=\"134\" cy=\"151\" r=\"4\" style=\"fill:var(--nh-ink-2)\"/><circle cx=\"186\" cy=\"151\" r=\"4\" style=\"fill:var(--nh-ink-2)\"/><rect x=\"224\" y=\"106\" width=\"72\" height=\"24\" rx=\"4\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:2\"/><text x=\"260\" y=\"122\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">floor?</text><path d=\"M244 130L234 148M276 130L286 148\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:2\"/><circle cx=\"234\" cy=\"151\" r=\"4\" style=\"fill:var(--nh-ink-2)\"/><circle cx=\"286\" cy=\"151\" r=\"4\" style=\"fill:var(--nh-ink-2)\"/></svg>"
             },
             {
               "t": "p",
-              "text": "A **random forest** adds a second shuffle. At **every split**, pick m of the d features at random, and use the best question among those only. With d = 4 and m = 2, area is on offer at about half of the splits. The other times, a tree has to find its answer elsewhere."
+              "text": "A **random forest** offers each split only **m of the d features**, drawn at random. There is a fresh draw **at every split**."
             },
             {
               "t": "table",
               "head": [
-                "Setting (d = 4)",
-                "What a split sees",
-                "Effect"
+                "A split sees",
+                "Trees are",
+                "One tree is"
               ],
               "rows": [
                 [
-                  "m = 4",
-                  "every feature",
-                  "plain bagging: trees alike"
+                  "all d (bagging)",
+                  "alike",
+                  "strongest"
                 ],
                 [
-                  "m = 2",
-                  "two at random",
-                  "more varied, each a little weaker"
+                  "m of d",
+                  "varied",
+                  "weaker"
                 ],
                 [
-                  "m = 1",
-                  "one, chosen blind",
-                  "most varied, each much weaker"
+                  "only 1",
+                  "most varied",
+                  "weakest"
                 ]
               ]
             },
             {
               "t": "p",
-              "text": "Forest trees are usually grown **deep**. One such tree alone tends to overfit. The averaging is what calms it."
-            },
-            {
-              "t": "co",
-              "kind": "extra",
-              "title": "From zero: what correlation measures",
-              "text": "Write down each tree's error at many points. **Correlation** asks: when one tree is too high, is the other too high as well?\n\nIf tree A errs by +3, −2, +4 and tree B by the same, they move in step: **ρ = 1**, and their average has the same errors.\n\nIf B errs by −3, +2, −4, they move oppositely: **ρ = −1**, and the average error is 0.\n\nTrees grown from one data set usually sit between 0 and 1: partly in step."
+              "text": "Forest trees are grown **deep**. Some questions call this number **p**, not m."
             },
             {
               "t": "p",
-              "text": "**The rule.** For B trees, each with variance σ², and every pair with the same correlation ρ, the average has\n\n$$\\text{Var}=\\rho\\sigma^2+\\frac{1-\\rho}{B}\\sigma^2$$\n\nThe second part shrinks as you add trees. The first part does not: it is a **floor** set by how alike the trees are."
-            },
-            {
-              "t": "co",
-              "kind": "extra",
-              "title": "Taking the formula apart",
-              "text": "| Part | What it is | What shrinks it |\n| --- | --- | --- |\n| σ² | variance of one tree | a steadier tree |\n| ρσ² | the wobble all trees share: the floor | only less alike trees (smaller ρ) or steadier ones |\n| (1−ρ)σ²/B | each tree's own wobble, split B ways | more trees |"
-            },
-            {
-              "t": "table",
-              "head": [
-                "Extreme",
-                "Variance of the average",
-                "Meaning"
-              ],
-              "rows": [
-                [
-                  "ρ = 1",
-                  "σ²",
-                  "identical trees: no gain at all"
-                ],
-                [
-                  "ρ = 0",
-                  "σ²/B",
-                  "unrelated trees: keeps falling"
-                ],
-                [
-                  "B = 1",
-                  "σ²",
-                  "one tree is just one tree"
-                ],
-                [
-                  "B very large",
-                  "ρσ²",
-                  "only the shared wobble is left"
-                ]
-              ]
-            },
-            {
-              "t": "co",
-              "kind": "extra",
-              "title": "Why there are two parts",
-              "text": "Picture each tree's error as two pieces: a **shared** piece that every tree has, and a **private** piece of its own.\n\nAveraging B trees leaves the shared piece exactly as it was, since B copies of it averaged give it back. The private pieces point in different directions and partly cancel, so their variance is divided by B.\n\nThe shared piece has variance ρσ². The private piece has the rest, (1−ρ)σ²."
-            },
-            {
-              "t": "table",
-              "head": [
-                "4 trees",
-                "Floor ρσ²",
-                "Rest (1−ρ)σ²/4",
-                "Total"
-              ],
-              "rows": [
-                [
-                  "A: σ²=12, ρ=0.5",
-                  "6",
-                  "1.5",
-                  "7.5"
-                ],
-                [
-                  "B: σ²=14, ρ=0.25",
-                  "3.5",
-                  "2.625",
-                  "6.125"
-                ]
-              ]
-            },
-            {
-              "t": "handTrace",
-              "title": "Fill the variance table",
-              "prompt": "One tree has variance σ² = 40 and each pair has correlation ρ = 0.25. The first row is done. Work out the floor ρσ², the rest (1−ρ)σ²/B and the total for 5 and 30 trees.",
-              "cols": [
-                "Trees B",
-                "Floor",
-                "Rest",
-                "Total"
-              ],
-              "given": [
-                [
-                  "1",
-                  "10",
-                  "30",
-                  "40"
-                ],
-                [
-                  "5",
-                  "",
-                  "",
-                  ""
-                ],
-                [
-                  "30",
-                  "",
-                  "",
-                  ""
-                ]
-              ],
-              "blanks": [
-                [
-                  1,
-                  1
-                ],
-                [
-                  1,
-                  2
-                ],
-                [
-                  1,
-                  3
-                ],
-                [
-                  2,
-                  1
-                ],
-                [
-                  2,
-                  2
-                ],
-                [
-                  2,
-                  3
-                ]
-              ],
-              "key": [
-                "10",
-                "6",
-                "16",
-                "10",
-                "1",
-                "11"
-              ]
-            },
-            {
-              "t": "predict",
-              "title": "Predict, then drag",
-              "prompt": "A forest has trees with variance 12 and correlation 0.5. With 4 trees the average has variance 7.5. You grow 4,000 trees instead. Where does the variance end up?",
-              "choices": [
-                "Close to 0",
-                "Close to 6",
-                "It stays at 7.5"
-              ],
-              "answer": "Close to 6",
-              "why": "The second part, (1 − ρ)σ²/B = 6/B, fades away as B grows. The first part, ρσ² = 0.5 × 12 = 6, has no B in it."
+              "text": "Take B trees, each with variance σ². Each pair has correlation **ρ**: how much they move together.\n\n$$\\text{Var}=\\rho\\sigma^2+\\frac{1-\\rho}{B}\\,\\sigma^2$$\n\nMore trees shrink only the **second** part. The first is a **floor**."
             },
             {
               "t": "fig",
@@ -32367,8 +32403,51 @@
                   "step": 0.05,
                   "value": 0.5
                 }
-              },
-              "caption": "Drag B: the curve flattens onto the floor and never goes below it. Drag ρ: the floor itself moves."
+              }
+            },
+            {
+              "t": "p",
+              "text": "Smaller is not always better. Made-up numbers, with squared bias and variance:"
+            },
+            {
+              "t": "table",
+              "head": [
+                "",
+                "Tiny m",
+                "Middle m"
+              ],
+              "rows": [
+                [
+                  "bias²",
+                  "9",
+                  "2"
+                ],
+                [
+                  "variance",
+                  "3",
+                  "6"
+                ],
+                [
+                  "total",
+                  "12",
+                  "8"
+                ]
+              ]
+            },
+            {
+              "t": "co",
+              "kind": "warn",
+              "title": "“Increasing m always steadies”",
+              "text": "False: a large m makes trees **alike**. A tiny m makes each tree **underfit**. Choose m on validation data."
+            },
+            {
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 100\" role=\"img\" aria-label=\"A line from 0 to 1 for P of plus one. Trees at 0.4 and 0.45 sit left of 0.5, one tree at 0.9 sits right. Their mean, 0.58, is right of 0.5.\"><text x=\"80\" y=\"14\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">−1 side</text><text x=\"240\" y=\"14\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">+1 side</text><path d=\"M20 60H300\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1\"/><path d=\"M160 20V74\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:2;stroke-dasharray:4 4\"/><text x=\"160\" y=\"90\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">0.5</text><circle cx=\"272\" cy=\"60\" r=\"6\" style=\"fill:var(--nh-accent)\"/><circle cx=\"132\" cy=\"60\" r=\"6\" style=\"fill:var(--nh-accent)\"/><circle cx=\"146\" cy=\"60\" r=\"6\" style=\"fill:var(--nh-accent)\"/><text x=\"151.6\" y=\"46\" text-anchor=\"end\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">0.4  0.45</text><text x=\"272\" y=\"46\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">0.9</text><path d=\"M183.3 68L176.3 80L190.3 80Z\" style=\"fill:var(--nh-example)\"/><text x=\"193.333\" y=\"90\" text-anchor=\"start\" style=\"fill:var(--nh-example);font:12px var(--nh-font-ui)\">mean 0.58</text></svg>",
+              "caption": "Votes: two of three say −1. Average: 0.58, so **+1**. Use the rule the question states."
+            },
+            {
+              "t": "p",
+              "text": "Three trees give P(+1) = 0.9, 0.4 and 0.45."
             },
             {
               "t": "player",
@@ -32403,7 +32482,7 @@
                   "upper part: averages away, (1−ρ)σ²/B"
                 ]
               ],
-              "data": "Forest A: σ² = 12, ρ = 0.5. Forest B: σ² = 14, ρ = 0.25. Fresh numbers, the same as above.",
+              "data": "Forest A: σ² = 12, ρ = 0.5. Forest B: σ² = 14, ρ = 0.25.",
               "frames": [
                 {
                   "el": [
@@ -32998,8 +33077,69 @@
               ]
             },
             {
-              "t": "p",
-              "text": "**The limit of the trick.** A smaller m tends to lower ρ, but it also hides good features, so each tree gets more biased. Squared error counts both (plus noise we cannot remove). If a tiny m gives squared bias 9 and variance 3, while a moderate m gives 2 and 6, the totals are **12 against 8**: the steadier forest is the worse one. Choose m by validation, not by \"smaller is better\"."
+              "t": "handTrace",
+              "title": "Fill the variance table",
+              "prompt": "One tree has variance σ² = 40 and each pair has correlation ρ = 0.25. The first row is done. Work out the floor ρσ², the rest (1−ρ)σ²/B and the total for 5 and 30 trees.",
+              "cols": [
+                "Trees B",
+                "Floor",
+                "Rest",
+                "Total"
+              ],
+              "given": [
+                [
+                  "1",
+                  "10",
+                  "30",
+                  "40"
+                ],
+                [
+                  "5",
+                  "",
+                  "",
+                  ""
+                ],
+                [
+                  "30",
+                  "",
+                  "",
+                  ""
+                ]
+              ],
+              "blanks": [
+                [
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  2
+                ],
+                [
+                  1,
+                  3
+                ],
+                [
+                  2,
+                  1
+                ],
+                [
+                  2,
+                  2
+                ],
+                [
+                  2,
+                  3
+                ]
+              ],
+              "key": [
+                "10",
+                "6",
+                "16",
+                "10",
+                "1",
+                "11"
+              ]
             },
             {
               "t": "whatIf",
@@ -33044,22 +33184,10 @@
               ]
             },
             {
-              "t": "p",
-              "text": "**Voting with probabilities.** Some forests average each tree's class probabilities instead of counting votes. Suppose three trees give P(+1) as 0.9, 0.4 and 0.45. Two of the three lean to −1, yet the mean is 1.75 / 3 ≈ **0.58**, so probability averaging predicts **+1**. One confident tree outweighed two hesitant ones. Read which rule the question uses."
-            },
-            {
-              "t": "ex",
-              "level": "exam",
-              "title": "Votes or probabilities?",
-              "problem": "Three trees give P(+1) as 0.55, 0.60 and 0.05. What does a majority vote predict, and what does probability averaging predict?",
-              "idea": "A vote looks only at which side of 0.5 each tree is on. Averaging also uses how sure it is.",
-              "steps": [
-                "Sides: 0.55 and 0.60 are above 0.5, so two trees say +1. The vote gives **+1**.",
-                "Mean: (0.55 + 0.60 + 0.05) / 3 = 1.20 / 3 = 0.40.",
-                "0.40 is below 0.5, so averaging gives **−1**."
-              ],
-              "answer": "Vote: +1. Probability average: −1.",
-              "mistake": "Using the rule the question did not ask for. One very sure tree can outweigh two unsure ones only when probabilities are averaged."
+              "t": "co",
+              "kind": "extra",
+              "title": "From zero: what correlation measures",
+              "text": "Write down each tree's error at many points. **Correlation** asks: when one tree is too high, is the other too high as well?\n\nIf tree A errs by +3, −2, +4 and tree B by the same, they move in step: **ρ = 1**, and their average has the same errors.\n\nIf B errs by −3, +2, −4, they move oppositely: **ρ = −1**, and the average error is 0.\n\nTrees grown from one data set usually sit between 0 and 1: partly in step."
             }
           ],
           "quiz": [
@@ -33072,7 +33200,7 @@
               ],
               "hints": [
                 "Work out the floor ρσ² first.",
-                "The other part divides what is left of σ² among the 5 trees."
+                "Then divide what is left of σ² among the trees."
               ],
               "sol": {
                 "idea": "Add the part that stays to the part that shrinks.",
@@ -33081,7 +33209,68 @@
                   "Shrinking part: 0.8 × 20 / 5 = 3.2.",
                   "Total: 4 + 3.2 = **7.2**."
                 ],
-                "trap": "Dividing the whole 20 by 5 gives 4 and forgets that the trees are correlated."
+                "trap": "Dividing all of the tree variance by the number of trees forgets that the trees are correlated.",
+                "slips": [
+                  {
+                    "answer": "8",
+                    "why": "That is 4 + 20/5: the second part used σ² whole. Only (1 − ρ)σ² is divided by B.",
+                    "step": 2
+                  },
+                  {
+                    "answer": "3.2",
+                    "why": "That is only the part that averaging shrinks. Add the floor ρσ².",
+                    "step": 3
+                  },
+                  {
+                    "answer": "16.8",
+                    "why": "That swaps ρ and 1 − ρ. The floor takes ρ; the part divided by B takes 1 − ρ.",
+                    "step": 1
+                  }
+                ]
+              },
+              "again": {
+                "id": "en-for-g2",
+                "type": "SA",
+                "stem": "A forest has 6 trees, each with variance 24. Every pair of trees has correlation 0.25. What is the variance of their average?",
+                "key": [
+                  "9"
+                ],
+                "sol": {
+                  "idea": "Floor plus shrinking part.",
+                  "steps": [
+                    "Floor: 0.25 × 24 = 6.",
+                    "Shrinking part: 0.75 × 24 / 6 = 3.",
+                    "Total: 6 + 3 = **9**."
+                  ],
+                  "trap": "Treating correlated trees as if they were unrelated.",
+                  "slips": [
+                    {
+                      "answer": "4",
+                      "why": "That is 24/6, as if the trees were unrelated. Correlated trees keep a floor ρσ².",
+                      "step": 1
+                    },
+                    {
+                      "answer": "10",
+                      "why": "That is 6 + 24/6: only (1 − ρ)σ² is divided by B.",
+                      "step": 2
+                    },
+                    {
+                      "answer": "3",
+                      "why": "That is the shrinking part alone. Add the floor.",
+                      "step": 3
+                    },
+                    {
+                      "answer": "6",
+                      "why": "That is only the floor. Add what is still left after averaging.",
+                      "step": 3
+                    },
+                    {
+                      "answer": "19",
+                      "why": "That swaps ρ and 1 − ρ. The floor takes ρ.",
+                      "step": 1
+                    }
+                  ]
+                }
               }
             },
             {
@@ -33089,26 +33278,58 @@
               "type": "MCQ",
               "stem": "A forest with 500 trees still varies too much. Each tree is deep, and nearly all of them split on the same feature first. Which change attacks the cause?",
               "options": [
-                "Offer fewer random features at each split",
                 "Grow 5000 trees with the same settings",
-                "Offer every feature at each split"
+                "Offer every feature at each split",
+                "Offer fewer random features at each split"
               ],
-              "key": "A",
+              "key": "C",
               "hints": [
-                "Which part of the variance formula is left when B is already large?"
+                "Which part of the formula is left when B is already large?"
               ],
               "sol": {
-                "idea": "With many trees, what is left is mainly ρσ².",
+                "idea": "With many trees, what is left is mainly the floor ρσ².",
                 "steps": [
-                  "The (1 − ρ)σ² / B part is already tiny at 500 trees, so more trees barely help.",
-                  "Shared first splits mean high correlation. Fewer features per split makes the trees differ, at some cost in each tree's fit, so check it on validation data."
+                  "With 500 trees the (1 − ρ)σ²/B part is already tiny, so more trees barely help.",
+                  "Shared first splits mean high ρ. Fewer features per split makes the trees differ."
                 ],
+                "trap": "Adding trees when the trouble is that the trees are alike.",
                 "optionNotes": {
-                  "B": {
-                    "why": "This shrinks a part that is already almost gone."
+                  "A": {
+                    "why": "The part that more trees shrink is almost gone already. The floor stays.",
+                    "step": 1
                   },
-                  "C": {
-                    "why": "This lets every tree pick the same strong feature, which raises the correlation."
+                  "B": {
+                    "why": "Then every tree picks the same strong feature, so ρ and the floor go up.",
+                    "step": 2
+                  }
+                }
+              },
+              "again": {
+                "id": "en-for-t2",
+                "type": "MCQ",
+                "stem": "A forest has 300 features and offers all of them at every split. Its trees look almost the same, and adding trees has stopped helping. What should you try?",
+                "options": [
+                  "Offer fewer features at each split",
+                  "Add many more trees",
+                  "Make every tree a stump"
+                ],
+                "key": "A",
+                "sol": {
+                  "idea": "Lower the correlation between trees.",
+                  "steps": [
+                    "What remains is mostly the floor ρσ², set by how alike the trees are.",
+                    "Fewer features per split lowers ρ, while deep trees keep the bias low."
+                  ],
+                  "trap": "Changing the number or depth of trees when correlation is the problem.",
+                  "optionNotes": {
+                    "B": {
+                      "why": "Adding trees stopped helping because only the floor is left.",
+                      "step": 1
+                    },
+                    "C": {
+                      "why": "Stumps underfit: a large bias that averaging cannot remove.",
+                      "step": 2
+                    }
                   }
                 }
               }
@@ -33118,31 +33339,123 @@
               "type": "MCQ",
               "stem": "Four trees give P(+1) as 0.95, 0.40, 0.35 and 0.45. The forest averages probabilities. Which class does it predict?",
               "options": [
-                "+1",
-                "−1"
+                "−1",
+                "+1"
               ],
-              "key": "A",
+              "key": "B",
               "hints": [
-                "Add the four numbers before looking at which side each tree is on."
+                "Add the four numbers before looking at sides."
               ],
               "sol": {
                 "idea": "Average the probabilities, then compare with 0.5.",
                 "steps": [
-                  "The sum is 2.15, so the mean is 0.5375.",
-                  "That is above 0.5, so it predicts **+1**, although three of the four trees alone would say −1."
+                  "The mean is (0.95 + 0.40 + 0.35 + 0.45) / 4 = 0.5375.",
+                  "0.5375 is above 0.5, so it says **+1**, although three trees alone would say −1."
                 ],
+                "trap": "Counting votes when the question says to average probabilities.",
                 "optionNotes": {
-                  "B": {
-                    "why": "This counts votes, which is a different rule from the one stated."
+                  "A": {
+                    "why": "That counts votes: three trees are below 0.5. The question says to average the probabilities.",
+                    "step": 2
+                  }
+                }
+              },
+              "again": {
+                "id": "en-for-v2",
+                "type": "MCQ",
+                "stem": "Four trees give P(+1) as 0.05, 0.60, 0.55 and 0.70. The forest averages probabilities. Which class does it predict?",
+                "options": [
+                  "+1",
+                  "−1"
+                ],
+                "key": "B",
+                "sol": {
+                  "idea": "Average the probabilities, then compare with 0.5.",
+                  "steps": [
+                    "The mean is (0.05 + 0.60 + 0.55 + 0.70) / 4 = 0.475.",
+                    "0.475 is below 0.5, so it says **−1**, although three trees alone would say +1."
+                  ],
+                  "trap": "Counting votes when the question says to average probabilities.",
+                  "optionNotes": {
+                    "A": {
+                      "why": "That counts votes: three trees are above 0.5. One very sure tree pulls the average down.",
+                      "step": 2
+                    }
                   }
                 }
               }
             }
           ],
           "remember": [
-            "Var = ρσ² + (1−ρ)σ²/B. More trees shrink only the second term.",
-            "Smaller m: trees less alike, each one weaker. Tune it.",
-            "Probability averaging and vote counting can disagree."
+            "Var = ρσ² + (1−ρ)σ²/B. More trees shrink only the second part.",
+            "Smaller m: trees less alike but each one weaker. Tune it."
+          ],
+          "flow": [
+            {
+              "title": "Guess first",
+              "core": [
+                0
+              ]
+            },
+            {
+              "title": "Hide features at each split",
+              "core": [
+                1,
+                2
+              ],
+              "plain": true
+            },
+            {
+              "title": "How many to offer?",
+              "core": [
+                3,
+                4
+              ]
+            },
+            {
+              "title": "The variance formula",
+              "core": [
+                5
+              ]
+            },
+            {
+              "title": "Drag B, then ρ",
+              "core": [
+                6
+              ]
+            },
+            {
+              "title": "Your turn: the variance",
+              "check": "en-for-g"
+            },
+            {
+              "title": "m is a trade-off",
+              "core": [
+                7,
+                8,
+                9
+              ]
+            },
+            {
+              "title": "Your turn: which change?",
+              "check": "en-for-t"
+            },
+            {
+              "title": "Votes or probabilities?",
+              "core": [
+                11,
+                10
+              ],
+              "remember": true
+            },
+            {
+              "title": "Your turn: average them",
+              "check": "en-for-v"
+            },
+            {
+              "title": "Now a real one",
+              "goal": true
+            }
           ]
         },
         {
@@ -33182,25 +33495,23 @@
           "core": [
             {
               "t": "predict",
-              "title": "Fewer mistakes, better stump?",
-              "prompt": "Five points currently weigh 0.1, 0.1, 0.3, 0.2 and 0.3, in order. Stump A is wrong on points 1 and 2. Stump B is wrong only on point 3. Which one should this round pick?",
+              "title": "How much say for a coin?",
+              "prompt": "Three simple rules vote. One is right **9 times in 10**, one **6 in 10**, one **5 in 10**, like a coin. How much say should the last one get?",
               "choices": [
-                "Stump A, despite two mistakes",
-                "Stump B, it has only one mistake"
+                "A little: it is still a vote",
+                "None at all"
               ],
-              "key": 0,
-              "answer": "Stump A, despite two mistakes",
-              "why": "A's mistakes weigh 0.1 + 0.1 = 0.2. B's single mistake weighs 0.3."
+              "key": 1,
+              "answer": "None at all",
+              "why": "A coin-flip rule tells you nothing, so its vote weight is 0. The better the rule, the louder its voice."
             },
             {
-              "t": "co",
-              "kind": "analogy",
-              "title": "A story first: a team of rough rules",
-              "text": "You sort ripe mangoes using one rough rule: *yellow means ripe*. It works more often than not. A friend studies the fruit your rule got wrong and adds a second rough rule about softness. A third covers what both missed.\n\nAt the end you ask all three, and listen more to the one that was right more. The story stops here: AdaBoost measures “right more” with a number."
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 126\" role=\"img\" aria-label=\"Stump 1 leads to stump 2, which leads to stump 3. All three go into a weighted vote.\"><text x=\"160\" y=\"14\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">each new stump studies the misses</text><rect x=\"8\" y=\"26\" width=\"84\" height=\"30\" rx=\"4\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:2\"/><text x=\"50\" y=\"46\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">stump 1</text><path d=\"M50 56L160 90\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:2\"/><rect x=\"118\" y=\"26\" width=\"84\" height=\"30\" rx=\"4\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:2\"/><text x=\"160\" y=\"46\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">stump 2</text><path d=\"M160 56L160 90\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:2\"/><rect x=\"228\" y=\"26\" width=\"84\" height=\"30\" rx=\"4\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:2\"/><text x=\"270\" y=\"46\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">stump 3</text><path d=\"M270 56L160 90\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:2\"/><path d=\"M94 41H115M108 36l7 5l-7 5\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:2\"/><path d=\"M204 41H225M218 36l7 5l-7 5\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:2\"/><rect x=\"80\" y=\"90\" width=\"160\" height=\"30\" rx=\"4\" style=\"fill:none;stroke:var(--nh-example);stroke-width:2\"/><text x=\"160\" y=\"110\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">weighted vote</text></svg>"
             },
             {
               "t": "p",
-              "text": "**A different way to combine.** Bagging builds its models side by side. **Boosting** builds them in a line: each new learner is trained after seeing where the earlier ones struggled. Because very simple learners are stacked to fit what one cannot, boosting mainly lowers **bias**."
+              "text": "**Boosting** trains **weak learners**, often stumps, in a line. Each new one works harder on what the earlier ones got wrong."
             },
             {
               "t": "table",
@@ -33211,32 +33522,96 @@
               ],
               "rows": [
                 [
-                  "Order",
-                  "parallel",
-                  "sequential"
+                  "Trained",
+                  "in parallel",
+                  "one by one"
                 ],
                 [
-                  "Typical learner",
+                  "Learner",
                   "deep tree",
                   "stump"
                 ],
                 [
-                  "Main gain",
-                  "less variance",
-                  "less bias"
+                  "Mainly cuts",
+                  "variance",
+                  "bias"
                 ],
                 [
-                  "Final vote",
+                  "Votes",
                   "equal",
-                  "weighted by accuracy"
+                  "weighted"
                 ]
               ]
             },
             {
+              "t": "p",
+              "text": "Match-the-columns questions are this table."
+            },
+            {
+              "t": "p",
+              "text": "**Weighted error ε** = total weight of the points a stump misses."
+            },
+            {
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 118\" role=\"img\" aria-label=\"Five points with weights 0.1, 0.1, 0.3, 0.2 and 0.3. Stump A misses the first two, weight 0.2. Stump B misses only the third, weight 0.3.\"><text x=\"8\" y=\"14\" text-anchor=\"start\" style=\"fill:var(--nh-ink-2);font:12px var(--nh-font-ui)\">weight</text><text x=\"100\" y=\"14\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">0.1</text><text x=\"146\" y=\"14\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">0.1</text><text x=\"192\" y=\"14\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">0.3</text><text x=\"238\" y=\"14\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">0.2</text><text x=\"284\" y=\"14\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">0.3</text><text x=\"8\" y=\"44\" text-anchor=\"start\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">Stump A</text><text x=\"8\" y=\"61\" text-anchor=\"start\" style=\"fill:var(--nh-accent);font:700 12px var(--nh-font-ui)\">ε = 0.2</text><circle cx=\"100\" cy=\"46\" r=\"9\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:2\"/><path d=\"M94 40l12 12m0 -12l-12 12\" style=\"fill:none;stroke:var(--nh-bad);stroke-width:2.5\"/><circle cx=\"146\" cy=\"46\" r=\"9\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:2\"/><path d=\"M140 40l12 12m0 -12l-12 12\" style=\"fill:none;stroke:var(--nh-bad);stroke-width:2.5\"/><circle cx=\"192\" cy=\"46\" r=\"17\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:2\"/><circle cx=\"238\" cy=\"46\" r=\"13\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:2\"/><circle cx=\"284\" cy=\"46\" r=\"17\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:2\"/><text x=\"8\" y=\"92\" text-anchor=\"start\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">Stump B</text><text x=\"8\" y=\"109\" text-anchor=\"start\" style=\"fill:var(--nh-accent);font:700 12px var(--nh-font-ui)\">ε = 0.3</text><circle cx=\"100\" cy=\"94\" r=\"9\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:2\"/><circle cx=\"146\" cy=\"94\" r=\"9\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:2\"/><circle cx=\"192\" cy=\"94\" r=\"17\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:2\"/><path d=\"M186 88l12 12m0 -12l-12 12\" style=\"fill:none;stroke:var(--nh-bad);stroke-width:2.5\"/><circle cx=\"238\" cy=\"94\" r=\"13\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:2\"/><circle cx=\"284\" cy=\"94\" r=\"17\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:2\"/></svg>",
+              "caption": "✗ marks a miss. Bigger circle, heavier point. **A** wins: two light misses cost less than one heavy one."
+            },
+            {
+              "t": "p",
+              "text": "Take the stump with the smallest ε. Its **vote weight** is\n\n$$\\alpha=\\frac12\\ln\\frac{1-\\epsilon}{\\epsilon}$$\n\nRight weight over wrong weight, then **half** the natural log."
+            },
+            {
+              "t": "table",
+              "head": [
+                "ε",
+                "α",
+                "Its say"
+              ],
+              "rows": [
+                [
+                  "0.1",
+                  "1.10",
+                  "loud"
+                ],
+                [
+                  "0.25",
+                  "0.55",
+                  "clear"
+                ],
+                [
+                  "0.5",
+                  "0",
+                  "none"
+                ],
+                [
+                  "0.7",
+                  "−0.42",
+                  "flipped"
+                ]
+              ]
+            },
+            {
+              "t": "p",
+              "text": "Any stump even slightly better than guessing gets a positive α."
+            },
+            {
+              "t": "p",
+              "text": "Final answer: $H(x)=\\text{sign}\\big(\\sum_t\\alpha_t h_t(x)\\big)$. sign keeps only + or −."
+            },
+            {
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 132\" role=\"img\" aria-label=\"A tug of war. One stump pulls 0.9 towards minus one, two stumps pull 0.4 and 0.3 towards plus one. The total is minus 0.2.\"><path d=\"M160 18V128\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1\"/><text x=\"52\" y=\"14\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">← −1</text><text x=\"268\" y=\"14\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">+1 →</text><rect x=\"52\" y=\"24\" width=\"108\" height=\"18\" rx=\"4\" style=\"fill:var(--nh-accent);stroke:none\"/><text x=\"166\" y=\"37\" text-anchor=\"start\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">α 0.9 says −1</text><rect x=\"160\" y=\"50\" width=\"48\" height=\"18\" rx=\"4\" style=\"fill:var(--nh-accent);stroke:none\"/><text x=\"154\" y=\"63\" text-anchor=\"end\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">α 0.4 says +1</text><rect x=\"160\" y=\"76\" width=\"36\" height=\"18\" rx=\"4\" style=\"fill:var(--nh-accent);stroke:none\"/><text x=\"154\" y=\"89\" text-anchor=\"end\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">α 0.3 says +1</text><rect x=\"136\" y=\"106\" width=\"24\" height=\"18\" rx=\"4\" style=\"fill:var(--nh-example);stroke:none\"/><text x=\"166\" y=\"119\" text-anchor=\"start\" style=\"fill:var(--nh-ink);font:700 12px var(--nh-font-ui)\">total −0.2</text></svg>",
+              "caption": "Score −0.2, so the answer is **−1**, although two of three said +1."
+            },
+            {
+              "t": "p",
+              "text": "After round 1 only one stump exists: $h^*(x)=\\text{sign}(\\alpha_1h_1(x))$.\n\nSay it misses 3 of 10 equal points. Then ε = 0.3, $\\alpha_1=\\tfrac12\\ln\\tfrac{0.7}{0.3}\\approx0.424$, and $h^*=\\text{sign}(0.424\\,h_1)$."
+            },
+            {
               "t": "co",
-              "kind": "extra",
-              "title": "From zero: labels, stumps and sign",
-              "text": "In two-class AdaBoost every label is **+1** or **−1**.\n\nA stump is one question about one feature, such as *x > 2.5?* It answers +1 on one side and −1 on the other. It may point either way.\n\nMultiply the true label y by the stump's answer h(x). The product is **+1 when it is right** and **−1 when it is wrong**. **sign** keeps only whether a total is above or below zero: sign(0.7) = +1, sign(−2) = −1."
+              "kind": "warn",
+              "title": "Two slips that cost the mark",
+              "text": "Dropping the **½**, or putting ε on **top** of the fraction. And once weights differ, add weights; do not count points."
             },
             {
               "t": "p",
@@ -33270,10 +33645,6 @@
                   "2/6"
                 ]
               ]
-            },
-            {
-              "t": "p",
-              "text": "The first rule has the smallest ε, so round 1 takes it. To search fully, try every gap, in **both directions**. Flipping a rule swaps its right and wrong points, so its error becomes 1 − ε."
             },
             {
               "t": "handTrace",
@@ -33336,79 +33707,10 @@
               "text": "The winner changed. The old favourite now scores 0.5, no better than a coin. **x < 5.5** wins with 0.2, although it gets two points wrong. A heavy point is one the next stump cannot afford to miss."
             },
             {
-              "t": "p",
-              "text": "**The rule.** Labels are +1 or −1. In round t, pick the stump with the smallest weighted error ε. Its vote weight is\n\n$$\\alpha=\\frac12\\ln\\frac{1-\\epsilon}{\\epsilon}$$\n\nHere ln is the natural logarithm. The final prediction is the sign of the weighted sum of all the stumps' answers."
-            },
-            {
               "t": "co",
               "kind": "extra",
-              "title": "Taking the formula apart",
-              "text": "| Piece | Its job |\n| --- | --- |\n| ε | how much weight the stump got wrong |\n| (1−ε)/ε | right weight against wrong weight: 4 means four times as much right |\n| ln | turns that ratio into a score: 0 when even, positive when mostly right |\n| ½ | the size that makes the next weight update balance |"
-            },
-            {
-              "t": "fig",
-              "caption": "A coin-flip learner, with error 0.5, gets no say at all.",
-              "svg": "<svg viewBox=\"0 0 300 158\" role=\"img\" aria-label=\"Vote weight against weighted error. It is large and positive for small error, zero at error one half, and negative beyond.\" style=\"display:block;width:100%;max-width:420px;height:auto\"><path d=\"M40 12V150\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:2\"/><path d=\"M40 80H285\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:2\"/><path d=\"M64.0 28.7 L70.0 33.9 L76.0 38.2 L82.0 41.9 L88.0 45.2 L94.0 48.2 L100.0 50.9 L106.0 53.4 L112.0 55.8 L118.0 58.0 L124.0 60.2 L130.0 62.2 L136.0 64.2 L142.0 66.1 L148.0 67.9 L154.0 69.7 L160.0 71.5 L166.0 73.2 L172.0 74.9 L178.0 76.6 L184.0 78.3 L190.0 80.0 L196.0 81.7 L202.0 83.4 L208.0 85.1 L214.0 86.8 L220.0 88.5 L226.0 90.3 L232.0 92.1 L238.0 93.9 L244.0 95.8 L250.0 97.8 L256.0 99.8 L262.0 102.0 L268.0 104.2 L274.0 106.6 L280.0 109.1 L286.0 111.8 L292.0 114.8\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:2\"/><path d=\"M115.0 76v8\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:2\"/><text x=\"115.0\" y=\"98\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:400 13px var(--nh-font-ui)\">0.25</text><path d=\"M190.0 76v8\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:2\"/><text x=\"190.0\" y=\"98\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:400 13px var(--nh-font-ui)\">0.5</text><path d=\"M265.0 76v8\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:2\"/><text x=\"265.0\" y=\"98\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:400 13px var(--nh-font-ui)\">0.75</text><text x=\"32\" y=\"84\" text-anchor=\"end\" style=\"fill:var(--nh-ink);font:400 13px var(--nh-font-ui)\">0</text><text x=\"32\" y=\"42\" text-anchor=\"end\" style=\"fill:var(--nh-ink);font:400 13px var(--nh-font-ui)\">+1</text><text x=\"32\" y=\"126\" text-anchor=\"end\" style=\"fill:var(--nh-ink);font:400 13px var(--nh-font-ui)\">−1</text><text x=\"48\" y=\"18\" text-anchor=\"start\" style=\"fill:var(--nh-ink);font:400 13px var(--nh-font-ui)\">vote weight α</text><text x=\"285\" y=\"70\" text-anchor=\"end\" style=\"fill:var(--nh-ink);font:400 13px var(--nh-font-ui)\">error ε</text></svg>"
-            },
-            {
-              "t": "table",
-              "head": [
-                "ε",
-                "α",
-                "Meaning"
-              ],
-              "rows": [
-                [
-                  "0.1",
-                  "1.099",
-                  "trusted a lot"
-                ],
-                [
-                  "0.25",
-                  "0.549",
-                  "trusted"
-                ],
-                [
-                  "0.4",
-                  "0.203",
-                  "a small say"
-                ],
-                [
-                  "0.5",
-                  "0",
-                  "no information"
-                ],
-                [
-                  "0.7",
-                  "−0.424",
-                  "its answer is flipped"
-                ]
-              ]
-            },
-            {
-              "t": "co",
-              "kind": "extra",
-              "title": "Why the extremes make sense",
-              "text": "**ε = 0.5:** right and wrong weigh the same. The ratio is 1 and ln 1 = 0, so the stump gets no vote. It told us nothing.\n\n**ε near 0:** the ratio is huge, so α is large. We trust it a lot.\n\n**ε near 1:** the ratio is near 0 and α is very negative. A stump that is almost always wrong is very useful: do the opposite of what it says."
-            },
-            {
-              "t": "ex",
-              "level": "exam",
-              "title": "One round, start to finish",
-              "problem": "Ten points weigh 0.1 each. Stump A is wrong on 4 of them and stump B on 3. Choose a stump, find its vote weight and write the classifier after this round.",
-              "idea": "Smallest weighted error first, then α, then the sign of the weighted answer.",
-              "steps": [
-                "ε for A is 0.4 and for B is 0.3. Take **B**.",
-                "The ratio is (1 − 0.3) / 0.3 = 7/3 ≈ 2.333.",
-                "α = ½ ln 2.333 ≈ ½ × 0.847 = **0.424**.",
-                "The classifier so far is h*(x) = sign(0.424 · h_B(x))."
-              ],
-              "answer": "h*(x) = sign(0.424 · h_B(x)). With one stump and α above 0, it answers exactly as B does.",
-              "mistake": "Leaving out the ½, or putting ε on top of the ratio. The second gives a negative α for a good stump."
-            },
-            {
-              "t": "p",
-              "text": "**Worked vote.** Three stumps have α = 0.9, 0.4 and 0.3. On a new point they answer −1, +1 and +1. The score is −0.9 + 0.4 + 0.3 = −0.2, so the prediction is **−1**. A plain majority would have said +1."
+              "title": "From zero: labels, stumps and sign",
+              "text": "In two-class AdaBoost every label is **+1** or **−1**.\n\nA stump is one question about one feature, such as *x > 2.5?* It answers +1 on one side and −1 on the other. It may point either way.\n\nMultiply the true label y by the stump's answer h(x). The product is **+1 when it is right** and **−1 when it is wrong**. **sign** keeps only whether a total is above or below zero: sign(0.7) = +1, sign(−2) = −1."
             },
             {
               "t": "yourMove",
@@ -33426,10 +33728,6 @@
                 "The total is −1.2 + 0.5 + 0.4 = −0.3, and its sign is −1.",
                 "They would cancel only if the total were exactly 0. It is −0.3."
               ]
-            },
-            {
-              "t": "p",
-              "text": "**Where the shortcut stops.** With equal weights, ε is just mistakes divided by points. After the first round the weights are no longer equal, so counting mistakes can pick the wrong stump, as in the opening question. The formula also needs 0 < ε < 1: a perfect stump would get an unbounded weight."
             }
           ],
           "deep": [
@@ -33440,18 +33738,89 @@
           ],
           "quiz": [
             {
+              "id": "en-bst-m",
+              "type": "MSQ",
+              "stem": "AdaBoost is run with decision stumps. Which statements are true?",
+              "options": [
+                "All stumps can train at once",
+                "A barely-better-than-chance stump helps",
+                "Boosting mainly lowers bias",
+                "All stumps vote equally"
+              ],
+              "key": [
+                "B",
+                "C"
+              ],
+              "hints": [
+                "What does round two need from round one?"
+              ],
+              "sol": {
+                "idea": "Stumps come one by one, each weighted by how good it is.",
+                "steps": [
+                  "Each round needs the weights left by the round before, so training is sequential.",
+                  "An error below 0.5 gives a positive α, and adding stumps builds a richer model: bias falls.",
+                  "The final answer weights each stump by its own α."
+                ],
+                "trap": "Carrying the parallel training and equal votes of bagging over to boosting.",
+                "optionNotes": {
+                  "A": {
+                    "why": "Each stump needs the weights set by the one before it, so they cannot start together.",
+                    "step": 1
+                  },
+                  "D": {
+                    "why": "Equal votes belong to bagging. AdaBoost weights each vote by α.",
+                    "step": 3
+                  }
+                }
+              },
+              "again": {
+                "id": "en-bst-m2",
+                "type": "MSQ",
+                "stem": "Bagged deep trees and AdaBoost with stumps are compared. Which statements are true?",
+                "options": [
+                  "Bagged trees can be trained in parallel",
+                  "Bagging gives its most accurate tree the loudest vote",
+                  "AdaBoost combines its stumps with weighted votes",
+                  "AdaBoost usually starts from very deep trees"
+                ],
+                "key": [
+                  "A",
+                  "C"
+                ],
+                "sol": {
+                  "idea": "Bagging: side by side, equal votes. AdaBoost: one by one, stumps, weighted votes.",
+                  "steps": [
+                    "Bagged trees never look at each other, so they train in parallel, and each gets an equal vote.",
+                    "AdaBoost adds very simple stumps one by one and weights their votes by α."
+                  ],
+                  "trap": "Mixing up which method weighs its votes and which takes stumps.",
+                  "optionNotes": {
+                    "B": {
+                      "why": "Bagging counts every tree the same. Weighted votes are how AdaBoost works.",
+                      "step": 1
+                    },
+                    "D": {
+                      "why": "Its usual learner is very simple, a stump. Deep trees belong to bagging.",
+                      "step": 2
+                    }
+                  }
+                }
+              }
+            },
+            {
               "id": "en-bst-g",
               "type": "MCQ",
               "stem": "Ten points have equal weight. A stump is wrong on 2 of them. What is its vote weight α, to two decimals?",
               "options": [
-                "0.69",
                 "1.39",
-                "0.80"
+                "0.80",
+                "0.69",
+                "−0.69"
               ],
-              "key": "A",
+              "key": "C",
               "hints": [
                 "First find ε.",
-                "Put ε into half the log of (1 − ε) / ε."
+                "Then take half the log of (1 − ε) / ε."
               ],
               "sol": {
                 "idea": "Error first, then the half-log.",
@@ -33459,12 +33828,53 @@
                   "ε = 2/10 = 0.2.",
                   "α = ½ ln(0.8 / 0.2) = ½ ln 4 ≈ **0.69**."
                 ],
+                "trap": "Forgetting the half, or putting the error on top of the fraction.",
                 "optionNotes": {
-                  "B": {
-                    "why": "This is ln 4 without the half."
+                  "A": {
+                    "why": "That is ln 4 without the half.",
+                    "step": 2
                   },
-                  "C": {
-                    "why": "This is the accuracy, not the vote weight."
+                  "B": {
+                    "why": "That is the share it got right, not the vote weight.",
+                    "step": 2
+                  },
+                  "D": {
+                    "why": "The fraction was upside down: the right weight goes on top.",
+                    "step": 2
+                  }
+                }
+              },
+              "again": {
+                "id": "en-bst-g2",
+                "type": "MCQ",
+                "stem": "Twenty points have equal weight. A stump is wrong on 2 of them. What is its vote weight α, to two decimals?",
+                "options": [
+                  "1.10",
+                  "2.20",
+                  "0.90",
+                  "−1.10"
+                ],
+                "key": "A",
+                "sol": {
+                  "idea": "Error first, then the half-log.",
+                  "steps": [
+                    "ε = 2/20 = 0.1.",
+                    "α = ½ ln(0.9 / 0.1) = ½ ln 9 ≈ **1.10**."
+                  ],
+                  "trap": "Forgetting the half, or putting the error on top of the fraction.",
+                  "optionNotes": {
+                    "B": {
+                      "why": "That is ln 9 without the half.",
+                      "step": 2
+                    },
+                    "C": {
+                      "why": "That is the share it got right, not the vote weight.",
+                      "step": 2
+                    },
+                    "D": {
+                      "why": "The fraction was upside down: the right weight goes on top.",
+                      "step": 2
+                    }
                   }
                 }
               }
@@ -33474,32 +33884,140 @@
               "type": "MCQ",
               "stem": "On one test point, a stump with error 0.1 answers +1. Two other stumps, each with error 0.4, answer −1. What does the combined classifier predict?",
               "options": [
-                "+1",
                 "−1",
+                "+1",
                 "It is a tie"
               ],
-              "key": "A",
+              "key": "B",
               "hints": [
                 "Turn each error into a vote weight before counting sides."
               ],
               "sol": {
-                "idea": "Votes are weighted, so two weak voices can lose to one strong one.",
+                "idea": "Votes are weighted, so two faint voices can lose to one strong one.",
                 "steps": [
-                  "The weights are about 1.10, 0.20 and 0.20.",
-                  "The score is 1.10 − 0.20 − 0.20 = 0.69, which is positive: **+1**."
+                  "The vote weights are ½ ln 9 ≈ 1.10 for the first and ½ ln 1.5 ≈ 0.20 for each other one.",
+                  "The score is 1.0986 − 0.2027 − 0.2027 ≈ 0.69, above 0, so **+1**."
                 ],
+                "trap": "Counting heads instead of adding vote weights.",
                 "optionNotes": {
-                  "B": {
-                    "why": "This is the unweighted majority."
+                  "A": {
+                    "why": "That is the headcount. Multiply each answer by its α first.",
+                    "step": 2
+                  },
+                  "C": {
+                    "why": "A tie needs a weighted sum of exactly 0. The one strong stump outweighs the other two.",
+                    "step": 2
+                  }
+                }
+              },
+              "again": {
+                "id": "en-bst-t2",
+                "type": "MCQ",
+                "stem": "On one test point, a stump with error 0.2 answers +1. Two other stumps, each with error 0.3, answer −1. What does the combined classifier predict?",
+                "options": [
+                  "+1",
+                  "−1",
+                  "It is a tie"
+                ],
+                "key": "B",
+                "sol": {
+                  "idea": "Add the weights on each side; the best stump does not decide alone.",
+                  "steps": [
+                    "The vote weights are ½ ln 4 ≈ 0.69 for the first and ½ ln(7/3) ≈ 0.42 for each other one.",
+                    "The score is 0.69 − 0.42 − 0.42 ≈ −0.15, below 0, so **−1**."
+                  ],
+                  "trap": "Letting the best stump decide alone, without adding the other weights.",
+                  "optionNotes": {
+                    "A": {
+                      "why": "The best stump is not the boss: the two others together outweigh it.",
+                      "step": 2
+                    },
+                    "C": {
+                      "why": "The weighted sum is not 0, so there is no tie.",
+                      "step": 2
+                    }
                   }
                 }
               }
             }
           ],
           "remember": [
-            "ε is the weight of the mistakes, not their count.",
-            "α = ½ ln((1−ε)/ε): positive below 0.5, zero at 0.5.",
-            "Final answer: sign of the α-weighted votes."
+            "ε = total weight of the mistakes, not their count.",
+            "α = ½ ln((1−ε)/ε). Final answer: sign of Σ α·h."
+          ],
+          "flow": [
+            {
+              "title": "Guess first",
+              "core": [
+                0
+              ]
+            },
+            {
+              "title": "Built one after another",
+              "core": [
+                1,
+                2
+              ],
+              "plain": true
+            },
+            {
+              "title": "Bagging or boosting?",
+              "core": [
+                3,
+                4
+              ]
+            },
+            {
+              "title": "Your turn: true or false?",
+              "check": "en-bst-m"
+            },
+            {
+              "title": "Weigh mistakes, don’t count",
+              "core": [
+                5,
+                6
+              ]
+            },
+            {
+              "title": "Error into a vote weight",
+              "core": [
+                7
+              ]
+            },
+            {
+              "title": "How to read α",
+              "core": [
+                8,
+                9
+              ]
+            },
+            {
+              "title": "Your turn: find α",
+              "check": "en-bst-g"
+            },
+            {
+              "title": "Add up the weighted votes",
+              "core": [
+                10,
+                11
+              ],
+              "remember": true
+            },
+            {
+              "title": "Your turn: who wins?",
+              "check": "en-bst-t"
+            },
+            {
+              "title": "The classifier after round 1",
+              "core": [
+                12,
+                13
+              ]
+            },
+            {
+              "title": "Now a real one",
+              "goal": true
+            }
           ]
         },
         {
@@ -33528,7 +34046,7 @@
             {
               "t": "predict",
               "title": "How loud is one mistake?",
-              "prompt": "Four points have equal weight. A stump gets exactly one of them wrong. After reweighting, what share of the total weight does that point hold?",
+              "prompt": "Four points start equal. A stump gets exactly **one** wrong. After AdaBoost reweights, what share of the total does that point hold?",
               "choices": [
                 "One quarter, as before",
                 "One third",
@@ -33536,146 +34054,23 @@
               ],
               "key": 2,
               "answer": "One half",
-              "why": "The one missed point carries as much weight as the three correct ones together."
+              "why": "It now weighs as much as the three correct points together."
             },
             {
-              "t": "co",
-              "kind": "analogy",
-              "title": "A story first: 100 tokens of attention",
-              "text": "You have 100 tokens to spread over your practice sums. Each sum starts with an equal pile. After a test you add tokens to the sums you got wrong and take some from those you got right. Then you rescale, so there are still exactly 100.\n\nThe next round of study follows the tokens. AdaBoost's next stump does the same."
-            },
-            {
-              "t": "p",
-              "text": "**Same stump, new weights.** Multiply each weight by $e^{-\\alpha y h(x)}$, where y is the true label and h(x) the stump's answer. If they agree, y·h(x) = +1 and the weight **shrinks**. If they differ, it is −1 and the weight **grows**. Then divide by Z."
-            },
-            {
-              "t": "co",
-              "kind": "extra",
-              "title": "Taking the update apart",
-              "text": "| Piece | Its job |\n| --- | --- |\n| D(i), the old weight | keeps the memory of earlier rounds |\n| α | how hard to react: a trusted stump moves weights more |\n| y·h(x) | the switch: +1 if right, −1 if wrong |\n| e^(…) | always positive, so no weight can drop below zero |\n| Z | rescales so the weights add to 1 again |"
-            },
-            {
-              "t": "table",
-              "head": [
-                "ε",
-                "α",
-                "Wrong: multiply by e^α",
-                "Right: multiply by e^(−α)"
-              ],
-              "rows": [
-                [
-                  "0.5",
-                  "0",
-                  "1",
-                  "1"
-                ],
-                [
-                  "0.25",
-                  "0.549",
-                  "about 1.73",
-                  "about 0.58"
-                ],
-                [
-                  "0.1",
-                  "1.099",
-                  "3",
-                  "1/3"
-                ]
-              ]
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 152\" role=\"img\" aria-label=\"Before: four points weigh one quarter each. After: the missed point weighs one half and the three correct ones one sixth each.\"><rect x=\"20\" y=\"80\" width=\"22\" height=\"50\" rx=\"4\" style=\"fill:var(--nh-trap);stroke:none\"/><rect x=\"50\" y=\"80\" width=\"22\" height=\"50\" rx=\"4\" style=\"fill:var(--nh-accent);stroke:none\"/><rect x=\"80\" y=\"80\" width=\"22\" height=\"50\" rx=\"4\" style=\"fill:var(--nh-accent);stroke:none\"/><rect x=\"110\" y=\"80\" width=\"22\" height=\"50\" rx=\"4\" style=\"fill:var(--nh-accent);stroke:none\"/><rect x=\"190\" y=\"30\" width=\"22\" height=\"100\" rx=\"4\" style=\"fill:var(--nh-trap);stroke:none\"/><rect x=\"220\" y=\"96.6667\" width=\"22\" height=\"33.3333\" rx=\"4\" style=\"fill:var(--nh-accent);stroke:none\"/><rect x=\"250\" y=\"96.6667\" width=\"22\" height=\"33.3333\" rx=\"4\" style=\"fill:var(--nh-accent);stroke:none\"/><rect x=\"280\" y=\"96.6667\" width=\"22\" height=\"33.3333\" rx=\"4\" style=\"fill:var(--nh-accent);stroke:none\"/><path d=\"M144 105H170M163 100l7 5l-7 5\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:2\"/><text x=\"76\" y=\"72\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">¼ each</text><text x=\"201\" y=\"22\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">½</text><text x=\"261\" y=\"89\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">⅙ each</text><text x=\"31\" y=\"146\" text-anchor=\"middle\" style=\"fill:var(--nh-trap);font:12px var(--nh-font-ui)\">missed</text><text x=\"94\" y=\"146\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">before</text><text x=\"201\" y=\"146\" text-anchor=\"middle\" style=\"fill:var(--nh-trap);font:12px var(--nh-font-ui)\">missed</text><text x=\"261\" y=\"146\" text-anchor=\"middle\" style=\"fill:var(--nh-ink);font:12px var(--nh-font-ui)\">after</text></svg>"
             },
             {
               "t": "p",
-              "text": "At **ε = 0.5** nothing moves: the stump taught us nothing. The smaller ε is, the harder both multipliers push."
-            },
-            {
-              "t": "co",
-              "kind": "extra",
-              "title": "From zero: where √ comes from",
-              "text": "α is half of ln((1−ε)/ε). Raising e to a half of a log gives a square root:\n\ne^α = √((1−ε)/ε).\n\nSo with ε = 0.1 the ratio is 9 and e^α = 3. With ε = 0.2 the ratio is 4 and e^α = 2. You can often do the whole update without ever writing α as a decimal."
+              "text": "Missed points go **up**, correct ones go **down**. The next stump must take the heavy point seriously."
             },
             {
               "t": "p",
-              "text": "**Four points, one miss.** ε = ¼, so $\\alpha=\\tfrac12\\ln 3$ and $e^{\\alpha}=\\sqrt3$."
+              "text": "**1.** Multiply: a missed weight by $e^{\\alpha}$, a correct one by $e^{-\\alpha}$.\n\n**2.** Divide every weight by their new total **Z**, so they add to 1."
             },
             {
-              "t": "table",
-              "head": [
-                "Point",
-                "Raw new weight",
-                "After dividing by Z ≈ 0.866"
-              ],
-              "rows": [
-                [
-                  "missed",
-                  "0.25 × √3 ≈ 0.433",
-                  "½"
-                ],
-                [
-                  "each correct",
-                  "0.25 / √3 ≈ 0.144",
-                  "⅙"
-                ]
-              ]
-            },
-            {
-              "t": "handTrace",
-              "title": "Do one update yourself",
-              "prompt": "Five points weigh 0.2 each. A stump is wrong on point 1 only, so ε = 0.2 and e^α = 2. Multiply the wrong weight by 2 and divide each right weight by 2. Then add all five raw weights to get Z, and divide by it. Give decimals.",
-              "cols": [
-                "Work out",
-                "Value"
-              ],
-              "given": [
-                [
-                  "Raw weight of point 1",
-                  ""
-                ],
-                [
-                  "Raw weight of each other point",
-                  ""
-                ],
-                [
-                  "Z, the sum of all five",
-                  ""
-                ],
-                [
-                  "New weight of point 1",
-                  ""
-                ],
-                [
-                  "New weight of each other point",
-                  ""
-                ]
-              ],
-              "blanks": [
-                [
-                  0,
-                  1
-                ],
-                [
-                  1,
-                  1
-                ],
-                [
-                  2,
-                  1
-                ],
-                [
-                  3,
-                  1
-                ],
-                [
-                  4,
-                  1
-                ]
-              ],
-              "key": [
-                "0.4",
-                "0.1",
-                "0.8",
-                "0.5",
-                "0.125"
-              ]
+              "t": "p",
+              "text": "In one line, with labels ±1:\n\n$$D_{new}(i)=\\frac{D(i)\\,e^{-\\alpha\\,y_ih(x_i)}}{Z}$$"
             },
             {
               "t": "player",
@@ -33696,10 +34091,10 @@
                   0.25,
                   0.5
                 ],
-                "h": 200,
+                "h": 150,
                 "yl": "weight"
               },
-              "data": "Four fresh points. Round 1 misses point 1. Round 2 misses point 2.",
+              "data": "Four points. Round 1 misses point 1, round 2 misses point 2.",
               "frames": [
                 {
                   "el": [
@@ -33844,7 +34239,7 @@
                       "dy": 15
                     }
                   ],
-                  "say": "Start equal. The first stump gets point 1 wrong, so ε = 0.25.",
+                  "say": "Start equal. The first stump misses point 1.",
                   "math": [
                     [
                       "ε",
@@ -34000,16 +34395,12 @@
                       "dy": 15
                     }
                   ],
-                  "say": "Multiply: the missed weight by √3, each correct weight by 1/√3. The bars no longer add to 1.",
+                  "say": "Multiply: missed by √3, correct by 1/√3. They no longer add to 1.",
                   "math": [
                     [
                       "missed",
-                      "0.25 × √3 ≈ 0.433",
+                      "0.433",
                       "on"
-                    ],
-                    [
-                      "correct",
-                      "0.25 / √3 ≈ 0.144"
                     ],
                     [
                       "total Z",
@@ -34160,7 +34551,7 @@
                       "dy": 15
                     }
                   ],
-                  "say": "Divide every bar by Z. The missed point now holds **half** of all the weight.",
+                  "say": "Divide by Z. The missed point now holds **half**.",
                   "math": [
                     [
                       "missed",
@@ -34168,12 +34559,8 @@
                       "on"
                     ],
                     [
-                      "correct",
-                      "1/6 each"
-                    ],
-                    [
-                      "total",
-                      "1"
+                      "each correct",
+                      "1/6"
                     ]
                   ]
                 },
@@ -34320,16 +34707,12 @@
                       "dy": 15
                     }
                   ],
-                  "say": "Round 2 starts from these weights. Its stump gets point 2 wrong, so ε = ⅙: the weight of point 2, not one point in four.",
+                  "say": "Round 2 misses point 2, so ε is its **weight**: ⅙, not ¼.",
                   "math": [
                     [
                       "ε",
                       "1/6",
                       "on"
-                    ],
-                    [
-                      "total",
-                      "1"
                     ]
                   ]
                 },
@@ -34476,38 +34859,130 @@
                       "dy": 15
                     }
                   ],
-                  "say": "Update and divide again. Point 2 rises to half. Points 1, 3 and 4 were all correct, yet point 1 stays heavier: the update multiplies the **old** weight.",
+                  "say": "Point 2 rises to half. Point 1 stays heavy: the update multiplies the **old** weight.",
                   "math": [
-                    [
-                      "missed",
-                      "0.5",
-                      "on"
-                    ],
                     [
                       "point 1",
                       "0.3"
                     ],
                     [
-                      "points 3 and 4",
+                      "points 3, 4",
                       "0.1 each"
-                    ],
-                    [
-                      "total",
-                      "1"
                     ]
                   ]
                 }
               ]
             },
             {
+              "t": "table",
+              "head": [
+                "",
+                "Missed",
+                "Correct"
+              ],
+              "rows": [
+                [
+                  "Divide D by",
+                  "$2\\epsilon$",
+                  "$2(1-\\epsilon)$"
+                ],
+                [
+                  "Group total",
+                  "½",
+                  "½"
+                ]
+              ]
+            },
+            {
               "t": "p",
-              "text": "**A faster route.** For ±1 labels and 0 < ε < 1, the same update is: divide a **missed** weight by 2ε, and a **correct** weight by 2(1 − ε). Above, 0.25 / 0.5 = ½ and 0.25 / 1.5 = ⅙. So right after an update, the missed points always hold half of the total."
+              "text": "No e, no Z. And the new weights add to 1, so one missing from a table is 1 minus the rest."
+            },
+            {
+              "t": "p",
+              "text": "Two points weigh the same if they started equal **and** were right or wrong together in **every** round so far."
             },
             {
               "t": "co",
-              "kind": "extra",
-              "title": "Why each side ends with half",
-              "text": "The missed points weigh ε together. Dividing each by 2ε leaves them ε / 2ε = **½** together.\n\nThe correct points weigh 1 − ε together. Dividing each by 2(1 − ε) also leaves **½**.\n\nSo the stump just used would now score exactly 0.5 on these weights. The next stump has to be different to do better."
+              "kind": "warn",
+              "title": "Look-alikes",
+              "text": "Same label, same colour or side by side in the picture means nothing. Only the hits and misses of the stumps count."
+            },
+            {
+              "t": "yourMove",
+              "id": "en-wt-move",
+              "title": "Which pair must still be equal?",
+              "prompt": "Four points start equal. Across two rounds, A is right then right, B wrong then right, C right then wrong, and D right then right. Which two must weigh the same now?",
+              "choices": [
+                "A and D",
+                "B and C",
+                "B and D"
+              ],
+              "key": 0,
+              "why": [
+                "They had the same result in both rounds, so they got the same multipliers.",
+                "Each was wrong once, but in different rounds. The two rounds can have different α.",
+                "B was wrong in round 1 and D was right, so their weights were multiplied differently."
+              ]
+            },
+            {
+              "t": "handTrace",
+              "title": "Do one update yourself",
+              "prompt": "Five points weigh 0.2 each. A stump is wrong on point 1 only, so ε = 0.2 and e^α = 2. Multiply the wrong weight by 2 and divide each right weight by 2. Then add all five raw weights to get Z, and divide by it. Give decimals.",
+              "cols": [
+                "Work out",
+                "Value"
+              ],
+              "given": [
+                [
+                  "Raw weight of point 1",
+                  ""
+                ],
+                [
+                  "Raw weight of each other point",
+                  ""
+                ],
+                [
+                  "Z, the sum of all five",
+                  ""
+                ],
+                [
+                  "New weight of point 1",
+                  ""
+                ],
+                [
+                  "New weight of each other point",
+                  ""
+                ]
+              ],
+              "blanks": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ],
+                [
+                  2,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  4,
+                  1
+                ]
+              ],
+              "key": [
+                "0.4",
+                "0.1",
+                "0.8",
+                "0.5",
+                "0.125"
+              ]
             },
             {
               "t": "ex",
@@ -34550,32 +35025,74 @@
               ]
             },
             {
-              "t": "p",
-              "text": "**Where \"all correct points are equal\" stops being true.** That holds after round 1 because everyone started equal. Now start from ½, ⅙, ⅙, ⅙ and let the next stump miss only the second point: ε = ⅙. The missed point goes to ½. The first point, correct this time, goes to 0.3, and the other two to 0.1. Two correct points now differ: the update multiplies the **old** weight."
-            },
-            {
-              "t": "p",
-              "text": "**Who stays equal?** Points that start with equal weights, and are right or wrong together in every round so far, are multiplied by the same numbers. So they still have equal weights."
-            },
-            {
-              "t": "yourMove",
-              "id": "en-wt-move",
-              "title": "Which pair must still be equal?",
-              "prompt": "Four points start equal. Across two rounds, A is right then right, B wrong then right, C right then wrong, and D right then right. Which two must weigh the same now?",
-              "choices": [
-                "A and D",
-                "B and C",
-                "B and D"
-              ],
-              "key": 0,
-              "why": [
-                "They had the same result in both rounds, so they got the same multipliers.",
-                "Each was wrong once, but in different rounds. The two rounds can have different α.",
-                "B was wrong in round 1 and D was right, so their weights were multiplied differently."
-              ]
+              "t": "co",
+              "kind": "extra",
+              "title": "Why each side ends with half",
+              "text": "The missed points weigh ε together. Dividing each by 2ε leaves them ε / 2ε = **½** together.\n\nThe correct points weigh 1 − ε together. Dividing each by 2(1 − ε) also leaves **½**.\n\nSo the stump just used would now score exactly 0.5 on these weights. The next stump has to be different to do better."
             }
           ],
           "quiz": [
+            {
+              "id": "en-wt-d",
+              "type": "MCQ",
+              "stem": "The stump of round 1 got a point wrong. The stump of round 2, with error below 0.5, gets that point right. What does the round-2 update do to its weight?",
+              "options": [
+                "Raises it, because it was missed before",
+                "Lowers it",
+                "Leaves it unchanged"
+              ],
+              "key": "B",
+              "hints": [
+                "Which stump does this update listen to?"
+              ],
+              "sol": {
+                "idea": "Each update looks only at the stump of its own round.",
+                "steps": [
+                  "In round 2 this point is classified correctly.",
+                  "Its weight is multiplied by $e^{-\\alpha}$, below 1, and after dividing by Z it is smaller."
+                ],
+                "trap": "Letting earlier rounds decide the direction of this update.",
+                "optionNotes": {
+                  "A": {
+                    "why": "The earlier miss is already inside the old weight. This update asks only about this stump.",
+                    "step": 1
+                  },
+                  "C": {
+                    "why": "An error below 0.5 makes α positive, so a correct point shrinks.",
+                    "step": 2
+                  }
+                }
+              },
+              "again": {
+                "id": "en-wt-d2",
+                "type": "MCQ",
+                "stem": "The stumps of rounds 1 and 2 got a point right. The stump of round 3, with error below 0.5, gets it wrong. What does the round-3 update do to its weight?",
+                "options": [
+                  "Raises it",
+                  "Lowers it, since two of the three stumps were right",
+                  "Leaves it unchanged"
+                ],
+                "key": "A",
+                "sol": {
+                  "idea": "Only the stump of this round counts.",
+                  "steps": [
+                    "In round 3 this point is missed.",
+                    "Its weight is multiplied by $e^{\\alpha}$, above 1, and after dividing by Z it is larger."
+                  ],
+                  "trap": "Voting over past stumps to decide an update.",
+                  "optionNotes": {
+                    "B": {
+                      "why": "There is no vote here. The round-3 update asks only whether the round-3 stump was right.",
+                      "step": 1
+                    },
+                    "C": {
+                      "why": "A miss with α above 0 always pushes the weight up.",
+                      "step": 2
+                    }
+                  }
+                }
+              }
+            },
             {
               "id": "en-wt-g",
               "type": "SA",
@@ -34588,13 +35105,79 @@
                 "The missed points together hold half of the total."
               ],
               "sol": {
-                "idea": "Missed points share one half.",
+                "idea": "Divide a missed weight by 2ε.",
                 "steps": [
-                  "ε = 2/5 = 0.4.",
+                  "ε = 2 × 0.2 = 0.4.",
                   "Each missed weight: 0.2 / (2 × 0.4) = **0.25**.",
                   "Check: the three correct points get 1/6 each, and 2 × 0.25 + 3 × 1/6 = 1."
                 ],
-                "trap": "Stopping at 0.2 × e^α leaves the weights not adding to 1."
+                "trap": "Stopping at the raw weight times e to the α: those weights do not add to 1.",
+                "slips": [
+                  {
+                    "answer": "0.167",
+                    "why": "That is the weight of a correct point. A missed one is divided by 2ε.",
+                    "step": 2
+                  },
+                  {
+                    "answer": "0.5",
+                    "why": "That is both missed points together. They share it.",
+                    "step": 2
+                  },
+                  {
+                    "answer": "0.4",
+                    "why": "That is ε, the error. The question asks for one point’s weight.",
+                    "step": 1
+                  },
+                  {
+                    "answer": "0.2",
+                    "why": "That is the old weight. A missed point must go up.",
+                    "step": 2
+                  }
+                ]
+              },
+              "again": {
+                "id": "en-wt-g2",
+                "type": "SA",
+                "stem": "Twenty points have equal weight. A stump is wrong on 5 of them. After the AdaBoost update, what is the weight of each missed point?",
+                "key": [
+                  "0.1"
+                ],
+                "sol": {
+                  "idea": "Divide a missed weight by 2ε.",
+                  "steps": [
+                    "ε = 5 / 20 = 0.25.",
+                    "Each missed weight: 0.05 / (2 × 0.25) = **0.1**.",
+                    "Check: the 5 missed points hold 5 × 0.1 = ½."
+                  ],
+                  "trap": "Stopping before normalising, or using the rule for correct points.",
+                  "slips": [
+                    {
+                      "answer": "0.087",
+                      "why": "That is the old weight times e to the α, not yet divided by Z.",
+                      "step": 2
+                    },
+                    {
+                      "answer": "0.033",
+                      "why": "That is a correct point, divided by 2(1 − ε).",
+                      "step": 2
+                    },
+                    {
+                      "answer": "0.5",
+                      "why": "That is all five missed points together.",
+                      "step": 2
+                    },
+                    {
+                      "answer": "0.05",
+                      "why": "That is the old weight. A missed point must go up.",
+                      "step": 2
+                    },
+                    {
+                      "answer": "0.25",
+                      "why": "That is ε, the error, not one point’s weight.",
+                      "step": 1
+                    }
+                  ]
+                }
               }
             },
             {
@@ -34605,22 +35188,139 @@
                 "3"
               ],
               "hints": [
-                "How much do all the missed points hold together?"
+                "How much do the missed points hold together?"
               ],
               "sol": {
                 "idea": "Work backwards from the half.",
                 "steps": [
                   "All missed points together hold ½.",
-                  "Each holds 1/6, so there are (½) / (1/6) = **3** of them.",
-                  "Check: ε = 0.3, and 0.1 / 0.6 = 1/6."
+                  "Each holds 1/6, so there are ½ ÷ 1/6 = **3** of them.",
+                  "Check: ε = 0.3, and 0.1 / (2 × 0.3) = 1/6."
+                ],
+                "trap": "Sharing the whole weight, not half of it, among the missed points.",
+                "slips": [
+                  {
+                    "answer": "6",
+                    "why": "That is 1 ÷ 1/6. Only half of the weight belongs to the missed points.",
+                    "step": 2
+                  },
+                  {
+                    "answer": "5",
+                    "why": "That is ½ ÷ 0.1, using the old weight. Divide by the new one.",
+                    "step": 2
+                  },
+                  {
+                    "answer": "7",
+                    "why": "That is how many it got right.",
+                    "step": 2
+                  }
                 ]
+              },
+              "again": {
+                "id": "en-wt-t2",
+                "type": "SA",
+                "stem": "Ten points start with equal weight. After one AdaBoost update, each point the stump got wrong has weight 1/8. How many points did it get wrong?",
+                "key": [
+                  "4"
+                ],
+                "sol": {
+                  "idea": "The missed points share one half.",
+                  "steps": [
+                    "All missed points together hold ½.",
+                    "Each holds 1/8, so there are ½ ÷ 1/8 = **4** of them.",
+                    "Check: ε = 0.4, and 0.1 / (2 × 0.4) = 1/8."
+                  ],
+                  "trap": "Sharing the whole weight, not half of it, among the missed points.",
+                  "slips": [
+                    {
+                      "answer": "8",
+                      "why": "That is 1 ÷ 1/8. The missed points hold only half.",
+                      "step": 2
+                    },
+                    {
+                      "answer": "5",
+                      "why": "That is ½ ÷ 0.1, using the old weight.",
+                      "step": 2
+                    },
+                    {
+                      "answer": "6",
+                      "why": "That is how many it got right.",
+                      "step": 2
+                    }
+                  ]
+                }
               }
             }
           ],
           "remember": [
-            "Right: weight down. Wrong: weight up. Then normalise.",
-            "Missed: D / 2ε. Correct: D / 2(1−ε). Missed points then total ½.",
-            "Back to the openers: a vote uses α, the next round uses D."
+            "Missed: D / 2ε. Right: D / 2(1−ε). Missed then total ½.",
+            "Equal weights: same start and the same hits and misses."
+          ],
+          "flow": [
+            {
+              "title": "Guess first",
+              "core": [
+                0
+              ]
+            },
+            {
+              "title": "Missed up, correct down",
+              "core": [
+                1,
+                2
+              ],
+              "plain": true
+            },
+            {
+              "title": "The rule, in two moves",
+              "core": [
+                3,
+                4
+              ]
+            },
+            {
+              "title": "Your turn: up or down?",
+              "check": "en-wt-d"
+            },
+            {
+              "title": "Watch two rounds",
+              "core": [
+                5
+              ]
+            },
+            {
+              "title": "The shortcut",
+              "core": [
+                6,
+                7
+              ],
+              "remember": true
+            },
+            {
+              "title": "Your turn: new weight",
+              "check": "en-wt-g"
+            },
+            {
+              "title": "Your turn: work backwards",
+              "check": "en-wt-t"
+            },
+            {
+              "title": "Who ends up equal?",
+              "core": [
+                8,
+                9
+              ]
+            },
+            {
+              "title": "Your turn: which pair?",
+              "core": [
+                10
+              ]
+            },
+            {
+              "title": "Now a real one",
+              "goal": true
+            }
           ]
         }
       ],
