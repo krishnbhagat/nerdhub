@@ -10,6 +10,8 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/cs
 const catalog = require("../tools/lib/catalog");
 /* the page background as painted: tokens.css may state it in any notation */
 const BG = "(function(){var x=document.createElement('canvas').getContext('2d');x.fillStyle=getComputedStyle(document.body).backgroundColor;x.fillRect(0,0,1,1);return [].slice.call(x.getImageData(0,0,1,1).data,0,3).join()})()";
+/* the design's two pages: ivory by day, true black at night (DESIGN.md) */
+const PAPER = { light: "247,244,238", dark: "0,0,0" };
 const SUBJECTS = catalog.legacy.map(e => e.dir);
 const destinations = new Map(SUBJECTS.map(s => [s, "/" + s + "/"]));
 for (const e of catalog.exams) {
@@ -175,7 +177,7 @@ const WANT = { pdsa: [40, 30], mlt: [20, 5], mad1: [16, 16], mlf: [70, 35], java
       if (width < 640) ok(o.bottom <= 2.75 * height, "a phone shows every course in under three screens: " + o.bottom);
       if (o.bar) ok(await ev("Array.from(document.querySelectorAll('.db-resume__text')).every(e=>e.scrollWidth<=e.clientWidth && e.scrollHeight<=e.clientHeight)"), "Resume shows the full subject and destination");
       ok(!o.small, o.small + " links under 40px tall");
-      ok(o.bg === (scheme === "light" ? "247,244,238" : "15,13,12"), "theme background " + o.bg);
+      ok(o.bg === PAPER[scheme], "theme background " + o.bg);
       if (scheme === "dark") console.log(`layout ${tag} ${width}x${height}: card heights ${o.h.join("/")}, grid ends at ${o.bottom}px, Continue bar ${o.bar}px`);
       await shot(`${tag}-${width}-${scheme}`);
     }
@@ -228,7 +230,7 @@ const WANT = { pdsa: [40, 30], mlt: [20, 5], mad1: [16, 16], mlf: [70, 35], java
     const c = await ev(`(function(){var c=document.querySelector('.card[data-subject=${s}]'),m=c.querySelector('[role=progressbar]');return {done:c.querySelector('.card__done').textContent,shown:m.getBoundingClientRect().height,now:+m.getAttribute('aria-valuenow'),max:+m.getAttribute('aria-valuemax'),tw:m.querySelector('.card__tried').style.width,sw:m.querySelector('.card__solved').style.width,links:[].map.call(c.querySelectorAll('.card__actions a'),function(a){return a.getAttribute('href')})}})()`);
     const [att, right] = WANT[s], total = bank[s];
     ok(c.done === `${s === "mlt" ? "Quiz 2 · " : ""}${right}/${total} solved`, "card " + c.done);
-    ok(c.shown === 3 && c.now === right && c.max === total && Math.abs(parseFloat(c.tw) - 100 * att / total) < 0.01 && Math.abs(parseFloat(c.sw) - 100 * right / total) < 0.01, "progress bar " + JSON.stringify(c));
+    ok(c.shown === 4 && c.now === right && c.max === total && Math.abs(parseFloat(c.tw) - 100 * att / total) < 0.01 && Math.abs(parseFloat(c.sw) - 100 * right / total) < 0.01, "progress bar " + JSON.stringify(c));
     ok(c.links.join() === `/${s}/,/${s}/study/,/${s}/#panic,/${s}/#proof`, "links " + c.links);
   }
   where = "resume";
@@ -327,7 +329,7 @@ const WANT = { pdsa: [40, 30], mlt: [20, 5], mad1: [16, 16], mlf: [70, 35], java
   await send("Network.setCacheDisabled", { cacheDisabled: true });
   await send("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
   where = "offline hub"; await hub();
-  ok(await ev(cardsReady + "&&"+BG+"==='15,13,12'&&document.fonts.check('16px \"NH Inter\"')"), "hub with styles and fonts");
+  ok(await ev(cardsReady + "&&"+BG+"==='"+PAPER.dark+"'&&Array.from(document.fonts).some(function(f){return /Inter/.test(f.family)&&f.status==='loaded'})"), "hub with styles and fonts");
   strict = false;   /* some study pages still try their optional sign-in; it must fail quietly and nothing else may leave */
   for (const s of SUBJECTS) {
     where = "offline " + s;

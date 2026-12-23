@@ -31,11 +31,13 @@
 .card__head h2 { margin-right: auto; font: 680 1.5rem / 1.25 var(--nh-font-sans); letter-spacing: -0.025em; }
 .card__head h2 a { color: var(--nh-text); text-decoration: none; }
 .card__head h2 a:hover { color: var(--nh-accent); }
-.card__exam, .card__done { order: 3; display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border-radius: 6px; font: 560 var(--nh-text-xs) / 1 var(--nh-font-sans); color: var(--nh-text-dim); }
+.card__exam, .card__done { order: 3; display: inline-flex; align-items: center; min-height: 28px; padding: 0 8px; border-radius: 6px; font: 560 var(--nh-text-xs) / 1 var(--nh-font-sans); color: var(--nh-text-dim); white-space: nowrap; }
 .card__exam { background: var(--nh-hover); color: var(--nh-text); text-decoration: none; }
 a.card__exam:hover { background: var(--nh-on); }
 .card__done { order: 4; margin-left: auto; padding: 0; color: var(--nh-example); font-variant-numeric: tabular-nums; }
 .card__line { margin-top: 12px; color: var(--nh-text-dim); font-size: 0.9rem; line-height: 1.5; }
+/* once every course is begun their progress stands where they said what they are about; until then the cards of a row stay alike */
+.cards:not(:has(.card__meter[hidden])) .card__line { display: none; }
 .card__facts { margin-top: 10px; margin-bottom: 8px; letter-spacing: -0.01em; font: 400 0.765rem / 1.5 var(--nh-font-sans); font-variant-numeric: tabular-nums; color: var(--nh-text-faint); }
 .card__facts b { color: var(--nh-text); font-weight: 620; }
 .card__meter { position: relative; height: 4px; margin-bottom: 14px; overflow: hidden; border-radius: 2px; background: var(--nh-hover); }
