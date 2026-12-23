@@ -119,8 +119,6 @@
       [R`$w$ given, "distance between the supporting hyperplanes"`, R`$2/\|w\|$. For $w = (3, 4)$ that is 0.4.`, "", "margin"],
       ["Distance from a point to the boundary", R`$|w^\top x| / \|w\|$ (add $b$ inside if there is one).`, "", "margin"],
       [R`"$\alpha_i^* = 0$, what is true?"`, R`The point is on the correct side, on or outside the margin: $y_i w^\top x_i \ge 1$, $\xi_i = 0$.`, "", "kkt"],
-      [R`"$0 < \alpha_i^* < C$"`, R`The point is exactly on its margin: $y_i w^\top x_i = 1$, $\xi_i = 0$.`, "", "kkt"],
-      [R`Margin values $y_i w^\top x_i$ given, $w$ not given`, R`Below 1 means $\alpha_i = C$, above 1 means $\alpha_i = 0$. Then $w = \sum_i \alpha_i y_i x_i$.`, "", "kkt"],
       [R`A picture with points, asking for $\xi_i$ or $\alpha_i$`, R`Count margin units from the point's own margin line. $\alpha_i$ cannot be read off a point that sits on the margin.`, "", "slack-picture"],
       [R`$\alpha$ values and a test point`, R`$w = \sum_i \alpha_i y_i x_i$, then take the sign of $w^\top x_{\text{test}}$.`, "", "support-vectors"],
       [R`$\max_{\alpha \ge 0} L(w', \alpha)$ at a given point`, R`Check the constraint first. Broken: $\infty$. Satisfied: the objective's value at $w'$.`, "", "lagrangian"]
@@ -176,12 +174,12 @@
         trick: R`Slack above 1 means misclassified.`
       },
       {
-        id: "support-vectors", concept: ["support-vectors-dual-prediction-loocv-bound"], title: "Support vectors, prediction and LOOCV",
+        id: "support-vectors", concept: ["support-vectors-dual-prediction-loocv-bound"], title: "Support vectors and prediction",
         idea: R`$w^* = \sum_i \alpha_i^* y_i x_i$, so only points with $\alpha_i^* > 0$ matter. Removing every other point leaves the model unchanged.`,
-        keys: [["Prediction", R`sign of $\sum_i \alpha_i^* y_i\, x_i^\top x$`], ["Leave-one-out error", R`at most (number of support vectors) divided by $n$`]],
+        keys: [["Prediction", R`sign of $\sum_i \alpha_i^* y_i\, x_i^\top x$`]],
         trap: R`$\alpha_i \ge 0$ holds for every point. A support vector needs $\alpha_i > 0$.`,
         tone: 3,
-        spot: [R`$\alpha$ values and a test point`, R`Leave-one-out bound`],
+        spot: [R`$\alpha$ values and a test point`],
         formula: R`\htmlClass{nh-i1}{w} = \sum_i \htmlClass{nh-i3}{\alpha_i}\,\htmlClass{nh-i2}{y_i}\,\htmlClass{nh-i4}{x_i}`,
         parts: [[R`$w$`, R`The weight vector, built from data points.`, 1], [R`$\alpha_i$`, R`Non-zero only for support vectors.`, 3], [R`$y_i$`, R`Label of that point.`, 2], [R`$x_i$`, R`The point itself.`, 4]],
         tiny: { ask: R`$x_1 = (1,1)$ with $+1$ and $x_2 = (-1,-1)$ with $-1$ both have $\alpha = 0.25$. What is $w$?`, answer: R`$0.25(1,1) + 0.25(1,1) = (0.5, 0.5)$.` },

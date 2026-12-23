@@ -21495,7 +21495,7 @@
             {
               "t": "predict",
               "title": "Set your own fine",
-              "prompt": "You may raise a fine as high as you like, and it is charged in proportion to how far a rule is broken. You want the bill as large as possible. What do you do if the rule IS broken?",
+              "prompt": "You may raise a fine as high as you like, and it is charged for every unit a rule is broken. You want the bill as large as possible. The rule IS broken. What do you do?",
               "choices": [
                 "Keep the fine at 0",
                 "Raise the fine without limit"
@@ -21508,17 +21508,26 @@
               "t": "co",
               "kind": "analogy",
               "title": "A story first: a rival sets the fine",
-              "text": "You pick a number $w$ to keep $w^2$ small, but the rule says $w\\ge3$. Write the rule as $g(w)=3-w\\le0$. A rival then chooses a price $\\alpha\\ge0$ per unit of $g$, and your bill is $w^2+\\alpha(3-w)$. The rival wants the bill high.\n\n**You try $w=5$.** The rule is obeyed, $g=-2$, and the bill is $25-2\\alpha$. For $\\alpha=0,1,10$ it is $25,\\,23,\\,5$. The rival's best price is $\\alpha=0$: a bill of $25$.\n\n**You try $w=1$.** The rule is broken, $g=2$, and the bill is $1+2\\alpha$. For $\\alpha=0,1,10$ it is $1,\\,3,\\,21$, and it never stops growing. The rival's best bill is unlimited.\n\nSo a rule-breaking $w$ can be punished without limit, and you will never choose one. That is all the multiplier does.\n\nWhere it stops fitting: a real SVM has one such rule per training point, each with its own price."
-            },
-            {
-              "t": "p",
-              "text": "**Write the price into the objective.** To minimise $f(w)$ subject to $g(w)\\le0$, form\n\n$$L(w,\\alpha)=f(w)+\\alpha\\,g(w),\\qquad \\alpha\\ge0$$"
+              "text": "You pick a number $w$ to keep $w^2$ small, but the rule says $w\\ge3$. Write the rule as $g(w)=3-w\\le0$.\n\nA rival then chooses a price $\\alpha\\ge0$ per unit of $g$. Your bill is $w^2+\\alpha(3-w)$, and the rival wants it high."
             },
             {
               "t": "co",
-              "kind": "extra",
-              "title": "Taking $L=f+\\alpha\\,g$ apart",
-              "text": "| Piece | Its job | At the extremes |\n| --- | --- | --- |\n| $f(w)$ | what you want small | with $\\alpha=0$ the rule is ignored and $L=f$ |\n| $g(w)$ | the rule, written so that obeying means $g\\le0$ | $g=0$: exactly on the rule, and $\\alpha$ makes no difference |\n| $\\alpha\\ge0$ | the price per unit of breaking | if $\\alpha$ could be negative, the rival would use an obeyed rule ($g<0$) to push the bill up without limit, and punish obedience |\n| $\\alpha\\,g$ | a fine when broken, a discount when obeyed | $g>0$ and $\\alpha\\to\\infty$: the fine is $\\infty$ |\n| $\\max_\\alpha$ | the rival picks the price | obeyed: $\\alpha=0$ and the answer is $f$. Broken: $\\infty$ |"
+              "kind": "analogy",
+              "title": "Two tries",
+              "text": "**You try $w=5$.** The rule is obeyed, $g=-2$, and the bill is $25-2\\alpha$. It is highest at $\\alpha=0$: a bill of $25$.\n\n**You try $w=1$.** The rule is broken, $g=2$, and the bill is $1+2\\alpha$. It never stops growing."
+            },
+            {
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 162\" role=\"img\" aria-label=\"The bill against the price. For w equal to 5 the line starts at 25 and falls. For w equal to 1 it starts at 1 and climbs without end.\"><path d=\"M40 14V140H300\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1.5\"/><path d=\"M40 25L280 117\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:2\"/><path d=\"M40 135.4L280 43.4M273 40.4l8 1l-4 7\" style=\"fill:none;stroke:var(--nh-trap);stroke-width:2\"/><circle cx=\"40\" cy=\"25\" r=\"5\" style=\"fill:var(--nh-accent)\"/><text x=\"58\" y=\"20\" text-anchor=\"start\" style=\"font:12px sans-serif;fill:var(--nh-ink)\">w = 5: 25 − 2α</text><text x=\"300\" y=\"34\" text-anchor=\"end\" style=\"font:12px sans-serif;fill:var(--nh-ink)\">w = 1: 1 + 2α</text><text x=\"31\" y=\"29\" text-anchor=\"end\" style=\"font:12px sans-serif;fill:var(--nh-ink-2)\">25</text><text x=\"36\" y=\"139.4\" text-anchor=\"end\" style=\"font:12px sans-serif;fill:var(--nh-ink-2)\">1</text><text x=\"300\" y=\"156\" text-anchor=\"end\" style=\"font:12px sans-serif;fill:var(--nh-ink-2)\">price α</text></svg>",
+              "caption": ""
+            },
+            {
+              "t": "p",
+              "text": "So you never choose a $w$ that breaks the rule. That is all the multiplier does.\n\nTo minimise $f(w)$ subject to $g(w)\\le0$, form\n\n$$L(w,\\alpha)=f(w)+\\alpha\\,g(w),\\qquad \\alpha\\ge0$$"
+            },
+            {
+              "t": "p",
+              "text": "Where the story stops fitting: a real SVM has one such rule for each training point, each with its own price."
             },
             {
               "t": "p",
@@ -21558,8 +21567,16 @@
               "text": "**Swap the order.** Minimise over $w$ first. The slope of $w^2+\\alpha(2-w)$ is $2w-\\alpha$, zero at $w=\\alpha/2$, where the value is $\\alpha^2/4+2\\alpha-\\alpha^2/2=2\\alpha-\\alpha^2/4$. That is largest at the slope-zero point $\\alpha=4$ (slope $2-\\alpha/2=0$), with value $8-4=4$: the same answer. This second problem is the **dual**, and the SVM is solved this way."
             },
             {
-              "t": "p",
-              "text": "**Read the limits.** The infinity rests on $\\alpha$ having no ceiling. If a question bounds it, say $0\\le\\alpha\\le C$, the maximum of a broken rule is $f(w)+C\\,g(w)$, which is finite."
+              "t": "co",
+              "kind": "warn",
+              "title": "The trap: answering ∞ every time",
+              "text": "The infinity rests on $\\alpha$ having no ceiling. If a question bounds it, say $0\\le\\alpha\\le C$, a broken rule costs at most $f(w)+C\\,g(w)$, which is finite."
+            },
+            {
+              "t": "co",
+              "kind": "extra",
+              "title": "Taking $L=f+\\alpha\\,g$ apart",
+              "text": "| Piece | Its job | At the extremes |\n| --- | --- | --- |\n| $f(w)$ | what you want small | with $\\alpha=0$ the rule is ignored and $L=f$ |\n| $g(w)$ | the rule, written so that obeying means $g\\le0$ | $g=0$: exactly on the rule, and $\\alpha$ makes no difference |\n| $\\alpha\\ge0$ | the price per unit of breaking | if $\\alpha$ could be negative, the rival would use an obeyed rule ($g<0$) to push the bill up without limit, and punish obedience |\n| $\\alpha\\,g$ | a fine when broken, a discount when obeyed | $g>0$ and $\\alpha\\to\\infty$: the fine is $\\infty$ |\n| $\\max_\\alpha$ | the rival picks the price | obeyed: $\\alpha=0$ and the answer is $f$. Broken: $\\infty$ |"
             },
             {
               "t": "handTrace",
@@ -21684,14 +21701,74 @@
               "sol": {
                 "idea": "At a feasible w the best price is 0.",
                 "steps": [
-                  "$g=5-6<0$, so the maximum is $f(6)=$ **36**."
+                  "$g=5-6=-1<0$: the rule is obeyed, so the best price is $\\alpha=0$.",
+                  "The bill is then $f(6)=6^2=$ **36**."
+                ],
+                "trap": "Charging a price anyway. When a rule is obeyed with room, any price above 0 lowers the bill.",
+                "slips": [
+                  {
+                    "answer": "35",
+                    "step": 1,
+                    "why": "That is $36-1$, the bill at $\\alpha=1$. You want the largest bill, and here a price above $0$ only lowers it."
+                  },
+                  {
+                    "answer": "25",
+                    "step": 2,
+                    "why": "That is $f(5)$, at the edge of the rule. The question fixes $w=6$."
+                  },
+                  {
+                    "answer": "12",
+                    "step": 2,
+                    "why": "That is $6\\times2$. The square is $6\\times6$."
+                  },
+                  {
+                    "answer": "-1",
+                    "step": 2,
+                    "why": "That is $g$, which only tells you that the rule is obeyed. The bill is $f(6)$."
+                  }
                 ]
+              },
+              "again": {
+                "id": "svm-lag-g2",
+                "type": "SA",
+                "stem": "Minimise $w^2+1$ with $w\\ge2$. At $w=4$, what is $\\max_{\\alpha\\ge0}L(w,\\alpha)$?",
+                "key": [
+                  "17"
+                ],
+                "hints": [
+                  "Does $w=4$ obey the rule?"
+                ],
+                "sol": {
+                  "idea": "At a feasible w the best price is 0.",
+                  "steps": [
+                    "$g=2-4=-2<0$: the rule is obeyed, so the best price is $\\alpha=0$.",
+                    "The bill is then $f(4)=4^2+1=$ **17**."
+                  ],
+                  "trap": "Charging a price anyway. When a rule is obeyed with room, any price above 0 lowers the bill.",
+                  "slips": [
+                    {
+                      "answer": "15",
+                      "step": 1,
+                      "why": "That is $17-2$, the bill at $\\alpha=1$. The largest bill is at $\\alpha=0$."
+                    },
+                    {
+                      "answer": "16",
+                      "step": 2,
+                      "why": "That is $4^2$: the $+1$ in the objective was left out."
+                    },
+                    {
+                      "answer": "5",
+                      "step": 2,
+                      "why": "That is $f(2)$, at the edge of the rule. The question fixes $w=4$."
+                    }
+                  ]
+                }
               }
             },
             {
               "id": "svm-lag-t",
               "type": "MCQ",
-              "stem": "Same problem. At $w=4$, what is $\\max_{\\alpha\\ge0}L(w,\\alpha)$?",
+              "stem": "Minimise $w^2$ with $w\\ge5$. At $w=4$, what is $\\max_{\\alpha\\ge0}L(w,\\alpha)$?",
               "options": [
                 "∞",
                 "16",
@@ -21704,14 +21781,50 @@
               "sol": {
                 "idea": "A broken rule can be priced without limit.",
                 "steps": [
-                  "$g=1>0$, so $16+\\alpha$ has no largest value: **∞**."
+                  "$g=5-4=1>0$: the rule is broken.",
+                  "The bill is $16+\\alpha$. It climbs with $\\alpha$, and $\\alpha$ has no ceiling: **∞**."
                 ],
                 "optionNotes": {
                   "B": {
-                    "why": "That is f(4), which would be right only for a feasible w."
+                    "why": "That is $f(4)$, which is right only when the rule is obeyed. Here $w=4$ is below $5$.",
+                    "step": 1
                   },
                   "C": {
-                    "why": "α only adds to a positive g here."
+                    "why": "The bill is already $16$ at $\\alpha=0$, and it only climbs from there.",
+                    "step": 2
+                  }
+                },
+                "trap": "Working out f(w) before looking at the sign of g."
+              },
+              "again": {
+                "id": "svm-lag-t2",
+                "type": "MCQ",
+                "stem": "Minimise $w^2$ with $w\\le2$, so $g=w-2$. At $w=3$, what is $\\max_{\\alpha\\ge0}L(w,\\alpha)$?",
+                "options": [
+                  "9",
+                  "10",
+                  "∞"
+                ],
+                "key": "C",
+                "hints": [
+                  "Check the sign of g."
+                ],
+                "sol": {
+                  "idea": "A broken rule can be priced without limit.",
+                  "steps": [
+                    "$g=3-2=1>0$: the rule is broken.",
+                    "The bill is $9+\\alpha$, which has no largest value: **∞**."
+                  ],
+                  "trap": "Working out f(w) before looking at the sign of g.",
+                  "optionNotes": {
+                    "A": {
+                      "why": "That is $f(3)$, which is right only when the rule is obeyed. Here $w=3$ is above $2$.",
+                      "step": 1
+                    },
+                    "B": {
+                      "why": "That is the bill at $\\alpha=1$. A higher price gives a higher bill.",
+                      "step": 2
+                    }
                   }
                 }
               }
@@ -21729,15 +21842,135 @@
               "sol": {
                 "idea": "Minimise the quadratic in w.",
                 "steps": [
-                  "$2w-2=0$ gives $w=1$.",
-                  "$1+2(2-1)=$ **3**, which is below the best feasible value 4."
+                  "The slope in $w$ is $2w-2$, zero at $w=1$.",
+                  "The value there is $1+2(2-1)=$ **3**, below the best feasible value $4$."
+                ],
+                "trap": "Keeping w at 2 or more. Once the rule has a price, w is free to break it.",
+                "slips": [
+                  {
+                    "answer": "4",
+                    "step": 1,
+                    "why": "That is the value at $w=2$ (and at $w=0$). The curve dips lower between them."
+                  },
+                  {
+                    "answer": "1",
+                    "step": 2,
+                    "why": "That is where the smallest value sits, $w=1$. Put it back in to get the value."
+                  }
                 ]
+              },
+              "again": {
+                "id": "svm-lag-s2",
+                "type": "SA",
+                "stem": "For $w^2+\\alpha(3-w)$ with $\\alpha=4$, what is the smallest value over $w$?",
+                "key": [
+                  "8"
+                ],
+                "hints": [
+                  "Where is the slope in w zero?"
+                ],
+                "sol": {
+                  "idea": "Minimise the quadratic in w.",
+                  "steps": [
+                    "The slope in $w$ is $2w-4$, zero at $w=2$.",
+                    "The value there is $4+4(3-2)=$ **8**, below the best feasible value $9$."
+                  ],
+                  "trap": "Keeping w at 3 or more. Once the rule has a price, w is free to break it.",
+                  "slips": [
+                    {
+                      "answer": "9",
+                      "step": 1,
+                      "why": "That is the value at $w=3$, where the rule is just met. With the price fixed, $w$ is free to go lower."
+                    },
+                    {
+                      "answer": "12",
+                      "step": 1,
+                      "why": "That is the value at $w=0$. The slope there is $-4$, so the curve is still falling."
+                    },
+                    {
+                      "answer": "2",
+                      "step": 2,
+                      "why": "That is where the smallest value sits, $w=2$. Put it back in to get the value."
+                    }
+                  ]
+                }
               }
             }
           ],
           "remember": [
             "Rewrite each rule as g ≤ 0, with multiplier α ≥ 0.",
             "max over α: f(w) if feasible, ∞ if not."
+          ],
+          "flow": [
+            {
+              "title": "Break it and pay",
+              "core": [
+                0
+              ]
+            },
+            {
+              "title": "A rival sets the price",
+              "core": [
+                1
+              ],
+              "plain": true
+            },
+            {
+              "title": "Obey it, or break it",
+              "core": [
+                2,
+                3
+              ]
+            },
+            {
+              "title": "One formula for both",
+              "core": [
+                4,
+                5
+              ]
+            },
+            {
+              "title": "The largest bill at each w",
+              "core": [
+                6,
+                7
+              ]
+            },
+            {
+              "title": "One example, start to end",
+              "core": [
+                8
+              ]
+            },
+            {
+              "title": "Your turn: is it obeyed?",
+              "check": "svm-lag-g"
+            },
+            {
+              "title": "Your turn: one step lower",
+              "check": "svm-lag-t"
+            },
+            {
+              "title": "Now swap the order",
+              "core": [
+                9
+              ]
+            },
+            {
+              "title": "Your turn: w goes first",
+              "check": "svm-lag-s"
+            },
+            {
+              "title": "When it is not infinite",
+              "core": [
+                10
+              ],
+              "remember": true
+            },
+            {
+              "title": "Now a real one",
+              "goal": true
+            }
           ]
         },
         {
@@ -21796,17 +22029,26 @@
               "t": "co",
               "kind": "analogy",
               "title": "A story first: landmarks vote",
-              "text": "On a number line, two landmark houses sit at $x=+2$ (label $+1$) and $x=-2$ (label $-1$), each with weight $\\alpha=0.125$. A third house at $x=5$ has $\\alpha=0$. A visitor stands at $x=1$. Each landmark votes with (its weight) $\\times$ (its label) $\\times$ (how much its position lines up with the visitor, $x_i\\times x$).\n\n- House $+2$: $0.125\\times(+1)\\times(2\\times1)=0.25$.\n- House $-2$: $0.125\\times(-1)\\times(-2\\times1)=0.25$. Two minus signs make a plus: the left landmark also pushes the visitor towards $+1$.\n- House $5$: $0\\times(+1)\\times(5\\times1)=0$. It lines up the most, but its weight is zero, so nothing counts.\n\nThe votes add to $0.5>0$, so the visitor is $+1$. The same answer comes from building $w=0.5$ first and scoring $0.5\\times1$.\n\nWhere it stops fitting: you do not pick the weights. Training finds them."
+              "text": "Two houses, at $x=+2$ and $x=-2$, each have weight $\\alpha=0.125$. A third at $x=5$ has $\\alpha=0$. A visitor stands at $x=1$.\n\nEach house votes with its weight, times its label, times how well its place lines up with the visitor, $x_i\\times x$."
             },
             {
-              "t": "p",
-              "text": "**The weight is a sum of points.**\n\n$$w=\\sum_i\\alpha_i y_i x_i$$\n\nOnly points with $\\alpha_i>0$ appear. Predict with the sign of $w^Tx$, plus $b$ if there is one."
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 116\" role=\"img\" aria-label=\"A number line with houses at minus 2, 2 and 5, and a visitor at 1. The houses at minus 2 and 2 have weight 0.125, the one at 5 has weight 0.\"><path d=\"M20 70H304\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1.5\"/><path d=\"M30 66v8M60 66v8M90 66v8M120 66v8M150 66v8M180 66v8M210 66v8M240 66v8M270 66v8M300 66v8\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1.5\"/><path d=\"M171 66v-14l9 -9l9 9v14z\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:2\"/><path d=\"M51 66v-14l9 -9l9 9v14z\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:2\"/><path d=\"M261 66v-14l9 -9l9 9v14z\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1.5\"/><circle cx=\"150\" cy=\"58\" r=\"4\" style=\"fill:var(--nh-ink)\"/><text x=\"150\" y=\"92\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-ink)\">visitor</text><text x=\"180\" y=\"28\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-ink)\">+1</text><text x=\"60\" y=\"28\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-ink)\">−1</text><text x=\"270\" y=\"28\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-ink)\">+1</text><text x=\"60\" y=\"108\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-ink-2)\">α = 0.125</text><text x=\"180\" y=\"108\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-ink-2)\">α = 0.125</text><text x=\"276\" y=\"108\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-ink-2)\">α = 0</text></svg>",
+              "caption": ""
             },
             {
               "t": "co",
-              "kind": "extra",
-              "title": "Taking $f(x)=\\sum_i\\alpha_i\\,y_i\\,K(x_i,x)+b$ apart",
-              "text": "| Piece | Its job | At the extremes |\n| --- | --- | --- |\n| $\\alpha_i$ | how much training point $i$ matters | $0$: the point is absent. Only support vectors ($\\alpha>0$) remain |\n| $y_i$ | which side it votes for | a $-1$ landmark with a negative similarity votes $+$: two signs cancel |\n| $K(x_i,x)$ | how similar the training point and the new point are | $0$: no vote. Negative: votes the other way. For a linear SVM it is $x_i^Tx$ |\n| $\\sum_i$ | the votes add | one support vector alone: its single vote is the whole score |\n| $b$ | shifts the whole score | all $\\alpha=0$: the score is $b$ everywhere. With no bias, score $0$ is exactly the boundary |"
+              "kind": "analogy",
+              "title": "The votes",
+              "text": "- House $+2$: $0.125\\times(+1)\\times(2\\times1)=0.25$.\n- House $-2$: $0.125\\times(-1)\\times(-2\\times1)=0.25$. Two minus signs make a plus.\n- House $5$: $0\\times(+1)\\times(5\\times1)=0$. It lines up the most, but its weight is zero.\n\nThe votes add to $0.5>0$, so the visitor is $+1$.\n\nWhere it stops fitting: you do not pick the weights. Training finds them."
+            },
+            {
+              "t": "p",
+              "text": "$$w=\\sum_i\\alpha_i y_i x_i$$\n\nOnly points with $\\alpha_i>0$ appear. Predict with the sign of $w^Tx$, plus $b$ if there is one."
+            },
+            {
+              "t": "p",
+              "text": "The two houses give $w=0.25+0.25=0.5$. The visitor at $x=1$ scores $0.5\\times1=0.5$, the same as the votes."
             },
             {
               "t": "trace",
@@ -21881,6 +22123,39 @@
               "text": "With $b=-1$ the score is $3-1-1=1$. Even the largest similarity vanishes when its coefficient is zero."
             },
             {
+              "t": "yourMove",
+              "id": "svm-dua-move",
+              "title": "Which points do you keep?",
+              "prompt": "You have trained an SVM and want the smallest stored model that predicts exactly as it does now. Which training points do you keep?",
+              "choices": [
+                "Only those with $\\alpha>0$",
+                "The ones closest to where new points usually fall",
+                "All of them"
+              ],
+              "key": 0,
+              "why": [
+                "Every other point contributes $\\alpha\\,y\\,K=0$ to every score, so deleting it changes nothing.",
+                "Closeness decides the similarity, but a point with $\\alpha=0$ adds nothing however close it is.",
+                "This works but stores terms that are always zero."
+              ]
+            },
+            {
+              "t": "p",
+              "text": "In a hard margin the closest points hold the street in place. A point strictly outside it has $\\alpha=0$."
+            },
+            {
+              "t": "co",
+              "kind": "warn",
+              "title": "The trap: α ≥ 0 is not the test",
+              "text": "$\\alpha_i\\ge0$ is true of **every** point. A support vector needs $\\alpha_i>0$."
+            },
+            {
+              "t": "co",
+              "kind": "extra",
+              "title": "Taking $f(x)=\\sum_i\\alpha_i\\,y_i\\,K(x_i,x)+b$ apart",
+              "text": "| Piece | Its job | At the extremes |\n| --- | --- | --- |\n| $\\alpha_i$ | how much training point $i$ matters | $0$: the point is absent. Only support vectors ($\\alpha>0$) remain |\n| $y_i$ | which side it votes for | a $-1$ landmark with a negative similarity votes $+$: two signs cancel |\n| $K(x_i,x)$ | how similar the training point and the new point are | $0$: no vote. Negative: votes the other way. For a linear SVM it is $x_i^Tx$ |\n| $\\sum_i$ | the votes add | one support vector alone: its single vote is the whole score |\n| $b$ | shifts the whole score | all $\\alpha=0$: the score is $b$ everywhere. With no bias, score $0$ is exactly the boundary |"
+            },
+            {
               "t": "handTrace",
               "title": "Add up the votes",
               "prompt": "A kernel SVM has bias $b=3$. For one new point, each training point has a weight $\\alpha$, a label $y$ and a similarity $K$ to it. Fill each term $\\alpha\\,y\\,K$, then the score (the terms plus $b$). The first row is done. Use - for a negative number; a positive score means class $+1$.",
@@ -21948,31 +22223,6 @@
               ]
             },
             {
-              "t": "p",
-              "text": "**Near miss.** $\\alpha_i\\ge0$ is true of **every** point. A support vector needs $\\alpha_i>0$."
-            },
-            {
-              "t": "p",
-              "text": "In a hard-margin optimum, removing a point strictly outside the street leaves the same separator optimal. Test the model by leaving each training point out in turn, refitting, and checking that point. Only a support vector can then be missed (under the usual unique-separator assumption), so the number of leave-one-out errors is at most the number of support vectors."
-            },
-            {
-              "t": "yourMove",
-              "id": "svm-dua-move",
-              "title": "Which points do you keep?",
-              "prompt": "You have trained an SVM and want the smallest stored model that predicts exactly as it does now. Which training points do you keep?",
-              "choices": [
-                "Only those with $\\alpha>0$",
-                "The ones closest to where new points usually fall",
-                "All of them"
-              ],
-              "key": 0,
-              "why": [
-                "Every other point contributes $\\alpha\\,y\\,K=0$ to every score, so deleting it changes nothing.",
-                "Closeness decides the similarity, but a point with $\\alpha=0$ adds nothing however close it is.",
-                "This works but stores terms that are always zero."
-              ]
-            },
-            {
               "t": "whatIf",
               "title": "Turn one knob",
               "base": "Landmarks at $x=\\pm2$ with labels $\\pm1$ and $\\alpha=0.125$ each give $w=0.5$, so a visitor at $x=1$ scores $0.5$.",
@@ -22012,10 +22262,63 @@
               "sol": {
                 "idea": "w = Σ α y x, then take the dot product.",
                 "steps": [
-                  "$w=(0.5,-0.5)$.",
-                  "The score is $1.5-0.5=$ **1**."
+                  "$w=0.5(+1)(1,0)+0.5(-1)(0,1)=(0.5,-0.5)$.",
+                  "The score is $0.5\\times3-0.5\\times1=$ **1**."
                 ],
-                "trap": "Ignoring the labels gives w = (0.5, 0.5) and a score of 2."
+                "trap": "Ignoring the labels gives w = (0.5, 0.5) and a score of 2.",
+                "slips": [
+                  {
+                    "answer": "2",
+                    "step": 1,
+                    "why": "That is $1.5+0.5$: the label $-1$ was dropped. Leaving out both weights also gives $2$."
+                  },
+                  {
+                    "answer": "1.5",
+                    "step": 1,
+                    "why": "That is the first point alone. The second one has $\\alpha>0$, so it votes too."
+                  },
+                  {
+                    "answer": "-1",
+                    "step": 1,
+                    "why": "The size is right and the sign is flipped: the two labels were swapped."
+                  }
+                ]
+              },
+              "again": {
+                "id": "svm-dua-g2",
+                "type": "SA",
+                "stem": "With $\\alpha=0.5$ on $(2,0)$ labelled $+1$ and $\\alpha=0.25$ on $(0,4)$ labelled $-1$, and no bias, what is the score of $(1,2)$?",
+                "key": [
+                  "-1"
+                ],
+                "hints": [
+                  "Build w first."
+                ],
+                "sol": {
+                  "idea": "w = Σ α y x, then take the dot product.",
+                  "steps": [
+                    "$w=0.5(+1)(2,0)+0.25(-1)(0,4)=(1,-1)$.",
+                    "The score is $1\\times1-1\\times2=$ **−1**."
+                  ],
+                  "trap": "Ignoring the labels gives w = (1, 1) and a score of 3.",
+                  "slips": [
+                    {
+                      "answer": "3",
+                      "step": 1,
+                      "why": "That is $1+2$: the label $-1$ was dropped, so its term was added."
+                    },
+                    {
+                      "answer": "1",
+                      "step": 1,
+                      "why": "The size is right and the sign is flipped: the two labels were swapped."
+                    },
+                    {
+                      "answer": "-6",
+                      "step": 1,
+                      "why": "That is $2-8$: the weights $0.5$ and $0.25$ were left out."
+                    }
+                  ]
+                }
               }
             },
             {
@@ -22031,8 +22334,63 @@
               "sol": {
                 "idea": "Add the signed terms, then the bias.",
                 "steps": [
-                  "$6-4-1=$ **1**."
+                  "The votes are $2(+1)3=6$ and $1(-1)4=-4$, together $2$.",
+                  "Add the bias: $2-1=$ **1**."
+                ],
+                "trap": "Forgetting the bias, or letting a −1 label add.",
+                "slips": [
+                  {
+                    "answer": "2",
+                    "step": 2,
+                    "why": "That is the two votes, $6-4$. The bias $-1$ is still to be added."
+                  },
+                  {
+                    "answer": "3",
+                    "step": 2,
+                    "why": "That is $2+1$: the bias is $-1$, so it lowers the score."
+                  },
+                  {
+                    "answer": "9",
+                    "step": 1,
+                    "why": "That is $6+4-1$: the second label is $-1$, so its vote is subtracted."
+                  }
                 ]
+              },
+              "again": {
+                "id": "svm-dua-t2",
+                "type": "SA",
+                "stem": "Two support vectors give: $\\alpha=1$, $y=-1$, $K=2$, and $\\alpha=3$, $y=+1$, $K=1$. The bias is $2$. What is the score?",
+                "key": [
+                  "3"
+                ],
+                "hints": [
+                  "One term is negative."
+                ],
+                "sol": {
+                  "idea": "Add the signed terms, then the bias.",
+                  "steps": [
+                    "The votes are $1(-1)2=-2$ and $3(+1)1=3$, together $1$.",
+                    "Add the bias: $1+2=$ **3**."
+                  ],
+                  "trap": "Forgetting the bias, or letting a −1 label add.",
+                  "slips": [
+                    {
+                      "answer": "1",
+                      "step": 2,
+                      "why": "That is the two votes, $-2+3$. The bias $2$ is still to be added."
+                    },
+                    {
+                      "answer": "-1",
+                      "step": 2,
+                      "why": "That is $1-2$: the bias is added, not taken away."
+                    },
+                    {
+                      "answer": "7",
+                      "step": 1,
+                      "why": "That is $2+3+2$: the first label is $-1$, so its vote is subtracted."
+                    }
+                  ]
+                }
               }
             },
             {
@@ -22051,14 +22409,50 @@
               "sol": {
                 "idea": "The closest pair of the two classes holds the margin lines.",
                 "steps": [
-                  "**−1 and 3** sit on the margin lines; the others are further out with α = 0."
+                  "The street can only be as wide as the gap between the classes, from $-1$ to $3$.",
+                  "**−1 and 3** sit on its two edges. The points $-4$ and $6$ are further out, with $\\alpha=0$."
                 ],
                 "optionNotes": {
                   "B": {
-                    "why": "These are the furthest points and do not limit the street."
+                    "why": "These are the furthest points. The street is stopped by the closest ones.",
+                    "step": 1
                   },
                   "C": {
-                    "why": "A point beyond its margin line has α = 0."
+                    "why": "A point beyond its margin line has $\\alpha=0$.",
+                    "step": 2
+                  }
+                },
+                "trap": "Picking the extreme points. The closest pair limits the street."
+              },
+              "again": {
+                "id": "svm-dua-s2",
+                "type": "MCQ",
+                "stem": "A hard-margin SVM (with bias) is fitted to negatives at $1,2$ and positives at $8,10$. Which points are support vectors?",
+                "options": [
+                  "1 and 10",
+                  "2 and 8",
+                  "2, 8 and 10"
+                ],
+                "key": "B",
+                "hints": [
+                  "Which points limit the width of the street?"
+                ],
+                "sol": {
+                  "idea": "The closest pair of the two classes holds the margin lines.",
+                  "steps": [
+                    "The street can only be as wide as the gap between the classes, from $2$ to $8$.",
+                    "**2 and 8** sit on its two edges. The points $1$ and $10$ are further out, with $\\alpha=0$."
+                  ],
+                  "trap": "Picking the extreme points. The closest pair limits the street.",
+                  "optionNotes": {
+                    "A": {
+                      "why": "These are the furthest points. The street is stopped by the closest ones.",
+                      "step": 1
+                    },
+                    "C": {
+                      "why": "The point $10$ is beyond the edge at $8$, so its $\\alpha$ is $0$.",
+                      "step": 2
+                    }
                   }
                 }
               }
@@ -22067,6 +22461,79 @@
           "remember": [
             "w = Σ α y x; only support vectors count.",
             "Support vector means α > 0, not α ≥ 0."
+          ],
+          "flow": [
+            {
+              "title": "Close, but silent",
+              "core": [
+                0
+              ]
+            },
+            {
+              "title": "Landmarks vote",
+              "core": [
+                1,
+                2
+              ],
+              "plain": true
+            },
+            {
+              "title": "Count the votes",
+              "core": [
+                3
+              ]
+            },
+            {
+              "title": "The same sum gives w",
+              "core": [
+                4,
+                5
+              ]
+            },
+            {
+              "title": "Build w point by point",
+              "core": [
+                6
+              ]
+            },
+            {
+              "title": "Your turn: build w",
+              "check": "svm-dua-g"
+            },
+            {
+              "title": "Without building w",
+              "core": [
+                7,
+                8,
+                9
+              ]
+            },
+            {
+              "title": "Your turn: add the votes",
+              "check": "svm-dua-t"
+            },
+            {
+              "title": "Pack it smaller",
+              "core": [
+                10
+              ]
+            },
+            {
+              "title": "Who holds the street?",
+              "core": [
+                11,
+                12
+              ],
+              "remember": true
+            },
+            {
+              "title": "Your turn: find them",
+              "check": "svm-dua-s"
+            },
+            {
+              "title": "Now a real one",
+              "goal": true
+            }
           ]
         },
         {
@@ -22125,17 +22592,24 @@
               "t": "co",
               "kind": "analogy",
               "title": "A story first: a bar and a fee",
-              "text": "A bar is set at $1$, measured as $y\\times$score. Anyone short of it pays a fee of $C=2$ per unit short. Four points:\n\n- $1.4$ clears the bar. Short by $0$, fee $0$.\n- $1.0$ is exactly on the bar. Short by $0$, fee $0$.\n- $0.6$ is $0.4$ short. Fee $2\\times0.4=0.8$.\n- $-0.3$ is on the wrong side, $1.3$ short. Fee $2\\times1.3=2.6$.\n\nClearing the bar by a lot earns no refund: $1.4$ pays $0$, not $-0.8$. And the fee grows with the shortfall, so a point that is correct but short still pays.\n\nWhere it stops fitting: the SVM also pays for the length of $w$, $\\tfrac12\\|w\\|^2$. It trades the two."
+              "text": "A bar is set at $1$, measured as $y\\times$score. Anyone short of it pays a fee of $C=2$ per unit short.\n\n- $1.4$ clears the bar. Fee $0$.\n- $1.0$ is exactly on it. Fee $0$.\n- $0.6$ is $0.4$ short. Fee $0.8$.\n- $-0.3$ is $1.3$ short. Fee $2.6$."
             },
             {
               "t": "p",
-              "text": "**One real outlier should not ruin the street.** A hard margin has no solution when a point sits among the other class. The soft margin allows a shortfall $\\xi_i\\ge0$ in each rule, $y_i\\,w^Tx_i\\ge1-\\xi_i$, and minimises\n\n$$\\tfrac12\\|w\\|^2+C\\sum_i\\xi_i$$\n\nSlack costs $C$ per unit, so at the optimum each $\\xi_i$ is as small as its rule allows:\n\n$$\\xi_i=\\max(0,\\,1-y_i\\,w^Tx_i)$$"
+              "text": "$$\\xi_i=\\max(0,\\,1-y_i\\,w^Tx_i)$$\n\nClearing the bar by a lot earns no refund, so slack is never below $0$. A point that is correct but short still pays."
             },
             {
-              "t": "co",
-              "kind": "extra",
-              "title": "Taking $\\xi=\\max(0,\\,1-y\\,w^Tx)$ apart",
-              "text": "| Piece | Its job | At the extremes |\n| --- | --- | --- |\n| $w^Tx$ | the score of the point | $0$: on the boundary |\n| times $y$ | makes \"right side\" positive for both classes | positive: correct. Negative: wrong |\n| $1-(\\,\\cdot\\,)$ | the shortfall below the bar | $y\\times$score $=1$ gives $0$; $=0$ gives $1$; $=-2$ gives $3$ |\n| $\\max(0,\\cdot)$ | no refund for clearing the bar | score $5$ gives $\\xi=0$, not $-4$ |\n| $C\\,\\xi$ | the fee in the objective | $C=0$: fees are free and $w$ can shrink to $0$. $C$ huge: any shortfall is very costly, like a hard margin |"
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 142\" role=\"img\" aria-label=\"Slack against y times score. It falls in a straight line, reaches zero at 1, and stays zero after that.\"><path d=\"M20 118H306M140 118V14\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1.5\"/><path d=\"M63 25.6L210 118H300\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:2\"/><circle cx=\"168\" cy=\"91.6\" r=\"5\" style=\"fill:var(--nh-accent)\"/><circle cx=\"119\" cy=\"60.8\" r=\"5\" style=\"fill:var(--nh-accent)\"/><circle cx=\"238\" cy=\"118\" r=\"5\" style=\"fill:var(--nh-accent)\"/><text x=\"177\" y=\"91.6\" text-anchor=\"start\" style=\"font:12px sans-serif;fill:var(--nh-ink)\">0.6 short</text><text x=\"108\" y=\"76\" text-anchor=\"end\" style=\"font:12px sans-serif;fill:var(--nh-ink)\">1.3 short</text><text x=\"238\" y=\"108\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-ink)\">pays 0</text><text x=\"210\" y=\"134\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-ink-2)\">1</text><text x=\"140\" y=\"134\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-ink-2)\">0</text><text x=\"304\" y=\"134\" text-anchor=\"end\" style=\"font:12px sans-serif;fill:var(--nh-ink-2)\">y × score</text></svg>",
+              "caption": ""
+            },
+            {
+              "t": "p",
+              "text": "**One outlier should not ruin the street.** A hard margin has no solution when a point sits among the other class. The soft margin lets each rule fall short, $y_i\\,w^Tx_i\\ge1-\\xi_i$, and minimises\n\n$$\\tfrac12\\|w\\|^2+C\\sum_i\\xi_i$$"
+            },
+            {
+              "t": "p",
+              "text": "The first part wants a wide street. The second is the fee from the story. The SVM trades the two."
             },
             {
               "t": "player",
@@ -22152,7 +22626,7 @@
                 ],
                 "eq": true
               },
-              "data": "Fresh data. w = (1, 0), so the score is the first coordinate. P, Q, R and S are +1 (circles); T is −1 (square).",
+              "data": "w = (1, 0), so the score is the first coordinate. The circles are +1, the square T is −1.",
               "frames": [
                 {
                   "el": [
@@ -23084,6 +23558,35 @@
               ]
             },
             {
+              "t": "p",
+              "text": "**Read a picture.** Find the point’s **own** margin line: $+1$ for a positive point, $-1$ for a negative one. Slack is 0 on or beyond it. Each margin-line step past it, towards and across the boundary, adds 1."
+            },
+            {
+              "t": "table",
+              "head": [
+                "Slack",
+                "Where the point is"
+              ],
+              "rows": [
+                [
+                  "ξ = 0",
+                  "On its margin line or beyond"
+                ],
+                [
+                  "0 < ξ < 1",
+                  "Inside the street, correct side"
+                ],
+                [
+                  "ξ = 1",
+                  "On the boundary"
+                ],
+                [
+                  "ξ > 1",
+                  "Wrong side"
+                ]
+              ]
+            },
+            {
               "t": "predict",
               "title": "Predict, then drag",
               "prompt": "Two points sit close to the boundary and the rest are far away. You lower $C$, the price of slack, close to 0. What happens to the margin?",
@@ -23158,37 +23661,19 @@
                     10
                   ]
                 }
-              },
-              "caption": "Drag C. A point lights up coral as soon as it is inside its margin, and its bar shows how much slack it pays."
+              }
             },
             {
-              "t": "p",
-              "text": "**Read a picture.** Find the point’s **own** margin line: $+1$ for a positive point, $-1$ for a negative one. Slack is 0 on or beyond it. Each margin-line step past it, towards and across the boundary, adds 1."
+              "t": "co",
+              "kind": "warn",
+              "title": "The trap: slack is not an error",
+              "text": "$\\xi>0$ does not mean misclassified. Only $\\xi>1$ does. Between $0$ and $1$ the point is on the correct side, inside the street."
             },
             {
-              "t": "table",
-              "head": [
-                "Slack",
-                "Where the point is"
-              ],
-              "rows": [
-                [
-                  "ξ = 0",
-                  "On its margin line or beyond"
-                ],
-                [
-                  "0 < ξ < 1",
-                  "Inside the street, correct side"
-                ],
-                [
-                  "ξ = 1",
-                  "On the boundary"
-                ],
-                [
-                  "ξ > 1",
-                  "Wrong side"
-                ]
-              ]
+              "t": "co",
+              "kind": "extra",
+              "title": "Taking $\\xi=\\max(0,\\,1-y\\,w^Tx)$ apart",
+              "text": "| Piece | Its job | At the extremes |\n| --- | --- | --- |\n| $w^Tx$ | the score of the point | $0$: on the boundary |\n| times $y$ | makes \"right side\" positive for both classes | positive: correct. Negative: wrong |\n| $1-(\\,\\cdot\\,)$ | the shortfall below the bar | $y\\times$score $=1$ gives $0$; $=0$ gives $1$; $=-2$ gives $3$ |\n| $\\max(0,\\cdot)$ | no refund for clearing the bar | score $5$ gives $\\xi=0$, not $-4$ |\n| $C\\,\\xi$ | the fee in the objective | $C=0$: fees are free and $w$ can shrink to $0$. $C$ huge: any shortfall is very costly, like a hard margin |"
             },
             {
               "t": "handTrace",
@@ -23262,10 +23747,6 @@
               ]
             },
             {
-              "t": "p",
-              "text": "**Near miss.** $\\xi>0$ does not mean misclassified. Only $\\xi>1$ does."
-            },
-            {
               "t": "yourMove",
               "id": "svm-sla-move",
               "title": "Which way do you move C?",
@@ -23322,8 +23803,63 @@
               "sol": {
                 "idea": "Slack is 1 minus the signed score, never below 0.",
                 "steps": [
-                  "The score is $0.6$, so $\\xi=1-0.6=$ **0.4**."
+                  "The score is $2\\times0.3+0\\times5=0.6$, and with label $+1$, $y\\times$score is $0.6$ too.",
+                  "It falls short of $1$ by $1-0.6=$ **0.4**."
+                ],
+                "trap": "Stopping at the score. Slack is what is missing from 1.",
+                "slips": [
+                  {
+                    "answer": "0.6",
+                    "step": 2,
+                    "why": "That is $y\\times$score. The slack is what is missing from $1$."
+                  },
+                  {
+                    "answer": "0",
+                    "step": 2,
+                    "why": "The point is on the correct side, but that is not enough. It pays until its score reaches $1$."
+                  },
+                  {
+                    "answer": "1.6",
+                    "step": 1,
+                    "why": "That is $1+0.6$: the label is $+1$, so the score counts in its favour."
+                  }
                 ]
+              },
+              "again": {
+                "id": "svm-sla-g2",
+                "type": "SA",
+                "stem": "With $w=(0,3)$, what is the slack of the point $(4,0.1)$ labelled $+1$?",
+                "key": [
+                  "0.7"
+                ],
+                "hints": [
+                  "Compute y × score."
+                ],
+                "sol": {
+                  "idea": "Slack is 1 minus the signed score, never below 0.",
+                  "steps": [
+                    "The score is $0\\times4+3\\times0.1=0.3$, and with label $+1$, $y\\times$score is $0.3$ too.",
+                    "It falls short of $1$ by $1-0.3=$ **0.7**."
+                  ],
+                  "trap": "Stopping at the score. Slack is what is missing from 1.",
+                  "slips": [
+                    {
+                      "answer": "0.3",
+                      "step": 2,
+                      "why": "That is $y\\times$score. The slack is what is missing from $1$."
+                    },
+                    {
+                      "answer": "0",
+                      "step": 2,
+                      "why": "The point is on the correct side, but that is not enough. It pays until its score reaches $1$."
+                    },
+                    {
+                      "answer": "1.3",
+                      "step": 1,
+                      "why": "That is $1+0.3$: the label is $+1$, so the score counts in its favour."
+                    }
+                  ]
+                }
               }
             },
             {
@@ -23339,9 +23875,63 @@
               "sol": {
                 "idea": "A wrong-side point has slack above 1.",
                 "steps": [
-                  "$y\\,w^Tx=-0.5$, so $\\xi=1-(-0.5)=$ **1.5**."
+                  "$y\\times$score is $-1\\times0.5=-0.5$: the wrong side.",
+                  "It falls short of $1$ by $1-(-0.5)=$ **1.5**."
                 ],
-                "trap": "Using the score without the label gives 0.5."
+                "trap": "Using the score without the label gives 0.5.",
+                "slips": [
+                  {
+                    "answer": "0.5",
+                    "step": 1,
+                    "why": "That is $1-0.5$: the label was left out. For a $-1$ point a score of $+0.5$ is on the wrong side."
+                  },
+                  {
+                    "answer": "-0.5",
+                    "step": 2,
+                    "why": "That is $y\\times$score. The slack is how far it is below $1$, and it is never negative."
+                  },
+                  {
+                    "answer": "0",
+                    "step": 1,
+                    "why": "A slack of $0$ needs $y\\times$score of at least $1$. This point is on the wrong side."
+                  }
+                ]
+              },
+              "again": {
+                "id": "svm-sla-t2",
+                "type": "SA",
+                "stem": "A point labelled $-1$ has score $-0.2$. What is its slack?",
+                "key": [
+                  "0.8"
+                ],
+                "hints": [
+                  "Multiply by the label first."
+                ],
+                "sol": {
+                  "idea": "A correct point still pays until y × score reaches 1.",
+                  "steps": [
+                    "$y\\times$score is $-1\\times(-0.2)=0.2$: the correct side.",
+                    "It falls short of $1$ by $1-0.2=$ **0.8**."
+                  ],
+                  "trap": "Using the score without the label gives 1.2.",
+                  "slips": [
+                    {
+                      "answer": "1.2",
+                      "step": 1,
+                      "why": "That is $1-(-0.2)$: the label was left out. For a $-1$ point a score of $-0.2$ is on the correct side."
+                    },
+                    {
+                      "answer": "0.2",
+                      "step": 2,
+                      "why": "That is $y\\times$score. The slack is what is missing from $1$."
+                    },
+                    {
+                      "answer": "0",
+                      "step": 2,
+                      "why": "The point is on the correct side, but that is not enough. It pays until $y\\times$score reaches $1$."
+                    }
+                  ]
+                }
               }
             },
             {
@@ -23360,14 +23950,50 @@
               "sol": {
                 "idea": "Read the signed score back from the slack.",
                 "steps": [
-                  "$y\\,w^Tx=0.3$: positive but below 1, so **inside, correct side**."
+                  "$y\\times$score is $1-0.7=0.3$.",
+                  "That is positive but below $1$: **inside the street, on the correct side**."
                 ],
                 "optionNotes": {
                   "B": {
-                    "why": "That needs ξ above 1."
+                    "why": "That needs $\\xi$ above $1$. Here $y\\times$score is still positive.",
+                    "step": 2
                   },
                   "C": {
-                    "why": "Beyond the margin line the slack is 0."
+                    "why": "Beyond the margin line the slack is $0$.",
+                    "step": 1
+                  }
+                },
+                "trap": "Reading any slack as a mistake. Only a slack above 1 is one."
+              },
+              "again": {
+                "id": "svm-sla-s2",
+                "type": "MCQ",
+                "stem": "A point has $\\xi=1.4$. Where is it?",
+                "options": [
+                  "Exactly on the boundary",
+                  "Inside the street, on the correct side",
+                  "On the wrong side"
+                ],
+                "key": "C",
+                "hints": [
+                  "Is y × score positive?"
+                ],
+                "sol": {
+                  "idea": "Read the signed score back from the slack.",
+                  "steps": [
+                    "$y\\times$score is $1-1.4=-0.4$.",
+                    "That is negative: **on the wrong side**."
+                  ],
+                  "trap": "Reading any slack as a mistake, or none. The line is at exactly 1.",
+                  "optionNotes": {
+                    "A": {
+                      "why": "On the boundary $y\\times$score is $0$, so the slack is exactly $1$.",
+                      "step": 1
+                    },
+                    "B": {
+                      "why": "That needs $\\xi$ below $1$. Here $y\\times$score is negative.",
+                      "step": 2
+                    }
                   }
                 }
               }
@@ -23376,6 +24002,83 @@
           "remember": [
             "ξ = max(0, 1 − y × score).",
             "Misclassified needs ξ > 1."
+          ],
+          "flow": [
+            {
+              "title": "One point, score 0.4",
+              "core": [
+                0
+              ]
+            },
+            {
+              "title": "A bar and a fee",
+              "core": [
+                1
+              ],
+              "plain": true
+            },
+            {
+              "title": "Slack is the shortfall",
+              "core": [
+                2,
+                3
+              ]
+            },
+            {
+              "title": "What the SVM now pays",
+              "core": [
+                4,
+                5
+              ]
+            },
+            {
+              "title": "How short is each one?",
+              "core": [
+                6
+              ]
+            },
+            {
+              "title": "Read it off a picture",
+              "core": [
+                7,
+                8
+              ]
+            },
+            {
+              "title": "Your turn: one slack",
+              "check": "svm-sla-g"
+            },
+            {
+              "title": "Your turn: mind the label",
+              "check": "svm-sla-t"
+            },
+            {
+              "title": "Make slack cheap",
+              "core": [
+                9
+              ]
+            },
+            {
+              "title": "Drag C yourself",
+              "core": [
+                10
+              ]
+            },
+            {
+              "title": "A fine is not a mistake",
+              "core": [
+                11
+              ],
+              "remember": true
+            },
+            {
+              "title": "Your turn: where is it?",
+              "check": "svm-sla-s"
+            },
+            {
+              "title": "Now a real one",
+              "goal": true
+            }
           ]
         },
         {
@@ -23435,17 +24138,12 @@
               "t": "co",
               "kind": "analogy",
               "title": "A story first: the price tag stops at C",
-              "text": "Every point wears a price tag $\\alpha$ between $0$ and a ceiling, say $C=3$. The tag shows who is pushing on the street.\n\n- A point well beyond its line ($y\\times$score $=1.8$) wears $0$. It is not pushing.\n- A point exactly on its line may wear any tag from $0$ to $3$.\n- A point short of its line wears the ceiling, $3$. That is true whether it is short by $0.4$ or by $2.3$: the tag does not grow with the shortfall. The bigger shortfall is paid for in slack, $C\\,\\xi$, not in a bigger $\\alpha$.\n\nWhere it stops fitting: the tags are found by solving the problem, not by reading positions. Positions only narrow them down."
+              "text": "Every point wears a price tag $\\alpha$ between $0$ and a ceiling, say $C=3$. It shows who is pushing on the street.\n\n- Well beyond its line: the tag is $0$.\n- Exactly on its line: any tag from $0$ to $3$.\n- Short of its line: the ceiling, $3$, whether it is short by $0.4$ or by $2.3$.\n\nThe bigger shortfall is paid for in slack, $C\\,\\xi$, not in a bigger $\\alpha$."
             },
             {
-              "t": "p",
-              "text": "**Two prices per point.** Each point has a margin rule (price $\\alpha_i$) and a rule $\\xi_i\\ge0$ (price $\\beta_i$). At the optimum\n\n$$\\alpha_i+\\beta_i=C,\\qquad \\beta_i\\,\\xi_i=0,\\qquad \\alpha_i\\big(y_i w^Tx_i-1+\\xi_i\\big)=0$$\n\nSo $0\\le\\alpha_i\\le C$, and a soft margin on $n$ points has $2n$ rules (the margin rule and $\\xi_i\\ge0$ for each point), each with its own price."
-            },
-            {
-              "t": "co",
-              "kind": "extra",
-              "title": "Taking $\\alpha_i+\\beta_i=C$ apart",
-              "text": "| Piece | Its job | At the extremes |\n| --- | --- | --- |\n| $\\alpha_i$ | the price of the margin rule $y\\,w^Tx\\ge1-\\xi$ | $0$: the rule has room. Positive: the rule is tight |\n| $\\beta_i$ | the price of the rule $\\xi\\ge0$ | $\\beta>0$ forces $\\xi=0$ |\n| $C$ | the total the two share | $C\\to\\infty$: $\\alpha$ has no ceiling, a hard margin. $C=0$: $\\alpha=0$ and $w=0$ |\n| $\\alpha=0$ | then $\\beta=C>0$, so $\\xi=0$ | $y\\times$score is at least $1$ |\n| $0<\\alpha<C$ | then $\\beta>0$, so $\\xi=0$, and the margin rule is tight | exactly on the margin line |\n| $\\alpha=C$ | then $\\beta=0$, so $\\xi$ is free | $y\\times$score is at most $1$ |"
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 136\" role=\"img\" aria-label=\"Alpha against y times score. Below 1 alpha is C, above 1 it is 0, and at exactly 1 it can be anything between.\"><path d=\"M40 14V112H306\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1.5\"/><path d=\"M40 34H180V112H300\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:2\"/><text x=\"34\" y=\"38\" text-anchor=\"end\" style=\"font:12px sans-serif;fill:var(--nh-ink)\">C</text><text x=\"34\" y=\"116\" text-anchor=\"end\" style=\"font:12px sans-serif;fill:var(--nh-ink)\">0</text><text x=\"180\" y=\"128\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-ink-2)\">1</text><text x=\"304\" y=\"128\" text-anchor=\"end\" style=\"font:12px sans-serif;fill:var(--nh-ink-2)\">y × score</text><text x=\"110\" y=\"26\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-ink)\">short of the line</text><text x=\"242\" y=\"104\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-ink)\">beyond it</text><text x=\"188\" y=\"76\" text-anchor=\"start\" style=\"font:12px sans-serif;fill:var(--nh-ink)\">on it: 0 to C</text></svg>",
+              "caption": "The tag α against the place of the point."
             },
             {
               "t": "table",
@@ -23479,7 +24177,19 @@
             },
             {
               "t": "p",
-              "text": "**Read it both ways.** Above 1 forces $\\alpha=0$ and below 1 forces $\\alpha=C$. At exactly 1 the position alone does not fix $\\alpha$. Read the other way, $\\alpha=0$ only says $y\\times$score $\\ge1$, and $\\alpha=C$ only says $y\\times$score $\\le1$: on the line, inside the street or on the wrong side. A weight strictly between 0 and $C$ pins the point to its margin line."
+              "text": "Each point has a margin rule (price $\\alpha_i$) and a rule $\\xi_i\\ge0$ (price $\\beta_i$). At the optimum\n\n$$\\alpha_i+\\beta_i=C,\\qquad \\beta_i\\,\\xi_i=0$$\n\n$$\\alpha_i\\big(y_i w^Tx_i-1+\\xi_i\\big)=0$$"
+            },
+            {
+              "t": "p",
+              "text": "So $0\\le\\alpha_i\\le C$. A soft margin on $n$ points has $2n$ rules, two for each point."
+            },
+            {
+              "t": "p",
+              "text": "$\\alpha=0$ only says that $y\\times$score is at least $1$.\n\n$\\alpha=C$ only says that it is at most $1$: on the line, inside the street or on the wrong side."
+            },
+            {
+              "t": "p",
+              "text": "**In a picture**, look for support vectors on a margin line, inside the street or on the wrong side. Points strictly outside have $\\alpha=0$."
             },
             {
               "t": "p",
@@ -23516,11 +24226,23 @@
             },
             {
               "t": "p",
-              "text": "At $C=0.05$ a wider street with two fines is cheaper. Check it: $w=\\sum\\alpha_iy_ix_i=0.05(2)+0.05(2)=0.2$.\n\n**The two ends.** $C=0$ gives $w=0$. As $C$ grows without limit, the soft margin approaches the hard margin, if a separator exists."
+              "text": "At $C=0.05$ a wider street with two fines is cheaper: $w=0.05(2)+0.05(2)=0.2$."
+            },
+            {
+              "t": "co",
+              "kind": "warn",
+              "title": "The trap: can be, or must be?",
+              "text": "A point exactly on its line is allowed to have $\\alpha=0$, and usually has more. A point with $\\alpha=C$ may still be on the correct side. So read whether a question says “can be” or “must be”."
             },
             {
               "t": "p",
-              "text": "**In a picture.** To list support vectors, look for every point on a margin line, inside the street or on the wrong side. Points strictly outside have α = 0. A point exactly on a line is allowed to have α = 0 too, so read whether a question says “can be” or “must be”."
+              "text": "Positions narrow the tags down. The exact numbers come from solving the problem."
+            },
+            {
+              "t": "co",
+              "kind": "extra",
+              "title": "Taking $\\alpha_i+\\beta_i=C$ apart",
+              "text": "| Piece | Its job | At the extremes |\n| --- | --- | --- |\n| $\\alpha_i$ | the price of the margin rule $y\\,w^Tx\\ge1-\\xi$ | $0$: the rule has room. Positive: the rule is tight |\n| $\\beta_i$ | the price of the rule $\\xi\\ge0$ | $\\beta>0$ forces $\\xi=0$ |\n| $C$ | the total the two share | $C\\to\\infty$: $\\alpha$ has no ceiling, a hard margin. $C=0$: $\\alpha=0$ and $w=0$ |\n| $\\alpha=0$ | then $\\beta=C>0$, so $\\xi=0$ | $y\\times$score is at least $1$ |\n| $y\\,w^Tx=1$ | both rules are tight | either price may be positive: $\\alpha$ is anywhere from $0$ to $C$ |\n| $\\alpha=C$ | then $\\beta=0$, so $\\xi$ is free | $y\\times$score is at most $1$ |"
             },
             {
               "t": "handTrace",
@@ -23591,18 +24313,18 @@
             {
               "t": "yourMove",
               "id": "svm-kkt-move",
-              "title": "Read alpha, find the place",
-              "prompt": "At the soft-margin optimum a point has $0<\\alpha<C$. Where is it?",
+              "title": "Read the place, find alpha",
+              "prompt": "Take $C=4$. At the soft-margin optimum a point has $y\\times$score $0.2$. What do you write for its $\\alpha$?",
               "choices": [
-                "Exactly on its margin line",
-                "Inside the street",
-                "Beyond its margin line"
+                "$0.8$, the same as its slack",
+                "$4$",
+                "Anything from $0$ to $4$"
               ],
-              "key": 0,
+              "key": 1,
               "why": [
-                "$\\alpha<C$ gives $\\beta>0$, which forces $\\xi=0$. $\\alpha>0$ makes the margin rule tight. Both together mean $y\\times$score $=1$.",
-                "Inside the street the slack is positive, which needs $\\beta=0$, so $\\alpha=C$. That is not strictly below $C$.",
-                "Beyond the line the rule has room, so $\\alpha=0$. That is not above $0$."
+                "The shortfall is paid for in slack. The tag does not follow it.",
+                "The point falls short of its line, so its tag is at the ceiling, whatever the shortfall is.",
+                "That is the answer only when $y\\times$score is exactly $1$."
               ]
             },
             {
@@ -23635,7 +24357,7 @@
             {
               "id": "svm-kkt-g",
               "type": "MCQ",
-              "stem": "A soft-margin optimum has $C=10$ and a point with $\\alpha=10$. What must be true?",
+              "stem": "A soft-margin optimum has $C=6$ and a point with $\\alpha=6$. What must be true?",
               "options": [
                 "y × score is at most 1",
                 "The point is misclassified",
@@ -23648,14 +24370,50 @@
               "sol": {
                 "idea": "At the ceiling, the margin rule is tight but slack is free to be positive.",
                 "steps": [
-                  "$\\beta=0$, so $\\xi\\ge0$ can be anything, and $y\\,w^Tx=1-\\xi$ is **at most 1**."
+                  "$\\alpha=C$ leaves nothing for the other price: $\\beta=0$, so the slack may be $0$ or more.",
+                  "The margin rule is tight, so $y\\times$score is $1-\\xi$: **at most 1**."
                 ],
                 "optionNotes": {
                   "B": {
-                    "why": "It may sit inside the street on the correct side."
+                    "why": "It may sit inside the street, on the correct side.",
+                    "step": 2
                   },
                   "C": {
-                    "why": "With β = 0 nothing forces the slack to 0."
+                    "why": "With $\\beta=0$ nothing forces the slack to be $0$.",
+                    "step": 1
+                  }
+                },
+                "trap": "Reading α = C as a mistake. The point may still be on the correct side."
+              },
+              "again": {
+                "id": "svm-kkt-g2",
+                "type": "MCQ",
+                "stem": "A soft-margin optimum has $C=4$ and a point with $\\alpha=0$. What must be true?",
+                "options": [
+                  "It is exactly on its margin line",
+                  "y × score is at least 1",
+                  "Its slack is 4"
+                ],
+                "key": "B",
+                "hints": [
+                  "α = 0 means β = C."
+                ],
+                "sol": {
+                  "idea": "With no price on the margin rule, the slack is 0.",
+                  "steps": [
+                    "$\\beta=4-0=4>0$, and $\\beta\\,\\xi=0$, so the slack is $0$.",
+                    "With no slack the margin rule says that $y\\times$score is **at least 1**."
+                  ],
+                  "trap": "Placing the point exactly on its line. It may be anywhere beyond it.",
+                  "optionNotes": {
+                    "A": {
+                      "why": "It can be there, but anywhere beyond the line is allowed too.",
+                      "step": 2
+                    },
+                    "C": {
+                      "why": "That is $\\beta$. The product $\\beta\\,\\xi$ is $0$, so the slack is $0$.",
+                      "step": 1
+                    }
                   }
                 }
               }
@@ -23673,9 +24431,63 @@
               "sol": {
                 "idea": "Small C: both α sit at C.",
                 "steps": [
-                  "$w=4C=0.4$.",
-                  "$\\xi=1-2(0.4)=$ **0.2**."
+                  "Both $\\alpha$ sit at $C$, so $w=0.1(2)+0.1(2)=0.4$, below the hard-margin $0.5$.",
+                  "Each score is $2(0.4)=0.8$, so $\\xi=1-0.8=$ **0.2**."
+                ],
+                "trap": "Using the hard-margin w = 0.5. A small C does not pay for it.",
+                "slips": [
+                  {
+                    "answer": "0.6",
+                    "step": 2,
+                    "why": "That is $1-0.4$: the score was taken as $0.4$. Both points add to $w$, and $x=2$ doubles it, so the score is $0.8$."
+                  },
+                  {
+                    "answer": "0.8",
+                    "step": 2,
+                    "why": "That is the score. The slack is what is missing from $1$."
+                  },
+                  {
+                    "answer": "0",
+                    "step": 1,
+                    "why": "That is the hard margin, $w=0.5$. With $C=0.1$ the two weights can only reach $w=0.4$."
+                  }
                 ]
+              },
+              "again": {
+                "id": "svm-kkt-t2",
+                "type": "SA",
+                "stem": "Same two points ($\\pm1$ at $x=\\pm2$, no bias). What is the slack of each point when $C=0.075$?",
+                "key": [
+                  "0.4"
+                ],
+                "hints": [
+                  "Start with w = 4C."
+                ],
+                "sol": {
+                  "idea": "Small C: both α sit at C.",
+                  "steps": [
+                    "Both $\\alpha$ sit at $C$, so $w=0.075(2)+0.075(2)=0.3$, below the hard-margin $0.5$.",
+                    "Each score is $2(0.3)=0.6$, so $\\xi=1-0.6=$ **0.4**."
+                  ],
+                  "trap": "Using the hard-margin w = 0.5. A small C does not pay for it.",
+                  "slips": [
+                    {
+                      "answer": "0.7",
+                      "step": 2,
+                      "why": "That is $1-0.3$: the score was taken as $0.3$. The points sit at $\\pm2$, so the score is $2w=0.6$."
+                    },
+                    {
+                      "answer": "0.6",
+                      "step": 2,
+                      "why": "That is the score. The slack is what is missing from $1$."
+                    },
+                    {
+                      "answer": "0",
+                      "step": 1,
+                      "why": "That is the hard margin, $w=0.5$. With $C=0.075$ the two weights can only reach $w=0.3$."
+                    }
+                  ]
+                }
               }
             },
             {
@@ -23691,14 +24503,127 @@
               "sol": {
                 "idea": "α + β = C.",
                 "steps": [
-                  "$\\beta=5-0=$ **5**, and then $\\beta\\xi=0$ forces its slack to 0."
+                  "The two prices add to $C$: $\\alpha+\\beta=5$.",
+                  "$\\beta=5-0=$ **5**, and then $\\beta\\,\\xi=0$ forces its slack to $0$."
+                ],
+                "trap": "Setting both prices to 0. They share C, so one of them is always positive.",
+                "slips": [
+                  {
+                    "answer": "0",
+                    "step": 2,
+                    "why": "That is $\\alpha$. The two prices share $C$, so when one is $0$ the other takes all of it."
+                  },
+                  {
+                    "answer": "-5",
+                    "step": 2,
+                    "why": "That is $0-5$, the other way round. A price is never negative."
+                  }
                 ]
+              },
+              "again": {
+                "id": "svm-kkt-s2",
+                "type": "SA",
+                "stem": "$C=3$ and a point has $\\alpha=3$. What is $\\beta$?",
+                "key": [
+                  "0"
+                ],
+                "hints": [
+                  "The two multipliers add to a fixed total."
+                ],
+                "sol": {
+                  "idea": "α + β = C.",
+                  "steps": [
+                    "The two prices add to $C$: $\\alpha+\\beta=3$.",
+                    "$\\beta=3-3=$ **0**, so nothing forces its slack to $0$."
+                  ],
+                  "trap": "Adding C and α. C is the total, not a third price.",
+                  "slips": [
+                    {
+                      "answer": "3",
+                      "step": 2,
+                      "why": "That is $\\alpha$, which already takes all of $C$. Nothing is left for $\\beta$."
+                    },
+                    {
+                      "answer": "6",
+                      "step": 1,
+                      "why": "That is $3+3$. $C$ is the total that the two prices share."
+                    }
+                  ]
+                }
               }
             }
           ],
           "remember": [
             "Above 1: α = 0. Below 1: α = C. At 1: 0 to C.",
             "α + β = C. Small C widens the street; large C nears hard margin."
+          ],
+          "flow": [
+            {
+              "title": "Room to spare",
+              "core": [
+                0
+              ]
+            },
+            {
+              "title": "A tag that stops at C",
+              "core": [
+                1
+              ],
+              "plain": true
+            },
+            {
+              "title": "From place to tag",
+              "core": [
+                2,
+                3
+              ]
+            },
+            {
+              "title": "Two prices per point",
+              "core": [
+                4,
+                5
+              ]
+            },
+            {
+              "title": "Your turn: the other price",
+              "check": "svm-kkt-s"
+            },
+            {
+              "title": "From tag to place",
+              "core": [
+                6,
+                7
+              ]
+            },
+            {
+              "title": "Your turn: at the ceiling",
+              "check": "svm-kkt-g"
+            },
+            {
+              "title": "One example, three prices",
+              "core": [
+                8,
+                9,
+                10
+              ]
+            },
+            {
+              "title": "Your turn: a small C",
+              "check": "svm-kkt-t"
+            },
+            {
+              "title": "When a tag fools you",
+              "core": [
+                11,
+                12
+              ],
+              "remember": true
+            },
+            {
+              "title": "Now a real one",
+              "goal": true
+            }
           ]
         }
       ],
@@ -23718,7 +24643,7 @@
           },
           {
             "tex": "$\\alpha_i + \\beta_i = C$",
-            "means": "Soft margin: y·score above 1 forces α = 0, below 1 forces α = C, and 0 < α < C puts the point exactly on the margin",
+            "means": "Soft margin: y·score above 1 forces α = 0, below 1 forces α = C, and exactly 1 leaves it anywhere from 0 to C",
             "breaksWhen": "the margin is hard: there is no $C$, only $\\alpha_i \\ge 0$"
           },
           {
@@ -23728,10 +24653,6 @@
           {
             "tex": "$\\min \\tfrac{1}{2}\\|w\\|^2 + C\\sum_i \\xi_i$",
             "means": "Soft margin has 2n constraints. A very large C behaves like a hard margin; C = 0 gives w = 0"
-          },
-          {
-            "tex": "$\\text{LOOCV error} \\le \\#\\text{SV}/n$",
-            "means": "Leaving out a point that is not a support vector changes nothing, so only support vectors can be missed"
           }
         ]
       }

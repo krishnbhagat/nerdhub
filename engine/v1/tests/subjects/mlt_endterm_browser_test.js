@@ -393,7 +393,8 @@ const MATHS = `(function(){var m=document.getElementById('nh-main'),raw='',n;
   ok(await ev(`document.querySelectorAll('#nh-main [data-sec=lookup] .nh-lookup-row').length`) >= 30, "the exam lookup has its rows");
   for (const id of ["et-linear-classifiers", "et-svm", "et-regression", "et-pca"]) ok(await ev(`document.querySelectorAll('#nh-main [data-card^="${id}:"]').length`) >= 5, id + " has cheat cards");
   await noted("#panic", "Panic Mode");
-  ok(await ev(`document.querySelectorAll('#nh-main .nh-fstrip li').length`) === 52, "the formula strip lists all 52 formulas");
+  const formulas = await ev(`nhApp.manifest.topics.reduce(function(n,t){return n+(((nhApp.data.topics[t.id]||{}).remember||{}).formulas||[]).length},0)`), strip = await ev(`document.querySelectorAll('#nh-main .nh-fstrip li').length`);
+  ok(formulas > 40 && strip === formulas, "the formula strip lists every formula of the lessons: " + strip + " of " + formulas);
   await noted("#topic/et-regression/revise", "Revise");
   /* where a topic has cheat cards they stand in for the separate lists of traps, rules and methods */
   ok(await ev(`document.querySelectorAll('#nh-main [data-card^="et-regression:"]').length`) >= 5 && await ev(`document.querySelectorAll('#nh-main .nh-bc-note[data-kind=trap]').length`) >= 5, "Revise has the topic's cards, and their traps");
@@ -1186,24 +1187,34 @@ const MATHS = `(function(){var m=document.getElementById('nh-main'),raw='',n;
     const STEP = "document.querySelector('.nh-fs:not([hidden])')", BAR = "document.querySelector('.nh-app').getAttribute('data-qsteps')";
     const to = i => ev(`(document.querySelector('.nh-flow [data-go="${i}"]').click(),true)`).then(() => sleep(120));
     const answer = async v => { await ev(`(function(){var s=${STEP},i=s.querySelector('input:not([type=radio])');i.value=${JSON.stringify(v)};i.dispatchEvent(new Event('input',{bubbles:true}));s.querySelector('[data-act=submit]').click();return true})()`); await sleep(200); };
+    /* every step of a lesson on a phone; a past question at the end may be longer than the screen */
+    const steps = async lesson => {
+      const n = await ev(`document.querySelectorAll('.nh-fs').length`);
+      for (let i = 0; i < n; i++) {
+        await to(i);
+        const name = lesson + ", step " + (i + 1);
+        /* the longest it gets: a table or a player on its last row */
+        await ev(`(function(){var b=${STEP}.querySelector('[data-a=next]');for(var k=0;b&&k<9&&!b.disabled;k++)b.click();return true})()`);
+        const b = await ev(`Math.round(${STEP}.getBoundingClientRect().bottom+scrollY)`);
+        ok(b <= 720 || lesson !== "width" && i === n - 1, name + " is longer than a phone screen: " + b);
+        ok(await ev(OVERFLOW) <= 0, name + " scrolls sideways");
+        const cut = await ev(`[].filter.call(${STEP}.querySelectorAll('.nh-tw'),function(t){return t.scrollWidth>t.clientWidth+1&&!t.closest('.nh-q')}).length`);
+        ok(!cut, name + ": a table is cut off at the side");
+        /* the stop after each piece of maths, by where it is drawn: level with the maths, not on the line below */
+        const fell = await ev(`(function(){var out=[];[].forEach.call(${STEP}.querySelectorAll('.katex'),function(k){if(k.closest('.katex-display')||!k.getClientRects().length)return;
+          var e=k;while(e&&!e.nextSibling&&e.parentElement&&/^SPAN$/.test(e.parentElement.tagName))e=e.parentElement;var t=e&&e.nextSibling;if(!t||t.nodeType!==3||!/^[.,;:?!]/.test(t.data))return;
+          var r=document.createRange();r.setStart(t,0);r.setEnd(t,1);var a=r.getBoundingClientRect(),b=k.getBoundingClientRect();if(a.top>=b.bottom-2)out.push(k.textContent.slice(-12))});return out})()`);
+        ok(!fell.length, name + ": a full stop fell to the next line after " + fell.join(", "));
+      }
+      return n;
+    };
     await view(360, true);
     await go("#topic/et-svm/lesson/width");
     ok(await until(`!!document.querySelector('.nh-flow .katex')`, "the lesson in steps draws"), "no steps");
     /* the site's bar keeps its icons on one line: a style of the lesson once reached them by its name */
     ok(await ev(`(function(){var y=[].map.call(document.querySelectorAll('.nh-top .nh-iconbtn, .nh-top > .nh-search'),function(e){var b=e.getBoundingClientRect();return b.width?b.top+b.height/2:null}).filter(function(v){return v!==null});return y.length>2&&Math.max.apply(null,y)-Math.min.apply(null,y)<2})()`), "the top bar's icons are out of line");
     ok(await ev(`document.querySelectorAll('.nh-fs:not([hidden])').length===1&&${STEP}.querySelector('h3').getBoundingClientRect().top<160`), "the teaching starts at the top of a phone");
-    const n = await ev(`document.querySelectorAll('.nh-fs').length`);
-    for (let i = 0; i < n; i++) {
-      await to(i);
-      const b = await ev(`Math.round(${STEP}.getBoundingClientRect().bottom+scrollY)`);
-      ok(b <= 720, "step " + (i + 1) + " is longer than a phone screen: " + b);
-      ok(await ev(OVERFLOW) <= 0, "step " + (i + 1) + " scrolls sideways");
-      /* the stop after each piece of maths, by where it is drawn: level with the maths, not on the line below */
-      const fell = await ev(`(function(){var out=[];[].forEach.call(${STEP}.querySelectorAll('.katex'),function(k){if(k.closest('.katex-display')||!k.getClientRects().length)return;
-        var e=k;while(e&&!e.nextSibling&&e.parentElement&&/^SPAN$/.test(e.parentElement.tagName))e=e.parentElement;var t=e&&e.nextSibling;if(!t||t.nodeType!==3||!/^[.,;:?!]/.test(t.data))return;
-        var r=document.createRange();r.setStart(t,0);r.setEnd(t,1);var a=r.getBoundingClientRect(),b=k.getBoundingClientRect();if(a.top>=b.bottom-2)out.push(k.textContent.slice(-12))});return out})()`);
-      ok(!fell.length, "step " + (i + 1) + ": a full stop fell to the next line after " + fell.join(", "));
-    }
+    const n = await steps("width");
     const ask = await ev(`[].findIndex.call(document.querySelectorAll('.nh-fs'),function(s){return !!s.querySelector('input:not([type=radio])')})`);
     await to(ask);
     ok(await ev(BAR) === "ask", "the bar offers Submit while a question waits");
@@ -1223,6 +1234,44 @@ const MATHS = `(function(){var m=document.getElementById('nh-main'),raw='',n;
     ok(await click(".nh-flow [data-flow=all]") && await ev(`document.querySelectorAll('.nh-fs:not([hidden])').length`) === n, "Read all shows every step");
     ok(await ev(OVERFLOW) <= 0, "Read all scrolls sideways");
     await click(".nh-flow [data-flow=all]");
+    await to(0);
+
+    /* the other lessons of the topic: they fit, and every wrong answer that is written down is recognised and explained */
+    for (const lesson of ["lagrange", "dual", "slack", "kkt"]) {
+      await go("#topic/et-svm/lesson/" + lesson);
+      ok(await until(`!!document.querySelector('.nh-flow .katex')`, lesson + " draws"), "no steps in " + lesson);
+      const count = await steps(lesson);
+      const typed = await ev(`[].reduce.call(document.querySelectorAll('.nh-fs'),function(out,s,i){if(i<${count}-1&&s.querySelector('.nh-q input:not([type=radio]):not([type=checkbox])'))out.push(i);return out},[])`);
+      ok(typed.length >= 1, lesson + " has a question to type");
+      for (const i of typed) {
+        await to(i);
+        const slip = await ev(`(function(){var s=nhApp.data.sectionsOf('et-svm').find(function(x){return x.id==='${lesson}'}),q=s.quiz.find(function(x){return x.id===s.flow[${i}].check});return q&&q.sol.slips[0].answer})()`);
+        ok(slip, lesson + ", step " + (i + 1) + ": no usual wrong answer to try");
+        await answer(slip || "0");
+        const text = await ev(`${STEP}.innerText`);
+        ok(/Where .+ comes from/.test(text) && /The step you missed/.test(text) && /Try one like it/.test(text), lesson + ", step " + (i + 1) + ": the usual wrong answer is not explained");
+        ok(await ev(BAR) === "read", lesson + ", step " + (i + 1) + ": the bar stays on Submit after an answer");
+      }
+      ok(await click(".nh-flow [data-flow=all]") && await ev(`document.querySelectorAll('.nh-fs:not([hidden])').length`) === count, lesson + ": Read all shows every step");
+      ok(await ev(OVERFLOW) <= 0, lesson + ": Read all scrolls sideways");
+      await click(".nh-flow [data-flow=all]");
+    }
+    /* the slider is over the picture it moves, on a phone and on a laptop */
+    for (const width of [360, 1280]) {
+      await view(width, false);
+      await go("#topic/et-svm/lesson/slack");
+      const at = await ev(`[].findIndex.call(document.querySelectorAll('.nh-fs'),function(s){return !!s.querySelector('.nh-ia')})`);
+      await to(at);
+      ok(await ev(`(function(){var s=${STEP},c=s.querySelector('.nh-ia-controls input').getBoundingClientRect(),p=s.querySelector('.nh-ia-pic').getBoundingClientRect();return c.height>0&&c.bottom<=p.top&&c.bottom<innerHeight-100})()`), "the slider is not over its picture at " + width);
+    }
+    await view(360, true);
+    await go("#topic/et-svm/lesson/kkt");
+    /* the small tick on a marked option is a tick: a title's highlighter once reached it by its name */
+    const pick = await ev(`[].findIndex.call(document.querySelectorAll('.nh-fs'),function(s){return !!s.querySelector('.nh-q input[type=radio]')})`);
+    await to(pick);
+    await ev(`(function(){var s=${STEP};s.querySelector('.nh-q input[type=radio]').click();s.querySelector('[data-act=submit]').click();return true})()`);
+    ok(await until(`!!${STEP}.querySelector('.nh-q .nh-mark')`, "the options are marked") && await ev(`[].every.call(${STEP}.querySelectorAll('.nh-mark'),function(m){return getComputedStyle(m).textDecorationLine==='none'})`), "a tick is underlined like a title");
+    ok(await ev(`/Why your choice is wrong/.test(${STEP}.innerText)`), "a wrong choice is explained");
     await to(0);
   }
 

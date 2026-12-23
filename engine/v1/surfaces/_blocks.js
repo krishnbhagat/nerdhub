@@ -147,7 +147,7 @@
     const notes = b.notes, cols = (b.cols || []).concat(Array.isArray(notes) ? ["What happens"] : []);
     let h = '<div class="nh-row"><b>' + esc(b.title || "Trace table") + '</b><span class="nh-small nh-muted" data-r="count" aria-live="polite"></span>'
       + '<button type="button" class="nh-btn nh-btn-sm" data-a="prev">Back</button><button type="button" class="nh-btn nh-btn-sm nh-btn-primary" data-a="next">Next row</button><button type="button" class="nh-btn nh-btn-sm" data-a="all">Show all</button>' + guessSwitch((b.rows || []).length, ctx) + "</div>";
-    h += '<div class="nh-tw"><table class="nh-table"><thead><tr>' + cols.map(c => "<th scope=\"col\">" + inline(c) + "</th>").join("") + "</tr></thead><tbody>";
+    h += '<div class="nh-tw"><table class="nh-table' + (Array.isArray(notes) ? ' nh-noted" style="--n:' + (cols.length - 1) : "") + '"><thead><tr>' + cols.map(c => "<th scope=\"col\">" + inline(c) + "</th>").join("") + "</tr></thead><tbody>";
     (b.rows || []).forEach((r, i) => { h += '<tr data-i="' + i + '"' + (i > 0 ? " hidden" : "") + ">" + r.map(c => "<td><code>" + esc(c) + "</code></td>").join("") + (Array.isArray(notes) ? "<td>" + inline(notes[i] || "") + "</td>" : "") + "</tr>"; });
     return live("", ctx, b, h + "</tbody></table></div>" + askBox + (typeof notes === "string" ? prose(notes, ctx) : ""), ' data-kind="trace" data-shown="1"');
   }
