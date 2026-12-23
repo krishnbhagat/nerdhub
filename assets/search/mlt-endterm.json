@@ -6,7 +6,7 @@
 ["Topic","Clustering and mixture models","Running k-means by hand, the shape of its clusters, and the E-step of a Gaussian mixture.","#topic/et-clustering"],
 ["Lesson","One round of K-means, by hand","Clustering and mixture models Every point joins its nearest centre. Then every centre moves to the middle of its points. Repeat until nobody moves.","#topic/et-clustering/lesson/rounds"],
 ["Lesson","Sharing a point between two clusters","Clustering and mixture models In a mixture, a point need not choose. It belongs a little to each cluster, in proportion to how well each explains it.","#topic/et-clustering/lesson/soft"],
-["Lesson","Endterm extras: boundaries, lined-up data and farthest-first starts","Clustering and mixture models Write the line between two clusters, and see how the starting centres can change the answer.","#topic/et-clustering/lesson/extras"],
+["Lesson","Endterm extras: boundaries, lined-up data and farthest-first starts","Clustering and mixture models Between two centres the border is a straight line, halfway. And where you start can change where you end.","#topic/et-clustering/lesson/extras"],
 ["Topic","Estimation: MLE and MAP","Maximum likelihood for Bernoulli and Gaussian data, and what a prior changes.","#topic/et-estimation"],
 ["Lesson","Which value explains the data best?","Estimation: MLE and MAP Try every value of the unknown number. Keep the one under which your data would have been least surprising.","#topic/et-estimation/lesson/likely"],
 ["Lesson","Mix what you believed with what you saw","Estimation: MLE and MAP Write your belief as counts you have already seen. New data simply add to those counts.","#topic/et-estimation/lesson/belief"],
