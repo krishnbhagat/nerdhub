@@ -1,16 +1,16 @@
 # Design system: a calm notebook and a highlighter
 
-At night a page is soft ink, dark and a little blue, never pure black: white words on pure black tire the eyes, and boxes on it look cut out. By day it is ivory paper. Small things that belong together lie in a box one step lighter
+At night a page is true black and its boxes are graphite inside a hairline; the words are a soft white, never pure, because that pair is what tires the eyes. By day it is ivory paper with white boxes. Small things that belong together lie in a box one step lighter
 than the page, and big ones on a sheet, so the eye finds the parts of a page before it reads a word. One highlighter colour says which topic this is. Every other colour is kept for what means something: a formula, a trap, right, wrong. Nothing glows.
 
 Every screen answers four things without a search: what am I studying, how far am I, what is next, and where do I go back to it. A choice that does not help with one of them is left out. A part is built once and used by every subject:
-the topic map, the topic card, the readiness panel (`engine/v1/core/topicmap.js`, `assets/css/topic.css`). A subject is told apart by its logo, its jewel and its own small drawings, never by another layout.
+the cover, the topic map, the topic card, the lesson list, the readiness panel (`engine/v1/core/topicmap.js`, `assets/css/topic.css`). A subject is told apart by its logo, its jewel and its own drawings (`shared/topic-art.js` holds the pen, `shared/art/<subject>.js` the drawings), never by another layout.
 
 `assets/css/tokens.css` sets every value named here and is the only file that may. `tests/design_tokens.test.js` holds the numbers.
 
 ## Surfaces
 
-At night a dark ink (OKLCH hue 255 to 275, chroma 0.008 to 0.03), each step about 1.1:1 on the one before, so a box is seen without its hairline and never as a slab. In the light theme they are warm paper, with chroma under 0.012. The test measures all of it.
+At night black, then a graphite that is nearly neutral (OKLCH chroma under 0.016), each step 1.05 to 1.16:1 on the one before, never a slab. The hairline does the framing. In the light theme they are warm paper, with chroma under 0.012. The test measures all of it.
 
 **A box is for small things.** A topic card, an answer, a button, a note. A big container (a question, a formula card, a video list, a stepper, a topic on the revision board) is a **sheet**: `--nh-sheet`, which at night is half a step above the page inside a hairline, and what lies on it is `--nh-part`. A slab the size of the screen separates nothing and makes the page heavy. A question starts with a strip that says which paper it is from, in its topic's colour, or in plain ink in mixed practice and tests, where the topic is part of what is asked.
 
@@ -18,12 +18,12 @@ A small box inside a box is one step lighter: every direct part of a card, a que
 
 | Token | Dark | Light | Holds |
 |---|---|---|---|
-| `--nh-canvas` | `#0d1017` | L 96.8 | the page, its bars, the rail |
-| `--nh-well` | `#090b10` | L 93.7 | what is cut into a card: code, formulas, inputs, tab tracks, figure plates |
-| `--nh-card` | `#161b25` | L 99.4 | a small card, a menu, a dialog |
-| `--nh-panel` | `#1d232f` | L 95.3 | a part of a card: an answer row, a worked box |
-| `--nh-hover` | `#262d3b` | L 92.8 | small controls only: a chip, a letter tile, a track, a menu row under the pointer. Never a card |
-| `--nh-line`, `--nh-line-2` | `#293040`, `#444d60` | | the hairline, and the same under the pointer |
+| `--nh-canvas` | `#000000` | `#faf9f6` | the page, its bars, the rail |
+| `--nh-well` | `#060709` | `#f1efea` | what is cut into a card: code, formulas, inputs, tab tracks, figure plates |
+| `--nh-card` | `#0f1014` | `#ffffff` | a small card, a menu, a dialog |
+| `--nh-panel` | `#191b21` | `#f5f4f0` | a part of a card: an answer row, a worked box |
+| `--nh-hover` | `#23252d` | `#ebe9e4` | small controls only: a chip, a letter tile, a track, a menu row under the pointer. Never a card |
+| `--nh-line`, `--nh-line-2` | `#292b35`, `#474b59` | `#dfdcd5`, `#aaa69e` | the hairline, and the same under the pointer |
 
 ## Depth
 
@@ -44,7 +44,7 @@ Hairlines go around containers: a card, a row, a well, a field, a button that st
 Colour answers three questions, each in its own place. Never let one answer another's.
 
 1. **What is this box?** Its role: a trap, a formula, an example. One meaning, one colour, the same in every subject and on every `/study/` page.
-2. **Where am I?** The topic: `--nh-topic-1` to `-13`, one for each topic of the longest exam, so none repeats. It is on the topic's tile, its circle on the map, the strip of its card and its rings. On the topic's own page (`.nh-in-topic`) it also
+2. **Where am I?** The topic: `--nh-topic-1` to `-13`, one for each topic of the longest exam, so none repeats. It is on the topic's tile, its circle on the map, the drawing, edge and battery of its card, and its rings. On the topic's own page (`.nh-in-topic`) it also
    takes the place of cobalt: the open tab, the main button, links, the chosen language, the play button. A callout keeps the colour of its role there, so a formula is amber on every page. The test keeps all of them apart from every role and from each other.
 3. **Whose page is this?** The subject: its jewel on the logo tile, its own mark, words and drawings. Never a tint over the page.
 
@@ -103,10 +103,14 @@ Every subject has the same pages under the same names, so a student learns the s
    does the same.
 3. **The proof thread**: a worked method hangs on one line and closes with ∎.
 4. **The inked edge**: the first 44px of a card's top line, 2px high, in the colour of its role. You know a trap from a formula before you read a word.
-   Topic cards have none: an edge that is the same on every card says nothing.
-5. **The filling strip**: the top of a topic's card is a tint of its colour (`--nh-strip`) that grows stronger from the left as the topic is learnt. The share stands on it in words.
+   On a topic's card the line runs the whole width, in the topic's colour.
+5. **The battery**: how far a topic is, in twenty cells and a cap, with the percent beside it in figures. Any start lights one cell, and the last waits for the end. The ring on its left in the side list says the same at a glance.
+6. **The drawing**: every topic has one engraved figure and every subject one scene, in ink lines with the topic's colour laid in flat (`shared/topic-art.js` holds the pen, `shared/art/<subject>.js` the drawings). It shows the idea, not an ornament, never copies an exam question, and nothing in it moves by itself: on a card one part lifts a little under the pointer.
+7. **The cover**: the front page of a subject or an exam opens with five short strokes and a small label, the title over a pen line, the one next step as the only solid button, and the scene with a `fig.` caption.
+8. **The lesson list**: one row for each lesson, with a dot for each past paper that asked it. A glance down the dots says what to read first.
+9. **Quiet solving**: from the moment an option is picked until it is checked, the bar and the side list step back. The pointer or the keyboard brings them up at once.
 
-There are five. A sixth has to replace one.
+There are nine. A tenth has to replace one.
 
 ## Motion
 
@@ -126,10 +130,10 @@ formula, table or number strip inside its own box.
 
 ## Never
 
-- A headlight, spotlight, aura, haze or blurred glass, on a page, a header or a plate. Tiny dots, as on squared paper, lie under the topic map and nowhere else.
-- A blue-slate or brown card, or a surface dyed in any colour but the faint wash of a callout and the strip on a topic's card.
+- A headlight, spotlight, aura, haze or blurred glass, on a page, a header or a plate. Tiny dots, as on squared paper, lie under the topic map and the drawings on the topic cards, and nowhere else.
+- A blue-slate or brown card, or a surface dyed in any colour but the faint wash of a callout and the band behind a topic's drawing.
 - A subject's own colour as a tint inside the subject, beyond the logo tile. One colour for a whole subject, or colour with no meaning.
-- Topic colour on anything but a tile, the strip of a card, a ring, slots, an open tab, the open row of the side list, or a topic's row on 24h Panic.
+- Topic colour on anything but a tile, a topic's drawing and its band, the edge of its card, a ring, a battery, slots, the dots of a lesson list, an open tab, the open row of the side list, or a topic's row on 24h Panic.
 - A thick coloured stripe down one side of a box, or the same stripe on every item of a list. Two exceptions, each a 3px mark on the left that says which one it is: the row of doors on a home page (24h Panic, Pinned, Today), and the topics on 24h Panic, each in its topic's colour.
 - Red or green for anything but wrong and right.
 - An outline around a tag, a chip or a tab.
