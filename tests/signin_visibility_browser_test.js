@@ -5,7 +5,7 @@
  *  - no sideways scroll in the page, drawer or menu, and the button and its text stay inside. PDSA's phone drawer
  *    already scrolls sideways (its subtitle does not wrap, docs/NERDHUB_DEFECT_CHECKLIST.md), so there only the button
  *    is held to account
- *  - Founding Pass and Share are still shown and on top on the closed page
+ *  - Founding Pass and Share stand at the foot of the closed page, never floating over it: scrolled to, both are shown and on top
  *  - PDSA's button holds its other texts too: after a blocked Google window, and signed in with a very long name
  * Stand-in Firebase modules: no real account or database; nothing leaves this machine.
  * Needs Google Chrome (or CHROME=/path). No npm packages. Usage: node tests/signin_visibility_browser_test.js [site]
@@ -58,8 +58,10 @@ const BUTTON = `(function(){var c=document.querySelector('#sync-chip,#btn-sync')
     whole:r.width>0&&r.left>=0&&r.top>=0&&r.right<=innerWidth+.5&&r.bottom<=innerHeight+.5,
     inside:!o||(r.left>=o.left-.5&&r.right<=o.right+.5),textFits:c.scrollWidth<=c.clientWidth+1,
     page:d.scrollWidth<=innerWidth,box:!box||box.scrollWidth<=box.clientWidth,text:c.textContent}})()`;
-const PILLS = `['.fp-pill','.fp-share'].map(function(s){var e=document.querySelector(s),r=e.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
-  return r.width>0&&getComputedStyle(e).visibility==='visible'&&+getComputedStyle(e.parentNode).opacity===1&&h===e})`;
+const PILLS = `(function(){scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'});
+  var on=['.fp-pill','.fp-share'].map(function(s){var e=document.querySelector(s),r=e.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+    return r.width>0&&getComputedStyle(e).visibility==='visible'&&+getComputedStyle(e.parentNode).opacity===1&&h===e});
+  scrollTo({top:0,behavior:'instant'});return on})()`;
 
 (async () => {
   if (!CHROME) { console.error("No Chrome found; set CHROME=/path/to/chrome"); process.exit(2); }
@@ -136,10 +138,10 @@ const PILLS = `['.fp-pill','.fp-share'].map(function(s){var e=document.querySele
       where = site + " " + label;
       const t = await profile(phone);
       await t.go("/" + site + "/");
-      if (!await t.until("!!document.querySelector('#sync-chip,#btn-sync:not([hidden])')&&!!document.querySelector('.fp-pill')&&getComputedStyle(document.querySelector('.fp-wrap')).position===(innerWidth<=600?'static':'fixed')&&!!document.querySelector('#main h1,#main h2')", "the page, the sign-in button and Founding Pass")) { await t.close(); continue; }
+      if (!await t.until("!!document.querySelector('#sync-chip,#btn-sync:not([hidden])')&&!!document.querySelector('.fp-pill')&&getComputedStyle(document.querySelector('.fp-wrap')).position==='static'&&!!document.querySelector('#main h1,#main h2')", "the page, the sign-in button and Founding Pass")) { await t.close(); continue; }
       if (large) await t.ev("(document.documentElement.setAttribute('data-large','on'),true)");
       await sleep(500);
-      (await t.ev(PILLS)).forEach((shown, i) => ok(shown, ["Founding Pass", "Share"][i] + " is hidden or covered on the closed page"));
+      (await t.ev(PILLS)).forEach((shown, i) => ok(shown, ["Founding Pass", "Share"][i] + " is hidden or covered at the foot of the closed page"));
 
       /* open what the button lives in */
       const opener = site === "mlt" ? ".hmore>.hm-b" : phone ? "#b-more" : null;

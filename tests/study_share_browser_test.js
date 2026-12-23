@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* The /study/ notes pages in headless Chrome, served from the repo root as in production, at 1280x800 and 360x800.
- * Checks: every study page loads founding-pass.js alone (no pwa.js, no service worker), the floating Share renders with no
- * overflow and no console errors, a signed-out visit makes no outside request, ?inv= is kept and passed on to the study
+ * Checks: every study page loads founding-pass.js alone (no pwa.js, no service worker), Founding Pass and Share stand at the foot of the
+ * page, in reach and uncovered, with no overflow and no console errors, a signed-out visit makes no outside request, ?inv= is kept and passed on to the study
  * apps, and Share sends your own code or utm_source=share, never the inv/sub you arrived with.
  * Usage: node tests/study_share_browser_test.js     (needs Google Chrome or CHROME=/path; no npm packages)
  * Run it on its own: it drives one Chrome and does not mix with the other browser suites. */
@@ -111,11 +111,13 @@ class CDP {
       where = p + " @" + width;
       await nav(p);
       await sleep(950);   /* past the 800 ms delay after which a remembered sign-in would load Firebase */
-      const r = await ev(`(()=>{ const d=document.documentElement, b=document.querySelector('.fp-share').getBoundingClientRect(), a=[...document.querySelectorAll('a[href]')];
-        return { over: Math.max(d.scrollWidth, document.body.scrollWidth) - ${width}, share: b.width>0 && b.left>=0 && b.right<=${width} && b.top>=0 && b.bottom<=${height},
-          pill: !!document.querySelector('.fp-pill'), inv: a.filter(x=>/[?&]inv=/.test(x.getAttribute('href'))).length, sw: navigator.serviceWorker.controller ? 1 : 0 } })()`);
+      /* the pair does not float: a reader who gets to the end of the page finds both buttons there, whole and with nothing on top */
+      const r = await ev(`(()=>{ const d=document.documentElement, a=[...document.querySelectorAll('a[href]')]; scrollTo({top:d.scrollHeight,behavior:'instant'});
+        const there=['.fp-pill','.fp-share'].filter(s=>{ const e=document.querySelector(s), b=e.getBoundingClientRect(), h=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);
+          return b.width>0 && b.left>=0 && b.right<=${width} && b.top>=0 && b.bottom<=${height} && h===e }); scrollTo({top:0,behavior:'instant'});
+        return { over: Math.max(d.scrollWidth, document.body.scrollWidth) - ${width}, there: there.join(), inv: a.filter(x=>/[?&]inv=/.test(x.getAttribute('href'))).length, sw: navigator.serviceWorker.controller ? 1 : 0 } })()`);
       ok(r.over <= 0, "horizontal overflow " + r.over);
-      ok(r.share && r.pill, "floating Founding Pass and Share on screen");
+      ok(r.there === ".fp-pill,.fp-share", "Founding Pass and Share are in reach at the foot of the page: only " + (r.there || "neither"));
       ok(r.inv === 0, "no code added to links without ?inv=");
       ok(r.sw === 0 && (await ev("navigator.serviceWorker.getRegistrations().then(l=>l.length)")) === 0, "no service worker");
       const clear = await ev(`(()=>{ const top=document.querySelector('.fp-foot').getBoundingClientRect().top;

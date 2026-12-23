@@ -134,10 +134,10 @@
 
   function sharePanel() {
     return '<section class="nh-guide-card2"><h3>Share a screen, you both get a Founding Pass</h3>' + steps([
-      ["Sign in once, then Share", "Tap <i>Founding Pass</i> (bottom right) and sign in with your IITM email to get your code. After that, <i>Share</i> sends the screen you are on (a lesson, a PYQ list, a topic) with your code, and the <i>Share</i> on a past question sends just that question. Signed out, the link carries no code."],
+      ["Sign in once, then Share", "Tap <i>Founding Pass</i> (at the foot of the page) and sign in with your IITM email to get your code. After that, <i>Share</i> sends the screen you are on (a lesson, a PYQ list, a topic) with your code, and the <i>Share</i> on a past question sends just that question. Signed out, the link carries no code."],
       ["Your classmate joins", "They open your link and sign in with their IITM email in that browser, within 30 days. It counts once, if they have not used an invite before."],
       ["You both bank +1 Pass", "You can earn up to 25. Put passes on subjects; 3 different subjects in one calendar month gives an All-Access Pass."]
-    ]) + '<p>Nothing is locked: every lesson and past question stays open with or without a pass. The floating Share button hides while you scroll down; scroll up to bring it back.</p>'
+    ]) + '<p>Nothing is locked: every lesson and past question stays open with or without a pass. Founding Pass and Share stand at the foot of every page.</p>'
       + (window.NH_FP ? '<button type="button" class="nh-guide-alt" data-fp>Open Founding Pass</button>' : "") + "</section>"
       + '<section class="nh-guide-card2"><h3>Progress and sync</h3><p>Everything works without an account and is saved in this browser. Sign in with Google (' + (S.sideMenu ? "under ⋯" : "<i>Sign in to sync</i>") + ") to carry solved PYQs, pins and Mistakes between laptop and phone.</p></section>"
       + '<section class="nh-guide-card2"><h3>More help</h3><p><a href="/guide/">Read the full nerdhub guide</a>. Found a bad answer key? Press <i>Report</i> on that question. Reports reach us when you are signed in; otherwise they wait on this device.</p></section>';

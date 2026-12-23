@@ -224,7 +224,7 @@ class CDP {
           const pair = document.querySelector(".fp-foot");
           if (!pair || getComputedStyle(pair).position !== "static") return false;
           const rect = pair.getBoundingClientRect();
-          return Array.from(document.querySelectorAll("#main ${S_.card}")).every(c => !c.getClientRects().length || c.getBoundingClientRect().bottom <= rect.top + 0.5);
+          return Array.from(document.querySelectorAll("#main ${S_.card}")).every(c => !c.checkVisibility() || c.getBoundingClientRect().bottom <= rect.top + 0.5);
         })()`), "Founding Pass and Share stand below every question and cover none");
         if (t === first.t && q.ref === first.q.ref) await shot(`${site}-${width}-question`);
       }
