@@ -204,12 +204,14 @@ class CDP {
         where = `${sub} controls`;
         await go(sub, "#home");
         const top = await ev(`(function(){var has=function(s){return !!document.querySelector(s)},nav=function(h){return has('header a[href="'+h+'"], .topbar a[href="'+h+'"]')};
-          var f={learn:nav('#home'),videos:nav('#videos'),practice:nav('#practice'),revise:['#cheatsheet','#plan','#analysis','#proof'].every(nav),panic:nav('#panic'),pinned:nav('#pinned'),
+          var f={learn:nav('#home'),videos:nav('#videos'),practice:nav('#practice'),revise:['#cheatsheet','#proof','#plan'].every(nav)&&!nav('#analysis'),panic:nav('#panic'),pinned:nav('#pinned'),
             search:has('.tb-search,.hsearch'),continue:has('.cont,.hcont'),expand:has('.xpbtn')};
           var bar=[].map.call(document.querySelectorAll('header, .topbar'),function(e){return e.textContent}).join(' ');
           return {found:Object.keys(f).filter(function(k){return f[k]}),bar:bar}})()`);
         ok(top.found.join() === legend.top.join(), "top bar: guide says " + legend.top + ", site has " + top.found);
         ok(top.bar.includes("Practice") && !/Mock|Flashcards/.test(top.bar), "the bar still has a door the Practice page took over");
+        await go(sub, "#proof"); await until("document.querySelectorAll('main .stabs a').length===3", "the three parts of PYQ Proof");
+        ok(await ev("[].map.call(document.querySelectorAll('main .stabs a'),function(a){return a.textContent.trim()}).join()") === "Latest paper,What was asked,What you have covered", "PYQ Proof does not have its three parts");
         await go(sub, "#practice"); await until("document.querySelectorAll('main .stabs a').length===3", "the three parts of Practice");
         ok(await ev("[].map.call(document.querySelectorAll('main .stabs a'),function(a){return a.textContent.trim()}).join()") === "Next question,My mistakes,Timed paper", "Practice does not have its three parts");
         ok(["My mistakes", "Timed paper"].every(t => legend.text.includes(t)), "the guide does not name the parts of Practice");

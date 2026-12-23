@@ -72,12 +72,12 @@ const CONTRAST = `(function(){
     var fg=T.parseColor(s.color),b=bg(el);if(!fg)continue;n++;
     var ratio=T.contrast(fg,b);if(!(ratio>=4.5))worst.push((el.className||el.tagName)+' "'+el.textContent.trim().slice(0,30)+'" '+ratio.toFixed(2))}
   return {n:n,bad:worst.slice(0,6)}})()`;
-/* what must never be on a calm page */
+/* what must never be on a calm page. The one pattern allowed is the tiny dots under the topic map (DESIGN.md) */
 const QUIET = `(function(){
   var bad=[],all=document.querySelectorAll('#nh-root *'),emoji=/[\\p{Extended_Pictographic}\\u{1F300}-\\u{1FAFF}]/u;
   for(var i=0;i<all.length;i++){var el=all[i],s=getComputedStyle(el);
     if(s.textTransform==='uppercase'&&!el.closest('.nh-micro,.nh-co-title'))bad.push('uppercase '+(el.className||el.tagName));
-    if(/gradient/.test(s.backgroundImage)&&!el.matches('mark,strong,.nh-co-title,.nh-slip h4'))bad.push('gradient '+(el.className||el.tagName));
+    if(/gradient/.test(s.backgroundImage)&&!el.matches('mark,strong,.nh-co-title,.nh-slip h4')&&!(el.matches('.nh-mapbox')&&/^radial-gradient\\([^,]*circle/.test(s.backgroundImage)&&s.backgroundImage.split('gradient').length===2&&s.backgroundSize==='14px 14px'))bad.push('gradient '+(el.className||el.tagName));
     if(s.backdropFilter&&s.backdropFilter!=='none')bad.push('blur '+(el.className||el.tagName))}
   var t=document.getElementById('nh-root').innerText;
   if(emoji.test(t))bad.push('emoji in text: '+t.match(emoji)[0]);

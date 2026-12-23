@@ -144,7 +144,7 @@ const PILLS = `(function(){scrollTo({top:document.documentElement.scrollHeight,b
       (await t.ev(PILLS)).forEach((shown, i) => ok(shown, ["Founding Pass", "Share"][i] + " is hidden or covered at the foot of the closed page"));
 
       /* open what the button lives in */
-      const opener = site === "mlt" ? ".hmore>.hm-b" : phone ? "#b-more" : null;
+      const opener = !phone ? null : site === "mlt" ? ".mbar a:last-child" : "#b-more";
       if (opener) {
         const p = await t.ev(`(function(){var r=document.querySelector('${opener}').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()`);
         await t.tap(p.x, p.y); await sleep(500);

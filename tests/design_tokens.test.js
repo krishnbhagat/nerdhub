@@ -75,7 +75,11 @@ test("the night is a soft ink, not black and not a slab of grey: one quiet blue-
   /* the hairline is seen on every surface, and quiet */
   for (const k of ["canvas", "card", "panel"]) { const r = T.contrast(dark.line, dark[k]); assert.ok(r >= 1.15 && r <= 1.65, "hairline on " + k + ": " + r.toFixed(2)); }
 });
-test("nothing glows: no spotlight, haze or dot grid, in the recipes or on a page", () => {
+test("nothing glows: no spotlight or haze, in the recipes or on a page, and dots only under the topic map", () => {
+  const lit = read("assets/css/topic.css").match(/radial-gradient\([^;]*/g) || [];
+  assert.equal(lit.length, 1); assert.match(lit[0], /\.8px, transparent 1\.1px\)$/);
+  assert.match(read("assets/css/topic.css"), /:is\(\.mapcard, \.hmap, \.nh-mapbox\) \{ background-image: radial-gradient/);
+  assert.ok(!/conic-gradient|blur\(/.test(read("assets/css/topic.css")));
   assert.ok(!/radial-gradient|conic-gradient|blur\(/.test(css));
   for (const f of ["assets/css/base.css", "assets/css/nerdhub.css", "assets/css/subjects.css", "dashboard.css", "engine/v1/theme/surfaces.css", "study.css", "guide/index.html"]) assert.ok(!/radial-gradient|--nh-(aura|lamp|head|grid|sheen|call)\b/.test(read(f)), f);
 });
