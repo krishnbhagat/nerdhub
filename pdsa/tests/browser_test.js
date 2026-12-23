@@ -293,7 +293,7 @@ class CDP {
     check(external.length === 0, "external requests while offline: " + external.join(" "));
     /* the page believes it is online: optional sync tries to load, is blocked, and must stay quiet */
     /* sync.js loads Firebase only where a sign-in is stored, so give this online load one */
-    await send("Page.addScriptToEvaluateOnNewDocument", { source: "window.__online=true;localStorage.setItem('firebase:authUser:test','{}')" });
+    await send("Page.addScriptToEvaluateOnNewDocument", { source: "window.__online=true;if(location.protocol!=='about:')localStorage.setItem('firebase:authUser:test','{}')" });
     await load("#home"); await sleep(1200); where = "online boot";
     check(external.every(u => SYNC_HOSTS.test(u)), "unexpected external request: " + external.join(" "));
     check(asked("/js/panic.js") > 0 && await run(`return !${NS}.pages.panic`), "Panic Mode loaded on an online home boot");
