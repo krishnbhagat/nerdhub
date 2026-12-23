@@ -69,7 +69,7 @@ function railTopics(){
   var hp=location.hash.replace(/^#/,"").split("/"),onTopic=document.body.dataset.page==="topic",S=A.load();
   var hd=$("#rtopics-h");if(hd)hd.textContent=A.examLabel(A.exam())+" topics";
   box.innerHTML=T.map(function(m,ti){var st=A.topicStats(m),state=A.stateOf(m,st),open=onTopic&&m.id===cur&&A.isReady(m)&&A.topics[m.id];
-    var a='<a href="#topic/'+m.id+'" class="tc'+(m.id===cur&&onTopic?" on":"")+'" style="--tc:'+A.topicColor(m.id)+'" title="'+esc(m.name)+(A.isReady(m)?": "+st.pct+"% ready":": "+m.status)+'">'+ring(st.pct,state)+'<span class="lt"><b>'+(ti+1)+". "+esc(m.name)+'</b></span><i class="tpct" aria-label="'+st.pct+' percent done">'+st.pct+"%</i></a>";
+    var a='<a href="#topic/'+m.id+'" class="tc'+(m.id===cur&&onTopic?" on":"")+'" style="--tc:'+A.topicColor(m.id)+'" title="'+esc(m.name)+(A.isReady(m)?": "+st.pct+"% ready":": "+m.status)+'">'+ring(st.pct,state)+'<span class="lt"><b>'+(ti+1)+". "+esc(m.name)+'</b></span><i class="tpct" aria-label="'+st.pct+' percent done">'+st.pct+"%"+NHEngine.topicmap.battery(st.pct)+"</i></a>";
     if(!open)return a;
     var secs=A.topics[m.id].sections,curSec=hp[2]==="lesson"?hp[3]:(hp[2]?"#"+hp[2]:"");
     var li=[['','Overview',curSec===""]].concat(secs.map(function(x,i){return ["/lesson/"+x.id,(i+1)+". "+x.title,curSec===x.id,!!S.read[m.id+":"+x.id]]}))

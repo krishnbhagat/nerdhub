@@ -1,7 +1,7 @@
 /* NerdHub design system v5, "ink and highlighter": the one set of colours, type, depth and measures, for every page of the site.
  * DESIGN.md says why each rule is what it is.
  *
- *   surfaces   well < canvas < card < panel (a part of a card), a soft ink at night and ivory by day; hover is for small controls
+ *   surfaces   canvas < well < card < panel (a part of a card), true black and graphite at night, white on paper by day; hover is for small controls
  *   words      ink (reading, about 92% white in the dark), ink-2 (supporting), muted (labels)
  *   roles      one meaning, one colour, the same in every subject:
  *                accent    cobalt    actions, links, what is chosen, where you are (fill is the body of a solid button)
@@ -28,11 +28,11 @@
 
 :root {
   color-scheme: light;
-  --nh-well: #edeae3; --nh-canvas: #f7f4ee; --nh-panel: #f2efe9; --nh-card: #fefdfb; --nh-hover: #eae7df;
-  --nh-line: #dbd7cf; --nh-line-2: #aea8a0; --nh-ink: #221d19; --nh-ink-2: #453e39; --nh-muted: #605953; --nh-accent: #1d4fd0; --nh-cta: #221d19; --nh-cta-ink: #fdfcf9;
+  --nh-well: #f1efea; --nh-canvas: #faf9f6; --nh-panel: #f5f4f0; --nh-card: #ffffff; --nh-hover: #ebe9e4;
+  --nh-line: #dfdcd5; --nh-line-2: #aaa69e; --nh-ink: #1c1a18; --nh-ink-2: #3f3b37; --nh-muted: #5b5751; --nh-accent: #1d4fd0; --nh-cta: #1c1a18; --nh-cta-ink: #ffffff;
   --nh-good: #017137; --nh-bad: #b7191c; --nh-trap: #a24702; --nh-rule-c: #006495; --nh-formula: #825b02; --nh-example: #006b63; --nh-pattern: #6531d6;
   --nh-good-wash: #d7f4e0; --nh-bad-wash: #ffe2df; --nh-trap-wash: #fee5d2; --nh-rule-wash: #d9eefd; --nh-formula-wash: #fcecc2; --nh-example-wash: #d3f2ee; --nh-pattern-wash: #ebe4fd;
-  --nh-syn-kw: #6421bf; --nh-syn-str: #036639; --nh-syn-num: #8f4802; --nh-syn-com: #605953; --nh-syn-fn: #005b99; --nh-syn-ty: #056569;
+  --nh-syn-kw: #6421bf; --nh-syn-str: #036639; --nh-syn-num: #8f4802; --nh-syn-com: #5b5751; --nh-syn-fn: #005b99; --nh-syn-ty: #056569;
   --nh-hue-1: #0c5fc1; --nh-hue-2: #7533ce; --nh-hue-3: #026d64; --nh-hue-4: #a74300; --nh-hue-5: #18702d; --nh-hue-6: #b10b69; --nh-hue-7: #7a5b00; --nh-hue-8: #4b48ce;
   --nh-topic-1: #a62856; --nh-topic-2: #616c19; --nh-topic-3: #8f1995; --nh-topic-4: #1b4e61; --nh-topic-5: #663216; --nh-topic-6: #0c4d35; --nh-topic-7: #552463; --nh-topic-8: #302996; --nh-topic-9: #554f07; --nh-topic-10: #7a0b3c; --nh-topic-11: #5147a4; --nh-topic-12: #795089; --nh-topic-13: #901308;
   --nh-lv-foundation: #118659; --nh-lv-programming: #0f74c5; --nh-lv-data-science: #8152cb; --nh-lv-degree: #a46311;
@@ -40,11 +40,11 @@
 @media screen {
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --nh-well: #090b10; --nh-canvas: #0d1017; --nh-panel: #1d232f; --nh-card: #161b25; --nh-hover: #262d3b;
-    --nh-line: #293040; --nh-line-2: #444d60; --nh-ink: #e8ebf1; --nh-ink-2: #bcc3d0; --nh-muted: #99a2b2; --nh-accent: #6f97ff; --nh-cta: #f4f6fa; --nh-cta-ink: #0d1017;
+    --nh-well: #060709; --nh-canvas: #000000; --nh-panel: #191b21; --nh-card: #0f1014; --nh-hover: #23252d;
+    --nh-line: #292b35; --nh-line-2: #474b59; --nh-ink: #eceef3; --nh-ink-2: #c2c6d1; --nh-muted: #9da1ae; --nh-accent: #6f97ff; --nh-cta: #f6f7fb; --nh-cta-ink: #000000;
     --nh-good: #35d87c; --nh-bad: #ff6259; --nh-trap: #ff9646; --nh-rule-c: #59c8fd; --nh-formula: #f6c343; --nh-example: #2dd4bf; --nh-pattern: #ab8cff;
-    --nh-good-wash: #192d2d; --nh-bad-wash: #2c222a; --nh-trap-wash: #2c2728; --nh-rule-wash: #1c2b3a; --nh-formula-wash: #2b2b28; --nh-example-wash: #182d34; --nh-pattern-wash: #25263b;
-    --nh-syn-kw: #c09aff; --nh-syn-str: #77de96; --nh-syn-num: #fba95b; --nh-syn-com: #99a2b2; --nh-syn-fn: #6fc4fe; --nh-syn-ty: #57dcd7;
+    --nh-good-wash: #13231e; --nh-bad-wash: #26181b; --nh-trap-wash: #261d19; --nh-rule-wash: #16212a; --nh-formula-wash: #252118; --nh-example-wash: #122324; --nh-pattern-wash: #1e1c2a;
+    --nh-syn-kw: #c09aff; --nh-syn-str: #77de96; --nh-syn-num: #fba95b; --nh-syn-com: #9da1ae; --nh-syn-fn: #6fc4fe; --nh-syn-ty: #57dcd7;
     --nh-hue-1: #6fb6ff; --nh-hue-2: #b899ff; --nh-hue-3: #46d8c4; --nh-hue-4: #ff9b60; --nh-hue-5: #6cd981; --nh-hue-6: #f985bf; --nh-hue-7: #ecc74a; --nh-hue-8: #98a6fe;
     --nh-topic-1: #f48cab; --nh-topic-2: #bddd61; --nh-topic-3: #d87cdb; --nh-topic-4: #9ddbf8; --nh-topic-5: #d39d82; --nh-topic-6: #b0fbd7; --nh-topic-7: #b28ec7; --nh-topic-8: #c3bbfb; --nh-topic-9: #be9a11; --nh-topic-10: #fdd1d8; --nh-topic-11: #96a7e7; --nh-topic-12: #fca9f9; --nh-topic-13: #f4b0ab;
     --nh-lv-foundation: #5ed8a9; --nh-lv-programming: #6ebcfc; --nh-lv-data-science: #be9df7; --nh-lv-degree: #f2b95a;
@@ -53,11 +53,11 @@
 @media screen and (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --nh-well: #090b10; --nh-canvas: #0d1017; --nh-panel: #1d232f; --nh-card: #161b25; --nh-hover: #262d3b;
-    --nh-line: #293040; --nh-line-2: #444d60; --nh-ink: #e8ebf1; --nh-ink-2: #bcc3d0; --nh-muted: #99a2b2; --nh-accent: #6f97ff; --nh-cta: #f4f6fa; --nh-cta-ink: #0d1017;
+    --nh-well: #060709; --nh-canvas: #000000; --nh-panel: #191b21; --nh-card: #0f1014; --nh-hover: #23252d;
+    --nh-line: #292b35; --nh-line-2: #474b59; --nh-ink: #eceef3; --nh-ink-2: #c2c6d1; --nh-muted: #9da1ae; --nh-accent: #6f97ff; --nh-cta: #f6f7fb; --nh-cta-ink: #000000;
     --nh-good: #35d87c; --nh-bad: #ff6259; --nh-trap: #ff9646; --nh-rule-c: #59c8fd; --nh-formula: #f6c343; --nh-example: #2dd4bf; --nh-pattern: #ab8cff;
-    --nh-good-wash: #192d2d; --nh-bad-wash: #2c222a; --nh-trap-wash: #2c2728; --nh-rule-wash: #1c2b3a; --nh-formula-wash: #2b2b28; --nh-example-wash: #182d34; --nh-pattern-wash: #25263b;
-    --nh-syn-kw: #c09aff; --nh-syn-str: #77de96; --nh-syn-num: #fba95b; --nh-syn-com: #99a2b2; --nh-syn-fn: #6fc4fe; --nh-syn-ty: #57dcd7;
+    --nh-good-wash: #13231e; --nh-bad-wash: #26181b; --nh-trap-wash: #261d19; --nh-rule-wash: #16212a; --nh-formula-wash: #252118; --nh-example-wash: #122324; --nh-pattern-wash: #1e1c2a;
+    --nh-syn-kw: #c09aff; --nh-syn-str: #77de96; --nh-syn-num: #fba95b; --nh-syn-com: #9da1ae; --nh-syn-fn: #6fc4fe; --nh-syn-ty: #57dcd7;
     --nh-hue-1: #6fb6ff; --nh-hue-2: #b899ff; --nh-hue-3: #46d8c4; --nh-hue-4: #ff9b60; --nh-hue-5: #6cd981; --nh-hue-6: #f985bf; --nh-hue-7: #ecc74a; --nh-hue-8: #98a6fe;
     --nh-topic-1: #f48cab; --nh-topic-2: #bddd61; --nh-topic-3: #d87cdb; --nh-topic-4: #9ddbf8; --nh-topic-5: #d39d82; --nh-topic-6: #b0fbd7; --nh-topic-7: #b28ec7; --nh-topic-8: #c3bbfb; --nh-topic-9: #be9a11; --nh-topic-10: #fdd1d8; --nh-topic-11: #96a7e7; --nh-topic-12: #fca9f9; --nh-topic-13: #f4b0ab;
     --nh-lv-foundation: #5ed8a9; --nh-lv-programming: #6ebcfc; --nh-lv-data-science: #be9df7; --nh-lv-degree: #f2b95a;
@@ -65,32 +65,32 @@
 }
 @supports (color: oklch(0 0 0)) {
   :root {
-    --nh-well: oklch(0.9374 0.0099 87.5); --nh-canvas: oklch(0.9678 0.0086 84.6); --nh-panel: oklch(0.9528 0.0086 84.6); --nh-card: oklch(0.9943 0.0028 84.6); --nh-hover: oklch(0.9281 0.0112 89.7);
-    --nh-line: oklch(0.8801 0.0117 84.6); --nh-line-2: oklch(0.7343 0.0133 75.3); --nh-ink: oklch(0.2351 0.0108 60.9); --nh-ink-2: oklch(0.3693 0.0129 57.9); --nh-muted: oklch(0.4687 0.0132 63.1); --nh-accent: oklch(0.4827 0.2060 263.9); --nh-cta: oklch(0.2351 0.0108 60.9); --nh-cta-ink: oklch(0.9910 0.0041 91.4);
+    --nh-well: oklch(0.9523 0.0070 88.6); --nh-canvas: oklch(0.9820 0.0041 91.4); --nh-panel: oklch(0.9668 0.0054 95.1); --nh-card: oklch(1.0000 0.0000 0.0); --nh-hover: oklch(0.9342 0.0070 88.6);
+    --nh-line: oklch(0.8949 0.0100 87.5); --nh-line-2: oklch(0.7262 0.0123 84.6); --nh-ink: oklch(0.2193 0.0050 67.6); --nh-ink-2: oklch(0.3550 0.0088 67.5); --nh-muted: oklch(0.4586 0.0109 78.2); --nh-accent: oklch(0.4827 0.2060 263.9); --nh-cta: oklch(0.2193 0.0050 67.6); --nh-cta-ink: oklch(1.0000 0.0000 0.0);
     --nh-good: oklch(0.4805 0.1266 151.8); --nh-bad: oklch(0.4999 0.1903 27.1); --nh-trap: oklch(0.5089 0.1378 47.9); --nh-rule-c: oklch(0.4800 0.1103 240.2); --nh-formula: oklch(0.4998 0.1030 79.4); --nh-example: oklch(0.4748 0.0833 185.9); --nh-pattern: oklch(0.4883 0.2306 289.2);
     --nh-good-wash: oklch(0.9407 0.0404 155.4); --nh-bad-wash: oklch(0.9357 0.0324 24.8); --nh-trap-wash: oklch(0.9372 0.0374 59.6); --nh-rule-wash: oklch(0.9382 0.0302 238.8); --nh-formula-wash: oklch(0.9454 0.0571 89.7); --nh-example-wash: oklch(0.9377 0.0327 187.2); --nh-pattern-wash: oklch(0.9318 0.0343 298.5);
-    --nh-syn-kw: oklch(0.4505 0.2202 294.8); --nh-syn-str: oklch(0.4488 0.1093 155.2); --nh-syn-num: oklch(0.4812 0.1183 55.0); --nh-syn-com: oklch(0.4687 0.0132 63.1); --nh-syn-fn: oklch(0.4602 0.1240 248.0); --nh-syn-ty: oklch(0.4611 0.0771 199.7);
+    --nh-syn-kw: oklch(0.4505 0.2202 294.8); --nh-syn-str: oklch(0.4488 0.1093 155.2); --nh-syn-num: oklch(0.4812 0.1183 55.0); --nh-syn-com: oklch(0.4586 0.0109 78.2); --nh-syn-fn: oklch(0.4602 0.1240 248.0); --nh-syn-ty: oklch(0.4611 0.0771 199.7);
     --nh-hue-1: oklch(0.4996 0.1700 257.0); --nh-hue-2: oklch(0.5000 0.2207 296.9); --nh-hue-3: oklch(0.4810 0.0843 184.9); --nh-hue-4: oklch(0.5109 0.1463 44.9); --nh-hue-5: oklch(0.4794 0.1298 147.0); --nh-hue-6: oklch(0.5000 0.2002 354.9); --nh-hue-7: oklch(0.4899 0.1004 85.4); --nh-hue-8: oklch(0.4903 0.2003 277.0);
     --nh-topic-1: oklch(0.4900 0.1650 4.0); --nh-topic-2: oklch(0.5050 0.1050 117.0); --nh-topic-3: oklch(0.4700 0.2000 326.0); --nh-topic-4: oklch(0.4000 0.0620 226.0); --nh-topic-5: oklch(0.3800 0.0850 46.0); --nh-topic-6: oklch(0.3750 0.0750 163.0); --nh-topic-7: oklch(0.3600 0.1150 318.0); --nh-topic-8: oklch(0.3700 0.1700 277.0); --nh-topic-9: oklch(0.4204 0.0854 104.2); --nh-topic-10: oklch(0.3800 0.1448 2.2); --nh-topic-11: oklch(0.4592 0.1447 284.0); --nh-topic-12: oklch(0.4991 0.0996 316.1); --nh-topic-13: oklch(0.4193 0.1597 30.1);
   }
   @media screen {
     :root[data-theme="dark"] {
-      --nh-well: oklch(0.1498 0.0113 267.7); --nh-canvas: oklch(0.1733 0.0154 266.7); --nh-panel: oklch(0.2558 0.0244 264.0); --nh-card: oklch(0.2218 0.0211 264.0); --nh-hover: oklch(0.2967 0.0274 264.0);
-      --nh-line: oklch(0.3097 0.0305 266.2); --nh-line-2: oklch(0.4199 0.0339 265.1); --nh-ink: oklch(0.9395 0.0087 264.5); --nh-ink-2: oklch(0.8157 0.0198 263.0); --nh-muted: oklch(0.7102 0.0255 262.1); --nh-accent: oklch(0.6947 0.1593 266.5); --nh-cta: oklch(0.9728 0.0057 264.5); --nh-cta-ink: oklch(0.1733 0.0154 266.7);
+      --nh-well: oklch(0.1281 0.0056 262.0); --nh-canvas: oklch(0.0000 0.0000 0.0); --nh-panel: oklch(0.2227 0.0121 270.8); --nh-card: oklch(0.1738 0.0084 274.4); --nh-hover: oklch(0.2659 0.0152 274.3);
+      --nh-line: oklch(0.2913 0.0184 276.3); --nh-line-2: oklch(0.4146 0.0239 272.7); --nh-ink: oklch(0.9490 0.0070 268.5); --nh-ink-2: oklch(0.8268 0.0159 270.0); --nh-muted: oklch(0.7099 0.0194 272.2); --nh-accent: oklch(0.6947 0.1593 266.5); --nh-cta: oklch(0.9765 0.0054 275.0); --nh-cta-ink: oklch(0.0000 0.0000 0.0);
       --nh-good: oklch(0.7799 0.1847 153.1); --nh-bad: oklch(0.6974 0.1931 26.6); --nh-trap: oklch(0.7702 0.1564 54.8); --nh-rule-c: oklch(0.7896 0.1255 232.2); --nh-formula: oklch(0.8411 0.1502 86.2); --nh-example: oklch(0.7845 0.1325 181.9); --nh-pattern: oklch(0.7169 0.1644 294.3);
-      --nh-good-wash: oklch(0.2802 0.0259 195.8); --nh-bad-wash: oklch(0.2668 0.0207 333.1); --nh-trap-wash: oklch(0.2786 0.0076 3.9); --nh-rule-wash: oklch(0.2829 0.0344 249.1); --nh-formula-wash: oklch(0.2880 0.0054 106.7); --nh-example-wash: oklch(0.2828 0.0298 221.3); --nh-pattern-wash: oklch(0.2778 0.0386 281.5);
-      --nh-syn-kw: oklch(0.7598 0.1456 300.3); --nh-syn-str: oklch(0.8198 0.1407 151.9); --nh-syn-num: oklch(0.8003 0.1347 62.4); --nh-syn-com: oklch(0.7102 0.0255 262.1); --nh-syn-fn: oklch(0.7894 0.1171 240.3); --nh-syn-ty: oklch(0.8207 0.1154 191.7);
+      --nh-good-wash: oklch(0.2399 0.0238 172.5); --nh-bad-wash: oklch(0.2283 0.0231 4.9); --nh-trap-wash: oklch(0.2401 0.0161 45.3); --nh-rule-wash: oklch(0.2416 0.0233 243.6); --nh-formula-wash: oklch(0.2492 0.0173 86.8); --nh-example-wash: oklch(0.2417 0.0228 200.5); --nh-pattern-wash: oklch(0.2354 0.0268 290.7);
+      --nh-syn-kw: oklch(0.7598 0.1456 300.3); --nh-syn-str: oklch(0.8198 0.1407 151.9); --nh-syn-num: oklch(0.8003 0.1347 62.4); --nh-syn-com: oklch(0.7099 0.0194 272.2); --nh-syn-fn: oklch(0.7894 0.1171 240.3); --nh-syn-ty: oklch(0.8207 0.1154 191.7);
       --nh-hue-1: oklch(0.7595 0.1278 250.5); --nh-hue-2: oklch(0.7509 0.1459 296.7); --nh-hue-3: oklch(0.8007 0.1254 182.0); --nh-hue-4: oklch(0.7814 0.1411 50.1); --nh-hue-5: oklch(0.7991 0.1594 148.2); --nh-hue-6: oklch(0.7611 0.1550 350.1); --nh-hue-7: oklch(0.8397 0.1453 92.3); --nh-hue-8: oklch(0.7496 0.1277 276.0);
       --nh-topic-1: oklch(0.7600 0.1300 2.0); --nh-topic-2: oklch(0.8500 0.1550 122.0); --nh-topic-3: oklch(0.7200 0.1650 326.0); --nh-topic-4: oklch(0.8600 0.0750 228.0); --nh-topic-5: oklch(0.7400 0.0750 48.0); --nh-topic-6: oklch(0.9300 0.0900 163.0); --nh-topic-7: oklch(0.7000 0.0900 313.0); --nh-topic-8: oklch(0.8200 0.0900 290.0); --nh-topic-9: oklch(0.6993 0.1397 91.5); --nh-topic-10: oklch(0.9002 0.0502 7.4); --nh-topic-11: oklch(0.7394 0.0949 272.5); --nh-topic-12: oklch(0.8408 0.1402 328.0); --nh-topic-13: oklch(0.8196 0.0804 23.7);
     }
   }
   @media screen and (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --nh-well: oklch(0.1498 0.0113 267.7); --nh-canvas: oklch(0.1733 0.0154 266.7); --nh-panel: oklch(0.2558 0.0244 264.0); --nh-card: oklch(0.2218 0.0211 264.0); --nh-hover: oklch(0.2967 0.0274 264.0);
-      --nh-line: oklch(0.3097 0.0305 266.2); --nh-line-2: oklch(0.4199 0.0339 265.1); --nh-ink: oklch(0.9395 0.0087 264.5); --nh-ink-2: oklch(0.8157 0.0198 263.0); --nh-muted: oklch(0.7102 0.0255 262.1); --nh-accent: oklch(0.6947 0.1593 266.5); --nh-cta: oklch(0.9728 0.0057 264.5); --nh-cta-ink: oklch(0.1733 0.0154 266.7);
+      --nh-well: oklch(0.1281 0.0056 262.0); --nh-canvas: oklch(0.0000 0.0000 0.0); --nh-panel: oklch(0.2227 0.0121 270.8); --nh-card: oklch(0.1738 0.0084 274.4); --nh-hover: oklch(0.2659 0.0152 274.3);
+      --nh-line: oklch(0.2913 0.0184 276.3); --nh-line-2: oklch(0.4146 0.0239 272.7); --nh-ink: oklch(0.9490 0.0070 268.5); --nh-ink-2: oklch(0.8268 0.0159 270.0); --nh-muted: oklch(0.7099 0.0194 272.2); --nh-accent: oklch(0.6947 0.1593 266.5); --nh-cta: oklch(0.9765 0.0054 275.0); --nh-cta-ink: oklch(0.0000 0.0000 0.0);
       --nh-good: oklch(0.7799 0.1847 153.1); --nh-bad: oklch(0.6974 0.1931 26.6); --nh-trap: oklch(0.7702 0.1564 54.8); --nh-rule-c: oklch(0.7896 0.1255 232.2); --nh-formula: oklch(0.8411 0.1502 86.2); --nh-example: oklch(0.7845 0.1325 181.9); --nh-pattern: oklch(0.7169 0.1644 294.3);
-      --nh-good-wash: oklch(0.2802 0.0259 195.8); --nh-bad-wash: oklch(0.2668 0.0207 333.1); --nh-trap-wash: oklch(0.2786 0.0076 3.9); --nh-rule-wash: oklch(0.2829 0.0344 249.1); --nh-formula-wash: oklch(0.2880 0.0054 106.7); --nh-example-wash: oklch(0.2828 0.0298 221.3); --nh-pattern-wash: oklch(0.2778 0.0386 281.5);
-      --nh-syn-kw: oklch(0.7598 0.1456 300.3); --nh-syn-str: oklch(0.8198 0.1407 151.9); --nh-syn-num: oklch(0.8003 0.1347 62.4); --nh-syn-com: oklch(0.7102 0.0255 262.1); --nh-syn-fn: oklch(0.7894 0.1171 240.3); --nh-syn-ty: oklch(0.8207 0.1154 191.7);
+      --nh-good-wash: oklch(0.2399 0.0238 172.5); --nh-bad-wash: oklch(0.2283 0.0231 4.9); --nh-trap-wash: oklch(0.2401 0.0161 45.3); --nh-rule-wash: oklch(0.2416 0.0233 243.6); --nh-formula-wash: oklch(0.2492 0.0173 86.8); --nh-example-wash: oklch(0.2417 0.0228 200.5); --nh-pattern-wash: oklch(0.2354 0.0268 290.7);
+      --nh-syn-kw: oklch(0.7598 0.1456 300.3); --nh-syn-str: oklch(0.8198 0.1407 151.9); --nh-syn-num: oklch(0.8003 0.1347 62.4); --nh-syn-com: oklch(0.7099 0.0194 272.2); --nh-syn-fn: oklch(0.7894 0.1171 240.3); --nh-syn-ty: oklch(0.8207 0.1154 191.7);
       --nh-hue-1: oklch(0.7595 0.1278 250.5); --nh-hue-2: oklch(0.7509 0.1459 296.7); --nh-hue-3: oklch(0.8007 0.1254 182.0); --nh-hue-4: oklch(0.7814 0.1411 50.1); --nh-hue-5: oklch(0.7991 0.1594 148.2); --nh-hue-6: oklch(0.7611 0.1550 350.1); --nh-hue-7: oklch(0.8397 0.1453 92.3); --nh-hue-8: oklch(0.7496 0.1277 276.0);
       --nh-topic-1: oklch(0.7600 0.1300 2.0); --nh-topic-2: oklch(0.8500 0.1550 122.0); --nh-topic-3: oklch(0.7200 0.1650 326.0); --nh-topic-4: oklch(0.8600 0.0750 228.0); --nh-topic-5: oklch(0.7400 0.0750 48.0); --nh-topic-6: oklch(0.9300 0.0900 163.0); --nh-topic-7: oklch(0.7000 0.0900 313.0); --nh-topic-8: oklch(0.8200 0.0900 290.0); --nh-topic-9: oklch(0.6993 0.1397 91.5); --nh-topic-10: oklch(0.9002 0.0502 7.4); --nh-topic-11: oklch(0.7394 0.0949 272.5); --nh-topic-12: oklch(0.8408 0.1402 328.0); --nh-topic-13: oklch(0.8196 0.0804 23.7);
     }
@@ -156,14 +156,14 @@ table, time, .nh-timer, .katex .mtable { font-variant-numeric: tabular-nums; }
 [data-accent] { --nh-level: var(--nh-accent); }
 
 /* ---------- depth ----------
- * At night the page is a soft blue-black ink and each thing on it is one quiet step lighter: a sheet, a card, then a part of a card. On paper it is
- * white with a soft shadow. Nothing glows. Pages and components write no shadow or gradient of their own; they ask for one of the recipes below. */
-/* a sheet is a big container (a question, a formula card, a video list); a part is a box lying on one. At night a sheet is the page's own black inside a hairline */
-:root { --nh-sheet: var(--nh-card); --nh-part: var(--nh-panel); --nh-tile-fill: 100%; --nh-tile-ink: var(--nh-canvas); --nh-spec: rgb(255 255 255 / .9); --nh-hair: rgb(74 54 28 / .10); --nh-hair-2: rgb(74 54 28 / .24); --nh-drop: rgb(74 54 28 / .13); --nh-deep: rgb(74 54 28 / .30); --nh-cut-ink: rgb(74 54 28 / .12); --nh-figure: brightness(.62) saturate(2.1); }
+ * At night the page is true black and each thing on it is one quiet step of graphite inside a hairline, its top edge caught by a breath of light: a
+ * sheet, a card, then a part of a card. By day it is white on paper, inside a hairline of the same weight, with a short soft shadow. Nothing glows. Pages and components write no shadow or gradient of their own; they ask for one of the recipes below. */
+/* a sheet is a big container (a question, a formula card, a video list); a part is a box lying on one. At night a sheet is almost the page's own black inside a hairline */
+:root { --nh-sheet: var(--nh-card); --nh-part: var(--nh-panel); --nh-tile-fill: 100%; --nh-tile-ink: var(--nh-canvas); --nh-spec: rgb(255 255 255 / .9); --nh-hair: rgb(28 25 20 / .12); --nh-hair-2: rgb(28 25 20 / .30); --nh-drop: rgb(28 25 20 / .06); --nh-deep: rgb(28 25 20 / .20); --nh-cut-ink: rgb(28 25 20 / .06); --nh-figure: brightness(.62) saturate(2.1); }
 @media screen {
-  :root[data-theme="dark"] { --nh-sheet: color-mix(in srgb, var(--nh-card) 50%, var(--nh-canvas)); --nh-part: var(--nh-card); --nh-spec: transparent; --nh-hair: var(--nh-line); --nh-hair-2: var(--nh-line-2); --nh-drop: transparent; --nh-deep: transparent; --nh-cut-ink: transparent; --nh-figure: brightness(1.2) saturate(1.7); }
+  :root[data-theme="dark"] { --nh-sheet: color-mix(in srgb, var(--nh-card) 50%, var(--nh-canvas)); --nh-part: var(--nh-card); --nh-spec: rgb(255 255 255 / .06); --nh-hair: var(--nh-line); --nh-hair-2: var(--nh-line-2); --nh-drop: transparent; --nh-deep: transparent; --nh-cut-ink: transparent; --nh-figure: brightness(1.2) saturate(1.7); }
 }
-@media screen and (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --nh-sheet: color-mix(in srgb, var(--nh-card) 50%, var(--nh-canvas)); --nh-part: var(--nh-card); --nh-spec: transparent; --nh-hair: var(--nh-line); --nh-hair-2: var(--nh-line-2); --nh-drop: transparent; --nh-deep: transparent; --nh-cut-ink: transparent; --nh-figure: brightness(1.2) saturate(1.7); } }
+@media screen and (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --nh-sheet: color-mix(in srgb, var(--nh-card) 50%, var(--nh-canvas)); --nh-part: var(--nh-card); --nh-spec: rgb(255 255 255 / .06); --nh-hair: var(--nh-line); --nh-hair-2: var(--nh-line-2); --nh-drop: transparent; --nh-deep: transparent; --nh-cut-ink: transparent; --nh-figure: brightness(1.2) saturate(1.7); } }
 /* .nh-in-topic is a page or a card of one topic: there the topic's own colour takes the place of cobalt, on everything that is chosen,
  * linked, played or pressed. What a box means (a formula, a trap, right, wrong) keeps its colour. Its words are the page's own dark or light */
 [class*="nh-topic-"], [style*="--tc:"] { --nh-topic: var(--hue, var(--tc)); }

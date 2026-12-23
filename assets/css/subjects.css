@@ -82,6 +82,7 @@ html:root .orient-more > * { --nh-card: var(--nh-panel); --card: var(--nh-panel)
 html:root :is(.qcard, .cs-card, .vids, .nhv, .bigpic, .atlas, .hmap, .ex, .stepper, .vs, .wi, .ct, .invariant, .player, .inshort, .vs-canvas) { background: var(--nh-sheet); }
 html:root :is(.qcard, .cs-card, .vids, .nhv, .bigpic, .atlas, .hmap, .ex, .stepper, .vs, .wi, .ct, .invariant, .player, .inshort) > * { --nh-card: var(--nh-part); --card: var(--nh-part); --surface: var(--nh-part); }
 html:root .qcard > .qh { border-bottom: 0; background: color-mix(in srgb, var(--tc, var(--nh-ink-2)) 13%, var(--nh-part)); }
+html:root .qcard > .qh :is(.qid, .pill, .tag:not(.flag), .ksrc, button) { color: var(--nh-ink-2); }
 html:root .cb { background: var(--nh-well); }
 html:root .vlist > .vcard { background: var(--nh-part); }   /* KaTeX has a .vlist of its own: never style that name alone */
 html:root .field { background: var(--nh-well); }

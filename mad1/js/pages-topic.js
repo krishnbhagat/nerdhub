@@ -168,7 +168,7 @@ A.pages.topic=function(root,parts){
   if(tabView==="overview"){
     var ov=el("div","pane overview");
     ov.appendChild(videoSlot(id,true));ov.appendChild(bigPicture(t,m));
-    var ol=el("ol","lesson-index");ol.innerHTML=secs.map(function(x,i){return '<li><a href="'+base+"/lesson/"+x.id+'"><span class="rn">'+(S.read[id+":"+x.id]?"✓":i+1)+"</span><span><b>"+esc(x.title)+"</b><small>"+A.inline(x.plain||"")+" · about "+A.sectionMins(x)+" min</small></span></a></li>"}).join("");
+    var ol=el("div","");ol.innerHTML=NHEngine.topicmap.lessonList(secs.map(function(x){return {id:x.id,href:base+"/lesson/"+x.id,title:A.inline(x.title),plain:A.inline(x.plain||""),mins:A.sectionMins(x),read:!!S.read[id+":"+x.id]}}),pyqs.map(function(q){return {sec:q.sec,paper:q.paper||q.exam}}),"lesson-index");
     ov.appendChild(el("h2","h2","Lessons, in order"));ov.appendChild(ol);
     var more=el("details","orient-more",'<summary>Why this topic matters: goals, question patterns and exam wording</summary>');more.appendChild(orientation(t,m));ov.appendChild(more);
     var pre=(t.prereqs||[]).map(function(rid){return A.refreshers.find(function(r){return r.id===rid})}).filter(Boolean);

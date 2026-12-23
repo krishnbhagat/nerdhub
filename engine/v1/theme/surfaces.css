@@ -71,7 +71,7 @@ mark { background: var(--nh-highlight); color: var(--nh-ink); padding: 0 .1em; }
 .nh-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .nh-muted { color: var(--nh-muted); }
 .nh-small { font-size: var(--nh-t2); }
-.nh-skip { position: absolute; left: 8px; top: -60px; z-index: 30; background: var(--nh-ink); color: var(--nh-paper); padding: 8px 12px; border-radius: var(--r); }
+.nh-skip { position: absolute; left: 8px; top: -60px; z-index: 30; background: var(--nh-ink); color: var(--nh-paper); padding: 8px 12px; border-radius: var(--r); font-family: var(--nh-font-ui); }
 .nh-skip:focus { top: 8px; }
 
 /* ---------- shell ---------- */
@@ -689,11 +689,6 @@ a.nh-mb-name:hover { text-decoration: underline; }
 .nh-th h1 { margin-bottom: .3em; }
 .nh-num { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border: 1.5px solid var(--hue, var(--nh-rule-2)); border-radius: 10px; background: color-mix(in srgb, var(--hue, var(--nh-ink)) 14%, var(--nh-card)); color: var(--nh-ink); font: 700 var(--nh-t2) var(--nh-font-ui); }
 .nh-th > .nh-num { margin-top: 4px; }
-.nh-roadmap { display: grid; gap: 8px; list-style: none; margin: 0 0 1.4em; padding: 0; }
-.nh-roadmap > li { display: flex; gap: 12px; margin: 0; padding: 12px 16px; border: 1px solid var(--nh-edge); border-radius: var(--r); background: var(--nh-card); box-shadow: var(--nh-shadow); }
-.nh-roadmap .nh-num { width: 30px; height: 30px; border-radius: 50%; }
-.nh-roadmap > li > div { min-width: 0; }
-.nh-roadmap a { display: inline-flex; align-items: center; min-height: 28px; }
 
 /* teaching cards. Three pens say what a card is, the same everywhere: yellow is the idea, pink is the trap, blue is the rule. Each
  * has its name written on it in the same pen, so colour is never the only sign. */
@@ -1434,7 +1429,7 @@ html[data-focus="on"] .nh-lwrap { grid-template-columns: minmax(0, 1fr); }
 .nh-proofkey li { position: relative; margin: 0 0 4px; padding-left: 22px; }
 .nh-proofkey li::before { content: ""; position: absolute; left: 0; top: .35em; width: 13px; height: 13px; border-radius: 4px; background: var(--cat); }
 .nh-proofbar [data-cat="direct"], .nh-proofkey [data-cat="direct"] { --cat: var(--nh-example, var(--nh-good)); }
-.nh-proofbar [data-cat="twist"], .nh-proofkey [data-cat="twist"] { --cat: var(--nh-pattern, var(--nh-accent)); }
+.nh-proofbar [data-cat="twist"], .nh-proofkey [data-cat="twist"] { --cat: var(--nh-pattern, var(--nh-ink)); }
 .nh-proofbar [data-cat="multi"], .nh-proofkey [data-cat="multi"] { --cat: var(--nh-trap, var(--nh-warn)); }
 .nh-proofbar [data-cat="new"], .nh-proofkey [data-cat="new"] { --cat: var(--nh-rule-2); }
 .nh-proofbar i { background: var(--cat); }
@@ -1837,7 +1832,7 @@ label img.nh-qimg, .nh-zoomview img.nh-qimg { cursor: auto; }
 .nh-bottom a[aria-current="page"]::after { content: ""; position: absolute; top: 0; right: 30%; left: 30%; height: 2px; border-radius: 1px; background: var(--nh-level); }
 .nh-rail ul a[aria-current] { background: var(--nh-hover); }
 .nh-rail ul a[aria-current]::after { content: ""; position: absolute; top: 8px; bottom: 8px; left: 0; width: 3px; border-radius: 2px; background: var(--nh-level); }
-.nh-q, .nh-panel, .nh-card, .nh-act, .nh-roadmap > li { border-color: transparent; }
+.nh-q, .nh-panel, .nh-card, .nh-act { border-color: transparent; }
 
 /* numbers that line up */
 .nh-pace, .nh-table, .nh-q-meta, .nh-clock, .nh-heatwrap, .katex .mtable { font-variant-numeric: tabular-nums; }
@@ -1931,7 +1926,7 @@ i:empty { font-style: normal; }   /* bars and swatches: an empty italic box woul
 :is(.nh-qprog-bar, .nh-pace-bar) i { background: var(--nh-example, var(--nh-ink)); }
 
 /* cards */
-:is(.nh-card, .nh-panel, .nh-roadmap > li, .nh-score, .nh-receipt, .nh-ask, .nh-rb-topic, .nh-bc, .nh-stage, .nh-heatwrap, .nh-fstrip li, .nh-calib, .nh-datebox, .nh-pacing, details.nh-fold, details.nh-vids, .nh-sheet, .nh-guide-plans > section) { border-color: transparent; background: var(--nh-card); box-shadow: var(--nh-shadow); }
+:is(.nh-card, .nh-panel, .nh-score, .nh-receipt, .nh-ask, .nh-rb-topic, .nh-bc, .nh-stage, .nh-heatwrap, .nh-fstrip li, .nh-calib, .nh-datebox, .nh-pacing, details.nh-fold, details.nh-vids, .nh-sheet, .nh-guide-plans > section) { border-color: transparent; background: var(--nh-card); box-shadow: var(--nh-shadow); }
 .nh-act { transition: transform .18s var(--nh-ease), box-shadow .18s ease; }
 .nh-act:hover { transform: translateY(-2px); box-shadow: var(--nh-lift); }
 .nh-act:active { transform: none; }
@@ -1959,7 +1954,6 @@ details.nh-fold[open] > summary { border-bottom-color: var(--nh-line); }
 .nh-mb-track { background: var(--nh-hover); box-shadow: none; }
 .nh-mb-track i { background: var(--nh-pattern, var(--nh-ink)); }
 .nh-num { border: 0; border-radius: var(--r-sm); background: var(--nh-hover); box-shadow: var(--nh-pick-off); font-family: var(--nh-font-mono); font-weight: 700; }
-.nh-roadmap .nh-num { background: var(--nh-rule-wash, var(--nh-hover)); color: var(--nh-rule-c, var(--nh-ink)); }
 /* a topic's numeral: an outline that fills from the foot as the topic is learnt (--lit). The share is always written beside it */
 .nh-tile { display: grid; place-items: center; flex: none; min-width: 32px; height: 32px; padding: 0 6px; border-radius: 8px; background: color-mix(in srgb, var(--hue, var(--nh-ink)) var(--nh-tile-fill, 14%), var(--nh-card)); color: var(--nh-tile-ink, var(--nh-ink)); font: 750 var(--nh-t3)/1 var(--nh-font-ui); font-variant-numeric: tabular-nums; }
 .nh-th > .nh-tile { min-width: 42px; height: 42px; margin-top: 3px; font-size: var(--nh-t5); }
@@ -1972,7 +1966,7 @@ html :is(.nh-q, .nh-bc, .nh-bp, .nh-rb-topic, .nh-stage, .nh-live) { background:
 html .nh-co:is(.nh-co-analogy, .nh-co-extra) { --wash: var(--nh-sheet); box-shadow: var(--nh-shadow); }
 html .nh-parts li { background: var(--nh-part); }
 /* a question starts with a strip: its topic's colour where the page is about one topic, grey where it is not */
-.nh-q > .nh-q-h { min-height: 44px; margin: -22px -22px 18px; padding: 6px 56px 6px 22px; border-radius: var(--r-lg) var(--r-lg) 0 0; background: color-mix(in srgb, var(--hue, var(--nh-ink-2)) 13%, var(--nh-part)); color: var(--nh-ink-2, var(--nh-muted)); }
+.nh-q > .nh-q-h { min-height: 44px; margin: -22px -22px 18px; padding: 6px 56px 6px 22px; border-radius: var(--r-lg) var(--r-lg) 0 0; background: color-mix(in srgb, var(--hue, var(--nh-ink-2)) 13%, var(--nh-part)); color: var(--nh-ink-2, var(--nh-ink)); }
 .nh-q > .nh-q-h > .nh-q-more { top: 0; right: 4px; }
 .nh-q > .nh-q-h > .nh-q-more > summary { padding-bottom: 8px; color: inherit; }
 @media (max-width: 700px) { .nh-q > .nh-q-h { margin: -16px -12px 14px; padding-left: 12px; } }

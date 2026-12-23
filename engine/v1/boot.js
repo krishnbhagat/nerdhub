@@ -39,7 +39,7 @@
   /* pages that became part of another one: an old link or bookmark lands where the content is now */
   const MOVED = { cards: "practice", board: "cheat", sheet: "cheat" };
   const FILES = {
-    home: ["_ui", "_charts", "_qcard", "_nudge", "home"], topic: ["_ui", "_charts", "_qcard", "_interactive", "_motion", "_blocks", "_teacher", "_overview", "_videos", "_lesson", "_recall", "cheat", "topic"], practice: ["_ui", "_qcard", "practice"], run: ["_ui", "_qcard", "_nudge", "run"], mock: ["_ui", "_qcard", "mock"], mistakes: ["_ui", "_qcard", "mistakes"],
+    home: ["_ui", "_charts", "_qcard", "_nudge", "home"], topic: ["_ui", "_charts", "_qcard", "_interactive", "_motion", "_blocks", "_teacher", "_overview", "_videos", "_lesson", "_recall", "topic"], practice: ["_ui", "_qcard", "practice"], run: ["_ui", "_qcard", "_nudge", "run"], mock: ["_ui", "_qcard", "mock"], mistakes: ["_ui", "_qcard", "mistakes"],
     panic: ["_ui", "_qcard", "panic"], proof: ["_ui", "_qcard", "proof"], pinned: ["_ui", "_qcard", "_interactive", "_blocks", "cheat", "pinned"], cheat: ["_ui", "_qcard", "_interactive", "_blocks", "cheat"], glossary: ["_ui", "glossary"], guide: ["_ui", "guide"], search: ["_ui", "search"], settings: ["_ui", "settings"], stub: ["_ui", "stub"],
     today: ["_ui", "_qcard", "_nudge", "today"], palette: ["_ui", "_palette"], share: ["_ui", "_qcard", "share"],
     doubt: ["_ui", "ai/tutorPrompt", "ai/doubtDrawer"]   /* not a page: the AI follow-up, fetched when its button is pressed */
@@ -452,7 +452,7 @@
       const topics = S.examTopics(manifest, exam).filter(S.isReady), info = (manifest.exams || {})[exam];
       let h = U.examSeg(app, exam) + '<h2 class="nh-micro">' + esc(info ? info.label + " topics" : "All topics") + '</h2><ul class="nh-toprows">' + topics.map((m, i) => {
         const p = S.topicProgress(st, m.id, { toc: data.toc, counts: data.counts, exam }), cur = m.id === open ? (r.name === "topic" || !data.sectionsOf(m.id).length ? ' aria-current="page"' : ' aria-current="true"') : "";
-        return '<li class="' + U.hueClass(manifest, m.id) + '"><a href="' + esc(U.topicHref(app, m.id)) + '"' + cur + ">" + U.ring(p.pct) + '<span class="nh-rt">' + (i + 1) + ". " + esc(m.short || m.name) + '</span><span class="nh-pc">' + p.pct + "%</span></a></li>";
+        return '<li class="' + U.hueClass(manifest, m.id) + '"><a href="' + esc(U.topicHref(app, m.id)) + '"' + cur + ">" + U.ring(p.pct) + '<span class="nh-rt">' + (i + 1) + ". " + esc(m.short || m.name) + '</span><span class="nh-pc">' + p.pct + "%" + NH.topicmap.battery(p.pct) + "</span></a></li>";
       }).join("") + "</ul>";
       /* a lesson page carries its own lesson list (surfaces/_lesson.js), so the rail does not repeat it */
       const secs = open && r.name !== "topic.lesson" ? data.sectionsOf(open) : [];
@@ -635,6 +635,10 @@
       }
     }
     app.files = files => loadFiles(files);
+    /* the site's drawings: only the pages that show a cover or topic cards wait for them, and without them those pages still open */
+    const artUrls = mount.dataset && mount.dataset.art ? ["topic-art", "art/" + mount.dataset.art].map(f => engineBase + "../../shared/" + f + ".js") : [];
+    let art = null;
+    app.art = () => art || (art = Promise.all(artUrls.map(u => loader.load(u))).catch(() => { art = null; }));
     /* the AI follow-up on one question (ai/doubtDrawer.js): asked for by its button on a card, never opened by the page */
     app.askDoubt = (q, at) => loadFiles(FILES.doubt).then(() => NH.doubtDrawer.open(app, q, at), () => toast("Could not load the AI helper"));
     async function loadSurface(name) {
@@ -647,7 +651,7 @@
     async function route(r, keepScroll) {
       const no = ++routeNo;
       const moved = Object.prototype.hasOwnProperty.call(MOVED, r.name) && MOVED[r.name];
-      if (moved) { r = { name: moved, params: {} }; try { win.history.replaceState(win.history.state, "", app.href(moved)); } catch { /* the page is right even if the address stays old */ } }
+      if (moved) { r = app.router.parse(app.href(moved)); try { win.history.replaceState(win.history.state, "", app.href(moved)); } catch { /* the page is right even if the address stays old */ } }
       current = r;
       if (unmount) { try { unmount(); } catch { /* a page's cleanup must not block the next page */ } unmount = null; }
       closeMenu(); closeGroups(); setDrawer(false); closePop(); app.chrome(""); app.questionBar(null);
@@ -690,6 +694,7 @@
       const board = typeof manifest.teacher === "string" ? manifest.teacher : manifest.teacher?.file;
       if (board) add(siteBase + board);
       add(ANIME);
+      artUrls.forEach(add);
       if (NH.bundle) { add(NH.bundle.own); Object.keys(packed).forEach(f => add(packed[f])); }
       else {
         add(engineBase + "boot.js"); add(engineBase + "theme/surfaces.css");

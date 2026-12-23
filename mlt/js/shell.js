@@ -171,7 +171,7 @@
       const p = pct(m[1]); const sm = $('small', a); if (sm) sm.classList.add('blurb');
       $$('.badge', a).forEach(b => { if (b.classList.contains('ready')) b.remove(); });
       a.insertAdjacentHTML('afterbegin', '<span class="sring" style="--tc:' + color(m[1]) + '" title="' + p + '% done">' + ring(p, 22, color(m[1])) + '</span>');
-      a.insertAdjacentHTML('beforeend', '<span class="spct">' + p + '%</span>');
+      a.insertAdjacentHTML('beforeend', '<span class="spct">' + p + '%' + window.NHEngine.topicmap.battery(p) + '</span>');
     });
     $$('h4', s).forEach(h => { if (/^(Tools|Revise)$/.test(h.textContent.trim())) h.classList.add('tool-link'); });
     s.__busy = false;
@@ -192,11 +192,18 @@
     const nodes = nodesNow(), next = nodes.find(n => n.pct < 100);
     return window.NHEngine.topicmap.draw({ nodes, edges: MAP.edges, wide: MAP.wide, tall: MAP.tall, keepAll: true, next: next && next.id, flag: nodes.some(n => n.pct > 0) ? 'Next' : 'Start here' });
   }
+  /* the title, the one next step and the scene. The next step is where the reader stopped, or the first lesson */
+  function cover(ts, line) {
+    const L = ls.get('mltq.last', null), on = L && L.topic ? ts.find(t => t.id === L.topic) : null, t = on || ts[0];
+    return window.NHEngine.topicmap.cover({ name: 'mlt', kicker: 'Machine learning techniques', title: 'MLT Quiz 2 study guide', html: '<p>' + esc(line) + ' <a class="hh-vid ni-play" href="#videos">Watch videos</a></p>',
+      next: t && { href: '#t-' + t.id, started: !!on, what: ts.indexOf(t) + 1 + '. ' + (NAMES[t.id] || t.title), more: on ? L.title : 'The first lesson, from zero.' } });
+  }
   function home(c) {
     const a = A(); if (!a || !c) return;
     const ts = Q2(), leg = a.M().topics.filter(t => t.course !== 'q1' && t.legacy && t.status === 'ready');
     const sum = k => ts.reduce((s, t) => s + (((window.COUNTS || {})[t.id] || {})[k] || 0), 0);
-    const head = mk('section', 'hhead', '<h1>MLT Quiz 2 study guide</h1><p>' + ts.length + ' topics, ' + sum('pyqs') + ' past questions (' + sum('marks') + ' marks), taught from zero. <a class="hh-vid ni-play" href="#videos">Watch videos</a></p><div class="scale-host"></div>');
+    const head = mk('section', 'hhead', cover(ts, ts.length + ' topics, ' + sum('pyqs') + ' past questions (' + sum('marks') + ' marks), taught from zero.') + '<div class="scale-host"></div>');
+    $$('.nh-go a', head).forEach(x => x.addEventListener('click', e => { const top = $('.hcont'); if (top) { e.preventDefault(); top.click(); } }));   /* the same way in as the button in the bar */
     const strip = mk('div', 'hstrip', '<a class="hs panic-entry" href="#panic"><span class="hs-i" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></svg></span><b>24h Panic</b><small>Exam tomorrow? Start here.</small></a><a class="hs pinned" href="#pinned"><span class="hs-i ni-star" aria-hidden="true"></span><b>Pinned<em data-pin-count></em></b><small>Your starred questions, formulas and traps.</small></a>');
     const map = mk('section', 'hmap', '<h2>How the topics connect</h2><p>An arrow points to the topic that uses it. The ring fills as you learn. Click a circle to open it.</p><div class="dep-host"></div>');
     const drawMap = () => { $('.dep-host', map).innerHTML = graph(); $('.scale-host', head).innerHTML = window.NHEngine.topicmap.scale(nodesNow()); };

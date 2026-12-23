@@ -59,7 +59,7 @@ ${sections.join("\n")}
 </head>
 <body>
 <noscript><a href="study/">Open the study guide</a></noscript>
-<div id="nh-root"></div>
+<div id="nh-root" data-art="${e.dir.split("/")[0]}"></div>
 <script src="../../engine/v1/core/data.js"></script>
 <script>window.APP = NHEngine.data.shared;</script>
 ${["js/data/manifest", "js/data/counts", "js/data/toc", "../../mlt/vendor/katex/katex.min",

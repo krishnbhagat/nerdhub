@@ -172,10 +172,17 @@ A.countdown=function(ex){
   T.forEach(function(m){var st=A.topicStats(m,ex);tot.p+=st.pyqs;tot.s+=st.solved});
   return countdown(ex,tot);
 };
+/* the one thing to do next, for the top of the home page */
+function nextUp(nx,started){
+  if(!nx||nx.kind==="none")return null;
+  var no=nx.m?A.examTopics(A.exam()).indexOf(nx.m)+1+". "+nx.m.short:"";
+  return {href:nx.href,started:started,what:nx.kind==="lesson"?no+", lesson "+nx.no:nx.kind==="pyqs"?no+": past questions":nx.kind==="test"?no+": topic test":"Sit a timed paper",
+    more:nx.kind==="lesson"?A.plain(nx.sec.title)+(nx.mins?" · "+Math.max(1,Math.round(nx.mins))+" min":""):nx.kind==="pyqs"?nx.left+" left to solve":nx.kind==="test"?"A short check that it stayed":"Every topic is done. See how it holds together."};
+}
 /* #home, in this order and nothing after it: header and quick strip, topic graph, topic cards, weightage preview */
 A.topicCard=function(m,i,ex){
   var S=A.load(),st=A.topicStats(m,ex),ready=A.isReady(m);
-  return NHEngine.topicmap.card({id:m.id,num:i+1,name:m.name,whyHtml:A.inline(m.why||""),href:"#topic/"+m.id,color:A.topicColor(m.id),pct:st.pct,ready:ready,pic:((A.flavour||{}).pic||function(){return ""})(m.id),
+  return NHEngine.topicmap.card({id:m.id,num:i+1,name:m.name,whyHtml:A.inline(m.why||""),href:"#topic/"+m.id,color:A.topicColor(m.id),pct:st.pct,ready:ready,
     read:ready?A.sectionsOf(m.id).map(function(s){return !!S.read[m.id+":"+s.id]}):[],solved:st.solved,pyqs:st.pyqs,marks:st.marks,more:m.weeks&&m.weeks.length?(m.weeks.length===1?"week ":"weeks ")+m.weeks.join(", "):""});
 };
 A.pages.home=function(root){
@@ -183,7 +190,7 @@ A.pages.home=function(root){
   var planned=E.status&&E.status!=="ready"&&E.status!=="in-progress";
   var line=planned?E.label+" is "+E.status+": its past papers are not added yet.":C.pyqs?C.pyqs+" past questions from "+(C.papers||[]).length+" papers ("+A.fmt(C.marks)+" marks), taught from zero.":"Past questions are being added.";
   var bars=A.topicBars(ex,T),heat=A.paperTopicTable(ex,T);
-  var h='<div class="page home"><header class="home-top"><h1>'+esc((M.short||"MAD 1")+" "+(ex==="all"?"full course":E.label+" study guide"))+'</h1><p class="sub">'+esc(line)+' <a class="home-videos ni-play" href="#videos">Watch videos</a></p>'+NHEngine.topicmap.scale(mapNodes(T))
+  var h='<div class="page home"><header class="home-top">'+NHEngine.topicmap.cover({name:M.slug,kicker:M.subject,title:(M.short||"MAD 1")+" "+(ex==="all"?"full course":E.label+" study guide"),html:'<p class="sub">'+esc(line)+' <a class="home-videos ni-play" href="#videos">Watch videos</a></p>',next:nextUp(nx,Object.keys(S.read).length>0)})+NHEngine.topicmap.scale(mapNodes(T))
     +(A.openExams().length>1?'<div class="home-ex">'+A.examSelect("home-exam")+"</div>":"")
     +'<div class="qstrip"><div class="panic-cta"><a href="#panic">'+A.ico("bolt")+'<span><b>24h Panic</b><small>Exam tomorrow? Start here.</small></span></a></div>'
     +'<a class="qs-pins" href="#pinned"><span class="qs-star ni-star" aria-hidden="true"></span><span><b>Pinned <em class="pin-n"></em></b><small>Your starred questions.</small></span></a></div></header>'

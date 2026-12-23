@@ -49,7 +49,7 @@ P.topicColor=function(id){var i=P.manifest.topics.map(function(m){return m.id}).
 function railTopics(){
   var box=$("#rtopics");if(!box||!P.topicStats)return;var cur=document.body.dataset.page==="topic"?P.curTopic:null;
   box.innerHTML=P.manifest.topics.map(function(m,i){var st=P.topicStats(m),state=P.stateOf?P.stateOf(st):"unvisited";
-    return '<a href="#topic-'+m.id+'" class="'+(m.id===cur?"on":"")+'" style="--tc:'+P.topicColor(m.id)+'" title="'+esc(m.name)+": "+st.pct+'% done">'+ring(st.pct,state)+'<span class="lt"><b>'+(i+1)+". "+esc(m.short)+"</b></span><i>"+st.pct+"%</i></a>"}).join("");
+    return '<a href="#topic-'+m.id+'" class="'+(m.id===cur?"on":"")+'" style="--tc:'+P.topicColor(m.id)+'" title="'+esc(m.name)+": "+st.pct+'% done">'+ring(st.pct,state)+'<span class="lt"><b>'+(i+1)+". "+esc(m.short)+"</b></span><i class=\"tpct\">"+st.pct+"%"+NHEngine.topicmap.battery(st.pct)+"</i></a>"}).join("");
 }
 function started(){var S=P.load();return !!(Object.keys(S.read).length||Object.keys(S.ans).length)}
 function updContinue(){var nx=P.nextStep?P.nextStep():null;if(!nx)return;var lab=nx.kind==="lesson"?nx.m.short+", lesson "+nx.no+": "+nx.sec.title:nx.kind==="pyqs"?nx.m.short+" PYQs":nx.kind==="test"?nx.m.short+" topic test":"Timed paper",verb=started()?"Continue":"Start learning";

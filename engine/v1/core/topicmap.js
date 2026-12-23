@@ -38,7 +38,7 @@
     return edges.filter(e => !(next[e[0]] || []).some(x => x !== e[1] && reaches(x, e[1], new Set([e[0]]))));
   }
 
-  const tint = n => "color-mix(in srgb, " + esc(n.color) + " 42%, var(--nh-card))";
+  const tint = n => "color-mix(in srgb, " + esc(n.color) + " 58%, var(--nh-card))";
   /** the size of a map's words, and how far below the middle of a circle they reach */
   const type = narrow => { const size = narrow ? 12 : 13.5, R = narrow ? 25 : 34; return { R, RING: R + 6, size, step: size + 3.5, wrap: narrow ? 13 : 19 }; };
   function reach(name, narrow) { const t = type(narrow); return t.RING + 12 + lines(name, t.wrap).length * t.step + 6; }
@@ -67,8 +67,8 @@
       const under = n.ready === false ? "coming soon" : fmt(n.marks) + (+n.marks === 1 ? " mark" : " marks");
       circles += '<a class="nh-map-n" data-map="' + esc(n.id) + '" data-topic="' + esc(n.id) + '" data-state="' + state + '" style="--tc:' + esc(n.color) + '" href="' + esc(n.href) + '" aria-label="' + esc(n.num + ". " + n.name + ", " + under + (n.ready === false ? "" : ", " + pct + " percent ready") + (n.id === o.next ? ". " + (o.flag || "Next") : "")) + '">'
         + (n.title ? "<title>" + esc(n.title) + "</title>" : "")
-        + circle(R, 'class="nh-map-bg" fill="color-mix(in srgb, var(--tc) 16%, var(--nh-card))" stroke="none"')
-        + circle(RING, 'class="nh-map-ring" fill="none" stroke="color-mix(in srgb, var(--tc) 46%, var(--nh-card))" stroke-width="' + (narrow ? 5 : 7) + '"')
+        + circle(R - 1, 'class="nh-map-bg" fill="color-mix(in srgb, var(--tc) 22%, var(--nh-card))" stroke="var(--tc)" stroke-width="' + (narrow ? 1.5 : 2) + '"')
+        + circle(RING, 'class="nh-map-ring" fill="none" stroke="color-mix(in srgb, var(--tc) 34%, var(--nh-card))" stroke-width="' + (narrow ? 5 : 7) + '"')
         + (pct ? circle(RING, 'class="nh-map-p" fill="none" stroke="var(--tc)" stroke-width="' + (narrow ? 5 : 7) + '" stroke-linecap="round" stroke-dasharray="' + (C * pct / 100).toFixed(1) + " " + C.toFixed(1) + '" transform="rotate(-90 ' + x + " " + y + ')"') : "")
         + (pct >= 100 ? '<path d="M' + (x - 9) + " " + (y + 1) + 'l6 6 12-13" fill="none" stroke="var(--nh-ink)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>'
           : '<text class="nh-map-k" x="' + x + '" y="' + (y + (narrow ? 6 : 8)) + '" text-anchor="middle" font-size="' + (narrow ? 17 : 23) + '" font-weight="700" fill="var(--nh-ink)">' + esc(n.num) + "</text>")
@@ -109,20 +109,64 @@
 
   /** one short bar per lesson, filled as they are read. read: true or false for each lesson */
   const slots = read => (read.length ? '<span class="nh-slots" role="img" aria-label="' + read.filter(Boolean).length + " of " + read.length + (read.length === 1 ? " lesson" : " lessons") + ' read">' + read.map(on => (on ? '<i class="on"></i>' : "<i></i>")).join("") + "</span>" : "");
+  /** how far, as a battery: twenty cells in the topic's colour and a cap. Any start at all lights a cell; the last one waits for the end */
+  function battery(pct) {
+    const p = Math.max(0, Math.min(100, Math.round(+pct || 0))), lit = p <= 0 ? 0 : p >= 100 ? 100 : Math.min(95, Math.max(5, Math.round(p / 5) * 5));
+    return '<span class="nh-bat" aria-hidden="true"><i>' + (lit ? '<u style="width:' + (lit < 100 ? "calc(" + lit + "% - 1px)" : "100%") + '"></u>' : "") + "</i></span>";
+  }
+  /** the drawing of a topic, from shared/topic-art.js when the page has it */
+  const art = () => (typeof self !== "undefined" && self.NHArt) || null;
+  const ARROW = '<svg class="nh-arr" viewBox="0 0 24 12" aria-hidden="true"><path d="M1 6h21M17 1.500L22 6l-5 4.500"/></svg>';
   /**
-   * A topic's card, as an <li>. The whole card opens the topic.
-   * t: {id, num, name, why?, href, color, pct, ready?, read: [true, false ...], solved, pyqs, marks, more?: "weeks 3, 4", pic?: svg markup the subject trusts, whyHtml?: safe markup}
+   * A topic's card, as an <li>. The whole card opens the topic: its drawing on squared dots, its name and what it is, a battery with its percent, and what it is worth.
+   * t: {id, num, name, why?, href, color, pct, ready?, read: [true, false ...], solved, pyqs, marks, more?: "weeks 3, 4", whyHtml?: safe markup}
    */
   function card(t) {
-    const built = t.ready !== false, pct = Math.round(+t.pct || 0), facts = [];
+    const built = t.ready !== false, pct = Math.max(0, Math.min(100, Math.round(+t.pct || 0))), read = t.read || [], facts = [], pic = art() ? art().topic(t.id) : "";
     if (+t.pyqs) facts.push("<b>" + fmt(t.solved) + "/" + fmt(t.pyqs) + "</b> PYQs");
+    if (built && read.length) facts.push("<b>" + read.filter(Boolean).length + "/" + read.length + "</b> " + (read.length === 1 ? "lesson" : "lessons"));
     if (+t.marks) facts.push("<b>" + fmt(t.marks) + "</b> " + (+t.marks === 1 ? "mark" : "marks"));
     if (t.more) facts.push(esc(t.more));
-    return '<li class="nh-tc" data-topic="' + esc(t.id) + '"' + (built ? "" : ' data-soon="true"') + ' style="--tc:' + esc(t.color) + ";--lit:" + pct + '%">'
-      + '<div class="nh-tc-top"><span class="nh-tc-n">' + esc(t.num) + "</span>" + (t.pic || "") + '<span class="nh-tc-p">' + (!built ? "Coming soon" : pct >= 100 ? CHECK + "Done" : "<b>" + pct + "%</b> ready") + "</span></div>"
-      + "<h3>" + (built ? '<a href="' + esc(t.href) + '">' + esc(t.name) + "</a>" : esc(t.name)) + "</h3><p>" + (t.whyHtml || esc(t.why || "")) + "</p>" + (built ? slots(t.read || []) : "")
-      + (facts.length ? '<div class="nh-tc-foot">' + facts.map(f => "<span>" + f + "</span>").join("") + "</div>" : "") + "</li>";
+    const state = !built ? "Coming soon" : pct >= 100 ? CHECK + "Done" : pct ? "In progress" : "";
+    return '<li class="nh-tc" data-topic="' + esc(t.id) + '"' + (built ? "" : ' data-soon="true"') + ' style="--tc:' + esc(t.color) + '">'
+      + '<div class="nh-tc-top"><span class="nh-tc-n">' + esc(t.num) + "</span>" + (state ? '<span class="nh-tc-s">' + state + "</span>" : "") + pic + "</div>"
+      + '<div class="nh-tc-in"><h3>' + (built ? '<a href="' + esc(t.href) + '">' + esc(t.name) + "</a>" : esc(t.name)) + (built ? ARROW : "") + "</h3><p>" + (t.whyHtml || esc(t.why || "")) + "</p>"
+      + (built ? '<div class="nh-tc-p" role="img" aria-label="' + pct + ' percent ready">' + battery(pct) + "<b>" + pct + "<small>%</small></b></div>" : "")
+      + (facts.length ? '<div class="nh-tc-foot">' + facts.map(f => "<span>" + f + "</span>").join("") + "</div>" : "") + "</div></li>";
   }
+  /**
+   * The top of a subject's or an exam's front page: what this is, the one thing to do next, and the subject's own scene beside it.
+   * o: {name: the scene (a subject's id), kicker, title, html: safe markup under the title, next?: {href, started, what, more?}}
+   */
+  function cover(o) {
+    const scene = art() ? art().scene(o.name) : null, n = o.next;
+    return '<div class="nh-cover"><div class="nh-cover-t"><p class="nh-kick">' + SLASH + esc(o.kicker) + "</p><h1>" + esc(o.title) + "</h1>" + STROKE + o.html
+      + (n && n.href ? '<p class="nh-go"><a href="' + esc(n.href) + '">' + (n.started ? "Carry on" : "Start here") + ARROW + "</a><span><b>" + esc(n.what) + "</b>" + (n.more ? "<small>" + esc(n.more) + "</small>" : "") + "</span></p>" : "") + "</div>"
+      + (scene ? '<figure class="nh-scene">' + scene.svg + "<figcaption><i>fig.</i> " + esc(scene.say) + "</figcaption></figure>" : "") + "</div>";
+  }
+  /** when a paper was sat, for putting papers in order: "Aug 2023", "2024 Mar 24" and "11 Dec 2022" all read */
+  const MON = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+  function when(label) {
+    const s = String(label || ""), y = s.match(/\b(?:19|20)\d\d\b/), m = s.toLowerCase().match(/[a-z]{3,}/), d = s.match(/\b\d{1,2}\b/);
+    return y && m && MON.indexOf(m[0].slice(0, 3)) >= 0 ? +y[0] * 500 + MON.indexOf(m[0].slice(0, 3)) * 40 + (d ? +d[0] : 0) : null;
+  }
+  /**
+   * The lessons of a topic as a list: number, name and what it is about, how often the past papers asked it, and how long it takes.
+   * rows: {id, href, title, plain?: both safe markup, mins?, read?}. qs: the past questions a student sees here, each {sec: the lesson it belongs to, paper}
+   */
+  function lessonList(rows, qs, cls) {
+    const asked = (qs || []).filter(q => q.sec && when(q.paper) != null), papers = Array.from(new Set(asked.map(q => String(q.paper)))).sort((a, b) => when(a) - when(b)).slice(-10);
+    const show = papers.length > 1 && rows.some(r => asked.some(q => q.sec === r.id));
+    return '<ol class="nh-ll' + (cls ? " " + esc(cls) : "") + '">' + rows.map((r, i) => {
+      const mine = asked.filter(q => q.sec === r.id), hit = new Set(mine.map(q => String(q.paper)));
+      return "<li" + (r.read ? ' class="is-read"' : "") + '><a href="' + esc(r.href) + '"><span class="nh-ll-n" aria-hidden="true">' + (r.read ? CHECK : i + 1) + '</span><span class="nh-ll-t"><b>' + r.title + "</b>" + (r.read ? '<span class="nh-ll-r"> read</span>' : "") + (r.plain ? "<small>" + r.plain + "</small>" : "") + "</span>"
+        + (show ? '<span class="nh-ll-p"><span class="nh-ll-d" aria-hidden="true">' + papers.map(p => "<i" + (hit.has(p) ? ' class="on"' : "") + ' title="' + esc(p) + '"></i>').join("") + "</span><small>" + (mine.length ? "asked " + (mine.length === 1 ? "once" : mine.length === 2 ? "twice" : mine.length + " times") : "not asked yet") + "</small></span>" : "")
+        + (r.mins ? '<span class="nh-ll-m">' + Math.max(1, Math.round(r.mins)) + " min</span>" : "") + ARROW + "</a></li>";
+    }).join("") + "</ol>" + (show ? '<p class="nh-ll-k">One dot is one past paper, oldest on the left. A filled dot means this lesson was asked in it.</p>' : "");
+  }
+  /* the mark before a small label, and the pen line under a title: drawn once, by hand */
+  const SLASH = '<svg class="nh-slash" viewBox="0 0 30 12" aria-hidden="true"><path d="M2 11L5.500 1M7.200 11L10.700 1M12.400 11L15.900 1M17.600 11L21.100 1M22.800 11L26.300 1"/></svg>';
+  const STROKE = '<svg class="nh-stroke" viewBox="0 0 260 9" preserveAspectRatio="none" aria-hidden="true"><path d="M2 4.200C48 2.100 118 2.600 176 3.300S236 3.200 257 4.400"/><path d="M11 7.100C70 5.300 138 6.400 214 5.700"/></svg>';
   const CHECK = '<svg class="nh-tc-ok" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   /**
    * What a topic's percent is made of: a ring, and one row for each part with its own bar.
@@ -132,7 +176,7 @@
     const p = Math.max(0, Math.min(100, Math.round(+pct || 0))), C = 2 * Math.PI * 42;
     return '<div class="nh-rdy"><svg viewBox="0 0 100 100" role="img" aria-label="' + p + ' percent ready"><circle class="nh-rdy-t" cx="50" cy="50" r="42"/>' + (p ? '<circle class="nh-rdy-p" cx="50" cy="50" r="42" stroke-dasharray="' + (C * p / 100).toFixed(1) + " " + C.toFixed(1) + '" transform="rotate(-90 50 50)"/>' : "")
       + '<text class="nh-rdy-n" x="50" y="54" text-anchor="middle">' + p + '%</text><text class="nh-rdy-w" x="50" y="69" text-anchor="middle">ready</text></svg><ul>'
-      + rows.filter(r => +r.total > 0).map(r => "<li><span>" + esc(r.label) + "</span><b>" + esc(r.text || fmt(r.done) + "/" + fmt(r.total)) + "</b>" + (r.read && r.read.length <= 16 ? slots(r.read) : '<i class="nh-rdy-b"><u style="width:' + Math.max(0, Math.min(100, Math.round(100 * r.done / r.total))) + '%"></u></i>') + "</li>").join("") + "</ul></div>";
+      + rows.filter(r => +r.total > 0).map(r => "<li><span>" + esc(r.label) + "</span><b>" + esc(r.text || fmt(r.done) + "/" + fmt(r.total)) + "</b>" + (r.read && r.read.length <= 16 ? slots(r.read) : battery(100 * r.done / r.total)) + "</li>").join("") + "</ul></div>";
   }
   /**
    * The title of a page that is about one exam (24h Panic, PYQ Proof): its name, the exam it is for, and the same page for the other exams.
@@ -143,5 +187,5 @@
     return "<h1>" + esc(title) + (here ? ' <span class="nh-h-exam">' + esc(here.label) + "</span>" : "") + "</h1>"
       + (list.length > 1 ? '<nav class="nh-exams noprint nh-no-print" aria-label="' + esc(title) + ' for another exam">' + list.map(e => (e.url ? '<a href="' + esc(e.url + page) + '">' : '<a href="' + esc(page) + '" aria-current="page">') + esc(e.label) + "</a>").join("") + "</nav>" : "");
   }
-  return { draw, reach, direct, lines, scale, slots, card, panel, examHead };
+  return { draw, reach, direct, lines, scale, slots, battery, card, cover, lessonList, panel, examHead };
 });

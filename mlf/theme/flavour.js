@@ -1,4 +1,4 @@
-/* MLF flavour: logo, home figure and topic-card pictures. Emerald = input, plum = output. */
+/* MLF flavour: logo and home figure. Emerald = input, plum = output. */
 (function(){
 "use strict";
 var A=window.APP,esc=A.esc;
@@ -22,17 +22,5 @@ document.addEventListener("click",function(e){
   if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){s.innerHTML=frame(1,true);return}
   clearInterval(timer);var k=0;timer=setInterval(function(){k++;var t=Math.min(1,k/30);var el=document.getElementById("hm-stage");if(!el){clearInterval(timer);return}el.innerHTML=frame(t,t===1);if(t===1)clearInterval(timer)},40);
 });
-/* small corner pictures, one per topic */
-var G='fill="none" stroke-width="1.8"';
-var PIC={
- "eigen-diagonalization":'<path d="M8 44L66 10" '+G+' stroke="var(--rule2)"/><path d="M14 40L34 28" '+G+' stroke="var(--in)"/><path d="M34 28L60 13" '+G+' stroke="var(--out)" stroke-dasharray="5 3"/>',
- "complex-matrices":'<path d="M8 27h58M37 5v44" '+G+' stroke="var(--rule2)"/><circle cx="52" cy="14" r="4" fill="var(--in)"/><circle cx="52" cy="40" r="4" fill="var(--out)"/>',
- "quadratic-forms":'<ellipse cx="37" cy="27" rx="28" ry="15" '+G+' stroke="var(--in)" transform="rotate(-20 37 27)"/><ellipse cx="37" cy="27" rx="15" ry="8" '+G+' stroke="var(--out)" stroke-dasharray="4 3" transform="rotate(-20 37 27)"/>',
- "svd":'<circle cx="20" cy="27" r="14" '+G+' stroke="var(--in)"/><ellipse cx="55" cy="27" rx="17" ry="8" '+G+' stroke="var(--out)" stroke-dasharray="4 3" transform="rotate(-30 55 27)"/>',
- "pca":'<path d="M8 46L68 10" '+G+' stroke="var(--out)" stroke-dasharray="5 3"/><g fill="var(--in)"><circle cx="16" cy="38" r="3"/><circle cx="28" cy="38" r="3"/><circle cx="32" cy="26" r="3"/><circle cx="46" cy="28" r="3"/><circle cx="50" cy="15" r="3"/><circle cx="62" cy="18" r="3"/></g>',
- "optimization":'<path d="M8 8Q37 88 66 8" '+G+' stroke="var(--in)"/><path d="M13 17L22 34L30 44L37 48" '+G+' stroke="var(--out)" stroke-dasharray="4 3"/><circle cx="13" cy="17" r="3" fill="var(--out)"/>'
-};
-/* the small drawing on a topic's card */
-function pic(id){return PIC[id]?'<svg viewBox="0 0 74 54" aria-hidden="true">'+PIC[id]+"</svg>":""}
-A.flavour={logo:LOGO,hero:hero,pic:pic,copy:{heroKicker:"Machine Learning Foundations",heroTitle:"See what each matrix does, then solve the paper."}};
+A.flavour={logo:LOGO,hero:hero,copy:{heroKicker:"Machine Learning Foundations",heroTitle:"See what each matrix does, then solve the paper."}};
 })();

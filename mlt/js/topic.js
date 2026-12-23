@@ -73,6 +73,7 @@
     b1.addEventListener('click', () => go(resume || 'sec-' + lessons[0].id));
     start.appendChild(b1);
     ov.appendChild(start);
+    ov.appendChild(mk('div', 'ov-lessons', '<h2 class="h2">Lessons, in order</h2>' + window.NHEngine.topicmap.lessonList(lessons.map(s => ({ id: s.id, href: '#t-' + t.id + '/lessons/' + s.id, title: s.title, plain: s.plain || '', read: !!A().TS(t.id).read[s.id] })), [])));
     /* the progress card's number is in the header; its parts have their own tabs */
     if (ready) ready.remove();
     const onSaved = () => {

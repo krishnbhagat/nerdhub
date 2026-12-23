@@ -113,11 +113,17 @@ P.guidesHTML=function(){
     +"<li><b>Test each option separately</b> in multiple-select questions.</li>"
     +'<li><b>Finish with the <a href="#cheatsheet">cheatsheet</a></b> and the <a href="#traps">trap bank</a>.</li></ol></section>';
 };
+/* the one thing to do next, for the top of the home page */
+function nextUp(nx,started){
+  var no=nx.m?P.manifest.topics.indexOf(nx.m)+1+". "+nx.m.short:"";
+  return {href:nx.href,started:started,what:nx.kind==="lesson"?no+", lesson "+nx.no:nx.kind==="pyqs"?no+": past questions":nx.kind==="test"?no+": topic test":"Sit a timed paper",
+    more:nx.kind==="lesson"?String(nx.sec.title).replace(/<[^>]+>/g,""):nx.kind==="pyqs"?nx.left+" left to solve":nx.kind==="test"?"A short check that it stayed":"Every topic is done. See how it holds together."};
+}
 /* #home, in this order and nothing after it: header and quick strip, topic graph, topic cards, marks preview */
 P.pages.home=function(root){
   var M=P.manifest,S=P.load(),b=bank(),T=M.topics,nx=nextStep(),total=sum(b.all);
   root.innerHTML='<div class="page home">'
-   +'<header class="home-top"><h1>PDSA Quiz 2 study guide</h1><p class="sub">'+b.all.length+" past questions from "+M.papers.length+" papers ("+total+' marks), taught from zero. <a class="home-videos ni-play" href="#videos">Watch videos</a></p>'+NHEngine.topicmap.scale(mapNodes(T))+(P.marks?P.marks.homeLinks():"")+"</header>"
+   +'<header class="home-top">'+NHEngine.topicmap.cover({name:"pdsa",kicker:"Data structures and algorithms",title:"PDSA Quiz 2 study guide",html:'<p class="sub">'+b.all.length+" past questions from "+M.papers.length+" papers ("+total+' marks), taught from zero. <a class="home-videos ni-play" href="#videos">Watch videos</a></p>',next:nextUp(nx,Object.keys(S.read).length>0)})+NHEngine.topicmap.scale(mapNodes(T))+(P.marks?P.marks.homeLinks():"")+"</header>"
    +'<section class="mapcard" id="home-map"><h2 class="h2">How the topics connect</h2><p class="sub">An arrow points to the topic that builds on it. The ring fills as you learn. Click a circle to open it.</p><div class="mapwrap">'+courseGraph(T,nx.m&&nx.m.id)+'</div></section>'
    +'<section class="hsec" id="home-topics"><h2 class="h2">Topics</h2><ol class="nh-tcs" id="home-cards"></ol></section>'
    +'<section class="hsec" id="home-weight">'+topicBars(b)+heatmap(b)+'<p class="more-link"><a class="btn ghost" href="#proof">See how much of the last paper came back →</a></p></section>'
@@ -270,7 +276,7 @@ P.pages.topic=function(root,id,sub,arg){
   if(view==="overview"){
     var ov=el("article","lesson overview");body.appendChild(ov);
     ov.appendChild(bigPicture(t));
-    var ol=el("ol","lesson-index");ol.innerHTML=secs.map(function(x,i){return '<li><a href="'+base+"/"+x.id+'"><span class="rn">'+(i+1)+"</span><span><b>"+esc(x.title)+"</b><small>"+P.inline(x.plain||"")+"</small></span></a></li>"}).join("");
+    var ol=el("div","");ol.innerHTML=NHEngine.topicmap.lessonList(secs.map(function(x){return {id:x.id,href:base+"/"+x.id,title:esc(x.title),plain:P.inline(x.plain||""),read:!!S.read[id+":"+x.id]}}),t.pyqs.map(function(q){return {sec:q.sec,paper:q.paper||q.exam}}),"lesson-index");
     ov.appendChild(el("h2","h3","Lessons, in order"));ov.appendChild(ol);
     ov.appendChild(lessonNav(null,{href:base+"/"+secs[0].id,label:"Start lesson 1 →",sub:secs[0].title}));
   } else if(view==="learn"){

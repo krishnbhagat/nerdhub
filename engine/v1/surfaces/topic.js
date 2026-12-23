@@ -16,7 +16,7 @@
 })(typeof self !== "undefined" ? self : this, function (core, surf) {
   "use strict";
   const R = core("render"), S = core("select"), Q = core("quiz"), M = core("momentum");
-  const U = surf("ui"), B = surf("blocks"), C = surf("charts"), T = surf("teacher"), O = surf("overview"), V = surf("videos"), L = surf("lesson"), RC = surf("recall"), CH = surf("cheat");
+  const U = surf("ui"), B = surf("blocks"), C = surf("charts"), T = surf("teacher"), O = surf("overview"), V = surf("videos"), L = surf("lesson"), RC = surf("recall"), CH = () => surf("cheat");   /* fetched for the Revise tab only */
   const { esc, inline, rich } = R;
   const num = x => parseFloat(String(x).replace(/[^\d.]/g, "")) || 0;
 
@@ -65,7 +65,7 @@
         + (n ? '<p><a class="nh-btn nh-btn-primary" href="' + esc(app.href("topic.pyqs", { id: m.id })) + '">Open the ' + R.plural(n, "past question") + "</a></p>" : "")
         + (big ? "" : asked(app, m.id, pyqs));
     }
-    h += '<h2>Lessons</h2><ol class="nh-roadmap">' + secs.map((s, i) => '<li class="nh-hue-' + (i % 8 + 1) + '"><span class="nh-num" aria-hidden="true">' + (i + 1) + '</span><div><a href="' + esc(lessonHref(app, m.id, s.id)) + '"><b>' + inline(s.title) + "</b></a>" + (read(s) ? ' <span class="nh-badge">Read</span>' : "") + (s.plain ? '<br><span class="nh-muted">' + inline(s.plain) + "</span>" : "") + "</div></li>").join("") + "</ol>";
+    h += "<h2>Lessons</h2>" + core("topicmap").lessonList(secs.map(s => ({ id: s.id, href: lessonHref(app, m.id, s.id), title: inline(s.title), plain: s.plain ? inline(s.plain) : "", mins: s.mins, read: read(s) })), pyqs.map(q => ({ sec: (U.lessonFor(secs, q) || {}).id, paper: q.paper })));
     return h;
   }
   function lesson(ctx, m, t, secId) {
@@ -392,8 +392,8 @@
     let h = header(ctx, m, t, "revise");
     const part = (title, items) => (items && items.length ? "<h2>" + title + "</h2>" + items.join("") : "");
     const list = (title, xs) => part(title, xs && xs.length ? ["<ul>" + xs.map(x => "<li>" + inline(x, bctx) + "</li>").join("") + "</ul>"] : []);
-    const cards = CH.hasCards(app, m.id), pins = app.pins ? app.pins() : {}, rows = CH.lookupRows(app, m, pins);
-    if (cards) h += part("Cheat sheet", [CH.topicCards(app, m, ctx.exam, pins)]);
+    const cards = CH().hasCards(app, m.id), pins = app.pins ? app.pins() : {}, rows = CH().lookupRows(app, m, pins);
+    if (cards) h += part("Cheat sheet", [CH().topicCards(app, m, ctx.exam, pins)]);
     h += part("If the question says", rows ? ['<ul class="nh-lookup">' + rows + "</ul>"] : rem.cues && rem.cues.length ? [R.table(["If the question says", "First move"], rem.cues)] : []);
     h += list("Facts to keep", rem.facts);
     if (!cards) {
@@ -439,7 +439,7 @@
         await ctx.app.files(["_classroom"]);
         return surf("classroom").need(ctx);
       }
-      if (n === "week") return null;
+      if (n === "week") return ctx.app.art ? ctx.app.art() : null;
       if (n === "pyq") { const prefix = String(id).split(":")[0], exams = ctx.app.manifest.exams || {}; return ctx.app.ensureExam(Object.prototype.hasOwnProperty.call(exams, prefix) ? prefix : ctx.exam); }
       /* the Teacher mode file is fetched only when Teacher mode is opened */
       const file = n === "topic.teacher" ? T.file(ctx.app.manifest, id) : "";
@@ -450,7 +450,7 @@
       const visuals = n === "topic.lesson" && L.file(ctx.app.manifest) ? ctx.app.loadData(L.file(ctx.app.manifest)) : null;
       /* a topic's cheat sheet is read on its Revise tab; without the file the lessons' own rules and traps are shown */
       const cheat = n === "topic.revise" && !(ctx.app.manifest.coming || []).includes("cheat") ? ctx.app.loadData("js/data/cheat-data.js") : null;
-      return Promise.all([ctx.app.ensureTopic(id), ctx.app.ensurePyqs(id, ctx.exam), slides, clips, visuals, cheat]);
+      return Promise.all([n === "topic.revise" && ctx.app.files ? ctx.app.files(["cheat"]) : null, ctx.app.ensureTopic(id), ctx.app.ensurePyqs(id, ctx.exam), slides, clips, visuals, cheat]);
     },
     ordered,
     render(ctx) {
@@ -536,7 +536,7 @@
           }
         };
       }
-      return { title: "Revise · " + m.name, html: revise(ctx, m, t), mount(root) { mountScope(root); CH.wire(root, app, ctx.exam); RC.mount(root, app, m.id); app.math(root); } };
+      return { title: "Revise · " + m.name, html: revise(ctx, m, t), mount(root) { mountScope(root); CH().wire(root, app, ctx.exam); RC.mount(root, app, m.id); app.math(root); } };
     }
   };
 });

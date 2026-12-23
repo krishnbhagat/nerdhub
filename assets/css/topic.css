@@ -1,5 +1,6 @@
 /* How a topic is shown: the map, its card, its readiness panel. engine/v1/core/topicmap.js writes the markup for every subject; --tc is
  * the topic's colour. html:root puts these over the older sites' own rules for lists, links and headings. */
+:root { --nh-t1: .75rem; --nh-t2: .85rem; --nh-t3: 1rem; --nh-t4: 1.15rem; --nh-t5: 1.35rem; }
 .nh-map { display: block; width: 100%; height: auto; font-family: var(--nh-font-ui); }
 .nh-map-tall { display: none; max-width: 420px; margin: 0 auto; }
 @media (max-width: 700px) { .nh-map-wide { display: none; } .nh-map-tall { display: block; } }
@@ -8,30 +9,134 @@
 .nh-map-n:hover .nh-map-bg, .nh-map-n[data-chosen="true"] .nh-map-bg { fill: color-mix(in srgb, var(--tc) 34%, var(--nh-card)); }
 .nh-map-n:focus-visible .nh-map-bg { fill: color-mix(in srgb, var(--tc) 34%, var(--nh-card)); stroke: var(--nh-ink); stroke-width: 3; }
 
-/* cards: which topic, what it is, how much of it is done, what it is worth */
-html:root .nh-tcs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 268px), 1fr)); gap: 14px; margin: 0; padding: 0; border: 0; list-style: none; }
-html:root .nh-tc { position: relative; display: flex; flex-direction: column; min-width: 0; margin: 0; padding: 0 16px 14px; overflow: hidden; border: 0; border-radius: var(--nh-radius); background: var(--nh-card); box-shadow: var(--nh-shadow); font-family: var(--nh-font-ui); transition: transform .18s var(--nh-ease), box-shadow .18s ease; }
-html:root .nh-tc:hover { box-shadow: var(--nh-lift); transform: translateY(-2px); }
+/* the drawings (shared/topic-art.js): ink for what is there, the topic's colour for what the idea is about, a hair for shade. --g is the ground they lie on */
+.nh-art { --a: var(--tc, var(--nh-accent)); --g: var(--nh-card); display: block; width: 100%; height: auto; }
+.nh-art * { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.nh-art .i { stroke: color-mix(in srgb, var(--nh-ink) 80%, var(--g)); stroke-width: 1.15; }
+.nh-art .l { stroke: var(--a); stroke-width: 1.4; }
+.nh-art .k { stroke: var(--a); stroke-width: 2.6; }
+.nh-art .h { stroke: color-mix(in srgb, var(--nh-ink) 38%, var(--g)); stroke-width: .6; }
+.nh-art .c { stroke: color-mix(in srgb, var(--a) 72%, var(--g)); }
+.nh-art .w { stroke: color-mix(in srgb, var(--nh-ink) 46%, var(--g)); stroke-width: 1.5; }
+.nh-art .g { stroke: var(--g); stroke-width: 1.6; }
+.nh-art .d { stroke-dasharray: 3 3.5; }
+.nh-art .b { fill: var(--g); }
+.nh-art .f { fill: color-mix(in srgb, var(--a) 20%, var(--g)); }
+.nh-art .f2 { fill: color-mix(in srgb, var(--nh-hue-3) 36%, var(--g)); }
+.nh-art .f3 { fill: color-mix(in srgb, var(--nh-hue-6) 30%, var(--g)); }
+.nh-art .f4 { fill: color-mix(in srgb, var(--nh-hue-7) 30%, var(--g)); }
+.nh-art .s { fill: var(--a); }
+.nh-art .t { fill: var(--nh-ink-2); stroke: none; font-family: var(--nh-font-mono); font-weight: 600; }
+.nh-art .t.k { fill: var(--a); }
+.nh-art .t.g { fill: var(--g); }
+.nh-art .m { transition: transform .3s var(--nh-ease); }
+
+/* cards: which topic, what it is, how far, and what it is worth */
+html:root .nh-tcs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 18px; margin: 0; padding: 0; border: 0; list-style: none; counter-reset: none; }
+html:root .nh-tc { position: relative; display: flex; flex-direction: column; min-width: 0; margin: 0; padding: 0; overflow: hidden; border: 0; border-radius: var(--nh-radius, 12px); background: var(--nh-card); box-shadow: var(--nh-shadow); font-family: var(--nh-font-ui); transition: transform .22s var(--nh-ease), box-shadow .22s ease; }
+html:root .nh-tc::before { content: none; }
+html:root .nh-tc::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--nh-rim); pointer-events: none; }   /* over the band, so its hairline is never broken */
+html:root .nh-tc:hover { box-shadow: var(--nh-lift); transform: translateY(-3px); }
 html:root .nh-tc[data-soon] { opacity: .7; }
-.nh-tc-top { display: flex; align-items: center; gap: 10px; min-height: 48px; margin: 0 -16px 10px; padding: 0 16px 0 9px; background: var(--nh-strip); color: var(--nh-ink-2); font: 500 var(--nh-t1) var(--nh-font-ui); }
-.nh-tc-n { display: grid; place-items: center; min-width: 32px; height: 32px; padding: 0 6px; border-radius: 8px; background: var(--tc); color: var(--nh-canvas); font: 750 var(--nh-t3)/1 var(--nh-font-ui); font-variant-numeric: tabular-nums; }
-.nh-tc-top svg:not(.nh-tc-ok) { height: 32px; width: auto; margin-left: auto; }
-.nh-tc-p { display: flex; align-items: center; gap: 5px; margin-left: auto; white-space: nowrap; }
-.nh-tc-top svg:not(.nh-tc-ok) + .nh-tc-p { margin-left: 0; }
-.nh-tc-p b { color: var(--nh-ink); font-weight: 650; font-variant-numeric: tabular-nums; }
-.nh-tc-ok { width: 14px; height: 14px; color: var(--tc); }
-html:root .nh-tc h3 { margin: 0 0 4px; padding: 0; border: 0; color: var(--nh-ink); font: 650 var(--nh-t3)/1.35 var(--nh-font-ui); letter-spacing: -.005em; text-wrap: balance; }
+.nh-tc-top { --g: color-mix(in srgb, var(--tc) 6%, var(--nh-card)); position: relative; display: grid; place-items: center; min-height: 64px; padding: 14px 12px 12px; border-top: 2px solid var(--tc); border-bottom: 1px solid color-mix(in srgb, var(--tc) 20%, var(--nh-line)); background-color: var(--g); background-image: var(--nh-dots); background-size: 14px 14px; background-position: 7px 6px; }
+.nh-tc-top .nh-art { --g: inherit; width: 100%; max-width: 380px; }
+.nh-tc-n { position: absolute; top: 10px; left: 10px; z-index: 1; display: grid; place-items: center; min-width: 28px; height: 28px; padding: 0 7px; border-radius: 7px; background: var(--tc); color: var(--nh-canvas); font: 700 var(--nh-t2)/1 var(--nh-font-mono); }
+.nh-tc-s { position: absolute; top: 10px; right: 8px; z-index: 1; display: flex; align-items: center; gap: 5px; min-height: 24px; padding: 0 6px; border-radius: 6px; background: var(--g); color: var(--nh-ink-2); font: 550 var(--nh-t1)/1 var(--nh-font-ui); }
+.nh-tc-ok { width: 13px; height: 13px; color: var(--tc); }
+html:root .nh-tc:hover .nh-art .m { transform: translateY(-2.5px); }
+.nh-tc-in { display: flex; flex: 1; flex-direction: column; padding: 14px 16px 14px; }
+html:root .nh-tc h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 5px; padding: 0; border: 0; color: var(--nh-ink); font: 600 var(--nh-t4)/1.28 var(--nh-font-ui); letter-spacing: -.018em; text-wrap: pretty; }
 html:root .nh-tc h3 a { color: inherit; text-decoration: none; }
-html:root .nh-tc h3 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }   /* the whole card opens the topic */
+html:root .nh-tc h3 a::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; }   /* the whole card opens the topic */
 html:root .nh-tc:focus-within { outline: 2px solid var(--tc); outline-offset: 2px; }
 html:root .nh-tc h3 a:focus-visible { outline: none; }
-html:root .nh-tc p { margin: 0 0 12px; color: var(--nh-muted); font: 400 var(--nh-t2)/1.5 var(--nh-font-ui); text-wrap: pretty; }
-.nh-tc .nh-slots { margin-top: auto; }
-.nh-tc-foot { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 10px; color: var(--nh-muted); font: 400 var(--nh-t1)/1.5 var(--nh-font-ui); font-variant-numeric: tabular-nums; }
-.nh-tc-foot b { color: var(--nh-ink); font-weight: 650; }
-.nh-slots { display: flex; gap: 3px; }
-.nh-slots i { flex: 1; height: 5px; border-radius: 2px; background: color-mix(in srgb, var(--nh-topic, var(--tc)) 20%, var(--nh-hover)); }
+.nh-arr { flex: none; width: 24px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .22s var(--nh-ease), color .22s ease; }
+.nh-tc .nh-arr { color: var(--nh-muted); transform: translateX(-3px); }
+.nh-tc:hover .nh-arr { color: var(--tc); transform: none; }
+html:root .nh-tc p { margin: 0 0 16px; color: var(--nh-muted); font: 400 var(--nh-t2)/1.5 var(--nh-font-ui); text-wrap: pretty; }
+.nh-tc-p { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; margin-top: auto; }
+.nh-tc-p b { min-width: 2.3em; color: var(--nh-ink); font: 600 var(--nh-t5)/1 var(--nh-font-ui); letter-spacing: -.03em; font-variant-numeric: tabular-nums; text-align: right; }
+.nh-tc-p small { margin-left: 1px; color: var(--nh-muted); font: 500 var(--nh-t1)/1 var(--nh-font-ui); letter-spacing: 0; }
+.nh-tc-foot { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--nh-line); color: var(--nh-muted); font: 400 var(--nh-t1)/1.5 var(--nh-font-ui); font-variant-numeric: tabular-nums; }
+.nh-tc-foot b { color: var(--nh-ink-2); font-weight: 600; }
+/* the battery: twenty cells and a cap. The cells are cut out with a mask, so the light stays one flat colour */
+.nh-bat { position: relative; display: block; height: 14px; padding-right: 5px; }
+.nh-bat::after { content: ""; position: absolute; top: 4px; right: 0; bottom: 4px; width: 3px; border-radius: 0 2px 2px 0; background: color-mix(in srgb, var(--nh-topic, var(--tc)) 34%, var(--nh-hover)); }
+.nh-bat i { display: block; height: 100%; overflow: hidden; border-radius: 3px; background: color-mix(in srgb, var(--nh-topic, var(--tc)) 17%, var(--nh-hover)); -webkit-mask: var(--nh-cells); mask: var(--nh-cells); }
+.nh-bat u { display: block; height: 100%; background: var(--nh-topic, var(--tc)); text-decoration: none; }
+html:root #app-top .rtopics a .lt b { overflow-wrap: anywhere; white-space: normal; }
+/* beside a name in the side list: the ring on its left, the same share as a small battery under its percent on its right */
+:is(.tpct, .spct, .nh-pc) > .nh-bat { --nh-cells: repeating-linear-gradient(90deg, black 0 calc(20% - 1.5px), transparent calc(20% - 1.5px) 20%); width: 32px; height: 7px; margin: 3px 0 0 auto; padding-right: 3px; }
+:is(.tpct, .spct, .nh-pc) > .nh-bat::after { top: 2px; bottom: 2px; width: 2px; }
+:is(.tpct, .spct, .nh-pc) > .nh-bat i { border-radius: 2px; }
+:is(.tpct, .spct, .nh-pc):has(> .nh-bat) { text-align: right; line-height: 1.1; }
+html:root :is(h2, h3):has(+ .nh-ll, + div > .nh-ll) { margin: 34px 0 12px; padding: 0; border: 0; color: var(--nh-ink); font: 600 var(--nh-t5)/1.3 var(--nh-font-ui) !important; }
+/* the lessons of a topic: one row each, so a glance down the dots says what the papers keep asking */
+html:root .nh-ll { margin: 0; padding: 0; border: 0; border-top: 1px solid var(--nh-line); list-style: none; counter-reset: none; font-family: var(--nh-font-ui); }
+html:root .nh-ll > li { margin: 0; padding: 0; border: 0; background: none; }
+html:root .nh-ll > li::before { content: none; }
+html:root .nh-ll > li > a { display: flex; gap: 16px; align-items: center; min-height: 60px; padding: 12px 10px; border: 0; border-bottom: 1px solid var(--nh-line); border-radius: 0; color: var(--nh-ink); text-decoration: none; transition: background-color .15s ease; }
+html:root .nh-ll > li > a:hover { background: color-mix(in srgb, var(--nh-topic, var(--tc)) 7%, var(--nh-canvas)); }
+.nh-ll-n { flex: none; align-self: start; width: 26px; padding-top: 1px; color: var(--nh-muted); font: 500 var(--nh-t2)/1.5 var(--nh-font-mono); font-variant-numeric: tabular-nums; }
+.nh-ll-n .nh-tc-ok { width: 16px; height: 16px; color: var(--nh-topic, var(--tc)); vertical-align: -3px; }
+html:root .nh-ll-t { flex: 1; min-width: 0; }
+html:root .nh-ll-t b { display: inline; color: var(--nh-ink); font: 600 var(--nh-t3)/1.4 var(--nh-font-ui); letter-spacing: -.01em; }
+.nh-ll-r { color: var(--nh-muted); font-size: var(--nh-t1); }
+html:root .nh-ll-t small { display: block; max-width: 62ch; margin-top: 2px; color: var(--nh-muted); font: 400 var(--nh-t2)/1.5 var(--nh-font-ui); }
+.nh-ll-p { display: grid; gap: 5px; justify-items: end; }
+.nh-ll-d { display: flex; gap: 4px; }
+.nh-ll-d i { width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.2px color-mix(in srgb, var(--nh-muted) 60%, var(--nh-canvas)); }
+.nh-ll-d i.on { background: var(--nh-topic, var(--tc)); box-shadow: none; }
+html:root .nh-ll-p small, .nh-ll-m { color: var(--nh-muted); font: 400 var(--nh-t1)/1.3 var(--nh-font-ui); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.nh-ll-m { flex: none; min-width: 3.6em; text-align: right; }
+.nh-ll .nh-arr { color: var(--nh-muted); }
+.nh-ll a:hover .nh-arr { color: var(--nh-topic, var(--tc)); transform: translateX(3px); }
+html:root .nh-ll-k { max-width: none; margin: 10px 0 24px; color: var(--nh-muted); font: 400 var(--nh-t1)/1.5 var(--nh-font-ui); }
+@media (max-width: 700px) {
+  html:root .nh-ll > li > a { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 6px 10px; padding: 12px 2px; }
+  .nh-ll-p { grid-column: 2; grid-row: 2; display: flex; align-items: center; gap: 10px; justify-self: start; }
+  .nh-ll-m { grid-column: 3; grid-row: 1; align-self: start; padding-top: 3px; }
+  .nh-ll .nh-arr { display: none; }
+}
+/* solving: from the moment an option is picked until it is checked, the menus around the page step back. A pointer or the keyboard brings them straight up */
+@media (hover: hover) and (min-width: 1001px) {
+  :is(.nh-rail, .nh-top, #app-top, #side, .topbar, #top) { transition: opacity .35s ease; }
+  body:has(.nh-q .nh-opt input:checked:not(:disabled), .qcard .opt.sel:not(.locked), .opts .opt.sel input:not(:disabled)) :is(.nh-rail, .nh-top, #app-top, #side, .topbar, #top):not(:hover, :focus-within) { opacity: .38; }
+}
+/* one short bar for each lesson */
+.nh-slots { display: flex; gap: 2px; }
+.nh-slots i { flex: 1; height: 8px; border-radius: 2px; background: color-mix(in srgb, var(--nh-topic, var(--tc)) 17%, var(--nh-hover)); }
 .nh-slots i.on { background: var(--nh-topic, var(--tc)); }
+
+/* the front page of a subject or an exam: what it is and the one next step on the left, its scene on the right */
+.nh-cover { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 12px 40px; align-items: center; margin: 8px 0 26px; }
+html:root .nh-cover-t > p.nh-kick { display: flex; align-items: center; gap: 12px; max-width: none; margin: 0 0 14px; color: var(--nh-ink-2); font: 500 .8rem/1.5 var(--nh-font-mono); letter-spacing: 0; }
+.nh-slash { flex: none; width: 30px; height: 12px; fill: none; stroke: var(--nh-accent); stroke-width: 2.4; }
+html:root .nh-cover .nh-cover-t h1 { max-width: 14ch; margin: 0; padding: 0; color: var(--nh-ink); font: 500 clamp(2rem, 1.2rem + 2.3vw, 3rem)/1.08 var(--nh-font-ui) !important; letter-spacing: -.042em !important; text-wrap: balance; }
+.nh-stroke { display: block; width: min(260px, 70%); height: 9px; margin: 8px 0 14px; fill: none; stroke: var(--nh-accent); stroke-width: 1.7; stroke-linecap: round; }
+.nh-stroke path + path { stroke-width: .8; opacity: .8; }
+html:root .nh-cover .nh-cover-t > p:not(.nh-kick, .nh-go) { max-width: 46ch; margin: 0 0 10px; color: var(--nh-ink-2); font: 400 1.03rem/1.6 var(--nh-font-ui); text-wrap: pretty; }
+html:root .nh-cover-t > p.nh-go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; max-width: none; margin: 20px 0 0; }
+html:root .nh-go a { display: inline-flex; flex: none; align-items: center; gap: 14px; min-height: 48px; padding: 0 22px; border-radius: var(--nh-radius-sm); background: var(--nh-cta); color: var(--nh-cta-ink); font: 600 1rem/1 var(--nh-font-ui); text-decoration: none; transition: transform .12s var(--nh-ease); }
+html:root .nh-go a:hover { color: var(--nh-cta-ink); }
+.nh-go a:hover .nh-arr { transform: translateX(4px); }
+html:root .nh-go a:active { transform: translateY(1px); }
+.nh-go > span { flex: 1 1 180px; min-width: 0; color: var(--nh-muted); font: 400 var(--nh-t2)/1.4 var(--nh-font-ui); }
+.nh-go b { display: block; color: var(--nh-ink); font-weight: 600; }
+.nh-go small { font-size: inherit; }
+html:root .nh-scene { min-width: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+html:root .nh-scene .nh-art { --g: var(--nh-canvas); --a: var(--nh-accent); max-height: 340px; border: 0; border-radius: 0; background: none; }
+html:root .nh-scene figcaption { max-width: 48ch; margin: 6px 0 0 auto; padding: 0; color: var(--nh-muted); font: 400 .8rem/1.45 var(--nh-font-ui); text-align: right; text-wrap: balance; }
+.nh-scene figcaption i { color: var(--nh-ink-2); font-family: var(--nh-font-mono); font-style: normal; }   /* no italic here: it would fetch a whole typeface for one word */
+/* the button on the page is the one to press, so its twin in the bar goes quiet here */
+html:root body:has(.nh-go a) :is(.topbar .tb-cont, .mtop .cont, #top .hcont, .nh-top > .nh-cta) { background: none; color: var(--nh-ink); box-shadow: inset 0 0 0 1px var(--nh-line-2); --nh-shadow: inset 0 0 0 1px var(--nh-line-2); }
+@media (max-width: 860px) {
+  .nh-cover { grid-template-columns: minmax(0, 1fr); gap: 18px; margin-top: 2px; }
+  html:root .nh-cover .nh-cover-t h1 { max-width: none; }
+  html:root .nh-scene .nh-art { max-height: 230px; }
+  html:root .nh-scene figcaption { margin: 4px auto 0; text-align: center; }
+}
+@media (max-width: 560px) { html:root .nh-cover-t > p.nh-kick { margin-bottom: 10px; font-size: .6875rem; letter-spacing: .07em; } html:root .nh-go a { flex: 1 1 100%; justify-content: center; } .nh-go > span { text-align: center; } }
 
 /* readiness: the ring says how far, the rows say what it is made of */
 .nh-rdy { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 16px; align-items: center; padding: 14px 18px 14px 14px; border-radius: var(--nh-radius); background: var(--nh-card); box-shadow: var(--nh-shadow); font-family: var(--nh-font-ui); }
@@ -49,10 +154,10 @@ html:root .nh-rdy li { display: grid; grid-template-columns: minmax(0, 1fr) auto
 .nh-rdy li > span:first-child { white-space: nowrap; }
 .nh-rdy li b { color: var(--nh-ink); font-weight: 650; font-variant-numeric: tabular-nums; }
 .nh-rdy li > :last-child { grid-column: 1 / -1; }
-.nh-rdy-b { display: block; height: 4px; overflow: hidden; border-radius: 2px; background: color-mix(in srgb, var(--nh-topic, var(--tc)) 20%, var(--nh-hover)); }
-.nh-rdy-b u { display: block; height: 100%; border-radius: inherit; background: var(--nh-topic, var(--tc)); }
-@media (prefers-reduced-motion: reduce) { html:root .nh-tc { transition: none; } html:root .nh-tc:hover { transform: none; } }
-@media print { .nh-tc-n { border: 1px solid; background: none; color: inherit; } html:root .nh-tc h3 a::after { display: none; } }
+.nh-rdy .nh-bat { height: 8px; }
+.nh-rdy .nh-bat::after { top: 2px; bottom: 2px; }
+@media (prefers-reduced-motion: reduce) { html:root .nh-tc { transition: none; } html:root .nh-tc:hover, html:root .nh-tc:hover .nh-art .m { transform: none; } .nh-art .m, .nh-arr { transition: none; } }
+@media print { .nh-scene { display: none; } .nh-tc-n { border: 1px solid; background: none; color: inherit; } html:root .nh-tc h3 a::after { display: none; } }
 
 /* the highlighter: the topic's name, and the name of the lesson, are marked in the topic's own colour. An underline is painted behind
  * the letters and wraps with them, so the mark needs no extra element. */
@@ -75,14 +180,15 @@ html:root .nh-exams a[aria-current] { background: var(--nh-on); color: var(--nh-
 
 /* the exam to scale: each topic as wide as its past-paper marks, filled in its own colour as it gets ready */
 html:root .nh-scale { display: flex; margin: 22px 0 8px; padding: 0; border-right: 1px solid var(--nh-line-2); }
-html:root .nh-scale > span { position: relative; display: block; flex: 1 1 0; min-width: 2px; height: 34px; margin: 0; padding: 0; border: 0; border-bottom: 1px solid var(--nh-line-2); border-left: 1px solid var(--nh-line-2); }
+html:root .nh-scale > span { position: relative; display: block; flex: 1 1 0; min-width: 2px; height: 34px; margin: 0; padding: 0; border: 0; border-bottom: 1px solid var(--nh-line-2); border-left: 1px solid var(--nh-line-2); font-family: var(--nh-font-ui); }   /* else an empty cell alone fetches the reading font */
 .nh-scale > span::before { content: ""; position: absolute; bottom: 0; left: 0; width: var(--lit, 0%); height: 5px; background: var(--tc); }
 html:root .nh-scale b { position: absolute; top: -3px; left: 7px; color: var(--nh-ink-2); font: 600 .75rem/1.2 var(--nh-font-mono); }
 html:root .nh-scale > [data-top] b { color: var(--tc); }
 html:root .page p.nh-scale-cap, html:root p.nh-scale-cap { max-width: none; margin: 0 0 18px; color: var(--nh-muted); font: 400 .75rem/1.55 var(--nh-font-ui); }
 
-/* the map lies on squared-paper dots, faint enough to be felt and not read. The only place on the site that has them */
-html:root :is(.mapcard, .hmap, .nh-mapbox) { background-image: radial-gradient(circle, color-mix(in srgb, var(--nh-ink) 14%, transparent) .8px, transparent 1.1px); background-size: 14px 14px; }
+/* the map and the drawings on the cards lie on squared-paper dots, faint enough to be felt and not read. Nothing else on the site has them */
+html:root { --nh-dots: radial-gradient(circle, color-mix(in srgb, var(--nh-ink) 15%, transparent) .8px, transparent 1.1px); --nh-cells: repeating-linear-gradient(90deg, black 0 calc(5% - 2px), transparent calc(5% - 2px) 5%); --nh-rim: inset 0 0 0 1px var(--nh-hair); }
+html:root :is(.mapcard, .hmap, .nh-mapbox) { background-image: var(--nh-dots); background-size: 14px 14px; }
 
 /* an icon for each part of a topic, drawn as a mask so it takes the colour of its word. A phone has room for the words only */
 @media (min-width: 861px) {
@@ -94,4 +200,4 @@ html:root :is(.mapcard, .hmap, .nh-mapbox) { background-image: radial-gradient(c
   [data-tab="test"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5.500a7.500 7.500 0 1 1 0 15 7.500 7.500 0 0 1 0-15zM12 9v4l2.500 2M9.500 2.500h5'/%3E%3C/svg%3E"); }
   [data-tab="revise"], [data-tab="rr"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12a7 7 0 0 1 12-5l2 2M19 4.500V9h-4.500M19 12a7 7 0 0 1-12 5l-2-2M5 19.500V15h4.500'/%3E%3C/svg%3E"); }
 }
-@media print { html:root :is(.mapcard, .hmap, .nh-mapbox) { background-image: none; } }
+@media print { html:root :is(.mapcard, .hmap, .nh-mapbox), .nh-tc-top { background-image: none; } }
