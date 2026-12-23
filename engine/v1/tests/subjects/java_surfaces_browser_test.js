@@ -245,11 +245,11 @@ const VISIBLE_MQ = `[].filter.call(document.querySelectorAll('.nh-mq'),function(
   const uid = await ev(`app.ensureExam(app.exam()).then(function(){var l=app.pyqsFor(null,app.exam());return l.length?l[0].uid:''})`);
   ok(!!uid, "a past question to open");
   const T0 = facts.ready[0];
-  const ROUTES = ["#home", "#exam/" + facts.exam, "#practice", "#mock", "#mistakes", "#cards", "#glossary", "#search", "#settings", "#panic", "#proof", "#cheat",
-    "#plan", "#things", "#traps", "#coverage", "#examday", "#pinned", "#today", "#sheet", "#pack", "#share/bad", "#week/1", "#nope/not/a/route", "#pyq/" + uid]
+  const ROUTES = ["#home", "#exam/" + facts.exam, "#practice", "#mock", "#mistakes", "#glossary", "#search", "#settings", "#panic", "#proof", "#cheat",
+    "#plan", "#things", "#traps", "#coverage", "#examday", "#pinned", "#today", "#pack", "#share/bad", "#week/1", "#nope/not/a/route", "#pyq/" + uid]
     .concat(facts.ready.map(id => "#topic/" + id))
     .concat(facts.ready.flatMap(id => ["#topic/" + id + "/lesson/" + sections[id][0], "#topic/" + id + "/pyqs", "#topic/" + id + "/test", "#topic/" + id + "/revise", "#topic/" + id + "/teacher"]));
-  const SAMPLE = ["#home", "#topic/" + T0, "#topic/" + T0 + "/lesson/" + sections[T0][0], "#topic/" + T0 + "/pyqs", "#topic/" + T0 + "/teacher", "#practice", "#mock", "#mistakes", "#cards", "#glossary", "#settings", "#panic", "#proof", "#cheat", "#plan", "#nope"];
+  const SAMPLE = ["#home", "#topic/" + T0, "#topic/" + T0 + "/lesson/" + sections[T0][0], "#topic/" + T0 + "/pyqs", "#topic/" + T0 + "/teacher", "#practice", "#mock", "#mistakes", "#glossary", "#settings", "#panic", "#proof", "#cheat", "#plan", "#nope"];
 
   /* every route, desktop and phone, light */
   await sweep(ROUTES, 1280, "light", "all routes");
@@ -644,7 +644,7 @@ const VISIBLE_MQ = `[].filter.call(document.querySelectorAll('.nh-mq'),function(
   ok(await ev(`!!document.querySelector('style[data-nh-fonts]')&&app.fontErrors.length===0`), "bundled fonts: the theme contract wrote the @font-face rules");
   ok(await ev(`document.fonts.ready.then(function(){return document.fonts.check('16px Inter')&&document.fonts.check('16px "JetBrains Mono"')})`), "bundled fonts: the files loaded");
   ok(await ev(`/^"?Inter/.test(getComputedStyle(document.body).fontFamily)`), "bundled fonts: the reading font is the subject's own");
-  ok(await ev(`(function(c){return !!c&&parseFloat(getComputedStyle(c).borderTopLeftRadius)===12})(document.querySelector('.nh-card'))`), "the default radius is 12px");
+  ok(await ev(`(function(c){return !!c&&parseFloat(getComputedStyle(c).borderTopLeftRadius)===12})(document.querySelector('.nh-tc'))`), "the default radius is 12px");
   await mode("system");
   await view(1280, true);
   ok(await ev(`!document.documentElement.hasAttribute('data-theme')&&getComputedStyle(document.documentElement).getPropertyValue('--nh-paper').trim().toLowerCase()==='#12121c'`), "system mode follows prefers-color-scheme: dark");
@@ -1140,7 +1140,7 @@ const VISIBLE_MQ = `[].filter.call(document.querySelectorAll('.nh-mq'),function(
     /* Finish: an inline dialog, never window.confirm; focus is trapped; Escape keeps going */
     await click('[data-r="finish2"]');
     ok(await until(`!!document.querySelector('.nh-modal [role=dialog][aria-modal=true]')`, "dialog"), "Finish asks inside the page");
-    ok(await ev(`(function(b){return b.contains(document.activeElement)&&/Finish the mock/.test(b.querySelector('h2').textContent)&&/answered/.test(b.innerText)})(document.querySelector('.nh-modal-box'))`), "the dialog is labelled, says how many are answered, and holds focus");
+    ok(await ev(`(function(b){return b.contains(document.activeElement)&&/Finish the (timed )?paper/.test(b.querySelector('h2').textContent)&&/answered/.test(b.innerText)})(document.querySelector('.nh-modal-box'))`), "the dialog is labelled, says how many are answered, and holds focus");
     await shot("mock-finish-" + width);
     let trapped = true;
     for (let i = 0; i < 8; i++) { await TAB(); trapped = trapped && await ev(`!document.querySelector('.nh-modal-box')||document.querySelector('.nh-modal-box').contains(document.activeElement)`); }

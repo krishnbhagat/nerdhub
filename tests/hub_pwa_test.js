@@ -11,7 +11,7 @@ const catalog = require("../tools/lib/catalog");
 /* the page background as painted: tokens.css may state it in any notation */
 const BG = "(function(){var x=document.createElement('canvas').getContext('2d');x.fillStyle=getComputedStyle(document.body).backgroundColor;x.fillRect(0,0,1,1);return [].slice.call(x.getImageData(0,0,1,1).data,0,3).join()})()";
 /* the design's two pages: ivory by day, true black at night (DESIGN.md) */
-const PAPER = { light: "247,244,238", dark: "0,0,0" };
+const PAPER = { light: "247,244,238", dark: "13,16,23" };
 const SUBJECTS = catalog.legacy.map(e => e.dir);
 const destinations = new Map(SUBJECTS.map(s => [s, "/" + s + "/"]));
 for (const e of catalog.exams) {
@@ -171,10 +171,10 @@ const WANT = { pdsa: [40, 30], mlt: [20, 5], mad1: [16, 16], mlf: [70, 35], java
       ok(o.sw <= o.W, "horizontal overflow " + o.sw + " > " + o.W);
       ok(!o.bad.length, "elements outside the screen: " + o.bad);
       ok(o.cols === cols, "columns " + o.cols + " wanted " + cols);
-      ok(Math.max(...o.h) <= (width < 640 ? 260 : 520), "cards are compact: " + o.h);
+      ok(Math.max(...o.h) <= (width < 640 ? 380 : 520), "cards are compact: " + o.h);
       if (width === 1280) { ok(o.bottom <= 1.75 * height, "all five cards within one short scroll: bottom " + o.bottom); ok(o.art <= height, "first row's drawings and names on the first screen: " + o.art); }
-      ok(o.drawn === (width < 640 ? 0 : destinations.size), "one drawing per subject, none on a phone: " + o.drawn);
-      if (width < 640) ok(o.bottom <= 2.75 * height, "a phone shows every course in under three screens: " + o.bottom);
+      ok(o.drawn === (width < 640 ? 0 : destinations.size), "one full-size drawing per subject, a small one on a phone: " + o.drawn);
+      if (width < 640) ok(o.bottom <= 3.25 * height, "a phone shows every course, each with its drawing, in little over three screens: " + o.bottom);
       if (o.bar) ok(await ev("Array.from(document.querySelectorAll('.db-resume__text')).every(e=>e.scrollWidth<=e.clientWidth && e.scrollHeight<=e.clientHeight)"), "Resume shows the full subject and destination");
       ok(!o.small, o.small + " links under 40px tall");
       ok(o.bg === PAPER[scheme], "theme background " + o.bg);
@@ -230,7 +230,7 @@ const WANT = { pdsa: [40, 30], mlt: [20, 5], mad1: [16, 16], mlf: [70, 35], java
     const c = await ev(`(function(){var c=document.querySelector('.card[data-subject=${s}]'),m=c.querySelector('[role=progressbar]');return {done:c.querySelector('.card__done').textContent,shown:m.getBoundingClientRect().height,now:+m.getAttribute('aria-valuenow'),max:+m.getAttribute('aria-valuemax'),tw:m.querySelector('.card__tried').style.width,sw:m.querySelector('.card__solved').style.width,links:[].map.call(c.querySelectorAll('.card__actions a'),function(a){return a.getAttribute('href')})}})()`);
     const [att, right] = WANT[s], total = bank[s];
     ok(c.done === `${s === "mlt" ? "Quiz 2 · " : ""}${right}/${total} solved`, "card " + c.done);
-    ok(c.shown === 4 && c.now === right && c.max === total && Math.abs(parseFloat(c.tw) - 100 * att / total) < 0.01 && Math.abs(parseFloat(c.sw) - 100 * right / total) < 0.01, "progress bar " + JSON.stringify(c));
+    ok(c.shown === 6 && c.now === right && c.max === total && Math.abs(parseFloat(c.tw) - 100 * att / total) < 0.01 && Math.abs(parseFloat(c.sw) - 100 * right / total) < 0.01, "progress bar " + JSON.stringify(c));
     ok(c.links.join() === `/${s}/,/${s}/study/,/${s}/#panic,/${s}/#proof`, "links " + c.links);
   }
   where = "resume";

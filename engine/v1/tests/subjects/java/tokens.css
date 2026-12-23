@@ -2,6 +2,7 @@
  * page, cards and pens as every subject, with amber as Java's own accent. The radius is left out on purpose: the engine's default
  * applies. Nothing here changes the live site. */
 :root {
+  --nh-canvas: var(--nh-paper); --nh-topic-1: #a62856; --nh-topic-2: #616c19; --nh-topic-3: #8f1995; --nh-topic-4: #1b4e61; --nh-topic-5: #663216; --nh-topic-6: #0c4d35; --nh-topic-7: #552463; --nh-topic-8: #302996; --nh-topic-9: #554f07; --nh-topic-10: #7a0b3c; --nh-topic-11: #5147a4; --nh-topic-12: #795089; --nh-topic-13: #901308;
   --nh-paper: #F3F2F9; --nh-raised: #FFFFFF; --nh-ink: #1C1A2E; --nh-rule: #DDDAEC; --nh-accent: #984700; --nh-accent-2: #46506B;
   --nh-highlight: #FFE39A; --nh-good: #007A52; --nh-bad: #430314; --nh-warn: #7E4A00;
   --nh-chart: #FFC94D; --nh-cue: #C98A06; --nh-trap: #D6456A;
@@ -13,6 +14,7 @@
   --nh-font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; --nh-measure: 68ch;
 }
 :root[data-theme="dark"] {
+  --nh-canvas: var(--nh-paper); --nh-topic-1: #f48cab; --nh-topic-2: #bddd61; --nh-topic-3: #d87cdb; --nh-topic-4: #9ddbf8; --nh-topic-5: #d39d82; --nh-topic-6: #b0fbd7; --nh-topic-7: #b28ec7; --nh-topic-8: #c3bbfb; --nh-topic-9: #be9a11; --nh-topic-10: #fdd1d8; --nh-topic-11: #96a7e7; --nh-topic-12: #fca9f9; --nh-topic-13: #f4b0ab;
   --nh-paper: #12121C; --nh-raised: #1B1B29; --nh-ink: #DCDAEA; --nh-rule: #32324A; --nh-accent: #FFB874; --nh-accent-2: #AEB9D4;
   --nh-highlight: #54461A; --nh-good: #DDFCEC; --nh-bad: #E45E63; --nh-warn: #F2C46D;
   --nh-chart: #C9A227; --nh-cue: #F2C46D; --nh-trap: #F08CA4;
@@ -23,6 +25,7 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
+  --nh-canvas: var(--nh-paper); --nh-topic-1: #f48cab; --nh-topic-2: #bddd61; --nh-topic-3: #d87cdb; --nh-topic-4: #9ddbf8; --nh-topic-5: #d39d82; --nh-topic-6: #b0fbd7; --nh-topic-7: #b28ec7; --nh-topic-8: #c3bbfb; --nh-topic-9: #be9a11; --nh-topic-10: #fdd1d8; --nh-topic-11: #96a7e7; --nh-topic-12: #fca9f9; --nh-topic-13: #f4b0ab;
     --nh-paper: #12121C; --nh-raised: #1B1B29; --nh-ink: #DCDAEA; --nh-rule: #32324A; --nh-accent: #FFB874; --nh-accent-2: #AEB9D4;
     --nh-highlight: #54461A; --nh-good: #DDFCEC; --nh-bad: #E45E63; --nh-warn: #F2C46D;
     --nh-chart: #C9A227; --nh-cue: #F2C46D; --nh-trap: #F08CA4;

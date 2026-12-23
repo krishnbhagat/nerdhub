@@ -194,7 +194,7 @@ const PAGE = `window.T={
   checks++; if (early.length) fail("lazy loading", "topic files fetched at #home: " + early.join(", "));
   await expect("home", `var m=document.getElementById("main"),order=[].map.call(m.querySelectorAll(".home>*"),function(e){return e.id||e.className});
     if(order.join()!=="home-top,home-map,home-topics,home-weight")return "home order "+order;
-    var n=APP.examTopics(APP.exam()).length;if(m.querySelectorAll(".nh-map-wide .nh-map-n").length!==n||m.querySelectorAll(".nh-tc").length!==n)return "graph or cards miss a topic";
+    var T0=APP.examTopics(APP.exam()),n=T0.length,real=T0.filter(function(x){return !x.fixture}).length;if(m.querySelectorAll(".nh-map-wide .nh-map-n").length!==real||m.querySelectorAll(".nh-tc").length!==n)return "graph or cards miss a topic";
     if([].some.call(document.querySelectorAll(".xpbtn"),function(b){return b.getClientRects().length}))return "Expand all shown on #home";
     return /Push next|pastQuestions|open\\(\\)/.test(document.body.textContent)?"code-style label left":"ok"`);
 
@@ -431,7 +431,7 @@ const PAGE = `window.T={
     await expect("topic test", `var t=APP.topics.fixture.test,cards=[].slice.call(document.querySelectorAll("#main .qcard"));cards.forEach(function(c){var q=c.q;if(APP.qType(q)==="NUM"||APP.qType(q)==="SA")T.type(c,String(q.key));else T.answer(c,APP.keyIdx(q))});
       [].slice.call(document.querySelectorAll("#main .btn")).find(function(b){return b.textContent==="Submit the test"}).click();return new RegExp("Score: "+t.length+" / "+t.length).test(T.main().textContent)?"ok":"test not scored full"`);
     await go("#practice");
-    await expect("practice next", `var w=document.querySelector("#main .why-next, #main .repair-box");if(!w)return "no question offered";return /stage: (Beginner|Intermediate|Advanced|Exam level|three secure)/.test(w.textContent)||w.classList.contains("repair-box")?"ok":w.textContent`);
+    await expect("practice next", `var w=document.querySelector("#main .why-next, #main .repair-box");if(!w)return "no question offered";return /marks to win here · (Beginner|Intermediate|Advanced|Exam level|you got three right)/.test(w.textContent)||w.classList.contains("repair-box")?"ok":w.textContent`);
     await go("#mock");
     await expect("mock", `document.getElementById("mgo").click();var c=document.querySelectorAll("#main .qcard");if(!c.length)return "mock drew nothing";[].slice.call(document.querySelectorAll("#main .btn")).find(function(b){return b.textContent==="Submit the paper"}).click();return /Score:/.test(T.main().textContent)?"ok":"mock not scored"`);
 
