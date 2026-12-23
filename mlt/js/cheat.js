@@ -5,12 +5,13 @@ window.CHEAT = function (host, X) {
   const $all = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const meta = id => M().topics.find(t => t.id === id) || {};
+  const one = !!X.single;   /* the cards of one topic, inside its Revise tab */
   const all = topics.filter(Boolean).sort((a, b) => (meta(a.id).n || 0) - (meta(b.id).n || 0));
   const short = t => t.title.replace(/^Legacy: /, '').replace(/ and gradient descent| and generative models| and model comparison/, '').replace(/ \(k-NN\)/, '').replace('k-Nearest Neighbours', 'k-NN');
   /* editorial tags in the topic files are notes to the author, not to the student */
   const clean = s => String(s || '').replace(/\s*\[ADDED[^\]]*\]/g, '').replace(/\[DERIVED\]/g, 'derived');
   const marks = t => t.pyqs.reduce((x, p) => x + (+p.marks || 0), 0);
-  const c = el('div', { class: 'col cheat cs' }); host.appendChild(c);
+  const c = el('div', { class: one ? 'cheat cs cs-single' : 'col cheat cs' }); host.appendChild(c);
   const go = id => { const n = document.getElementById(id); if (n) n.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 
   const star = (t, name) => {
@@ -35,7 +36,7 @@ window.CHEAT = function (host, X) {
       + '<div class="cs-strips">' + (k.trick ? '<p class="cs-trick"><b>Exam trick</b> ' + k.trick + '</p>' : '') + '<p class="cs-trap"><b>IITM trap</b> ' + k.trap + '</p></div>'
       + '</article>';
   };
-  c.innerHTML = '<div class="hero"><div class="eyebrow">Exam mode</div><h1>Cheatsheet</h1><p class="lead">Find the wording in the lookup, jump to the card, read it in 20 seconds. ' + all.reduce((s, t) => s + t.pyqs.length, 0) + ' PYQs, ' + all.reduce((s, t) => s + marks(t), 0) + ' marks.</p></div>';
+  if (!one) c.innerHTML = '<div class="hero"><div class="eyebrow">Exam mode</div><h1>Cheatsheet</h1><p class="lead">Find the wording in the lookup, jump to the card, read it in 20 seconds. ' + all.reduce((s, t) => s + t.pyqs.length, 0) + ' PYQs, ' + all.reduce((s, t) => s + marks(t), 0) + ' marks.</p></div>';
 
   const bar = el('div', { class: 'cs-bar2 noprint' },
     '<button type="button" class="cs-btn" data-hide aria-pressed="false">Hide answers</button><button type="button" class="cs-btn" data-all aria-pressed="false">Open all topics</button><button type="button" class="cs-btn" data-print>Print / save as PDF</button>');
@@ -62,6 +63,7 @@ window.CHEAT = function (host, X) {
     c.appendChild(s);
   });
 
+  if (one) c.appendChild(c.querySelector(".cs-lookup"));   /* in a topic the cards come first */
   const setOpen = (id, on) => {
     const s = document.getElementById('cs-t-' + id); if (!s) return;
     s.classList.toggle('open', on); s.querySelector('.cs-head').setAttribute('aria-expanded', String(on));
@@ -83,7 +85,7 @@ window.CHEAT = function (host, X) {
     + extra('Traps from every PYQ', traps)
     + extra('Check before the exam', '<ul>' + flags.map(f => '<li><b>' + f[0] + '.</b> ' + f[1] + '</li>').join('') + '</ul>')
     + extra('Quick-fire tests', '<p>Eight mixed questions per topic, shuffled each time. Results are saved like any other quiz.</p><div class="cheat-jump" data-quick></div><div class="noprint" data-quiz></div>'));
-  c.appendChild(ex);
+  if (!one) c.appendChild(ex);
   const qhost = ex.querySelector('[data-quiz]');
   all.forEach(t => { if (!t.test || !t.test.length) return; const b = el('button', { class: 'btn sec small' }, esc(short(t)) + ' (' + t.test.length + ')'); b.addEventListener('click', () => { runQuiz(qhost, t, shuffle(t.test), { title: 'Quick-fire: ' + t.title }); renderMath(qhost); qhost.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); ex.querySelector('[data-quick]').appendChild(b); });
 
@@ -129,6 +131,7 @@ window.CHEAT = function (host, X) {
     pills.scrollLeft = cur.offsetLeft - (pills.clientWidth - cur.offsetWidth) / 2;
   };
   const onScroll = () => { if (!raf) raf = requestAnimationFrame(mark); };
+  if (one) return;
   window.addEventListener('scroll', onScroll, { passive: true });
   mark();
 };

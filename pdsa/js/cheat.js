@@ -57,11 +57,15 @@
 
   var hidden = false;
 
-  P.pages.sheet = function (root) {
-    var all = topics();
-    var page = el("div", "page cs" + (hidden ? " hide-ans" : ""));
-    page.innerHTML = '<h1>Cheatsheet</h1><p class="sub">Find the wording in the lookup, jump to the card, read it in 20 seconds.</p>';
-    root.innerHTML = ""; root.appendChild(page);
+  P.pages.sheet = function (root) { draw(root); };
+  /* the cards of one topic, inside its Revise tab */
+  P.cheatSheet = function (host, id) { draw(host, id); };
+  function draw(root, one) {
+    var all = topics().filter(function (x) { return !one || x.m.id === one; });
+    var page = el("div", (one ? "cs cs-single" : "page cs") + (hidden ? " hide-ans" : ""));
+    if (!one) page.innerHTML = '<h1>Cheatsheet</h1><p class="sub">Find the wording in the lookup, jump to the card, read it in 20 seconds.</p>';
+    if (!one) root.innerHTML = "";
+    root.appendChild(page);
 
     var bar = el("div", "cs-bar",
       '<button type="button" class="cs-btn" data-hide aria-pressed="' + hidden + '">' + (hidden ? "Show answers" : "Hide answers") + "</button>"
@@ -95,6 +99,7 @@
       page.appendChild(s);
     });
 
+    if (one) page.appendChild(page.querySelector(".cs-lookup"));   /* in a topic the cards come first */
     function setOpen(id, on) {
       var s = page.querySelector("#cs-t-" + id); if (!s) return;
       s.classList.toggle("open", on); s.querySelector(".cs-head").setAttribute("aria-expanded", String(on));
@@ -165,10 +170,11 @@
       pills.scrollLeft = cur.offsetLeft - (pills.clientWidth - cur.offsetWidth) / 2;
     }
     function onScroll() { if (!raf) raf = requestAnimationFrame(mark); }
+    if (one) return;
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", fit);
     P.cleanup = function () { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", fit); };
     P.math(page);
     setTimeout(function () { fit(); mark(); }, 0);
-  };
+  }
 })();

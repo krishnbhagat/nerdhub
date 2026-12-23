@@ -21,8 +21,8 @@ function pathBar(m){
 }
 /* ---------- HOME: the course is a graph ---------- */
 P.pages={};
-/* the Remember & Revise sub-tabs, with the older addresses */
-var RR_VIEW={remember:"remember",revise:"remember",cheat:"remember",traps:"traps",compare:"compare",test:"test"};
+/* Test and Revise, with the older addresses of the parts of Revise */
+var RR_VIEW={remember:"revise",revise:"revise",cheat:"revise",traps:"revise",compare:"revise",test:"test"};
 function stateOf(st){return !st.ready?"unvisited":st.pct>=80?"visited":(st.read||st.solved)?"frontier":"unvisited"}
 P.stateOf=stateOf;
 P.nextStep=nextStep;
@@ -242,14 +242,14 @@ P.pages.topic=function(root,id,sub,arg){
   var m=P.manifest.topics.find(function(x){return x.id===id}),t=P.topics[id],S=P.load();
   if(!t){root.innerHTML='<div class="page"><div class="box"><h2>'+esc(m?m.name:id)+'</h2><p>This topic is not available.</p><a class="btn" href="#home">Back to the course map</a></div></div>';return}
   S.prefs.last="topic-"+id+(sub&&!RR_VIEW[sub]&&sub!=="teacher"&&sub!=="pyqs"?"/"+sub:"");P.save();P.curTopic=id;
-  var idx=P.manifest.topics.indexOf(m),secs=t.sections,rv=RR_VIEW[sub]||"",view=rv?"rr":sub==="teacher"||sub==="pyqs"?sub:"learn";
+  var idx=P.manifest.topics.indexOf(m),secs=t.sections,rv=RR_VIEW[sub]||"",view=rv?rv:sub==="teacher"||sub==="pyqs"?sub:"learn";
   var cur=view==="learn"&&sub?secs.findIndex(function(x){return x.id===sub}):-1;
   if(view==="learn"&&cur<0)view="overview";
   if(cur>=0){S.read[id+":"+secs[cur].id]=1;P.save()}
   var st=P.topicStats(m),base="#topic-"+id;
   var wrap=el("div","topic");
   var firstUnread=secs.findIndex(function(x){return !S.read[id+":"+x.id]});
-  var tabs=[["overview","Overview",base,null],["learn","Lessons",base+"/"+secs[cur>=0?cur:Math.max(0,firstUnread)].id,secs.length],["teacher","Teacher mode",base+"/teacher",null],["pyqs","PYQs",base+"/pyqs",t.pyqs.length],["rr","Remember & Revise",base+"/remember",null]];
+  var tabs=[["overview","Overview",base,null],["learn","Lessons",base+"/"+secs[cur>=0?cur:Math.max(0,firstUnread)].id,secs.length],["teacher","Teacher mode",base+"/teacher",null],["pyqs","PYQs",base+"/pyqs",t.pyqs.length],["test","Test",base+"/test",t.test.length],["revise","Revise",base+"/revise",null]];
   wrap.className="topic nh-in-topic view-"+view+(view==="overview"?"":" slim");
   wrap.style.setProperty("--tc",P.topicColor(id));
   var head=el("header","t-head");
@@ -264,8 +264,8 @@ P.pages.topic=function(root,id,sub,arg){
     +'<aside class="t-ready '+state+'">'+readyInner(m,st)+'</aside></div>'
     +'<nav class="ttabs" aria-label="Topic sections">'+tabs.map(function(x){return '<a href="'+x[2]+'" class="'+(x[0]===view?"on":"")+'"'+(x[0]===view?' aria-current="page"':"")+">"+x[1]+(x[3]!=null?" <small>"+x[3]+"</small>":"")+"</a>"}).join("")+"</nav>";
   wrap.appendChild(head);
-  wrap.appendChild(videoSlot(id,{overview:view==="overview",lesson:cur>=0?secs[cur].id:null,closed:view==="teacher"||view==="rr"||(view==="learn"&&window.innerWidth<600)}));
-  var body=el("div","t-body "+(rv==="test"?"rr test":view));wrap.appendChild(body);
+  wrap.appendChild(videoSlot(id,{overview:view==="overview",lesson:cur>=0?secs[cur].id:null,closed:view==="teacher"||rv||(view==="learn"&&window.innerWidth<600)}));
+  var body=el("div","t-body "+(rv?"rr "+rv:view));wrap.appendChild(body);
   if(view==="overview"){
     var ov=el("article","lesson overview");body.appendChild(ov);
     ov.appendChild(bigPicture(t));
@@ -302,26 +302,22 @@ P.pages.topic=function(root,id,sub,arg){
     var pane=el("div","pane");body.appendChild(pane);
     var idx2=P.manifest.topics[idx+1];
     if(view==="teacher")buildTeacher(pane,t,m);
-    if(view==="pyqs"){buildPyqs(pane,t,arg);pane.appendChild(lessonNav({href:base+"/"+secs[secs.length-1].id,label:"← Back to the lessons"},{href:base+"/remember",label:"Next: remember & revise →"}))}
-    if(view==="rr"){
-      var RR=[["remember","Things to remember"],["traps","Traps"],["compare","Compare & connect"],["test","Topic test"]];
-      pane.appendChild(el("nav","stabs",RR.map(function(x){var on=x[0]===rv;return '<a href="'+base+"/"+x[0]+'" class="'+(on?"on":"")+'"'+(on?' aria-current="page"':"")+">"+x[1]+(x[0]==="test"?" <small>"+t.test.length+"</small>":"")+"</a>"}).join("")));
-      pane.firstChild.setAttribute("aria-label","Remember and revise sections");
-      if(rv==="test")buildTest(pane,t,m);
-      else{if(rv==="remember")buildRemember(pane,t);if(rv==="traps")buildTraps(pane,t);if(rv==="compare")buildCompare(pane,t);var stp=S.steps[t.id]=S.steps[t.id]||{};stp.revise=1;P.save()}
-      var at=RR.map(function(x){return x[0]}).indexOf(rv),pv=at?{href:base+"/"+RR[at-1][0],label:"← "+RR[at-1][1]}:{href:base+"/pyqs",label:"← Back to the PYQs"};
-      var nxt=at<RR.length-1?{href:base+"/"+RR[at+1][0],label:RR[at+1][1]+" →"}:idx2?{href:"#topic-"+idx2.id,label:"Next topic: "+idx2.short+" →"}:{href:"#mock",label:"Sit a timed paper →"};
-      pane.appendChild(lessonNav(pv,nxt));
+    if(view==="pyqs"){buildPyqs(pane,t,arg);pane.appendChild(lessonNav({href:base+"/"+secs[secs.length-1].id,label:"← Back to the lessons"},{href:base+"/test",label:"Next: topic test →"}))}
+    if(rv==="test"){buildTest(pane,t,m);pane.appendChild(lessonNav({href:base+"/pyqs",label:"← Back to the PYQs"},{href:base+"/revise",label:"Next: revise →"}))}
+    if(rv==="revise"){
+      buildRevise(pane,t,sub);
+      var stp=S.steps[t.id]=S.steps[t.id]||{};stp.revise=1;P.save();
+      pane.appendChild(lessonNav({href:base+"/test",label:"← Back to the test"},idx2?{href:"#topic-"+idx2.id,label:"Next topic: "+idx2.short+" →"}:{href:"#mock",label:"Sit a timed paper →"}));
     }
   }
   root.innerHTML="";root.appendChild(wrap);P.math(wrap);
-  P.openSection=function(k){location.hash=base+"/"+(k==="cheat"||k==="revise"?"remember":k)};
+  P.openSection=function(k){location.hash=base+"/"+k};
 };
 function lessonNav(prev,next){var n=el("nav","lnav");function a(x,c){return '<a class="btn '+c+'" href="'+x.href+'"><b>'+esc(x.label)+"</b>"+(x.sub?"<small>"+esc(x.sub)+"</small>":"")+"</a>"}n.innerHTML=(prev?a(prev,"ghost"):"<span></span>")+(next?a(next,""):"");return n}
 /* ---------- PYQ section ---------- */
 function buildPyqs(sp,t,focus){
   var S=P.load(),types={};
-  sp.insertAdjacentHTML("beforeend",'<h2 class="pane-h">Past questions</h2><p class="sub">Try each question before opening the solution. Hint 1 tells you what to look for; hint 2 gives your first move.</p>');
+  sp.insertAdjacentHTML("beforeend",'<h2 class="pane-h nh-vh">Past questions</h2><p class="sub">Try each question before opening the solution. Hint 1 tells you what to look for; hint 2 gives your first move.</p>');
   var pm=el("div",null,'<h3 class="h3">Question patterns and your first move</h3><div class="patterns">'+t.patterns.map(function(p){return '<div class="pat"><b>'+esc(p.name)+'</b><span>'+P.inline(p.first)+'</span><small>'+p.ids.length+" PYQs</small></div>"}).join("")+"</div>");sp.appendChild(pm);
   /* one group per exam idea, in the order the lessons teach them; data-secs is read by the video strip's "Watch clip" button */
   var secIds=t.sections.map(function(s){return s.id});
@@ -352,7 +348,7 @@ function buildPyqs(sp,t,focus){
 var slideAt={};
 function buildTeacher(box,t,m){
   var T=(P.teacher||{})[t.id],B=T&&T.board,ctx={topicId:t.id};
-  if(!B){box.insertAdjacentHTML("beforeend",'<h2 class="pane-h">Teacher mode</h2><p>No class for this topic yet.</p>');return}
+  if(!B){box.insertAdjacentHTML("beforeend",'<h2 class="pane-h nh-vh">Teacher mode</h2><p>No class for this topic yet.</p>');return}
   var n=B.length,i=Math.min(n-1,slideAt[t.id]||0),w=el("section","bd");w.setAttribute("aria-label","Teacher mode: one-shot revision board");
   w.innerHTML='<h2 class="vh">Teacher mode: one-shot revision board</h2><div class="bd-top"><button type="button" class="btn sm ghost bd-prev" aria-label="Previous slide">← Back</button><span class="bd-mid"><span class="bd-count" aria-live="polite"></span><small>One screen per exam idea. Arrow keys work too.</small></span><button type="button" class="btn sm bd-next" aria-label="Next slide">Next →</button></div><div class="bd-slide"></div>'
     +'<p class="bd-go"><a class="btn" href="#topic-'+t.id+'/pyqs">Practise '+esc(m.short)+" PYQs →</a></p>";
@@ -387,15 +383,27 @@ function buildTeacher(box,t,m){
   document.addEventListener("keydown",key);P.cleanup=function(){document.removeEventListener("keydown",key)};
   draw();box.appendChild(w);
 }
-function paneHead(box,title,sub){box.insertAdjacentHTML("beforeend",'<h2 class="pane-h">'+title+'</h2><p class="sub">'+sub+"</p>")}
+function paneHead(box,title,sub){box.insertAdjacentHTML("beforeend",'<h2 class="pane-h nh-vh">'+title+'</h2><p class="sub">'+sub+"</p>")}
 function list(items){return "<ul>"+items.map(function(x){return "<li>"+P.inline(x)+"</li>"}).join("")+"</ul>"}
 function titled(box,title,html){box.appendChild(el("div",null,'<div class="prose"><h4>'+title+"</h4></div>"+html))}
 /* every block of a topic with its lesson, column groups opened up */
 function blocksIn(t){var out=[];t.sections.forEach(function(s){(function walk(l){(l||[]).forEach(function(b){if(b.t==="cols")walk(b.items);else out.push({b:b,s:s})})})(s.blocks)});return out}
 function lessonLink(t,s){return '<p class="from"><a href="#topic-'+t.id+"/"+s.id+'">From the lesson: '+esc(s.title)+"</a></p>"}
+/* Revise is one page: this topic's cheat cards, then parts that open when they are wanted. at: an old address opens its part */
+function part(box,id,title,line,build,open){
+  var d=el("details","rv-part",'<summary><span><b>'+title+"</b><small>"+line+"</small></span></summary>"),b=el("div","rv-in");
+  d.id="rv-"+id;d.open=!!open;build(b);d.appendChild(b);box.appendChild(d);
+}
+function buildRevise(sr,t,at){
+  sr.insertAdjacentHTML("beforeend",'<h2 class="pane-h nh-vh">Revise</h2>');
+  P.cheatSheet(sr,t.id);
+  part(sr,"traps","Traps","The slips that cost marks, and the conditions to check",function(b){buildTraps(b,t)},at==="traps");
+  part(sr,"remember","Things to remember","Facts, formulas, wording cues and exam moves",function(b){buildRemember(b,t)},at==="remember");
+  part(sr,"compare","Compare and connect","How the ideas link, and where the marks were",function(b){buildCompare(b,t)},at==="compare");
+  if((t.flash||[]).length){var rc=el("a","btn ghost","Recall cards: "+t.flash.length);rc.href="#cards";rc.id="t-cards";rc.onclick=function(){P.load().prefs.cardTopic=t.id;P.save()};sr.appendChild(rc)}
+}
 function buildRemember(sr,t){
   var r=t.remember;
-  paneHead(sr,"Things to remember","Facts, formulas, wording cues and exam moves for this topic.");
   sr.appendChild(el("div","rem","<h4>Core facts</h4>"+list(r.facts)));
   titled(sr,"Formulas and complexities, with their conditions",P.tableHTML(["Fact","Formula / value","Condition"],t.formulas.map(function(f){return [f.name,"$"+f.tex+"$",f.cond||""]})));
   titled(sr,"Trigger cues: wording → first move",P.tableHTML(["If the question says…","First move"],r.triggers));
@@ -404,11 +412,9 @@ function buildRemember(sr,t){
   var one=el("div");one.innerHTML='<div class="prose"><h4>One-page summary</h4></div>';one.appendChild(P.blocks(t.cheat));sr.appendChild(one);
   var cp=el("button","btn ghost","Copy the summary as text");cp.type="button";cp.onclick=function(){var txt=t.name+"\n\n"+r.facts.map(function(x){return "- "+P.plain(x)}).join("\n")+"\n\nFormulas:\n"+t.formulas.map(function(f){return "- "+f.name+": "+f.tex+(f.cond?" ("+f.cond+")":"")}).join("\n")+"\n\nTraps:\n"+r.traps.map(function(x){return "- "+P.plain(x)}).join("\n");try{navigator.clipboard.writeText(txt).then(function(){P.toast("Copied")},function(){P.toast("Copy blocked here")})}catch(e){P.toast("Copy blocked here")}};
   sr.appendChild(cp);
-  if((t.flash||[]).length){var rc=el("a","btn ghost","Recall cards: "+t.flash.length);rc.href="#cards";rc.id="t-cards";rc.onclick=function(){P.load().prefs.cardTopic=t.id;P.save()};sr.appendChild(rc)}
   P.math(sr);
 }
 function buildTraps(sr,t){
-  paneHead(sr,"Traps","The slips that cost marks, then the conditions to check and the twists in worked examples.");
   sr.appendChild(el("div","co warn",'<div class="ic">!</div><div><div class="ti">Traps</div><div class="bd prose">'+list(t.remember.traps)+"</div></div>"));
   var cond=t.formulas.filter(function(f){return f.cond});
   if(cond.length)titled(sr,"Check the condition before using a fact",P.tableHTML(["Fact","Formula / value","Only when"],cond.map(function(f){return [f.name,"$"+f.tex+"$",f.cond]})));
@@ -421,7 +427,6 @@ function buildTraps(sr,t){
   P.math(sr);
 }
 function buildCompare(sc,t){
-  paneHead(sc,"Compare & connect","How the ideas link, the side-by-side tables from the lessons, and where the marks were.");
   titled(sc,"How the ideas connect",'<div class="prose">'+"<ul>"+t.connect.map(function(c){return "<li><b>"+esc(c[0])+"</b> → <b>"+esc(c[1])+"</b>: "+P.inline(c[2])+"</li>"}).join("")+"</ul></div>");
   blocksIn(t).filter(function(x){return x.b.t==="compare"||(x.s.id==="hub"&&x.b.t==="table")}).forEach(function(x){var d=el("div");d.appendChild(P.block(x.b,{topicId:t.id}));d.insertAdjacentHTML("beforeend",lessonLink(t,x.s));sc.appendChild(d)});
   var g=P.ideaStats(t);
@@ -437,7 +442,7 @@ function buildCompare(sc,t){
 }
 function buildTest(sec,t,m){
   var S=P.load();
-  sec.insertAdjacentHTML("beforeend",'<h2 class="pane-h">Topic test</h2><p class="sub">'+t.test.length+" mixed questions from the whole topic. Answer them all, then submit to see your score and the ideas to revisit.</p>");
+  sec.insertAdjacentHTML("beforeend",'<h2 class="pane-h nh-vh">Topic test</h2><p class="sub">'+t.test.length+" mixed questions from the whole topic. Answer them all, then submit to see your score and the ideas to revisit.</p>");
   var cards=[],box=el("div");sec.appendChild(box);
   t.test.forEach(function(q,i){q.topicId=t.id;var c=P.qcard(q,{mock:true});cards.push(c);box.appendChild(c)});
   var sub=el("button","btn","Submit test");sub.type="button";var out=el("div");sec.appendChild(sub);sec.appendChild(out);

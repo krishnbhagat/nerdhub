@@ -73,12 +73,16 @@
     return '<div class="cs-card cs-plain"><div class="cs-grid"><div><b class="cs-lab">Methods</b>' + list(c.methods) + '</div><div><b class="cs-lab">Traps</b>' + list(c.traps) + "</div></div></div>";
   }
 
-  A.pages.cheat = A.pages.cheatsheet = function (root, parts) {
+  A.hasCards = function (id) { return !!(window.CHEATDATA || {})[id]; };
+  /* opt.topics and opt.single: the cards of one topic, inside its Revise tab */
+  A.cheatSheet = function (host, opt) { draw(host, [], opt.topics[0]); };
+  A.pages.cheat = A.pages.cheatsheet = function (root, parts) { draw(root, parts); };
+  function draw(root, parts, one) {
     var ex = A.exam(), DATA = window.CHEATDATA || {}, C = A.countsFor(ex).topics;
     function marksOf(m) { return (C[m.id] || {}).marks || 0; }
-    var R = A.examTopics(ex).filter(A.isReady).slice().sort(function (a, b) { return marksOf(b) - marksOf(a); });
-    var page = el("div", "page cs"); root.appendChild(page);
-    page.innerHTML = "<h1>" + esc(A.SUPERS.cheatsheet.title) + "</h1>" + A.superTabs("cheatsheet")
+    var R = one ? [one] : A.examTopics(ex).filter(A.isReady).slice().sort(function (a, b) { return marksOf(b) - marksOf(a); });
+    var page = el("div", one ? "cs cs-single" : "page cs"); root.appendChild(page);
+    if (!one) page.innerHTML = "<h1>" + esc(A.SUPERS.cheatsheet.title) + "</h1>" + A.superTabs("cheatsheet")
       + '<p class="sub cs-intro">Find the question\'s wording in the lookup, jump to the card, read it in 20 seconds. Topics are ordered by past-paper marks.</p>';
     if (!R.length) { page.appendChild(el("div", "box", "<p>No topic is built for this exam yet.</p>")); return; }
 
@@ -106,6 +110,7 @@
       s.id = "cs-t-" + m.id; s.style.setProperty("--tc", A.topicColor(m.id)); page.appendChild(s);
     });
 
+    if (one) page.appendChild($(".cs-lookup", page));   /* in a topic the cards come first */
     function setOpen(id, on) {
       var s = document.getElementById("cs-t-" + id); if (!s) return;
       s.classList.toggle("open", on); $(".cs-head", s).setAttribute("aria-expanded", String(on));
@@ -165,6 +170,7 @@
       pills.scrollLeft = cur.offsetLeft - (pills.clientWidth - cur.offsetWidth) / 2;
     }
     function onScroll() { if (!raf) raf = requestAnimationFrame(mark); }
+    if (one) { setOpen(one.id, true); place(); return; }
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", place);
     A.cleanup = function () { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", place); };
@@ -172,5 +178,5 @@
     var want = parts && parts[0], first = R.filter(function (m) { return DATA[m.id]; })[0] || R[0];
     setOpen(want && document.getElementById("cs-t-" + want) ? want : first.id, true);
     place(); setTimeout(function () { place(); mark(); if (want) go("cs-t-" + want); }, 60);
-  };
+  }
 })();

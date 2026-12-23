@@ -710,15 +710,18 @@
     });
   }
 
+  const need = src => new Promise(res => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => { s.remove(); res(); }; document.head.appendChild(s); });
+  const cheatFiles = () => (window.CHEAT && window.CHEATDATA ? Promise.resolve() : need('js/cheat-data.js').then(() => need('js/cheat.js')));
+  /* the cards of one topic, inside its Revise tab */
+  const cheatFor = (host, t) => cheatFiles().then(() => { if (host.isConnected && !host.firstChild && window.CHEAT && (window.CHEATDATA || {})[t.id]) window.CHEAT(host, { el, esc, topics: [t], M, Store, TS, runQuiz, renderMath, single: true }); });
+
   function viewCheat() {
     cur = { view: 'cheat', topic: null }; paintSide(null, null);
     const m = main(); m.innerHTML = '<div class="col"><p class="notice">Loading the cheatsheet...</p></div>';
     Promise.all(M().topics.filter(t => t.status === 'ready').map(t => loadTopic(t.id))).then(ts => {
       if (cur.view !== 'cheat') return;
       m.innerHTML = '';
-      const go = () => window.CHEAT(m, { el, esc, topics: ts, M, Store, TS, runQuiz, renderMath });
-      const need = src => new Promise(res => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => { s.remove(); res(); }; document.head.appendChild(s); });
-      if (window.CHEAT && window.CHEATDATA) go(); else need('js/cheat-data.js').then(() => need('js/cheat.js')).then(() => { if (cur.view === 'cheat' && window.CHEAT) go(); });
+      cheatFiles().then(() => { if (cur.view === 'cheat' && window.CHEAT) window.CHEAT(m, { el, esc, topics: ts, M, Store, TS, runQuiz, renderMath }); });
     });
   }
 
@@ -970,6 +973,6 @@
   }
   function goTo(tid, sid) { if (cur.view === 'topic' && cur.topic === tid) { scrollToId(sid); return; } pending = sid; if (location.hash === '#t-' + tid) route(); else location.hash = 't-' + tid; }
   function enterStudy(v) { cur = { view: v, topic: null }; paintSide(null, null); }
-  window.MLTQ = { Store, paintTheme, runQuiz, renderMath, route, api: { persistent: () => Store.persistent, el, esc, loadTopic, TS, topicStats, M, main, renderMath, go: goTo, enter: enterStudy, scrollToId, renderPYQ } };
+  window.MLTQ = { Store, paintTheme, runQuiz, renderMath, route, api: { persistent: () => Store.persistent, el, esc, loadTopic, TS, topicStats, M, main, renderMath, go: goTo, enter: enterStudy, scrollToId, renderPYQ, cheatFor } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

@@ -205,10 +205,10 @@ function inspect(print) {
         await send("Emulation.setEmulatedMedia", { media: "" }, S);
       }
 
-      /* the topic tab leads into the cards, and a deep link opens that topic */
+      /* the topic's Revise shows its cards, and a deep link opens that topic */
       where = w + " " + theme + " links";
       await ev(`location.hash='#topic/${done[done.length - 1]}/cheat'`);
-      ok(await until(`!!document.querySelector('#main a[href="#cheatsheet/${done[done.length - 1]}"]')`), "no link to the cards on the topic tab");
+      ok(await until(`!!document.querySelector('#main .cs-single .cs-card')&&document.querySelector('#main .cs-single .cs-card').getClientRects().length>0`), "no cards in the topic's Revise");
       await ev(`location.hash='#cheatsheet/${done[done.length - 1]}'`);
       ok(await until(`!!document.querySelector('#cs-t-${done[done.length - 1]}.open .cs-card')`), "deep link did not open its topic");
       /* cards about the browser (CSS, DOM, validation) are run here, in a frame holding the card's own HTML */

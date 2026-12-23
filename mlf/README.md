@@ -41,7 +41,7 @@ Each topic has two step-by-step visualizers, placed before the formal box they e
 ## Status
 
 - All six Quiz 2 topics and all 140 past questions are present.
-- Every topic has five tabs: Overview, Lessons, Teacher mode, PYQs, Remember & Revise.
+- Every topic has six tabs: Overview, Lessons, Teacher mode, PYQs, Test, Revise.
 - Teacher mode (`js/data/teacher.js`, written for this site) is a one-shot revision board: one slide per class part, with that part in full under "Explain in detail".
 - A solved past question whose idea has a lesson visualizer shows it beside the steps (`js/viz.js`). The picture keeps its own numbers.
 

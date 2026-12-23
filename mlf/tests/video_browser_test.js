@@ -193,7 +193,7 @@ function inspect(sel) {
     await load("#home"); const sid = await ev(`APP.ensure(${JSON.stringify(T)}).then(function(t){return t.sections[1].id})`);
     await load(`#topic/${T}/lesson/${sid}`); await stripUp(T); await sleep(900);
     const y = await ev(`document.getElementById('s-${sid}').getBoundingClientRect().top`);
-    ok(y > -60 && y < 260, "lesson link lands at " + y);   /* under the title and the five tabs */
+    ok(y > -60 && y < 260, "lesson link lands at " + y);   /* under the title and the tabs */
   }
 
   /* ---------- layout ---------- */

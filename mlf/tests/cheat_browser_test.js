@@ -124,7 +124,7 @@ setTimeout(() => { console.error("cheat_browser_test: timed out"); process.exit(
       await until("!!document.querySelector('#main .cs-card')");
       const T = await layout();
       ok(tag + " " + tid + " tab cards", T.cards === want, T.cards); ok(tag + " " + tid + " tab no overflow", T.over <= 0, T.over); ok(tag + " " + tid + " tab no raw $", T.dollar === 0 && T.katex === 0, T.dollar);
-      ok(tag + " " + tid + " tab keeps mistakes table", await ev("/Common mistakes/.test(document.getElementById('main').textContent)&&!document.querySelector('.mcards')"));
+      ok(tag + " " + tid + " tab keeps mistakes table", await ev("/Common mistakes/.test(document.querySelector('#rv-cheat').textContent)&&!document.querySelector('#rv-cheat').open"));
       if (tid === "pca") { await ev("document.querySelector('#main .cs').scrollIntoView({block:'start',behavior:'instant'})"); await sleep(200); await shot("tab-" + tag); }
     }
   }

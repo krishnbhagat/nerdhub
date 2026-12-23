@@ -70,7 +70,7 @@
       ]) + '<button type="button" class="nh-guide-cta" data-cta="first_timer">Start Topic 1 →</button></section>'
       + '<section class="nh-guide-plan" data-rush tabindex="-1"><h3>Exam tomorrow <small>under 24 hours</small></h3>' + steps([
         ["Open 24h Panic", "Top-mark topics, traps and the latest papers on one page."],
-        ["Skim the traps", "<i>Remember &amp; Revise</i> inside your weakest topics."],
+        ["Skim the traps", "Open <i>Revise</i> inside your weakest topics: the cheat cards come first."],
         ["Recent PYQs", "In <i>PYQs</i>, set the <i>Year</i> filter to the newest years."],
         ["One timed paper", "Then read only what you got wrong."]
       ]) + '<button type="button" class="nh-guide-cta" data-cta="rush_mode">Jump to 24h Panic →</button></section></div>';
@@ -78,7 +78,7 @@
 
   function zones() {
     var phone = S.sideMenu
-      ? "On a phone, the menu at the top left holds the topics, 24h Panic, practice and mistakes; the one at the right holds settings and sign-in."
+      ? "On a phone, the bottom bar holds Learn, Videos, Practice, Revise and More. More opens the topics; the menu at the top right holds settings and sign-in."
       : "On a phone, the bottom bar holds Learn, Videos, Practice, Revise and More.";
     return [
       { key: "top", title: "Top bar", note: phone, items: [
@@ -96,7 +96,8 @@
         ["lessons", "Lessons", "Short exam-focused notes: concepts from zero, worked examples and traps."],
         ["teacher", "Teacher mode", "A guided class on the same topic, one board at a time."],
         ["pyqs", "PYQs", "Real past exam questions, grouped by subtopic."],
-        ["remember", "Remember &amp; Revise", "Key facts, formulas, traps and recall cards for this topic."]
+        ["test", "Test", "A short mixed test of the whole topic."],
+        ["revise", "Revise", "This topic’s cheat cards, then its traps, key facts and recall cards."]
       ] },
       { key: "filters", title: "PYQ filters and groups", note: "Groups follow the order the lessons teach, so you can solve each right after learning it.", items: [
         ["subtopic", "Subtopic", "Show one group only."],
@@ -113,7 +114,7 @@
     ];
   }
   function wire(z) {
-    var chips = { top: ["Learn", "Practice", "24h Panic", "⌕", "Continue"], tabs: ["Lessons", "Teacher", "PYQs", "Revise"], filters: ["Subtopic ▾", "Year ▾", "Type ▾"], tools: ["Sure", "Unsure", "Guess"] }[z.key];
+    var chips = { top: ["Learn", "Practice", "24h Panic", "⌕", "Continue"], tabs: ["Lessons", "Teacher", "PYQs", "Test", "Revise"], filters: ["Subtopic ▾", "Year ▾", "Type ▾"], tools: ["Sure", "Unsure", "Guess"] }[z.key];
     var extra = z.key === "filters" ? '<span class="nh-guide-line">＋ Subtopic group</span><span class="nh-guide-line">＋ Subtopic group</span>'
       : z.key === "tools" ? '<span class="nh-guide-line">Question … <em>Pin</em> <em>Report</em></span>' : "";
     var row = '<span class="nh-guide-chips">' + chips.map(function (c) { return "<span>" + c + "</span>"; }).join("") + "</span>";

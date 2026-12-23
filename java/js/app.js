@@ -69,7 +69,7 @@ function railTopics(){
     if(!open)return a;
     var secs=A.sectionsOf(m.id),curSec=hp[2]==="lesson"?hp[3]:(hp[2]?"#"+hp[2]:"");
     var li=[['','Overview',curSec===""]].concat(secs.map(function(x,i){return ["/lesson/"+x.id,(i+1)+". "+x.title,curSec===x.id,!!S.read[m.id+":"+x.id]]}))
-      .concat([["/teacher","Teacher mode",curSec==="#teacher"],["/pyqs","PYQs",curSec==="#pyqs"||curSec==="#sub"],["/remember","Remember & Revise",/^#(remember|cheat|revise|test)/.test(curSec)]]);
+      .concat([["/teacher","Teacher mode",curSec==="#teacher"],["/pyqs","PYQs",curSec==="#pyqs"||curSec==="#sub"],["/test","Test",curSec==="#test"],["/revise","Revise",/^#(remember|cheat|revise)/.test(curSec)]]);
     return a+'<ol class="rsecs" aria-label="'+esc(m.short)+' contents">'+li.map(function(x){return '<li class="'+(x[2]?"on":"")+(x[3]?" read":"")+'"><a href="#topic/'+m.id+x[0]+'"'+(x[2]?' aria-current="true"':"")+">"+esc(x[1])+"</a></li>"}).join("")+"</ol>"}).join("")||'<p class="rempty">No topics in this exam.</p>';
 }
 A.railTopics=function(){railTopics();var sc=$("#app-top"),on=sc&&sc.querySelector(".rsecs li.on");if(on){var r=on.getBoundingClientRect(),c=sc.getBoundingClientRect();if(r.top<c.top+40||r.bottom>c.bottom-40)sc.scrollTop+=r.top-c.top-c.height/3}};
@@ -209,9 +209,9 @@ var CHEAT_FILE="js/data/cheat-data.js";
 function examReady(e){return A.examTopics(e).filter(A.isReady).every(function(m){return A.packsLoaded(m.id,e)})}
 A.needs=function(r){
   var p=r.page,a=r.parts;
-  /* the revision board's file is fetched only when Teacher mode is opened */
-  if(p==="topic"){var m=A.topicMeta(a[0]),tf=a[1]==="teacher"&&!A._done["js/data/teacher.js"];
-    if(m&&A.isReady(m)&&(tf||!A.packsLoaded(m.id)))return function(){return Promise.all([A.ensure(m.id)].concat(tf?[A.loadFile("js/data/teacher.js")]:[]))};return null}
+  /* the revision board's file is fetched only when Teacher mode is opened, and the cheat cards with Revise */
+  if(p==="topic"){var m=A.topicMeta(a[0]),tf=a[1]==="teacher"&&!A._done["js/data/teacher.js"]?"js/data/teacher.js":/^(revise|remember|cheat)$/.test(a[1]||"")&&!A._done[CHEAT_FILE]?CHEAT_FILE:"";
+    if(m&&A.isReady(m)&&(tf||!A.packsLoaded(m.id)))return function(){return Promise.all([A.ensure(m.id)].concat(tf?[A.loadFile(tf)]:[]))};return null}
   if(p==="pyq"){if(A.findPyq(a[0]))return null;var x=String(a[0]||"").split(":"),e=x.length>1&&A.manifest.exams[x[0]]?x[0]:"all";return examReady(e)?null:function(){return A.ensureExam(e)}}
   /* the proof page brings its own two files, then the default exam's past questions */
   if(p==="proof"){var d=A.manifest.defaultExam;return A.pages.proof&&A.backtest&&examReady(d)?null:function(){return A.loadFile("js/backtest.js").then(function(){return A.loadFile("js/data/backtest.js")}).then(function(){return A.ensureExam(d)})}}

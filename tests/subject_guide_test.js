@@ -215,7 +215,7 @@ class CDP {
         ok(["My mistakes", "Timed paper"].every(t => legend.text.includes(t)), "the guide does not name the parts of Practice");
         await go(sub, cfg.topic);
         if (sub === "mlt") await ev("([].find.call(document.querySelectorAll('main button'),function(b){return /^PYQs/.test(b.textContent.trim())}).click(),true)");
-        const tabs = await ev(`(function(){var t=[].map.call(document.querySelectorAll('main a,main button'),function(e){return e.textContent.trim().replace(/\\s*\\d+$/,'')});return [['lessons','Lessons'],['teacher','Teacher mode'],['pyqs','PYQs'],['remember','Remember & Revise']].filter(function(x){return t.indexOf(x[1])>=0}).map(function(x){return x[0]})})()`);
+        const tabs = await ev(`(function(){var t=[].map.call(document.querySelectorAll('main a,main button'),function(e){return e.textContent.trim().replace(/\\s*\\d+$/,'')});return [['lessons','Lessons'],['teacher','Teacher mode'],['pyqs','PYQs'],['test','Test'],['revise','Revise']].filter(function(x){return t.indexOf(x[1])>=0}).map(function(x){return x[0]})})()`);
         ok(tabs.join() === legend.tabs.join(), "topic tabs: guide says " + legend.tabs + ", site has " + tabs);
         await go(sub, cfg.pyqs);
         if (sub === "mlt") await ev("([].find.call(document.querySelectorAll('main button'),function(b){return /^PYQs/.test(b.textContent.trim())}).click(),true)");

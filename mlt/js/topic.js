@@ -1,4 +1,4 @@
-/* Topic page: one compact header and five tabs (Overview, Lessons, Teacher mode, PYQs, Remember & Revise).
+/* Topic page: one compact header and six tabs (Overview, Lessons, Teacher mode, PYQs, Test, Revise).
    Every section stays on the page, as before; a tab only chooses what is shown, so progress, quizzes and visualizers are
    untouched. Teacher mode keeps its own address (#teach-<id>) and shares the header. Loaded after shell.js. */
 (function () {
@@ -12,8 +12,8 @@
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ } }
   };
   const A = () => window.MLTQ.api;
-  const TABS = [['overview', 'Overview'], ['lessons', 'Lessons'], ['teacher', 'Teacher mode'], ['pyqs', 'PYQs'], ['rr', 'Remember & Revise']];
-  const RR = [['remember', 'Remember'], ['cheatsheet', 'Cheatsheet / Traps'], ['test', 'Topic Test'], ['revision', 'Revision page'], ['checklist', 'Checklist']];
+  const TABS = [['overview', 'Overview'], ['lessons', 'Lessons'], ['teacher', 'Teacher mode'], ['pyqs', 'PYQs'], ['test', 'Test'], ['rr', 'Revise']];
+  const RR = [['cheatsheet', 'Methods and traps', 'The methods that score, and the slips that cost marks'], ['remember', 'Things to remember', 'Facts, wording cues and exam moves'], ['revision', 'The topic on one page', 'Every lesson in short'], ['checklist', 'I can', 'Tick a skill once you have done it without help'], ['test', 'Test', '']];
   const rrKey = s => (s.kind === 'test' ? 'test' : s.kind === 'checklist' ? 'checklist' : s.id === 'rev' ? 'revision' : RR.some(x => x[0] === s.id) ? s.id : null);
   const lessonsOf = t => t.sections.filter(s => !s.kind && !rrKey(s));
 
@@ -31,11 +31,12 @@
     const head = mk('header', 'th', '<nav class="crumb"><a href="#home">Quiz 2</a><span>/</span><span>Topic ' + esc(meta.n) + '</span></nav>' +
       '<h1><span class="th-n">' + esc(meta.n) + '</span>' + esc(t.title) + '</h1>' +
       '<p class="th-meta"><span>' + (C.marks || 0) + ' marks in past papers</span></p>' + readyHTML(t), { style: '--tc:' + c });
-    const n = { lessons: lessonsOf(t).length, pyqs: (t.pyqs || []).length };
+    const n = { lessons: lessonsOf(t).length, pyqs: (t.pyqs || []).length, test: (t.test || []).length };
     const tabs = mk('nav', 'ttabs', null, { 'aria-label': 'Topic parts', style: '--tc:' + c });
     TABS.forEach(x => {
       if (x[0] === 'teacher' && !t.teacher) return;
       if (x[0] === 'pyqs' && !n.pyqs) return;
+      if (x[0] === 'test' && !t.sections.some(s => rrKey(s) === 'test')) return;
       const label = x[1] + (n[x[0]] != null ? ' <span class="tn">' + n[x[0]] + '</span>' : '');
       const b = mk('button', x[0] === active ? 'on' : '', label, { type: 'button', 'data-tab': x[0] });
       if (x[0] === active) b.setAttribute('aria-current', 'page');
@@ -50,7 +51,8 @@
 
   function build(t, col, meta) {
     const a = A(), lessons = lessonsOf(t), pyqSec = t.sections.find(s => s.kind === 'pyq');
-    const rrs = RR.map(x => ({ key: x[0], label: x[1], sec: t.sections.find(s => rrKey(s) === x[0]) })).filter(x => x.sec);
+    const parts = RR.map(x => ({ key: x[0], label: x[1], line: x[2], sec: t.sections.find(s => rrKey(s) === x[0]) })).filter(x => x.sec);
+    const rrs = parts.filter(x => x.key !== 'test'), testSec = (parts.find(x => x.key === 'test') || {}).sec;
     const sec = s => document.getElementById('sec-' + s.id);
     const h = header(t, meta, 'overview', tab => { if (tab === 'teacher') { location.hash = 'teach-' + t.id; return; } show(tab, true); });
     const hero = $('.hero', col);
@@ -60,7 +62,7 @@
     col.classList.add('topic');
     col.style.setProperty('--tc', h.color);
     const pane = name => mk('div', 'tp', null, { 'data-pane': name });
-    const ov = pane('overview'), ln = pane('lessons'), pq = pane('pyqs'), rv = pane('rr');
+    const ov = pane('overview'), ln = pane('lessons'), pq = pane('pyqs'), ts = pane('test'), rv = pane('rr');
     const video = $('.nhv-host', col), atlas = $('.atlas', col), ready = $('.readiness', col);
     ['.hero', '.pathbar'].forEach(s => { const n = $(s, col); if (n) n.remove(); });
     if (video) ov.appendChild(video);
@@ -111,16 +113,20 @@
 
     if (pyqSec) pq.appendChild(sec(pyqSec));
 
-    /* ---- remember and revise: sub-tabs ---- */
-    const sub = mk('div', 'rrtabs', null, { role: 'group', 'aria-label': 'Remember and revise' });
-    rrs.forEach(x => { const b = mk('button', '', x.label, { type: 'button', 'data-sec': 'sec-' + x.sec.id }); b.addEventListener('click', () => go('sec-' + x.sec.id)); sub.appendChild(b); });
-    rv.appendChild(sub);
-    rrs.forEach(x => { const n = sec(x.sec), ey = $('.eyebrow', n); if (ey) ey.textContent = ey.textContent.replace(/^Section \d+ of \d+( · )?/, ''); rv.appendChild(n); });
+    if (testSec) ts.appendChild(sec(testSec));
+
+    /* ---- revise is one page: this topic's cheat cards, then parts that open when they are wanted ---- */
+    const cards = mk('div', 'rv-cards');
+    rv.appendChild(cards);
+    rrs.forEach(x => {
+      const d = mk('details', 'rv-part', '<summary><span><b>' + x.label + '</b><small>' + x.line + '</small></span></summary>', { id: 'rv-' + x.key }), b = mk('div', 'rv-in');
+      b.appendChild(sec(x.sec)); d.appendChild(b); rv.appendChild(d);
+    });
 
     col.insertBefore(h.head, col.firstChild); col.insertBefore(h.tabs, h.head.nextSibling);
-    col.append(ov, ln, pq, rv);
+    col.append(ov, ln, pq, ts, rv);
 
-    let tab = 'overview', lesson = 0, rrAt = 0;
+    let tab = 'overview', lesson = 0;
     function remember() {
       const s = lessons[lesson];
       if (s) ls.set('mltq.last', { topic: t.id, sec: 'sec-' + s.id, title: s.title.replace(/<[^>]+>/g, ''), tt: t.title, at: Date.now() });
@@ -138,13 +144,8 @@
         foot.appendChild(n);
       }
     }
-    function setRR(i) {
-      rrAt = i;
-      rrs.forEach((x, j) => sec(x.sec).classList.toggle('on', j === i));
-      $$('button', sub).forEach((b, j) => { b.classList.toggle('on', j === i); b.setAttribute('aria-pressed', String(j === i)); });
-    }
     function address() {
-      const part = tab === 'lessons' ? lessons[lesson] : tab === 'rr' && rrs[rrAt] ? rrs[rrAt].sec : null;
+      const part = tab === 'lessons' ? lessons[lesson] : null;
       const u = new URL(location.href);
       u.searchParams.delete('pyq');
       u.hash = 't-' + t.id + (tab === 'overview' ? '' : '/' + tab) + (part ? '/' + part.id : '');
@@ -154,10 +155,11 @@
     function show(name, toTop) {
       if (toTop) { tab = name; address(); }
       tab = name;
-      [ov, ln, pq, rv].forEach(p => p.classList.toggle('on', p.dataset.pane === name));
+      [ov, ln, pq, ts, rv].forEach(p => p.classList.toggle('on', p.dataset.pane === name));
       col.dataset.tab = name;
       $$('button', h.tabs).forEach(b => { const on = b.dataset.tab === name; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
       if (name === 'lessons') { setLesson(lesson); remember(); }
+      if (name === 'rr' && !cards.firstChild) a.cheatFor(cards, t);
       if (toTop) window.scrollTo({ top: 0, behavior: 'instant' });
     }
     /* show whatever holds this element: its tab, and its lesson or sub-tab */
@@ -167,20 +169,21 @@
       const s = node.closest('section.sec');
       if (s) {
         const li = lessons.findIndex(x => 'sec-' + x.id === s.id); if (li >= 0) setLesson(li);
-        const ri = rrs.findIndex(x => 'sec-' + x.sec.id === s.id); if (ri >= 0) setRR(ri);
+        const d = s.closest('details.rv-part'); if (d) d.open = true;
       }
       if (tab !== p.dataset.pane) show(p.dataset.pane); else if (tab === 'lessons') remember();
     }
     function go(id) { a.scrollToId(id); address(); }
-    setLesson(resume ? lessons.findIndex(s => 'sec-' + s.id === resume) : 0); setRR(0);
+    setLesson(resume ? lessons.findIndex(s => 'sec-' + s.id === resume) : 0);
     live = { id: t.id, col, show, reveal };
     show('overview');
     const [, view, sid] = location.hash.split('/');
     if (want && want.id === t.id) { show(want.tab); address(); }
-    else if (['lessons', 'pyqs', 'rr'].includes(view)) {
+    else if (view === 'rr' && testSec && sid === testSec.id) show('test');
+    else if (['lessons', 'pyqs', 'test', 'rr'].includes(view)) {
       const i = lessons.findIndex(s => s.id === sid), j = rrs.findIndex(x => x.sec.id === sid);
       if (view === 'lessons' && i >= 0) setLesson(i);
-      if (view === 'rr' && j >= 0) setRR(j);
+      if (view === 'rr' && j >= 0) sec(rrs[j].sec).closest('details').open = true;
       show(view);
     }
     want = null;

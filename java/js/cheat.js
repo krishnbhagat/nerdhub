@@ -41,15 +41,19 @@ function summary(t){
   return '<div class="cs-card cs-plain"><p class="cs-soon">Visual cards for this topic are not written yet. Here is the short summary.</p><div class="cs-grid">'+list("Methods",c.methods)+list("Traps",c.traps)+"</div></div>";
 }
 
-A.pages.cheat=function(root,parts){
+A.hasCards=function(id){return !!(A.cheat||{})[id]};
+/* opt.topics and opt.single: the cards of one topic, inside its Revise tab */
+A.cheatSheet=function(host,opt){draw(host,[],opt.topics[0])};
+A.pages.cheat=function(root,parts){draw(root,parts)};
+function draw(root,parts,one){
   var DATA=A.cheat||{},ex=A.exam(),page=A.parseHash().page;
-  var p=el("div","page cs");root.appendChild(p);
-  var k=A.superOf(page);
-  p.innerHTML="<h1>"+esc(A.SUPERS[k].title)+"</h1>"+A.superTabs(page)+'<p class="sub cs-intro">Find what the question shows in the lookup, jump to the card, read it in 20 seconds. Topics are ranked by marks for '+esc(A.examLabel(ex))+".</p>";
+  var p=el("div",one?"cs cs-single":"page cs");root.appendChild(p);
+  var k=one?null:A.superOf(page);
+  if(!one)p.innerHTML="<h1>"+esc(A.SUPERS[k].title)+"</h1>"+A.superTabs(page)+'<p class="sub cs-intro">Find what the question shows in the lookup, jump to the card, read it in 20 seconds. Topics are ranked by marks for '+esc(A.examLabel(ex))+".</p>";
   var C=A.countsFor(ex).topics;
-  var R=A.examTopics(ex).filter(function(m){return A.isReady(m)&&A.loaded(m.id)}).sort(function(a,b){return ((C[b.id]||{}).share||0)-((C[a.id]||{}).share||0)});
+  var R=one?[one]:A.examTopics(ex).filter(function(m){return A.isReady(m)&&A.loaded(m.id)}).sort(function(a,b){return ((C[b.id]||{}).share||0)-((C[a.id]||{}).share||0)});
   if(!R.length){p.insertAdjacentHTML("beforeend",'<div class="box soon"><p>No topic of '+esc(A.examLabel(ex))+' is built yet. <a href="#home">Back to the course</a></p></div>');return}
-  if(ex==="et"){var bt=A.blockTable(ex);if(bt)p.appendChild(el("div",null,bt))}
+  if(ex==="et"&&!one){var bt=A.blockTable(ex);if(bt)p.appendChild(el("div",null,bt))}
   var built=R.filter(function(m){return DATA[m.id]});
 
   var bar=el("div","cs-bar",'<button type="button" class="cs-btn" data-hide aria-pressed="false">Hide answers</button><button type="button" class="cs-btn" data-all aria-pressed="false">Open all topics</button><button type="button" class="cs-btn" data-print>Print / save as PDF</button>');
@@ -75,6 +79,7 @@ A.pages.cheat=function(root,parts){
     p.appendChild(s);
   });
 
+  if(one&&$(".cs-lookup",p))p.appendChild($(".cs-lookup",p));   /* in a topic the cards come first */
   function setOpen(id,on){var s=document.getElementById("cs-t-"+id);if(!s)return;s.classList.toggle("open",on);$(".cs-head",s).setAttribute("aria-expanded",String(on))}
   function allBtn(on){var b=$("[data-all]",bar);b.setAttribute("aria-pressed",String(on));b.textContent=on?"Close all topics":"Open all topics"}
   function focusTopic(id){R.forEach(function(m){setOpen(m.id,m.id===id)});allBtn(false)}
@@ -120,12 +125,12 @@ A.pages.cheat=function(root,parts){
     pills.scrollLeft=cur.offsetLeft-(pills.clientWidth-cur.offsetWidth)/2;
   }
   function onScroll(){if(!raf)raf=requestAnimationFrame(mark)}
-  window.addEventListener("scroll",onScroll,{passive:true});
-  A.cleanup=function(){window.removeEventListener("scroll",onScroll)};
+  if(!one)window.addEventListener("scroll",onScroll,{passive:true});
+  if(!one)A.cleanup=function(){window.removeEventListener("scroll",onScroll)};
 
   var want=parts&&parts[0],first=R.some(function(m){return m.id===want})?want:(built[0]||R[0]).id;
   setOpen(first,true);mark();
   if(want===first)A._after=function(){go("cs-t-"+want)};
-};
+}
 A.pages.cheatsheet=A.pages.cheat;
 })();

@@ -1,4 +1,4 @@
-/* Pages: topic in five tabs (Overview, Lessons, Teacher mode, PYQs, Remember & Revise) and single PYQ. */
+/* Pages: topic in six tabs (Overview, Lessons, Teacher mode, PYQs, Test, Revise) and single PYQ. */
 (function(){
 "use strict";
 var A=window.APP,esc=A.esc,el=A.el,$=A.$,$$=A.$$;
@@ -185,7 +185,6 @@ function plannedTopic(root,m){
     +(rf.length?'<h3 class="h3">Until then, the short refresher</h3><div class="rfs">'+rf.map(refresherCard).join("")+"</div>":"")+'<p><a class="btn" href="#home">Back to the course</a></p></div></div>';
 }
 /* ---------- topic page ---------- */
-var RR=[["remember","Things to remember"],["cheat","Cheatsheet & traps"],["revise","Revise"],["test","Topic test"]];
 A.pages.topic=function(root,parts){
   var id=parts[0],m=A.topicMeta(id),t=A.topics[id],S=A.load(),ex=A.exam();
   if(!m){root.innerHTML='<div class="page"><div class="box"><h2>No such topic</h2><a class="btn" href="#home">Back to the course</a></div></div>';return}
@@ -196,14 +195,14 @@ A.pages.topic=function(root,parts){
   if(view==="lesson"){cur=secs.findIndex(function(x){return x.id===parts[2]});if(cur<0)view=""}
   if(view==="lessons"){view="lesson";cur=Math.max(0,firstUnread)}
   if(view==="sub")subId=parts[2];
-  var rr=RR.some(function(x){return x[0]===view});
-  var tabView=view===""?"overview":view==="lesson"?"learn":view==="teacher"?"teacher":rr?"rr":"pyqs";
+  if(view==="remember"||view==="cheat")view="revise";
+  var tabView=view===""?"overview":view==="lesson"?"learn":view==="teacher"?"teacher":view==="test"||view==="revise"?view:"pyqs";
   var st=A.topicStats(m),base="#topic/"+id,pyqs=A.pyqsOf(id,ex);
   var wrap=el("div","topic nh-in-topic view-"+tabView+(tabView==="overview"?"":" slim")),head=el("header","t-head");wrap.style.setProperty("--tc",A.topicColor(id));
   var mins=secs.reduce(function(a,s){return a+A.sectionMins(s)},0)+pyqs.reduce(function(a,q){return a+(q.seconds||180)/60},0)+(t.test||[]).length*2;
   var contHref=firstUnread<0?base+"/pyqs":base+"/lesson/"+secs[firstUnread].id,contLab=firstUnread<0?"Practice PYQs":firstUnread===0&&!st.solved?"Start learning":"Continue";
   var state=A.stateOf(m,st);
-  var tabs=[["overview","Overview",base,null],["learn","Lessons",base+"/lesson/"+secs[cur>=0?cur:Math.max(0,firstUnread)].id,secs.length],["teacher","Teacher mode",base+"/teacher",null],["pyqs","PYQs",base+"/pyqs",pyqs.length],["rr","Remember & Revise",base+"/remember",null]];
+  var tabs=[["overview","Overview",base,null],["learn","Lessons",base+"/lesson/"+secs[cur>=0?cur:Math.max(0,firstUnread)].id,secs.length],["teacher","Teacher mode",base+"/teacher",null],["pyqs","PYQs",base+"/pyqs",pyqs.length],["test","Test",base+"/test",(t.test||[]).length],["revise","Revise",base+"/revise",null]];
   head.innerHTML='<nav class="crumb"><a href="#home">Course</a><span>'+esc(A.examLabel(ex))+"</span><span>Weeks "+m.weeks.join(", ")+"</span></nav>"
     +'<div class="t-top"><div class="t-main"><h1><span class="tmark big">'+(A.examTopics(ex).indexOf(m)+1||A.manifest.topics.indexOf(m)+1)+'</span> <span class="nh-mark">'+esc(t.name)+'</span></h1><p class="tag-line">'+A.inline(t.tagline)+'</p>'
     +'<p class="t-facts"><span><b>'+secs.length+'</b> lessons</span><span><b>'+pyqs.length+'</b> PYQs</span><span><b>'+A.fmt(st.marks)+'</b> marks</span><span title="Lessons at 170 words a minute plus interactives, each PYQ at its time budget (3 min if none), 2 min per test question">about <b>'+(mins>=60?Math.floor(mins/60)+" h ":"")+Math.round(mins%60)+' min</b> <small>(how: reading + PYQ time budgets + test)</small></span></p>'
@@ -214,7 +213,7 @@ A.pages.topic=function(root,parts){
   var body=el("div","t-body "+tabView);
   /* on the revision board the clip strip starts folded to its title, so a whole slide fits one laptop screen;
    * in a lesson it sits inside the lesson, under its first lines */
-  var slot=videoSlot(id,{overview:tabView==="overview",lesson:cur>=0?secs[cur].id:null,closed:tabView==="teacher"});
+  var slot=videoSlot(id,{overview:tabView==="overview",lesson:cur>=0?secs[cur].id:null,closed:/^(teacher|test|revise)$/.test(tabView)});
   if(tabView!=="learn")wrap.appendChild(slot);
   wrap.appendChild(body);
   if(tabView==="overview"){
@@ -247,17 +246,14 @@ A.pages.topic=function(root,parts){
     readWatch(t,secs[cur],se.querySelector(".sec-end"));
   } else {
     var pane=el("div","pane");body.appendChild(pane);
-    if(rr){var sn=el("nav","stabs",RR.map(function(x){var on=x[0]===view;return '<a href="'+base+"/"+x[0]+'" class="'+(on?"on":"")+'"'+(on?' aria-current="page"':"")+">"+x[1]+(x[0]==="test"?" <small>"+(t.test||[]).length+"</small>":"")+"</a>"}).join(""));sn.setAttribute("aria-label","Remember and revise sections");pane.appendChild(sn)}
     if(view==="test")buildTest(pane,t,m);
-    else if(view==="remember")buildRemember(pane,t,m);
-    else if(view==="cheat")buildCheat(pane,t,m);
-    else if(view==="revise")buildRevise(pane,t,m);
+    else if(view==="revise")buildRevise(pane,t,m,parts[1]);
     else if(view==="teacher")buildTeacher(pane,t,m);
     else buildPyqs(pane,t,m,subId,parts[2]);
     var i2=A.examTopics(ex).filter(A.isReady),nxt=i2[i2.indexOf(m)+1],L1=base+"/lesson/"+secs[0].id;
-    var NAVS={teacher:[[L1,"Open the full lessons"],null],pyqs:[[L1,"Back to the lessons"],[base+"/remember","Next: remember & revise →"]],
-      remember:[[base+"/pyqs","Back to the PYQs"],[base+"/cheat","Next: cheatsheet & traps →"]],cheat:[[base+"/remember","Back"],[base+"/revise","Next: revise →"]],revise:[[base+"/cheat","Back"],[base+"/test","Next: topic test →"]],
-      test:[[base+"/revise","Back"],nxt?["#topic/"+nxt.id,"Next topic: "+nxt.short+" →"]:["#mock","Sit a timed paper →"]]};
+    var NAVS={teacher:[[L1,"Open the full lessons"],null],pyqs:[[L1,"Back to the lessons"],[base+"/test","Next: topic test →"]],
+      test:[[base+"/pyqs","Back to the PYQs"],[base+"/revise","Next: revise →"]],
+      revise:[[base+"/test","Back to the test"],nxt?["#topic/"+nxt.id,"Next topic: "+nxt.short+" →"]:["#mock","Sit a timed paper →"]]};
     var nv=NAVS[view]||NAVS.pyqs;
     pane.appendChild(lessonNav({href:nv[0][0],label:nv[0][1]},nv[1]?{href:nv[1][0],label:nv[1][1]}:null));
   }
@@ -275,7 +271,7 @@ A.scopePill=function(onChange){
 };
 function buildPyqs(sp,t,m,subId,focus){
   var S=A.load(),ex=A.exam(),all=A.pyqsOf(t.id,ex),pk=A.packOf(t.id,ex)||{};
-  sp.insertAdjacentHTML("beforeend",'<h2 class="pane-h">Past questions</h2><p class="sub">Try each question before opening the solution. Hints go from what to look for to the first move.</p>');
+  sp.insertAdjacentHTML("beforeend",'<h2 class="pane-h nh-vh">Past questions</h2><p class="sub">Try each question before opening the solution. Hints go from what to look for to the first move.</p>');
   var sc=Math.min.apply(null,m.weeks)<=8?A.scopePill(function(){A._keepScroll=true;A.route()}):null;if(sc)sp.appendChild(sc);
   if(!all.length){sp.appendChild(el("div","box","<p>No PYQs for this topic in "+esc(A.examLabel(ex))+" yet.</p>"));return}
   if(pk.patterns&&pk.patterns.length)sp.appendChild(el("div",null,'<h3 class="h3">Patterns and your first move</h3><div class="patterns">'+pk.patterns.map(function(p){return '<div class="pat"><b>'+esc(p.name)+"</b><span>"+A.inline(p.cue||"")+"</span><span><i>First move:</i> "+A.inline(p.firstMove||"")+"</span><small>"+esc(p.count)+" PYQ"+(+p.count===1?"":"s")+"</small></div>"}).join("")+"</div>"));
@@ -301,7 +297,7 @@ function buildPyqs(sp,t,m,subId,focus){
 }
 function buildTest(sec,t,m){
   var S=A.load(),T=t.test||[];
-  sec.insertAdjacentHTML("beforeend",'<h2 class="pane-h">Topic test</h2><p class="sub">'+T.length+" mixed questions. Answer them all, then submit for your score and the concepts to revisit. Enter does not submit the test.</p>");
+  sec.insertAdjacentHTML("beforeend",'<h2 class="pane-h nh-vh">Topic test</h2><p class="sub">'+T.length+" mixed questions. Answer them all, then submit for your score and the concepts to revisit. Enter does not submit the test.</p>");
   var cards=[],box=el("div");sec.appendChild(box);
   T.forEach(function(q){q.topicId=t.id;var c=A.qcard(q,{mock:true,shuffle:true});cards.push(c);box.appendChild(c)});
   var sub=el("button","btn","Submit the test");sub.type="button";var out=el("div");sec.appendChild(sub);sec.appendChild(out);
@@ -325,7 +321,7 @@ function buildTest(sec,t,m){
 var DETAIL={p:1,co:1,table:1,code:1,compare:1};
 function buildTeacher(box,t,m){
   var B=((A.teacher||{})[t.id]||{}).board;
-  if(!B){box.insertAdjacentHTML("beforeend",'<h2 class="pane-h">Teacher mode</h2><p class="mute">No revision board for this topic yet.</p>');return}
+  if(!B){box.insertAdjacentHTML("beforeend",'<h2 class="pane-h nh-vh">Teacher mode</h2><p class="mute">No revision board for this topic yet.</p>');return}
   var n=B.length,i=0;
   var w=el("section","bd");w.setAttribute("aria-label","Teacher mode: one-shot revision board");
   w.innerHTML='<h2 class="vh">Teacher mode: one-shot revision board</h2><div class="bd-top"><button type="button" class="btn ghost bd-prev" aria-label="Previous slide">← Back</button><span class="bd-mid"><span class="bd-count" aria-live="polite"></span><small>One screen per exam idea. Arrow keys work too.</small></span><button type="button" class="btn bd-next" aria-label="Next slide">Next →</button></div><div class="bd-slide"></div>'
@@ -358,10 +354,15 @@ function buildTeacher(box,t,m){
 }
 function rvSec(box,title,html){box.appendChild(el("div","rv",'<h3 class="h3">'+title+"</h3>"+html))}
 function markRevised(id){var S=A.load(),stp=S.steps[id]=S.steps[id]||{};if(!stp.revise){stp.revise=1;A.save()}}
-function printButton(box){var pr=el("button","btn ghost","Print this page");pr.type="button";pr.onclick=function(){window.print()};box.appendChild(pr)}
+function printButton(box){var pr=el("button","btn ghost noprint","Print this page");pr.type="button";pr.onclick=function(){A.$$("details",box).forEach(function(d){d.open=true});window.print()};box.appendChild(pr)}
+/* Revise is one page: this topic's cheat cards, then parts that open when they are wanted */
+function part(box,id,title,line,build,open){
+  var d=el("details","rv-part",'<summary><span><b>'+title+"</b><small>"+line+"</small></span></summary>"),b=el("div","rv-in");
+  build(b);if(!b.children.length)return;
+  d.id="rv-"+id;d.open=!!open;d.appendChild(b);box.appendChild(d);
+}
 function buildRemember(sr,t,m){
   var r=t.remember||{};
-  sr.insertAdjacentHTML("beforeend",'<h2 class="pane-h">Things to remember</h2><p class="sub">Facts, rules, wording cues and exam moves for this topic.</p>');
   function sec(a,b){rvSec(sr,a,b)}
   if(r.facts&&r.facts.length)sec("Core facts","<div class='rem'><ul>"+r.facts.map(function(x){return "<li>"+A.inline(x)+"</li>"}).join("")+"</ul></div>");
   if(r.formulas&&r.formulas.length)sec("Rules, and when they break",A.ruleTable(r.formulas));
@@ -369,11 +370,9 @@ function buildRemember(sr,t,m){
   if(r.selector&&r.selector.length)sec("Method selector",A.tableHTML(["Use","Avoid","Method"],r.selector));
   if(r.examMoves&&r.examMoves.length)sec("Exam moves",A.tableHTML(["Question type","Fast method","Time","Sanity check"],r.examMoves));
   if(r.hooks&&r.hooks.length)sec("Memory hooks","<div class='rem'><ul>"+r.hooks.map(function(x){return "<li>"+A.inline(x)+"</li>"}).join("")+"</ul></div>");
-  markRevised(t.id);printButton(sr);
 }
 function buildCheat(sr,t,m){
   var r=t.remember||{},pk=A.packOf(t.id)||{};
-  sr.insertAdjacentHTML("beforeend",'<h2 class="pane-h">Cheatsheet and traps</h2><p class="sub">The methods that score, and the slips that cost marks. <a href="#cheatsheet/'+t.id+'">Open the visual cheatsheet</a></p>');
   function sec(a,b){rvSec(sr,a,b)}
   if(t.methodCards&&t.methodCards.length)sec("Method cards",'<div class="mcards">'+t.methodCards.map(function(c){return '<div class="method-card"><span>'+esc(c.qType)+"</span>"+A.inline(c.recipe)+"</div>"}).join("")+"</div>");
   if(t.cheat)sec("Cheat summary","<div class='grid g2'><div><h4>Methods</h4><ul>"+(t.cheat.methods||[]).map(function(x){return "<li>"+A.inline(x)+"</li>"}).join("")+"</ul></div><div><h4>Traps</h4><ul>"+(t.cheat.traps||[]).map(function(x){return "<li>"+A.inline(x)+"</li>"}).join("")+"</ul></div></div>");
@@ -381,25 +380,35 @@ function buildCheat(sr,t,m){
   if(traps.length)sec("Traps",A.trapBox("<ul>"+traps.map(function(x){return "<li>"+A.inline(x.text)+(x.cause?' <small class="cause">cause: '+A.inline(x.cause)+"</small>":"")+"</li>"}).join("")+"</ul>"));
   var mks=[];(t.sections||[]).forEach(function(x){(x.mistakes||[]).forEach(function(r){mks.push(r)})});
   if(mks.length)sec("Common mistakes: wrong belief, why, a quick test",A.rawTable(["Wrong belief","Why it is wrong","Quick test"],mks.map(function(r){return [A.inline(r[0]),A.inline(r[1]),A.inline(r[2])]})));
-  markRevised(t.id);printButton(sr);
 }
-function buildRevise(sr,t,m){
-  var pk=A.packOf(t.id)||{};
-  sr.insertAdjacentHTML("beforeend",'<h2 class="pane-h">Revise</h2><p class="sub">What was asked, recall practice and every lesson in short.</p>');
+function buildRecall(sr,t){
   if((t.flash||[]).length){var rc=el("p","","");rc.innerHTML='<a class="btn ghost" href="#cards" id="t-cards">Recall cards: '+t.flash.length+"</a>";rc.firstChild.onclick=function(){A.load().prefs.cardTopic=t.id;A.save()};sr.appendChild(rc)}
   function sec(a,b){rvSec(sr,a,b)}
   var words=[];(t.sections||[]).forEach(function(x){(x.terms||[]).forEach(function(w){words.push(w)})});
-  var cm=A.conceptMarks(t.id),ck=Object.keys(cm).sort(function(a,b){return cm[b].marks-cm[a].marks}),cmt=ck.reduce(function(a,k){return a+cm[k].marks},0);
-  if(ck.length)sec("What the questions test, ranked by marks",A.rawTable(["Idea","PYQs","Marks","Share"],ck.map(function(k){var c=t.concepts&&t.concepts[k];return [A.inline(c?c.name:k),String(cm[k].n),A.fmt(cm[k].marks),Math.round(100*cm[k].marks/(cmt||1))+"%"]})));
   var tbs=(t.sections||[]).filter(function(x){return x.teachBack});
-  var invs=(t.sections||[]).filter(function(x){return x.invariant});
-  if(invs.length)sec("Invariants and levers",A.rawTable(["Lesson","Never changes","Exams turn"],invs.map(function(x){return [esc(x.title),A.inline(x.invariant),(x.levers||[]).map(function(v){return A.inline(v)}).join("<br>")]})));
   if(tbs.length)sec("Recall questions (answers hidden)",'<ol class="prose recall">'+tbs.map(function(x){return "<li>"+A.inline(x.teachBack.prompt)+'<details><summary>Show the answer</summary>'+A.inline(x.teachBack.model)+"</details></li>"}).join("")+"</ol>");
   if(words.length)sec("Definitions to know cold",'<dl class="terms cold">'+words.map(function(w){return "<div><dt>"+A.inline(w[0])+"</dt><dd>"+A.inline(w[1])+"</dd></div>"}).join("")+"</dl>");
+}
+function buildShort(sr,t){
+  var pk=A.packOf(t.id)||{};
+  function sec(a,b){rvSec(sr,a,b)}
+  var cm=A.conceptMarks(t.id),ck=Object.keys(cm).sort(function(a,b){return cm[b].marks-cm[a].marks}),cmt=ck.reduce(function(a,k){return a+cm[k].marks},0);
+  if(ck.length)sec("What the questions test, ranked by marks",A.rawTable(["Idea","PYQs","Marks","Share"],ck.map(function(k){var c=t.concepts&&t.concepts[k];return [A.inline(c?c.name:k),String(cm[k].n),A.fmt(cm[k].marks),Math.round(100*cm[k].marks/(cmt||1))+"%"]})));
+  var invs=(t.sections||[]).filter(function(x){return x.invariant});
+  if(invs.length)sec("Invariants and levers",A.rawTable(["Lesson","Never changes","Exams turn"],invs.map(function(x){return [esc(x.title),A.inline(x.invariant),(x.levers||[]).map(function(v){return A.inline(v)}).join("<br>")]})));
   sec("Every lesson in short",'<div class="lshort">'+(t.sections||[]).map(function(x,i){return '<div class="ls"><h4><a href="#topic/'+t.id+"/lesson/"+x.id+'">'+(i+1)+". "+esc(x.title)+"</a></h4><p>"+A.inline(x.plain||"")+"</p>"
     +(x.remember&&x.remember.length?"<ul>"+x.remember.map(function(r){return "<li>"+A.inline(r)+"</li>"}).join("")+"</ul>":"")
     +(x.terms&&x.terms.length?'<p class="lsw"><b>Words:</b> '+x.terms.map(function(w){return A.inline(w[0])}).join(", ")+"</p>":"")+"</div>"}).join("")+"</div>");
   if(pk.extraNotes)sec("Notes from the PYQs",'<div class="prose">'+rich(pk.extraNotes)+"</div>");
+}
+/* at: the old address asked for, such as /remember, opens its part */
+function buildRevise(sr,t,m,at){
+  sr.insertAdjacentHTML("beforeend",'<h2 class="pane-h nh-vh">Revise</h2>');
+  if(A.cheatSheet&&A.hasCards(t.id))A.cheatSheet(sr,{topics:[m],single:true});
+  part(sr,"cheat","Methods and traps","The methods that score, and the slips that cost marks",function(b){buildCheat(b,t,m)},!A.hasCards(t.id));
+  part(sr,"remember","Things to remember","Facts, wording cues and exam moves",function(b){buildRemember(b,t,m)},at==="remember");
+  part(sr,"recall","Recall","Answer from memory, then look",function(b){buildRecall(b,t)});
+  part(sr,"short","Every lesson in short","And what the questions test, by marks",function(b){buildShort(b,t)});
   markRevised(t.id);printButton(sr);
   A.math(sr);
 }

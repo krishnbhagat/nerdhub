@@ -196,3 +196,20 @@ html:root :is(.tm-p, .hm-p) { padding: 6px; border: 0; border-radius: var(--nh-r
 html:root :is(.tm-p, .hm-p) a { border-radius: var(--nh-radius-sm); }
 html:root .mapcard { border: 0; border-radius: var(--nh-radius); }
 html:root .sync-chip { min-height: 40px; padding: 0 12px; border: 0; border-radius: var(--nh-radius-sm); background: var(--nh-card); box-shadow: var(--nh-key); color: var(--nh-ink); font: 600 .82rem var(--nh-font-ui); text-align: center; cursor: pointer; }
+/* Revise in a topic: its cheat cards with nothing repeated around them, then parts that open when they are wanted */
+html:root .cs-single :is(.cs-pills, .cs-topic > h2, .cs-group, .cs-open, [data-all], [data-print], [data-copy]) { display: none; }
+html:root .cs-single .cs-body { display: block; }
+html:root .cs-single .cs-card:first-child, html:root .cs-single .cs-open + .cs-card { margin-top: 0; }
+html:root .nh-in-topic .cs-jump { color: var(--nh-accent); }
+html:root .cs-single { width: auto; max-width: none; margin: 0; padding: 0; }
+html:root .rv-part { margin: 10px 0; border: 0; border-radius: var(--nh-radius); background: var(--nh-card); box-shadow: var(--nh-shadow); }
+html:root .rv-part > summary { display: flex; align-items: center; min-height: 56px; padding: 10px 16px; border-radius: inherit; list-style: none; cursor: pointer; }
+html:root .rv-part > summary::-webkit-details-marker { display: none; }
+html:root .rv-part > summary > span { display: grid; flex: 1; gap: 2px; }
+html:root .rv-part > summary b { color: var(--nh-ink); font: 650 1rem/1.3 var(--nh-font-ui); }
+html:root .rv-part > summary small { color: var(--nh-muted); font: 500 .84rem/1.35 var(--nh-font-ui); }
+html:root .rv-part > summary::after { content: ""; flex: none; width: 8px; height: 8px; margin: 0 4px; border-right: 2px solid var(--nh-muted); border-bottom: 2px solid var(--nh-muted); transform: rotate(-45deg); transition: transform .15s; }
+html:root .rv-part[open] > summary::after { transform: rotate(45deg); }
+html:root .rv-in { padding: 2px 16px 16px; }
+html:root .rv-in > section.sec > :is(h2, .eyebrow) { display: none; }
+@media (prefers-reduced-motion: reduce) { html:root .rv-part > summary::after { transition: none; } }

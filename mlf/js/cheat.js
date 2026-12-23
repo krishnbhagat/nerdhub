@@ -37,6 +37,7 @@
   }
 
   /* opt.topics: manifest entries, in course order. opt.single: the topic tab (no pills, no topic headers). */
+  A.hasCards = function (id) { return !!(window.CHEATDATA || {})[id]; };
   A.cheatSheet = function (host, opt) {
     var DATA = window.CHEATDATA || {}, list = opt.topics, single = !!opt.single;
     var c = el('div', 'cs' + (single ? ' cs-single' : ''));
@@ -87,6 +88,7 @@
     function go(n) { if (n) { pad(); n.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
 
     var first = list.filter(function (m) { return DATA[m.id]; })[0] || list[0];
+    if (single && c.querySelector('.cs-lookup')) c.appendChild(c.querySelector('.cs-lookup'));   /* in a topic the cards come first */
     if (!single && first) setOpen(first.id, true);
 
     c.addEventListener('click', function (e) {

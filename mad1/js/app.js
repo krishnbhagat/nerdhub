@@ -67,7 +67,7 @@ function railTopics(){
     if(!open)return a;
     var secs=A.topics[m.id].sections,curSec=hp[2]==="lesson"?hp[3]:(hp[2]?"#"+hp[2]:"");
     var li=[['','Overview',curSec===""]].concat(secs.map(function(x,i){return ["/lesson/"+x.id,(i+1)+". "+x.title,curSec===x.id,!!S.read[m.id+":"+x.id]]}))
-      .concat([["/teacher","Teacher mode",curSec==="#teacher"],["/pyqs","PYQs",curSec==="#pyqs"||curSec==="#sub"],["/remember","Remember & Revise",/^#(remember|cheat|revise|test)/.test(curSec)]]);
+      .concat([["/teacher","Teacher mode",curSec==="#teacher"],["/pyqs","PYQs",curSec==="#pyqs"||curSec==="#sub"],["/test","Test",curSec==="#test"],["/revise","Revise",/^#(remember|cheat|revise)/.test(curSec)]]);
     return a+'<ol class="rsecs" aria-label="'+esc(m.short)+' contents">'+li.map(function(x){return '<li class="'+(x[2]?"on":"")+(x[3]?" read":"")+'"><a href="#topic/'+m.id+x[0]+'"'+(x[2]?' aria-current="true"':"")+">"+esc(x[1])+"</a></li>"}).join("")+"</ol>"}).join("")||'<p class="rempty">No topics in this exam.</p>';
 }
 A.railTopics=function(){railTopics();var sc=$("#app-top"),on=sc&&sc.querySelector(".rsecs li.on");if(on){var r=on.getBoundingClientRect(),c=sc.getBoundingClientRect();if(r.top<c.top+40||r.bottom>c.bottom-40)sc.scrollTop+=r.top-c.top-c.height/3}};
@@ -210,7 +210,7 @@ var PANIC=["js/panic.js","js/data/backtest.js"];   /* 24h Panic Mode: fetched on
 function examReady(e){return A.examTopics(e).every(function(m){return A.packsLoaded(m.id,e)})}
 A.needs=function(r){
   var p=r.page,a=r.parts;
-  if(p==="topic"){var m=A.topicMeta(a[0]);if(m&&A.isReady(m)&&!(A.packsLoaded(m.id)&&A._done[TEACHER]))return function(){return Promise.all([A.ensure(m.id),A.loadFile(TEACHER)])};return null}
+  if(p==="topic"){var m=A.topicMeta(a[0]),more=[TEACHER].concat(/^(revise|remember|cheat)$/.test(a[1]||"")?CHEAT:[]);if(m&&A.isReady(m)&&!(A.packsLoaded(m.id)&&more.every(function(f){return A._done[f]})))return function(){return Promise.all([A.ensure(m.id)].concat(more.map(A.loadFile)))};return null}
   if(p==="videos")return A.videoFiles.every(function(f){return A._done[f]})?null:function(){return Promise.all(A.videoFiles.map(A.loadFile))};
   if(p==="proof"||p==="panic"){
     var extra=p==="proof"?PROOF:PANIC;
