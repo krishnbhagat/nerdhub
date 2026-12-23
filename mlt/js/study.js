@@ -366,7 +366,7 @@
     const plink = p => '<a class="pylink" href="#t-' + t.id + '" data-t="' + t.id + '" data-p="' + esc(p.id) + '">' + esc(examName(p.exam)) + ' ' + esc(p.qno) + '</a>';
     const secOf = c => t.sections.find(s => s.id === c) || (c === 'structure' ? t.sections.find(s => s.id === 'struct') : null);
     let h = '<p class="lead">This page is built from the <b>' + st.ps.length + ' past-year questions</b> of this topic (<b>' + num(total) + ' marks</b>) in <b>' + exams.length + ' papers</b> (' + exams.join(', ') + '). It tells you what is asked, how often, and the fastest way to answer. Read it last, and again just before the exam.</p>';
-    h += '<div class="rm-links"><a class="btn small" href="#cards-' + t.id + '">Flashcards</a></div>';
+    h += '<div class="rm-links"><a class="btn small" href="#cards-' + t.id + '">Recall cards</a></div>';
     h += '<h3>1. What the questions test, ranked by marks</h3><div class="tablewrap"><table class="cs-t"><tr><th>#</th><th>Idea</th><th>Qs</th><th>Marks</th><th>Share of topic</th><th>Types</th><th>Seen in</th></tr>';
     st.cs.forEach((c, i) => {
       const sec = secOf(c.k), share = total ? Math.round(100 * c.m / total) : 0;

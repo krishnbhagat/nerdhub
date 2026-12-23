@@ -13,7 +13,7 @@ function none(p){p.appendChild(el("div","box soon",'<p><b>Available after all to
 
 /* ---------- practice next ---------- */
 A.pages.practice=function(root){
-  var p=wrap(root,"Next question","The next question comes from the concept with the most marks at risk for "+esc(A.examLabel(A.exam()))+": marks the exam puts on it times the chance you do not know it today (it fades if you have not practised).");
+  var p=wrap(root,"Next question","One question at a time, from the idea that can win you the most marks in "+esc(A.examLabel(A.exam()))+" today.");
   var R=readyTopics();if(!R.length)return none(p);
   var sc=A.scopePill(function(){A.route()});if(sc)p.appendChild(sc);
   var area=el("div");p.appendChild(area);var recent=[];
@@ -43,9 +43,9 @@ A.pages.practice=function(root){
     if(rule==="repair"){var rp=el("div","box repair-box",'<h3>Three misses on "'+esc(con.name)+'": read this first</h3><div class="prose">'+A.renderRich(con.repair||"")+'</div><button class="btn" type="button">I have read it: continue</button>');
       rp.querySelector("button").onclick=function(){var S2=A.load();S2.bkt[ch.key]=Object.assign({},S2.bkt[ch.key],{miss:0});A.save();next()};area.appendChild(rp);return}
     var label=A.adapt.LABELS[stage];
-    if(rule==="combine"){var hard=ofConcept(parts[0],parts[1]).concat(Object.keys(A.qIndex).map(function(k){return A.qIndex[k]}).filter(function(q){return q.topicId===parts[0]&&q.concept!==parts[1]&&recent.indexOf(q.uid)<0})).filter(function(q){return q.diff==="hard"||q.pyq&&(+q.marks||0)>=4});if(hard.length){pool=hard;label="three secure wins, so a harder combined question"}}
+    if(rule==="combine"){var hard=ofConcept(parts[0],parts[1]).concat(Object.keys(A.qIndex).map(function(k){return A.qIndex[k]}).filter(function(q){return q.topicId===parts[0]&&q.concept!==parts[1]&&recent.indexOf(q.uid)<0})).filter(function(q){return q.diff==="hard"||q.pyq&&(+q.marks||0)>=4});if(hard.length){pool=hard;label="you got three right, so this one is harder"}}
     var q=pool[Math.floor(Math.random()*pool.length)];recent.push(q.uid);if(recent.length>8)recent.shift();
-    area.appendChild(el("p","why-next",'<b>'+esc(t.name)+" · "+A.inline(con.name)+"</b> · "+A.fmt(ch.risk)+" marks at risk · stage: "+esc(label)+(found.twist&&rule!=="combine"?" · working on your weak twist: "+esc(found.twist):"")));
+    area.appendChild(el("p","why-next",'<b>'+esc(t.name)+" · "+A.inline(con.name)+"</b> · "+A.fmt(ch.risk)+" marks to win here · "+esc(label)+(found.twist&&rule!=="combine"?" · working on your weak twist: "+esc(found.twist):"")));
     area.appendChild(A.qcard(q,{onDone:function(){var b=el("button","btn","Next question");b.type="button";b.onclick=next;area.appendChild(b);b.focus()}}));
   }
   next();

@@ -11,7 +11,7 @@ function none(p){p.appendChild(el("div","box",'<p>No topic of '+esc(A.examLabel(
 
 /* ---------- practice next ---------- */
 A.pages.practice=function(root){
-  var p=wrap(root,"Next question","The next question comes from the concept with the most marks at risk for "+esc(A.examLabel(A.exam()))+": marks the exam puts on it times the chance you do not know it today (it fades if you have not practised).");
+  var p=wrap(root,"Next question","One question at a time, from the idea that can win you the most marks in "+esc(A.examLabel(A.exam()))+" today.");
   var R=readyTopics();if(!R.length)return none(p);
   var sc=A.scopePill(function(){A.route()});if(sc)p.appendChild(sc);
   var area=el("div");p.appendChild(area);var recent=[];
@@ -31,7 +31,7 @@ A.pages.practice=function(root){
       rp.querySelector("button").onclick=function(){var S2=A.load();S2.bkt[ch.key]=Object.assign({},S2.bkt[ch.key],{miss:0});A.save();next()};area.appendChild(rp);return}
     if(rule==="combine"){var hard=Object.keys(A.qIndex).map(function(k){return A.qIndex[k]}).filter(function(q){return q.topicId===parts[0]&&(q.diff==="hard"||q.pyq&&(+q.marks||0)>=4)&&recent.indexOf(q.uid)<0});if(hard.length){pool=hard;stage="combined"}}
     var q=pool[Math.floor(Math.random()*pool.length)];recent.push(q.uid);if(recent.length>8)recent.shift();
-    area.appendChild(el("p","why-next",'<b>'+esc(t.name)+" · "+esc(con.name)+"</b> · "+A.fmt(ch.risk)+" marks at risk · stage: "+esc(stage==="combined"?"three secure wins, so a harder combined question":stage)));
+    area.appendChild(el("p","why-next",'<b>'+esc(t.name)+" · "+esc(con.name)+"</b> · "+A.fmt(ch.risk)+" marks to win here"+(stage==="combined"?" · you got three right, so this one is harder":"")));
     area.appendChild(A.qcard(q,{shuffle:true,onDone:function(){var b=el("button","btn","Next question");b.type="button";b.onclick=next;area.appendChild(b);b.focus()}}));
   }
   next();

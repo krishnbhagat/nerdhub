@@ -242,7 +242,7 @@ P.qcard=function(q,opt){
   opt=opt||{};var S=P.load(),card=el("div","qcard"),sel=[],conf=null,done=false,hints=0,tried=false,hb=null;
   var multi=q.type==="MSQ",isnum=P.isNum(q);
   var label=q.exam?esc(q.exam)+(q.qno?" · Q"+esc(q.qno):""):(q.label?esc(q.label):q.concept?esc(q.concept):"Practice");
-  var head='<div class="qh"><b>'+label+"</b>"+(q.id?'<span title="Question id">id '+esc(q.id)+"</span>":"")+(q.marks!=null?'<span class="pill">'+q.marks+" mark"+(q.marks==1?"":"s")+"</span>":"")+'<span class="pill">'+esc(q.type||"MCQ")+"</span>"+(q.tag&&q.tag!=="SRC"?'<span class="tag '+esc(q.tag)+'">['+esc(q.tag)+"]</span>":(q.pyq?'<span class="tag">[SRC]</span>':""))+(q.diff?'<span class="pill">'+esc(q.diff)+"</span>":"")+'<span class="push status"></span></div>';
+  var head='<div class="qh"><b>'+label+"</b>"+(q.id?'<span class="qid" title="Question id">id '+esc(q.id)+"</span>":"")+(q.marks!=null?'<span class="pill">'+q.marks+" mark"+(q.marks==1?"":"s")+"</span>":"")+'<span class="pill">'+esc(q.type||"MCQ")+"</span>"+(q.tag&&q.tag!=="SRC"?'<span class="tag '+esc(q.tag)+'">['+esc(q.tag)+"]</span>":(q.pyq?'<span class="tag">[SRC]</span>':""))+(q.diff?'<span class="pill">'+esc(q.diff)+"</span>":"")+'<span class="push status"></span></div>';
   var b='<div class="qb"><div class="stem">'+md(q.stem)+"</div><div data-slot='extra'></div><div data-slot='ans'></div><div data-slot='hints'></div><div data-slot='conf'></div><div class='qa'></div><div data-slot='res'></div></div>";
   card.innerHTML=head+b;
   if(q.pyq&&P.marks)P.marks.card(card,q);

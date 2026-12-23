@@ -22,7 +22,7 @@ For the full [sequential gate](../../docs/README.md), run `sh tools/verify-nerdh
 
 ## Cheat sheet
 
-`#cheatsheet` and each topic's "Cheatsheet & traps" tab are drawn by `js/cheat.js` from one file per topic in `js/data/cheat/`. Only the cheat sheet reads those files; Panic Mode, the formula drawer and past questions keep reading the topic files.
+`#cheatsheet` and each topic's "Revise" page are drawn by `js/cheat.js` from one file per topic in `js/data/cheat/`. Only the cheat sheet reads those files; 24h Panic, the formula drawer and past questions keep reading the topic files.
 
 ## Videos
 

@@ -30,14 +30,8 @@ window.PRACTICE = function (host, X) {
 
   const col = el('div', { class: 'col' }); host.appendChild(col);
   col.appendChild(el('h1', {}, 'Next question'));
-  col.appendChild(el('p', { class: 'lead' }, 'This page ranks the ideas by how many marks you are expected to lose on them. It uses your answers, how sure you said you were, how long ago you practised each idea, and how many marks the idea carries in past papers.'));
+  col.appendChild(el('p', { class: 'lead' }, 'The ideas that can win you the most marks today, best first.'));
 
-  const sum = el('div', { class: 'stats' });
-  sum.innerHTML = '<div><b>' + pct(ready) + '%</b><small>Estimated paper score today</small></div><div><b>' + n + '</b><small>Answers the model has seen</small></div><div><b>' + concepts.length + '</b><small>Ideas tracked</small></div>';
-  col.appendChild(sum);
-  col.appendChild(el('p', { class: 'notice' }, n < 20 ? 'You have answered only ' + n + ' question(s), so this estimate is mostly the model\'s starting guess. It gets more useful after about 20 answers (quiz questions, PYQs or a timed paper all count).' : 'The estimate comes from your own answers only. It is a planning aid, not a prediction of your real marks.'));
-
-  col.appendChild(el('h2', {}, 'Practise these next'));
   const panel = el('div', { class: 'ppanel' });
   const list = el('div', {});
   rk.slice(0, 8).forEach((r, i) => {
@@ -60,13 +54,17 @@ window.PRACTICE = function (host, X) {
 
   /* ---- how it works ---- */
   const how = el('details', { class: 'bk' });
-  how.innerHTML = '<summary>How the model works</summary>' +
+  how.innerHTML = '<summary>Why these come first: your estimate and how it is worked out</summary>' +
     '<p>For every idea the page keeps three numbers: <b>p</b>, the chance you know it as of your last attempt; <b>h</b>, how many days your memory of it lasts; and the time of the last attempt.</p>' +
     '<p><b>Forgetting.</b> The chance you still know it after $\\Delta$ days is $p\\cdot 2^{-\\Delta/h}$. Every $h$ days it halves.</p>' +
     '<p><b>Learning from an answer.</b> Each answer updates $p$ with Bayes\' rule (Bayesian knowledge tracing). A right answer you were sure of raises it a lot. A right answer you only guessed raises it a little, because a guess can be right by luck. A wrong answer lowers it. After the update there is a small bonus for having read the explanation. A right answer you were sure of doubles $h$; a wrong answer halves it.</p>' +
     '<p><b>Chance of a right answer.</b> With known-probability $k$, the chance of getting a new question right is $0.9k + 0.3(1-k)$: you can slip when you know it, and guess right when you do not.</p>' +
     '<p><b>Ranking.</b> Expected marks lost on an idea is its share of paper marks $w$ times $(1 - \\text{chance right})$. The idea with the largest value comes first. The share $w$ is the idea\'s PYQ marks divided by the total.</p>' +
     '<p>All the settings are in <code>js/adapt.js</code>. They are reasonable guesses, not fitted to real students.</p>';
+  const sum = el('div', { class: 'stats' });
+  sum.innerHTML = '<div><b>' + pct(ready) + '%</b><small>Estimated paper score today</small></div><div><b>' + n + '</b><small>Answers the model has seen</small></div><div><b>' + concepts.length + '</b><small>Ideas tracked</small></div>';
+  how.appendChild(sum);
+  how.appendChild(el('p', { class: 'notice' }, n < 20 ? 'You have answered only ' + n + ' question(s), so this estimate is mostly the model\'s starting guess. It gets more useful after about 20 answers (quiz questions, PYQs or a timed paper all count).' : 'The estimate comes from your own answers only. It is a planning aid, not a prediction of your real marks.'));
   col.appendChild(how);
 
   /* ---- evidence from the offline simulation ---- */
@@ -91,7 +89,7 @@ window.PRACTICE = function (host, X) {
     const more = el('details', { class: 'bk' }); more.innerHTML = '<summary>Other settings (7, 14 and 30 days; 5, 10 and 20 questions a day)</summary>';
     ev.settings.slice(1).forEach(s => { more.appendChild(el('h3', {}, s.D + ' study days, ' + s.K + ' questions a day')); more.appendChild(el('div', { class: 'tablewrap' }, mk(s))); });
     sec.appendChild(more);
-    col.appendChild(sec);
+    how.appendChild(sec);
   }
   renderMath(host);
 };

@@ -2224,11 +2224,12 @@ html .nh-parts li { background: var(--nh-part); }
 .nh-card.nh-byhue { border-left: 3px solid var(--hue); border-radius: 4px 12px 12px 4px; }
 .nh-byhue .nh-meter.nh-held { height: 8px; border: 0; background: var(--nh-well); }
 .nh-byhue .nh-meter.nh-held i { background: var(--hue); }
-.nh-more-lines > summary { width: fit-content; min-height: 36px; padding: 6px 12px; border-radius: var(--r-sm); color: var(--nh-accent); font-family: var(--nh-font-ui); font-size: var(--nh-t2); font-weight: 600; cursor: pointer; }
+.nh-more-lines > summary { width: fit-content; min-height: 36px; padding: 6px 12px; border-radius: var(--r-sm); color: var(--nh-ink); font-family: var(--nh-font-ui); font-size: var(--nh-t2); font-weight: 600; text-decoration: underline; text-decoration-color: var(--nh-rule); text-underline-offset: 3px; cursor: pointer; }
 .nh-more-lines > summary:hover { background: var(--nh-accent-soft); }
 /* the open topic in the side list, and the links to what comes before it, wear the topic's colour */
 .nh-toprows li a[aria-current]::after { background: var(--hue, var(--nh-accent)); }
-.nh-toprows li a[aria-current] { background: color-mix(in srgb, var(--hue, var(--nh-accent)) 14%, transparent); }
+.nh-toprows li a[aria-current] { background: color-mix(in srgb, var(--hue, var(--nh-accent)) 14%, var(--nh-canvas, var(--nh-paper))); }
+.nh-toprows li a[aria-current] .nh-pc { color: var(--nh-ink-2, var(--nh-ink)); }
 .nh-learn a { border: 0; border-radius: var(--r-sm); background: var(--nh-hover); color: var(--nh-ink); }
 .nh-thead .nh-tabs a[href$="/pyqs"] > span { font-size: var(--nh-t1); font-weight: 500; color: var(--nh-muted); }
 @media (max-width: 560px) {
@@ -2237,3 +2238,8 @@ html .nh-parts li { background: var(--nh-part); }
   .nh-top .nh-account { display: none; }
   .nh-thead[data-tab="pyqs"] .nh-learn { display: none; }   /* each question links its own lesson */
 }
+/* a tick box is drawn the same on every page: a well with a hairline, filled when it is ticked */
+.nh-app :is(.nh-check, .nh-tasks) input[type="checkbox"] { appearance: none; display: grid; flex: none; place-items: center; border: 1.5px solid color-mix(in srgb, var(--nh-muted) 62%, var(--nh-card)); border-radius: 6px; background: var(--nh-well, var(--nh-paper)); cursor: pointer; }
+.nh-app :is(.nh-check, .nh-tasks) input[type="checkbox"]::before { content: ""; width: 14px; height: 14px; background: var(--nh-accent-ink, var(--nh-paper)); clip-path: polygon(8% 52%, 22% 38%, 42% 58%, 78% 16%, 92% 29%, 43% 86%); transform: scale(0); }
+.nh-app :is(.nh-check, .nh-tasks) input[type="checkbox"]:checked { border-color: var(--nh-accent); background: var(--nh-accent); }
+.nh-app :is(.nh-check, .nh-tasks) input[type="checkbox"]:checked::before { transform: scale(1); }

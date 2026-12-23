@@ -69,6 +69,8 @@
       n.addEventListener('click', () => { if (x[0] !== 'btn-large' && x[0] !== 'btn-tags' && x[0] !== 'btn-xp') closeMenus(); });
       mp.appendChild(n);
     });
+    const look = mk('button', 'hm-i row hm-look', '<b>Light or dark</b>', { type: 'button' });   /* a phone's bar has no room for the button itself */
+    look.addEventListener('click', () => { theme.click(); closeMenus(); }); mp.insertBefore(look, mp.firstChild);
     mb.addEventListener('click', e => { e.stopPropagation(); const open = !more.classList.contains('open'); closeMenus(more); more.classList.toggle('open', open); mb.setAttribute('aria-expanded', String(open)); });
     more.append(mb, mp);
     if (theme) { theme.className = 'hicon'; right.append(cont, theme, more); } else right.append(cont, more);

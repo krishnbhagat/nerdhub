@@ -259,7 +259,7 @@ P.drillCard=function(q,opt){
   opt=opt||{};
   var S=P.load(),model=D[q.kind](q),steps=model.steps,card=el("div","qcard trcard");
   var k,wrong,hints,shown,hintAt,done,recorded,told=false,picked,inputs,checkBtn;
-  card.innerHTML='<div class="qh"><b>'+esc(q.label||"Step-by-step practice")+'</b><span title="Question id">id '+esc(q.id)+'</span><span class="pill">step by step</span><span class="status"></span></div>'
+  card.innerHTML='<div class="qh"><b>'+esc(q.label||"Step-by-step practice")+'</b><span class="qid" title="Question id">id '+esc(q.id)+'</span><span class="pill">step by step</span><span class="status"></span></div>'
     +'<div class="qb"><div class="stem">'+md(q.stem)+'</div><p class="tr-edges">'+esc(model.intro)+'</p><div data-slot="view"></div><div data-slot="ask"></div><div data-slot="hints"></div><div data-slot="msg" aria-live="polite"></div><div class="qa"></div><div data-slot="res"></div></div>';
   function slot(n){return card.querySelector("[data-slot="+n+"]")}
   var view=slot("view"),ask=slot("ask"),hz=slot("hints"),msg=slot("msg"),res=slot("res"),qa=card.querySelector(".qa");

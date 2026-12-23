@@ -246,10 +246,13 @@ html:root .mt-r > .cont { display: inline-flex; align-items: center; margin: 0 2
 /* where a line came from is an editor's mark: it shows only when "Show source tags" is on. What a student needs of it is said in words */
 html:root body:not(.showtags) .tag { display: none; }
 /* the clips' box: one play mark at its start, and one mark at its end that turns when it opens */
-html:root :is(.vids, .nhv, .vstrip) > summary::before { content: none; }
-html:root :is(.vids, .nhv, .vstrip) > summary::after { content: ""; flex: none; align-self: center; order: 9; width: 8px; height: 8px; margin: 0 4px 0 auto; border-right: 2px solid var(--nh-muted); border-bottom: 2px solid var(--nh-muted); transform: translateY(-2px) rotate(45deg); transition: transform var(--nh-dur-fast, .15s); }
+html:root :is(.vids, .nhv, .vstrip) > summary:not(.ni-play)::before { content: none; }
+html:root :is(.vids, .nhv, .vstrip) > summary::after { content: ""; position: absolute; right: 18px; top: calc(50% - 5px); width: 8px; height: 8px; border-right: 2px solid var(--nh-muted); border-bottom: 2px solid var(--nh-muted); transform: translateY(-2px) rotate(45deg); transition: transform var(--nh-dur-fast, .15s); }
 html:root :is(.vids, .nhv, .vstrip)[open] > summary::after { transform: translateY(2px) rotate(225deg); }
-html:root :is(.vids, .nhv, .vstrip) > summary { display: flex; flex-wrap: wrap; align-items: center; }
+html:root :is(.vids, .nhv, .vstrip) > summary { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 50px; padding: 10px 44px 10px 14px; font-size: 1rem; }
+html:root :is(.vids, .nhv, .vstrip) > summary > * { margin-left: 0; }
+html:root :is(.vids, .nhv, .vstrip) > summary.ni-play { padding-left: 38px; }
+html:root :is(.vids, .nhv, .vstrip) > summary.ni-play::before { position: absolute; left: 14px; top: 16px; margin: 0; }
 html:root :is(.vids, .nhv, .vstrip) { border-radius: 12px; overflow: clip; }
 @media (prefers-reduced-motion: reduce) { html:root :is(.vids, .nhv, .vstrip) > summary::after { transition: none; } }
 /* the home page's exam tabs, on a phone */
@@ -265,7 +268,7 @@ html:root #app-top .rtopics a > i { flex: none; padding-left: 8px; }
 html:root #app-top .rtopics a .mring .tr { stroke: color-mix(in srgb, var(--tc) 45%, var(--nh-rule)); stroke-dasharray: none; }
 html:root #app-top .rtopics a .mring .fg { stroke: var(--tc); }
 html:root #app-top .rtopics a .slots { display: none; }
-html:root #app-top .rtopics a.on:not(.rsecs a), html:root #side .tlink.cur { background: color-mix(in srgb, var(--tc, var(--nh-accent)) 14%, transparent); color: var(--nh-ink); box-shadow: none; }
+html:root #app-top .rtopics a.on:not(.rsecs a), html:root #side .tlink.cur { background: color-mix(in srgb, var(--tc, var(--nh-accent)) 14%, var(--nh-canvas)); color: var(--nh-ink); box-shadow: none; }
 html:root #app-top .rtopics a.on:not(.rsecs a)::before, html:root #side .tlink.cur::before { content: ""; position: absolute; top: 9px; bottom: 9px; left: 0; width: 3px; height: auto; border-radius: 2px; background: var(--tc, var(--nh-accent)); }
 /* MLT's exam tabs are the same control as the others' */
 html:root #side .ctabs { gap: 2px; padding: 3px !important; border: 0 !important; border-radius: 11px !important; background: var(--nh-well) !important; box-shadow: var(--nh-cut); }
@@ -293,3 +296,28 @@ html:root label:has(> input[type="number"]) { white-space: nowrap; }
 html:root .t-head h1:has(> .tmark) { display: flex; align-items: flex-start; gap: 10px; }
 html:root .t-head h1 > .tmark { flex: none; }
 html:root #btn-menu { display: inline-grid; place-items: center; }
+html:root .nh-in-topic .kicker { color: var(--nh-muted); }
+/* the line under a page's title, and the reason for the next question: said in the voice of the page, not of the lesson */
+html:root :is(.tag-line, .lead:not(.prose), .why-next) { font-family: var(--nh-font-ui); font-size: 1.02rem; line-height: 1.55; color: var(--nh-ink-2); }
+/* three small numbers stay in one row on a phone */
+@media (max-width: 480px) { html:root .col .stats > div { flex: 1 1 0; min-width: 0; } }
+html:root #top .hm-look { display: none; }
+@media (max-width: 480px) {
+  html:root #top #btn-theme { display: none; }
+  html:root #top .hm-look { display: flex; }
+}
+@media (max-width: 340px) { html:root #brand .logo { display: none; } }
+/* an id is for a report, not for the student who is solving */
+html:root body:not(.showtags) .qid { display: none; }
+/* the line that says what a page is for */
+html:root #main .sub { font-family: var(--nh-font-ui); color: var(--nh-ink-2); line-height: 1.55; }
+/* clips and plans are things to open, so they take the colour of actions; teal is for examples and progress */
+html:root :is(.vids, .nhv, .vlist, .videos-cta, .chips, .segx, .tabs) { --visited: var(--nh-accent); --visited-soft: var(--nh-accent-soft); }
+html:root #main table a { font-family: var(--nh-font-ui); color: var(--nh-link, var(--nh-accent)); }
+/* one switch */
+html:root .switch { position: relative; display: block; flex: none; box-sizing: border-box; width: 46px; height: 26px; padding: 0; border: 0; border-radius: 999px; background: var(--nh-line-2); box-shadow: none; cursor: pointer; }
+html:root .switch i { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border: 0; border-radius: 50%; background: var(--nh-canvas); transform: none; transition: left .15s; }
+html:root .switch[aria-checked="true"] { background: var(--nh-fill); }
+html:root .switch[aria-checked="true"] i { left: 23px; background: var(--nh-fill-ink); transform: none; }
+@media (prefers-reduced-motion: reduce) { html:root .switch i { transition: none; } }
+html:root .mockt label { font-family: var(--nh-font-ui); }

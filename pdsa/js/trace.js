@@ -32,7 +32,7 @@ P.traceCard=function(q,opt){
   var k,phase,wrong,hints,shown,hintAt,done,recorded,told=false;
   var total=g.nodes.length;
 
-  card.innerHTML='<div class="qh"><b>'+esc(q.label||"Trace practice")+'</b><span title="Question id">id '+esc(q.id)+'</span><span class="pill">fill in</span><span class="status"></span></div>'
+  card.innerHTML='<div class="qh"><b>'+esc(q.label||"Trace practice")+'</b><span class="qid" title="Question id">id '+esc(q.id)+'</span><span class="pill">fill in</span><span class="status"></span></div>'
     +'<div class="qb"><div class="stem">'+md(q.stem)+'</div><div data-slot="fig"></div>'
     +'<details class="tr-edges"><summary>Edges as text</summary><p>'+g.edges.map(function(e){return esc(e[0]+(g.directed?" → ":" – ")+e[1]+" "+e[2])}).join(" · ")+'</p></details>'
     +'<div data-slot="table"></div><div data-slot="ask"></div><div data-slot="hints"></div><div data-slot="msg" aria-live="polite"></div><div class="qa"></div><div data-slot="res"></div></div>';

@@ -140,7 +140,7 @@ function plannedTopic(root,m){
 /* ---------- topic page ---------- */
 A.pages.topic=function(root,parts){
   var id=parts[0],m=A.topicMeta(id),t=A.topics[id],S=A.load(),ex=A.exam();
-  if(!m){root.innerHTML='<div class="page"><div class="box"><h2>No such topic</h2><a class="btn" href="#home">Back to the course</a></div></div>';return}
+  if(!m){if(!id){location.replace("#home");return}root.innerHTML='<div class="page"><div class="box"><h2>That topic is not in this course</h2><p>The link may be old.</p><a class="btn" href="#home">See all the topics</a></div></div>';return}
   A.curTopic=id;
   if(!A.isReady(m)){plannedTopic(root,m);return}
   var view=String(parts[1]||"").split("#")[0],secs=t.sections,cur=-1,subId=null;

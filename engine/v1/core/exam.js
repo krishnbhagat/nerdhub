@@ -97,7 +97,7 @@
     5: ["Learn the biggest wins", "The next topics in the ranking."],
     4: ["Learn, then test yourself", "The last of the big topics, then your mistakes."],
     3: ["A full timed paper", "Sit it under exam time, then read the pacing review."],
-    2: ["Fix and trap-proof", "Redo what the paper got wrong and read the trap sheet. Panic Mode opens today."],
+    2: ["Fix and trap-proof", "Redo what the paper got wrong and read the trap sheet. 24h Panic opens today."],
     1: ["Light revision", "Nothing new. Cheat sheet, the one-page sheet, and an early night."],
     0: ["Exam day", "No new content. The checklist, then the paper."]
   };
