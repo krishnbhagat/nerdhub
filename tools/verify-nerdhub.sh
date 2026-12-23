@@ -13,7 +13,7 @@
 # Python: java mlf mlt pdsa use $NERDHUB_PY (default ~/dev/.venvs/nerdhub-checks, see tools/requirements-checks.txt);
 # mad1 uses its pinned mad1/tests/.venv. Question banks live in ~/dev/nerdhub-sources/banks (java: docs/, which is not in this repository).
 # Not here: Firestore rules tests (cd tools/rules-test && npm test) and the live video checks (check_videos.py).
-# Each step runs in its own process group with a time limit (quick 600s, browser suite 900s, other 300s; $STEP_TIMEOUT overrides all).
+# Each step runs in its own process group with a time limit (quick 600s, step transitions 2400s, browser suite 900s, other 300s; $STEP_TIMEOUT overrides all).
 # The group is killed when the step ends, times out or the run is interrupted, so no Chrome outlives it and no one else's is touched.
 # Logs: $VERIFY_LOGS, else a new folder under $TMPDIR. Exit code is non-zero if any step fails or is missing.
 
@@ -86,8 +86,9 @@ step() { # name, then the command (run from the current directory)
   name="$1"; shift; ran=$((ran + 1)); start=$(date +%s)
   case "$name" in
     quick) limit=600 ;;
+    mlt-motion_browser_test|pdsa-motion_browser_test) limit=2400 ;;   # every step of 233 stages, waiting for each to settle
     *browser*|*-fixture|*engine-*|*signin_visibility) limit=900 ;;
-    *) limit=300 ;;
+    *) limit=${SUITE_LIMIT:-300} ;;
   esac
   limit="${STEP_TIMEOUT:-$limit}"
   echo "start $name (limit ${limit}s)"
@@ -153,7 +154,9 @@ for site in $SITES; do
     for f in $(grep -l 'remote-debugging-port' tests/*.js); do
       n=$(basename "$f" .js)
       case $n in type_html|video_discovery|chrome) continue ;; esac   # helpers, not gates
+      SUITE_LIMIT=900   # it drives Chrome, whether or not its name says so
       step "$site-$n" node "$f"
+      SUITE_LIMIT=""
       case "$site-$n" in java-browser_test|mad1-browser_test) step "$site-$n-fixture" node "$f" --fixture ;; esac
     done
     # engine v1 surfaces over this subject's real data: engine/v1/tests/subjects/<site>_*_browser_test.js (read only; no site file changes)

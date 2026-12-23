@@ -5,12 +5,17 @@
  * style, trace or half-way coordinate. Slider moves and reduced motion must not animate at all. No console or page
  * errors, no 404s, and no request leaves the local server (the optional cloud sync is blocked, as when offline).
  * Needs Node 22+ and Google Chrome (or CHROME=/path). No npm packages.
- * Usage: node tests/motion_browser_test.js [pdsa|mlt] [--shots <dir>] */
+ * Each pass (a site, a theme, a width, motion on or off) mostly waits for transitions, so several run at once, each in a Chrome of its
+ * own: twelve take about a quarter of an hour on eight cores, and most of an hour one after another.
+ * Usage: node tests/motion_browser_test.js [pdsa|mlt] [--pass <0-5>] [--shots <dir>]      --pass runs one of a site's six passes in this process */
 "use strict";
 const http = require("http"), fs = require("fs"), path = require("path"), os = require("os"), { spawn } = require("child_process");
 const HUB = path.resolve(__dirname, "..", "..");
 const SHOTS = process.argv.includes("--shots") ? process.argv[process.argv.indexOf("--shots") + 1] : "";
 const SITES = ["pdsa", "mlt"].filter(s => !["pdsa", "mlt"].includes(process.argv[2]) || process.argv[2] === s);
+const PASS = process.argv.includes("--pass") ? +process.argv[process.argv.indexOf("--pass") + 1] : null, PASSES = 6;
+/* half the cores, so that a picture still settles in time */
+const AT_ONCE = Math.max(1, Math.min(6, Math.floor(os.cpus().length / 2)));
 const CHROME = process.env.CHROME || ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium"].find(p => fs.existsSync(p));
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf" };
 const SYNC = /^https:\/\/(www\.gstatic\.com\/firebasejs\/|[\w-]+\.googleapis\.com\/|[\w-]+\.firebaseapp\.com\/)/;
@@ -89,8 +94,34 @@ async function drive(site, reduced) {
   return { bad, st };
 }
 
-(async () => {
+/* every pass of every site, a few at a time: what each one said comes out whole, and one that fails or crashes fails the run */
+async function everyPass() {
+  const todo = SITES.flatMap(site => Array.from({ length: PASSES }, (_, i) => [site, i])), failed = [], running = new Set();
+  const stop = () => { for (const p of running) p.kill("SIGTERM"); };
+  process.on("exit", stop);
+  for (const sig of ["SIGINT", "SIGTERM"]) process.on(sig, () => process.exit(130));
+  await Promise.all(Array.from({ length: AT_ONCE }, async () => {
+    for (let next; (next = todo.shift());) {
+      const [site, i] = next;
+      const { code, out } = await new Promise(res => {
+        const p = spawn(process.execPath, [__filename, site, "--pass", String(i), ...(SHOTS ? ["--shots", SHOTS] : [])], { stdio: ["ignore", "pipe", "pipe"] });
+        let out = ""; running.add(p);
+        p.stdout.on("data", d => { out += d; }); p.stderr.on("data", d => { out += d; });
+        p.on("close", code => { running.delete(p); res({ code, out }); });
+      });
+      console.log(out.trimEnd());
+      if (code !== 0) failed.push(site + " pass " + i);
+    }
+  }));
+  console.log(failed.length ? "motion_browser_test: FAILED: " + failed.join(", ") : `motion_browser_test: all ${SITES.length * PASSES} passes PASS`);
+  process.exit(failed.length ? 1 : 0);
+}
+
+if (PASS === null) everyPass(); else (async () => {
   if (!CHROME) { console.error("No Chrome found; set CHROME=/path/to/chrome"); process.exit(2); }
+  /* stopped by the run that started it: its Chrome goes with it */
+  process.on("exit", () => { if (chrome) chrome.proc.kill("SIGKILL"); });
+  for (const sig of ["SIGINT", "SIGTERM"]) process.on(sig, () => process.exit(130));
   const ch = chrome = await launch(), ws = new WebSocket(ch.ws); const wait = {}; let id = 0, S, ORIGIN = "";
   await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
   const raw = (method, params, sessionId) => new Promise((r, j) => { const i = ++id; wait[i] = { r, j }; ws.send(JSON.stringify({ id: i, method, params: params || {}, sessionId })); });
@@ -123,7 +154,8 @@ async function drive(site, reduced) {
     const topics = site === "mlt" ? MLT_TOPICS : ["all"];
     const modes = [["light-1280", 1280, false], ["dark-1280", 1280, true], ["light-360", 360, false], ["dark-360", 360, true]].map(m => [...m, false])
       .concat([["dark-1280", 1280, true, true], ["light-360", 360, false, true]]);
-    for (const [label, w, dark, reduced] of modes) {
+    if (modes.length !== PASSES || !modes[PASS]) throw new Error("there is no pass " + PASS);
+    for (const [label, w, dark, reduced] of [modes[PASS]]) {
       await send("Emulation.setDeviceMetricsOverride", { width: w, height: 900, deviceScaleFactor: 1, mobile: w < 700 });
       await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: reduced ? "reduce" : "no-preference" }] });
       const total = { stages: 0, steps: 0, moved: 0 }, before = problems.length;
