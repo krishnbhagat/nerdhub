@@ -27,12 +27,12 @@ var ICON={
 function ico(n){return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">'+(ICON[n]||"")+"</svg>"}
 A.ico=ico;
 /* [route, label, icon, one-line description] */
-A.NAV=[["home","Course","map","The route through every topic and your progress"],["videos","Videos","videos","Short clips for every topic, Hinglish or English"],["panic","24h Panic Mode","panic","The night before: top marks, traps, latest papers"],["practice","Practice","practice","The next question, your mistakes, and a timed paper"],["pinned","Pinned","pin","Questions and lesson cards you starred"]];
+A.NAV=[["home","Course","map","The route through every topic and your progress"],["videos","Videos","videos","Short clips for every topic, Hinglish or English"],["panic","24h Panic","panic","The night before: top marks, traps, latest papers"],["practice","Practice","practice","The next question, your mistakes, and a timed paper"],["pinned","Pinned","pin","Questions and lesson cards you starred"]];
 /* Revise: four super-pages. The older routes stay deep links into their tabs. */
 A.NAV2=[["cheatsheet","Cheatsheet & Traps","sheet","Methods, traps, things to remember, glossary"],["plan","Study Plan & 90% Route","plan","A plan for your time, and the highest-mark ideas"],["analysis","PYQ Analysis & Coverage","coverage","What past papers asked, and what you have covered"],["proof","PYQ Proof","proof","How much of the latest paper earlier papers covered, and your score"]];
 A.SUPERS={
  practice:{title:"Practice",tabs:[["practice","Next question"],["mistakes","My mistakes"],["mock","Timed paper"]]},
- panic:{title:"24h Panic Mode",tabs:[["panic","Night-before sheet"],["examday","Exam-day mode"]]},
+ panic:{title:"24h Panic",tabs:[["panic","Night-before sheet"],["examday","Exam-day mode"]]},
  cheatsheet:{title:"Cheatsheet & Traps",tabs:[["cheatsheet","Cheatsheet"],["traps","Trap bank"],["things","Things to remember"],["glossary","Glossary"]]},
  plan:{title:"Study Plan & 90% Route",tabs:[["plan","Study plan"],["score","90% route"]]},
  analysis:{title:"PYQ Analysis & Coverage",tabs:[["analysis","PYQ analysis"],["coverage","Coverage & progress"]]}};
@@ -100,7 +100,7 @@ function buildTop(){
   function menu(label,items){return '<div class="tmenu"><button type="button" class="tm-b" aria-expanded="false">'+label+' <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button><div class="tm-p" role="menu">'+items.map(function(n){return '<a role="menuitem" href="#'+n[0]+'" data-n="'+n[0]+'">'+ico(n[2])+'<span class="lt"><b>'+esc(n[1])+(n[0]==="practice"?' <em class="mc"></em>':n[0]==="pinned"?' <em class="mk-count"></em>':"")+"</b><small>"+esc(n[3])+"</small></span></a>"}).join("")+"</div></div>"}
   tb.innerHTML='<button class="iconbtn tb-rail" id="b-rail2" type="button" aria-label="Show or hide the topic list"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><a class="brand" href="#home">'+LOGO+'<span><b>'+esc(M.short)+'</b></span><span class="tb-sub">Study</span></a>'
     +'<nav class="tb-nav" aria-label="Main"><a href="#home" data-n="home" class="tb-l">Learn</a>'+'<a href="#practice" data-n="practice" class="tb-l">Practice <em class="mc"></em></a>'+menu("Revise",A.NAV2)
-      +'<a href="#panic" data-n="panic" class="tb-l tb-panic" title="24h Panic Mode: the night before the exam">24h Panic</a>'
+      +'<a href="#panic" data-n="panic" class="tb-l tb-panic" title="24h Panic: the night before the exam">24h Panic</a>'
       +'<a href="#pinned" data-n="pinned" class="tb-l tb-pins" title="Pinned: your starred questions and lesson cards" aria-label="Pinned items"><span class="ni-star" aria-hidden="true"></span><em class="mk-count"></em></a>'
       +'<a href="#videos" data-n="videos" class="tb-l tb-videos" title="Videos: short clips for every topic" aria-label="Videos"><span class="ni-play" aria-hidden="true"></span><span class="tbv-t">Videos</span></a></nav>'
     +'<button class="tb-search" id="b-search3" type="button" aria-label="Search">'+ico("search")+'<span>Search notes, PYQs, terms</span><kbd>⌘ K</kbd></button>'

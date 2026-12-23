@@ -1,4 +1,4 @@
-/* 24h Panic Mode and the Pinned page. Fetched only when one of them is opened. The same file is used by MLT and MLF;
+/* 24h Panic and the Pinned page. Fetched only when one of them is opened. The same file is used by MLT and MLF;
  * only the adapter differs. Everything is built from the topic files, the past questions and the PYQ Proof data:
  * nothing here states new maths. Until the reader unlocks it, the latest paper puts no question, trap or
  * breakdown line on the page. */
@@ -123,6 +123,12 @@
   }
 
   /* ---------- pieces ---------- */
+  function colour(id) { return W.APP && W.APP.topicColor ? W.APP.topicColor(id) : ((W.GUIDE || {})[id] || {}).color || 'var(--accent)'; }
+  /* the page's title says which exam it is for, and leads to the same page of the others */
+  function examHead(title, page) {
+    var sib = (W.APP && W.APP.siblings) || (W.COURSEX && W.COURSEX.siblings) || {};
+    return W.NHEngine.topicmap.examHead(title, [sib.q1, { label: 'Quiz 2' }, sib.et], page);
+  }
   var CSS = '.nhp{font-family:var(--sans);font-size:.95rem;line-height:1.55;overflow-wrap:anywhere;min-width:0}.nhp h1{margin-bottom:6px}' +
     '.nhp h2{font-size:1.2rem;margin:0 0 8px;padding:0;border:0}.nhp h3{font-size:.98rem;margin:0;padding:0;border:0}.nhp p{margin:6px 0}' +
     '.nhp-mute{color:var(--muted);font-size:.86rem}' +
@@ -186,7 +192,7 @@
     var top = '<section class="nhp-card" data-nhp="top" id="nhp-top"><h2>Top 80% of past marks</h2><p><b>' + R.cut + ' of ' + R.rows.length + ' topics</b> hold ' + num(R.held) + ' of ' + num(R.total) + ' past-question marks (' + pc(R.total ? R.held / R.total : 0) + '). Do them in this order.' + (old.length ? ' Legacy material is not counted here.' : '') + '</p>';
     var row = function (r, i) {
       var t = r.t;
-      return '<li data-topic="' + esc(t.id) + '" data-marks="' + t.marks + '"><div class="nhp-top"><h3>' + (i + 1) + '. ' + esc(t.name) + '</h3><span><b>' + num(t.marks) + '</b> marks · ' + pc(r.share) + ' · ' + t.count + ' questions</span></div>' +
+      return '<li data-topic="' + esc(t.id) + '" data-marks="' + t.marks + '" style="--tc:' + colour(t.id) + '"><div class="nhp-top"><h3>' + (i + 1) + '. ' + esc(t.name) + '</h3><span><b>' + num(t.marks) + '</b> marks · ' + pc(r.share) + ' · ' + t.count + ' questions</span></div>' +
         '<div class="nhp-bar" aria-hidden="true"><i style="width:' + (100 * r.share / (R.rows[0].share || 1)).toFixed(1) + '%"></i></div>' +
         '<div class="nhp-links"><a class="nhp-btn" data-jump="pyqs" data-id="' + esc(t.id) + '" href="' + esc(t.pyqHref) + '">Past questions</a><a class="nhp-btn" data-jump="lesson" href="' + esc(t.lessonHref) + '">Lessons</a></div></li>';
     };
@@ -229,7 +235,7 @@
           '</div></li>';
       }).join('') + '</ul><div class="nhp-paper" data-nhp-paper></div><div class="nhp-links"><a class="nhp-btn" href="#proof">PYQ Proof: what the latest paper repeated</a></div></section>';
 
-    host.innerHTML = '<div class="nhp" data-state="' + (unlocked ? 'open' : 'locked') + '"><h1>24h Panic Mode</h1><p>A night-before sheet built from this site’s topics and ' + m.qs.length + ' past questions.</p>' +
+    host.innerHTML = '<div class="nhp" data-state="' + (unlocked ? 'open' : 'locked') + '">' + examHead('24h Panic', '#panic') + '<p>A night-before sheet built from this site’s topics and ' + m.qs.length + ' past questions.</p>' +
       '<div class="nhp-jump" role="group" aria-label="Jump to">' + [['pinned', 'Pinned'], ['top', 'Top topics'], ['formulas', 'Formulas'], ['traps', 'Traps'], ['papers', 'Latest papers']].map(function (x) { return '<button type="button" class="nhp-btn" data-to="' + x[0] + '"' + (x[0] === 'pinned' ? ' hidden' : '') + '>' + x[1] + (x[0] === 'pinned' ? '<em data-pin-count></em>' : '') + '</button>'; }).join('') + '</div>' +
       '<section class="nhp-card" data-nhp="pinned" id="nhp-pinned" hidden><div class="nhp-top"><h2>My pinned items <em data-pin-count></em></h2><a class="nhp-btn" href="#pinned">Pinned page</a></div><div data-nhp-pins></div></section>' +
       top + formulas + traps + papers + '</div>';
@@ -276,7 +282,7 @@
     style();
     var m = model();
     host.innerHTML = '<div class="nhp"><h1>Pinned <em data-pin-count></em></h1><p>Your starred past questions, formulas and traps. Press the star to unpin.</p>' +
-      '<div class="nhp-filter" role="group" aria-label="Show">' + [['', 'All'], ['q', 'Past questions'], ['f', 'Formulas'], ['t', 'Traps']].map(function (x) { return '<button type="button" class="nhp-btn" data-filter="' + x[0] + '" aria-pressed="' + (pinFilter === x[0]) + '">' + x[1] + '</button>'; }).join('') + '<a class="nhp-btn" href="#panic">24h Panic Mode</a></div>' +
+      '<div class="nhp-filter" role="group" aria-label="Show">' + [['', 'All'], ['q', 'Past questions'], ['f', 'Formulas'], ['t', 'Traps']].map(function (x) { return '<button type="button" class="nhp-btn" data-filter="' + x[0] + '" aria-pressed="' + (pinFilter === x[0]) + '">' + x[1] + '</button>'; }).join('') + '<a class="nhp-btn" href="#panic">24h Panic</a></div>' +
       '<section class="nhp-card" data-nhp="pinboard"><div data-nhp-pins></div></section></div>';
     var root = host.firstChild, box = root.querySelector('[data-nhp-pins]');
     var draw = function () { drawPins(box, m, pinFilter); N().paint(); };

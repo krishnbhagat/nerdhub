@@ -1,4 +1,4 @@
-/* 24h Panic Mode (#panic): the night-before view. Everything here is gathered from the topic lessons and past questions
+/* 24h Panic (#panic): the night-before view. Everything here is gathered from the topic lessons and past questions
  * already on the site. Loaded only when the page is opened. The newest paper stays locked until the reader unlocks it
  * here or reveals it in PYQ Proof. */
 (function(){
@@ -24,7 +24,7 @@ function topicCard(r,i,total,ex){
   var ideas=Object.keys(cm).sort(function(a,b){return cm[b].marks-cm[a].marks}).slice(0,3).map(function(k){
     var sec=(r.t.sections||[]).filter(function(s){return (s.concepts||[]).indexOf(k)>=0})[0];
     return '<li><a href="'+lessonHref(r.m.id,sec&&sec.id)+'">'+A.inline(A.conceptName(r.m.id,k))+"</a> <small>"+A.fmt(cm[k].marks)+" marks</small></li>"}).join("");
-  return '<li class="pm-topic" data-topic="'+esc(r.m.id)+'"><div class="pm-th"><span class="pm-rank">'+(i+1)+'</span><h3><a href="'+lessonHref(r.m.id)+'">'+esc(r.m.name)+'</a></h3><b>'+pc(r.marks,total)+"%</b></div>"
+  return '<li class="pm-topic" data-topic="'+esc(r.m.id)+'" style="--tc:'+A.topicColor(r.m.id)+'"><div class="pm-th"><span class="pm-rank">'+(i+1)+'</span><h3><a href="'+lessonHref(r.m.id)+'">'+esc(r.m.name)+'</a></h3><b>'+pc(r.marks,total)+"%</b></div>"
     +'<div class="pm-meter" aria-hidden="true"><i style="width:'+pc(r.marks,total)+'%"></i></div><p class="pm-small">'+A.fmt(r.marks)+" marks in "+r.n+" past questions</p>"
     +(ideas?'<ol class="pm-ideas">'+ideas+"</ol>":"")
     +'<p class="pm-links"><a href="'+lessonHref(r.m.id)+'">Lessons</a><a href="#topic/'+esc(r.m.id)+'/pyqs">Past questions</a><a href="#topic/'+esc(r.m.id)+'/revise">Revise</a></p></li>';
@@ -88,7 +88,7 @@ function sprint(box,ex){
 }
 A.pages.panic=function(root){
   var ex=A.manifest.defaultExam,W=weight(ex),p=el("div","page pm");
-  p.innerHTML='<h1>24h Panic Mode</h1><p class="sub">'+esc(A.examLabel(ex))+" in a day: where the marks have been, what goes wrong, the methods, and the newest papers. Built from this site's lessons and past questions. Past weight is no promise about the next paper.</p>"+A.superTabs("panic")
+  p.innerHTML=NHEngine.topicmap.examHead("24h Panic",[{label:A.examLabel(A.exam())}],"#panic")+'<p class="sub">'+esc(A.examLabel(ex))+" in a day: where the marks have been, what goes wrong, the methods, and the newest papers. Built from this site's lessons and past questions. Past weight is no promise about the next paper.</p>"+A.superTabs("panic")
     +'<nav class="pm-jump" aria-label="On this page"></nav>'
     +'<section class="pm-sec" data-pm="pins" aria-labelledby="pm-h-pins" hidden><h2 id="pm-h-pins">My pinned items <em class="mk-count mk-inline"></em></h2><div data-pm="pinlist" aria-live="polite"></div></section>'
     +'<section class="pm-sec" data-pm="weight" aria-labelledby="pm-h-weight"><h2 id="pm-h-weight">Top topics: 80% of past marks</h2></section>'

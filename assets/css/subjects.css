@@ -213,3 +213,32 @@ html:root .rv-part[open] > summary::after { transform: rotate(45deg); }
 html:root .rv-in { padding: 2px 16px 16px; }
 html:root .rv-in > section.sec > :is(h2, .eyebrow) { display: none; }
 @media (prefers-reduced-motion: reduce) { html:root .rv-part > summary::after { transition: none; } }
+
+/* PYQ Proof: how the newest paper relates to the earlier ones, in the same four colours in every subject. None of them is a verdict:
+ * "new" is not a mistake, so it is grey and not red. */
+html:root :is(.bt-direct, .pf-direct, .pqp-direct) { --k: var(--nh-example); --pf: var(--nh-example); }
+html:root :is(.bt-twist, .pf-twist, .pqp-twist) { --k: var(--nh-pattern); --pf: var(--nh-pattern); }
+html:root :is(.bt-multi, .pf-multi, .pqp-multi) { --k: var(--nh-trap); --pf: var(--nh-trap); }
+html:root :is(.bt-new, .pf-new, .pqp-new) { --k: var(--nh-rule-2); --pf: var(--nh-rule-2); }
+html:root :is(.pqp-direct, .pqp-twist, .pqp-multi, .pqp-new) { background: var(--k); }
+html:root :is(.bt-bar, .pf-bar, .pqp-bar) { height: 14px; gap: 2px; border: 0; border-radius: 7px; background: none; }
+html:root :is(.bt-bar i + i) { border-left: 0; }
+html:root .pqp-key { border: 0; border-radius: 4px; }
+
+/* 24h Panic: each topic keeps its own colour here too, down its left edge and on the bar of its marks */
+html:root :is(.pm-topic, .pn-top li, .nhp-list li[data-topic]) { border-left: 3px solid var(--tc); }
+html:root :is(.pm-topic, .pn-top li) { border-radius: 4px 12px 12px 4px; }
+html:root .nhp-list li[data-topic] { padding-left: 14px; border-radius: 0; }
+html:root :is(.pm-meter, .pn-bar, .nhp-bar) { height: 6px; border: 0; border-radius: 3px; background: var(--nh-well); }
+html:root :is(.pm-meter, .pn-bar, .nhp-bar) i { border-radius: 3px; background: var(--tc, var(--nh-accent)); }
+html:root .pm-ideas a { color: var(--nh-ink); text-decoration-color: var(--nh-rule-2); text-underline-offset: 3px; }
+html:root .pm-ideas a:hover { text-decoration-color: currentColor; }
+/* numbers, counts and labels are read at a glance: they are set in the interface face, never in the reading face */
+html:root :is(.pm-small, .pm-ideas, .bt-cats, .bt-topics, .bt-pill, .bt-lead, .bt-note, .bt-none, .bt-big, .bt-card, .pm > .sub, .pm-sec > p) { font-family: var(--nh-font-ui); }
+
+/* the phone's top bar: write, guide, start, search, every one 40 high and only "Start" filled */
+html:root .mt-r { display: flex; align-items: center; gap: 4px; height: 44px; }
+html:root .mt-r > * { flex: none; margin: 0; height: 40px; min-height: 40px; box-shadow: none; }
+html:root .mt-r > .iconbtn { width: 40px; min-width: 40px; padding: 0; border: 0; background: none; }
+html:root .mt-r > button.nh-guide-btn { width: 36px; min-width: 36px; border: 0; background: none; font-size: 16px; }
+html:root .mt-r > .cont { display: inline-flex; align-items: center; margin: 0 2px; padding: 0 12px; border-radius: 10px; font-size: .86rem; white-space: nowrap; }

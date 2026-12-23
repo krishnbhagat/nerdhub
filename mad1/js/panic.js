@@ -1,4 +1,4 @@
-/* 24h Panic Mode (#panic): the night-before view, built from the same topic files, past questions and backtest as the
+/* 24h Panic (#panic): the night-before view, built from the same topic files, past questions and backtest as the
  * rest of the site. Loaded on demand with js/data/backtest.js (see app.js), never at boot.
  * Reference cards and "when this breaks" cards: every behaviour is run by tests/assertions_panic.py (Flask, Jinja2,
  * SQLAlchemy, SQLite) and the CSS ones against the browser's cascade by tests/panic_test.js.
@@ -169,7 +169,7 @@ function sprint(root,paper){
   var p=recentPapers().filter(function(x){return x.paper===paper})[0];
   if(!p){main(root,[]);return}
   var w=el("div","page pn"),mk=p.q.reduce(function(a,q){return a+(+q.marks||0)},0);
-  w.innerHTML='<nav class="crumb"><a href="#home">Course</a><a href="#panic">24h Panic Mode</a><span>'+esc(p.paper)+"</span></nav><h1>"+esc(p.paper)+" sprint</h1>";
+  w.innerHTML='<nav class="crumb"><a href="#home">Course</a><a href="#panic">24h Panic</a><span>'+esc(p.paper)+"</span></nav><h1>"+esc(p.paper)+" sprint</h1>";
   root.appendChild(w);
   if(p.latest&&!unlocked){
     var box=el("div","box pn-lock",'<p>This is the latest paper. It stays hidden so you can sit it unseen.</p><button type="button" class="btn" data-unlock>Unlock latest paper</button> <a class="btn ghost" href="#panic">Back</a>');
@@ -181,7 +181,7 @@ function sprint(root,paper){
 function main(root,parts){
   var w=el("div","page pn");
   var secs=[["pn-top","Top topics"],["pn-papers","Latest 3 papers"],["pn-strip","Cheat strip"],["pn-traps","When this breaks"]];
-  w.innerHTML='<nav class="crumb"><a href="#home">Course</a><span>24h Panic Mode</span></nav><h1>24h Panic Mode</h1>'
+  w.innerHTML='<nav class="crumb"><a href="#home">Course</a><span>24h Panic</span></nav>'+NHEngine.topicmap.examHead("24h Panic",[{label:A.examLabel(A.exam())}],"#panic")+''
     +'<p class="sub">The night before: highest-mark topics, recent papers, syntax and traps on one page. Star a question or trap to keep it at the top.</p>'+A.superTabs("panic")
     +'<div class="pn-jump" role="group" aria-label="Jump to">'+secs.map(function(s){return '<button type="button" class="chip" data-jump="'+s[0]+'">'+s[1]+"</button>"}).join("")+'<a class="chip ni-star" href="#pinned">Pinned <em class="pin-n"></em></a></div>'
     +'<section class="pn-sec" id="pn-pins" data-pinsec><h2 class="h2">My pinned items <em class="pin-n"></em></h2><div data-pinlist></div></section>'

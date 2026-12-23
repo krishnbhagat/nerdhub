@@ -63,3 +63,12 @@ html:root .nh-rdy li { display: grid; grid-template-columns: minmax(0, 1fr) auto
 @media (max-width: 860px) { .nh-rdy { margin-top: 4px; } }
 .nh-rdy li { column-gap: 12px; }
 .nh-rdy + * { margin-top: 12px; }
+
+/* a page about one exam: the exam's name stands in its title, and the same page of the other exams is one press away */
+.nh-h-exam { display: inline-block; margin-left: .3em; color: var(--nh-muted); font-weight: 500; }
+html:root .nh-exams { display: inline-flex; gap: 2px; margin: 4px 0 14px; padding: 3px; border-radius: 11px; background: var(--nh-well); box-shadow: var(--nh-cut); font-family: var(--nh-font-ui); }
+html:root .nh-exams a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 16px; border-radius: 8px; color: var(--nh-muted); font-size: .9rem; font-weight: 550; text-decoration: none; }
+html:root .nh-exams a:hover { color: var(--nh-ink); }
+html:root .nh-exams a[aria-current] { background: var(--nh-on); color: var(--nh-ink); }
+@media (max-width: 860px) { html:root .nh-exams { display: flex; } html:root .nh-exams a { flex: 1; justify-content: center; min-height: 44px; padding: 0 8px; } }
+@media print { html:root .nh-exams { display: none; } }

@@ -21,12 +21,12 @@ var ICON={
 };
 function ico(n){return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">'+ICON[n]+"</svg>"}
 P.ico=ico;
-var NAV=[["home","Course map","map","All five topics and your progress"],["videos","Videos","videos","Short clips for every topic, Hinglish or English"],["practice","Practice","practice","The next question, your mistakes, and a timed paper"],["panic","24h Panic Mode","panic","The night-before view: weight, traps, latest papers"],["pinned","Pinned","pin","Questions and lesson cards you starred"]];
+var NAV=[["home","Course map","map","All five topics and your progress"],["videos","Videos","videos","Short clips for every topic, Hinglish or English"],["practice","Practice","practice","The next question, your mistakes, and a timed paper"],["panic","24h Panic","panic","The night-before view: weight, traps, latest papers"],["pinned","Pinned","pin","Questions and lesson cards you starred"]];
 var NAV2=[["cheatsheet","Cheatsheet & Traps","sheet","Formulas, trap bank, things to remember, glossary"],["plan","Study Plan & 90% Route","plan","A plan for your time, and the highest-mark patterns"],["analysis","PYQ Analysis & Coverage","map","What past papers asked, and what you have covered"],["proof","PYQ Proof","proof","The latest paper against earlier ones, and your likely score"]];
 /* the super-pages: every older address stays a deep link into its tab */
 var SUPERS={
  practice:{title:"Practice",tabs:[["practice","Next question"],["mistakes","My mistakes"],["mock","Timed paper"]]},
- panic:{title:"24h Panic Mode",tabs:[["panic","Night-before view"],["examday","Exam-day mode"]]},
+ panic:{title:"24h Panic",tabs:[["panic","Night-before view"],["examday","Exam-day mode"]]},
  cheatsheet:{title:"Cheatsheet & Traps",tabs:[["cheatsheet","Cheatsheet"],["traps","Trap bank"],["things","Things to remember"],["glossary","Glossary"],["refresh","Refreshers"]]},
  plan:{title:"Study Plan & 90% Route",tabs:[["plan","Study plan"],["score","90% route"]]},
  analysis:{title:"PYQ Analysis & Coverage",tabs:[["analysis","PYQ analysis"],["coverage","Coverage & progress"]]}};
@@ -183,14 +183,14 @@ function proofLoader(root){
     function(e){proofBusy=false;console.warn(e.message);if(location.hash!=="#proof")return;
       $("#main").innerHTML='<div class="page"><h1>PYQ Proof</h1><div class="box" role="alert"><p>Could not load this page. Your progress is safe.</p><button class="btn" type="button" id="b-retry">Try again</button></div></div>';$("#b-retry").onclick=function(){P.route()}});
 }
-/* ---------- 24h Panic Mode: one file, fetched the first time the page is opened; it then replaces this stand-in ---------- */
+/* ---------- 24h Panic: one file, fetched the first time the page is opened; it then replaces this stand-in ---------- */
 var panicBusy=false;
 function panicLoader(root){
-  root.innerHTML='<div class="page"><h1>24h Panic Mode</h1><p role="status">Loading…</p></div>';
+  root.innerHTML='<div class="page"><h1>24h Panic</h1><p role="status">Loading…</p></div>';
   if(panicBusy)return;panicBusy=true;
   script("js/panic.js").then(function(){panicBusy=false;if(location.hash==="#panic")P.route()},
     function(e){panicBusy=false;console.warn(e.message);if(location.hash!=="#panic")return;
-      $("#main").innerHTML='<div class="page"><h1>24h Panic Mode</h1><div class="box" role="alert"><p>Could not load this page. Your progress is safe.</p><button class="btn" type="button" id="b-retry">Try again</button></div></div>';$("#b-retry").onclick=function(){P.route()}});
+      $("#main").innerHTML='<div class="page"><h1>24h Panic</h1><div class="box" role="alert"><p>Could not load this page. Your progress is safe.</p><button class="btn" type="button" id="b-retry">Try again</button></div></div>';$("#b-retry").onclick=function(){P.route()}});
 }
 /* ---------- search ---------- */
 var IX=null;

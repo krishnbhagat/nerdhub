@@ -120,5 +120,14 @@
       + '<text class="nh-rdy-n" x="50" y="54" text-anchor="middle">' + p + '%</text><text class="nh-rdy-w" x="50" y="69" text-anchor="middle">ready</text></svg><ul>'
       + rows.filter(r => +r.total > 0).map(r => "<li><span>" + esc(r.label) + "</span><b>" + esc(r.text || fmt(r.done) + "/" + fmt(r.total)) + "</b>" + (r.read && r.read.length <= 16 ? slots(r.read) : '<i class="nh-rdy-b"><u style="width:' + Math.max(0, Math.min(100, Math.round(100 * r.done / r.total))) + '%"></u></i>') + "</li>").join("") + "</ul></div>";
   }
-  return { draw, reach, direct, lines, slots, card, panel };
+  /**
+   * The title of a page that is about one exam (24h Panic, PYQ Proof): its name, the exam it is for, and the same page for the other exams.
+   * exams: [{label, url?}], in order; the one with no url is this one. page: the hash the others open at, "#proof". No switch when there is only one.
+   */
+  function examHead(title, exams, page) {
+    const list = (exams || []).filter(Boolean), here = list.find(e => !e.url);
+    return "<h1>" + esc(title) + (here ? ' <span class="nh-h-exam">' + esc(here.label) + "</span>" : "") + "</h1>"
+      + (list.length > 1 ? '<nav class="nh-exams noprint nh-no-print" aria-label="' + esc(title) + ' for another exam">' + list.map(e => (e.url ? '<a href="' + esc(e.url + page) + '">' : '<a href="' + esc(page) + '" aria-current="page">') + esc(e.label) + "</a>").join("") + "</nav>" : "");
+  }
+  return { draw, reach, direct, lines, slots, card, panel, examHead };
 });

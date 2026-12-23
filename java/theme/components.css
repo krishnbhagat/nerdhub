@@ -622,7 +622,7 @@ figcaption,.fignote{font-size:.82rem;color:var(--muted)}
   .bt-table td[data-l="Earlier match"]::before{content:"Earlier match";display:block;color:var(--muted);font-size:.76rem;margin-bottom:3px}
 }
 
-/* ---------- pins, reports, 24h Panic Mode and the verification badge ---------- */
+/* ---------- pins, reports, 24h Panic and the verification badge ---------- */
 :root{--mk-ink:var(--ink);--mk-mute:var(--muted);--mk-card:var(--card);--mk-line:var(--rule2);--mk-accent:var(--stack);--mk-soft:var(--stack-soft);--mk-on:var(--on-stack);--mk-font:var(--ui)}
 .mk-acts{display:inline-flex;align-items:center;gap:6px}
 .mk-star,.mk-report,.mk-unpin,.mk-tab,.mk-btn,.pm-jb,.pm-paper{font-family:var(--mk-font);cursor:pointer;border-radius:8px;border:1px solid var(--mk-line);background:var(--mk-card);color:var(--mk-ink)}

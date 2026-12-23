@@ -56,7 +56,7 @@ body.railmin #app-top .exseg{display:none}
 .hbars i{display:block;height:10px;border-radius:6px;background:var(--sunk);overflow:hidden}.hbars u{display:block;height:100%;background:var(--visited)}.hbars b{font-weight:500;color:var(--mute);text-align:right}
 @media (max-width:520px){.hbars li{grid-template-columns:1fr auto}.hbars i{grid-column:1/-1;grid-row:2}}
 
-/* ---------- pins, reports, 24h Panic Mode and the verification badge ---------- */
+/* ---------- pins, reports, 24h Panic and the verification badge ---------- */
 html body{--mk-ink:var(--ink);--mk-mute:var(--mute);--mk-card:var(--surface);--mk-line:var(--line2);--mk-accent:var(--accent);--mk-soft:var(--accent-soft);--mk-on:var(--accent-ink);--mk-font:var(--sans)}
 html[data-theme=dark] body{--mk-on:var(--accent-ink)}
 .mk-acts{display:inline-flex;align-items:center;gap:6px}

@@ -261,7 +261,7 @@ A.pages.coverage=function(root){
   A.math(p);
 };
 A.pages.pinned=function(root){
-  var p=wrap(root,"Pinned",'Your starred past questions and trap cards. Saved in this browser, and synced if you sign in. They also sit at the top of <a href="#panic">24h Panic Mode</a>.');
+  var p=wrap(root,"Pinned",'Your starred past questions and trap cards. Saved in this browser, and synced if you sign in. They also sit at the top of <a href="#panic">24h Panic</a>.');
   var f=el("div","pin-filters"),box=el("div");box.setAttribute("data-pinlist","");f.setAttribute("role","group");f.setAttribute("aria-label","Filter pinned items");
   [["","All"],["pyq","Questions"],["trap","Traps"]].forEach(function(o,i){var b=el("button","chip"+(i?"":" on"),o[1]);b.type="button";b.dataset.f=o[0];b.setAttribute("aria-pressed",!i);
     b.onclick=function(){box.dataset.filter=o[0];A.$$("button",f).forEach(function(x){x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",x===b)});A.paintPins()};f.appendChild(b)});

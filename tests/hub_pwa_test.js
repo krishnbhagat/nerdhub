@@ -238,7 +238,7 @@ const WANT = { pdsa: [40, 30], mlt: [20, 5], mad1: [16, 16], mlf: [70, 35], java
   let r = await resume();
   ok(r[0] === "/java/#topic/generics/pyqs" && /Java: Generics · past questions/.test(r[1]), "resume " + r);
   await ev(`(localStorage.setItem('nerdhub:visit:mlt',JSON.stringify({hash:'#panic',at:Date.now()})),window.dispatchEvent(new Event('storage')),true)`);
-  r = await resume(); ok(r[0] === "/mlt/#panic" && /24h Panic Mode/.test(r[1]), "resume follows the newest visit " + r);
+  r = await resume(); ok(r[0] === "/mlt/#panic" && /24h Panic/.test(r[1]), "resume follows the newest visit " + r);
   await ev(`(localStorage.setItem('nerdhub:visit:mlt',JSON.stringify({hash:'#"><img src=x onerror=1>',at:Date.now()})),localStorage.setItem('nerdhub:mad1:v1','{broken'),window.dispatchEvent(new Event('storage')),true)`);
   r = await resume(); ok(/^\/mlt\/(#t-knn)?$/.test(r[0]) && !(await ev("!!document.querySelector('main img')")), "an unsafe route is dropped " + r);
   ok(await ev("document.querySelector('.card[data-subject=mad1] .card__done').hidden"), "a broken store reads as empty");

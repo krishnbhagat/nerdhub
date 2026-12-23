@@ -46,7 +46,7 @@
     need: ctx => Promise.all([(ctx.app.manifest.coming || []).includes("proof") ? null : ctx.app.loadData("js/data/backtest.js"), isOpen(ctx.state, ctx.exam) ? ctx.app.ensureExam(ctx.exam) : null]),
     render(ctx) {
       const app = ctx.app, exam = ctx.exam, label = ((app.manifest.exams || {})[exam] || { label: exam }).label, b = dataFor(app, exam);
-      let h = U.head("PYQ Proof", "Could the earlier papers have predicted the newest one? Each question of the latest paper is matched, by hand, with earlier papers.") + U.scopePill(app, exam);
+      let h = U.examHead(app, exam, "PYQ Proof", "proof", "Could the earlier papers have predicted the newest one? Each question of the latest paper is matched, by hand, with earlier papers.") + U.scopePill(app, exam);
       if (!b) return { title: "PYQ Proof", html: h + U.notice("PYQ Proof for " + label + " is coming. It needs the latest paper to be matched against the earlier ones, and that is not done yet."), mount: root => U.bindScope(root, app) };
       const items = b.items, total = items.reduce((a, i) => a + (+i.marks || 0), 0), by = {};
       items.forEach(i => { const k = CATS[i.cat] ? i.cat : "new"; (by[k] = by[k] || { n: 0, marks: 0 }); by[k].n++; by[k].marks += +i.marks || 0; });

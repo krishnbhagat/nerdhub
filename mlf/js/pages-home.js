@@ -184,7 +184,7 @@ A.pages.home=function(root){
   var bars=A.topicBars(ex,T),heat=A.paperTopicTable(ex,T);
   var h='<div class="page home"><header class="home-top"><h1>'+esc((M.short||"MLF")+" "+(ex==="all"?"full course":E.label+" study guide"))+'</h1><p class="sub">'+esc(line)+' <a class="home-videos ni-play" href="#videos">Watch videos</a></p>'
     +'<div class="home-ex">'+A.examSelect("home-exam")+"</div>"
-    +'<div class="qstrip"><div class="panic-cta"><a href="#panic">'+A.ico("examday")+'<span><b>24h Panic Mode</b><small>Exam tomorrow? Start here.</small></span></a></div>'
+    +'<div class="qstrip"><div class="panic-cta"><a href="#panic">'+A.ico("examday")+'<span><b>24h Panic</b><small>Exam tomorrow? Start here.</small></span></a></div>'
     +'<a class="qs-pins" href="#pinned"><span class="qs-star ni-star" aria-hidden="true"></span><span><b>Pinned<em data-pin-count></em></b><small>Your starred questions, formulas and traps.</small></span></a></div></header>'
     +'<section class="mapcard" id="home-map"><h2 class="h2">How the topics connect</h2><p class="sub">An arrow points to the topic that builds on it. The ring fills as you learn. Click a circle to open it.</p><div class="mapwrap">'+A.topicGraph(T,nx.m&&nx.m.id)+'</div></section>'
     +'<section class="hsec" id="home-topics"><h2 class="h2">Topics</h2><ol class="nh-tcs" id="home-cards">'+T.map(function(m,i){return A.topicCard(m,i,ex)}).join("")+'</ol></section>'

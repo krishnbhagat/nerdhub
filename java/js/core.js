@@ -4,7 +4,7 @@ window.APP = window.APP || {};
 (function(){
 "use strict";
 var A = window.APP;
-A.ENGINE_VERSION = "java-engine-1.4.0";   /* 1.4.0: 24h Panic Mode (#panic, loaded on demand), pins on past questions and key lesson cards, 1-click reports, verification badge. 1.3.0: PYQ Proof page (#proof), loaded on demand. 1.2.0: visualizer steps glide (js/motion.js on a bundled Anime.js); the scrubber and reduced motion still snap. 1.1.1: inline() ignores a map() index, which crashed Revise once the glossary had terms. 1.1.0: player blocks became the synchronized visualizer stage. 1.0.0: frozen at B1-C. After the pilot only bug fixes, each bumping this */
+A.ENGINE_VERSION = "java-engine-1.4.0";   /* 1.4.0: 24h Panic (#panic, loaded on demand), pins on past questions and key lesson cards, 1-click reports, verification badge. 1.3.0: PYQ Proof page (#proof), loaded on demand. 1.2.0: visualizer steps glide (js/motion.js on a bundled Anime.js); the scrubber and reduced motion still snap. 1.1.1: inline() ignores a map() index, which crashed Revise once the glossary had terms. 1.1.0: player blocks became the synchronized visualizer stage. 1.0.0: frozen at B1-C. After the pilot only bug fixes, each bumping this */
 A.topics = A.topics || {};
 A.packs = A.packs || {};          /* packs[exam][topicId] = {pyqs, patterns, extraNotes, extraTraps, parts} */
 A.patchesApplied = A.patchesApplied || {};

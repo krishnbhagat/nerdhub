@@ -17,7 +17,9 @@
   const R = core("render"), S = core("select"), X = core("exam");
   const U = surf("ui");
   const { esc, inline, rich } = R;
-  const PAPERS = 3;
+  const PAPERS = 3, LINES_SHOWN = 6;
+  /** a paragraph as one line, with its maths and marks kept */
+  const oneLine = s => inline(String(s == null ? "" : s).replace(/\s+/g, " ").trim());
   const pc = S.pct;
 
   const blocksOf = t => { const out = []; (t.sections || []).forEach(s => (s.core || []).concat(s.deep || []).forEach(b => out.push({ b, s }))); return out; };
@@ -35,11 +37,17 @@
   function trapHtml(app, m, t) {
     const d = trapData(t), href = s => app.href("topic.lesson", { id: m.id, section: s.id }), from = s => ' <a href="' + esc(href(s)) + '">' + esc(R.plain(s.title)) + "</a>";
     let h = "";
-    const part = (title, items) => { if (items.length) h += "<h4>" + title + '</h4><ul>' + items.map(x => "<li>" + x + "</li>").join("") + "</ul>"; };
-    part("Traps", d.traps.map(x => "<b>" + inline(x.text) + "</b>" + (x.cause ? '<br><span class="nh-muted">Why it happens: ' + inline(x.cause) + "</span>" : "")));
-    part("When this breaks", d.breaks.map(f => inline(f.tex || "") + ": " + inline(f.breaksWhen)).concat(d.warns.map(x => (x.b.title ? "<b>" + inline(x.b.title) + "</b> " : "") + inline(R.plain(x.b.text)) + from(x.s))));
+    const list = items => "<ul>" + items.map(x => "<li>" + x + "</li>").join("") + "</ul>";
+    /* the first few are read, the rest are one press away: a night-before page is not a wall */
+    const part = (title, items) => {
+      if (!items.length) return;
+      const n = items.length > LINES_SHOWN + 2 ? LINES_SHOWN : items.length;
+      h += "<h4>" + title + "</h4>" + list(items.slice(0, n)) + (n < items.length ? '<details class="nh-more-lines"><summary>' + (items.length - n) + " more</summary>" + list(items.slice(n)) + "</details>" : "");
+    };
+    part("Traps", d.traps.map(x => (x.cause ? "<b>" + inline(x.text) + "</b>" : inline(x.text)) + (x.cause ? '<br><span class="nh-muted">Why it happens: ' + inline(x.cause) + "</span>" : "")));
+    part("When this breaks", d.breaks.map(f => inline(f.tex || "") + ": " + inline(f.breaksWhen)).concat(d.warns.map(x => (x.b.title ? "<b>" + inline(x.b.title) + "</b> " : "") + oneLine(x.b.text) + from(x.s))));
     part("Look-alikes", d.contrasts.map(x => "<b>" + inline(x.b.title || "Spot the difference") + "</b><br>" + inline(x.b.rule || "") + '<br><span class="nh-muted">' + inline(x.b.diff || "") + "</span>" + from(x.s)));
-    part("Twist warnings: predict, then open", d.twists.map(x => "<details><summary>" + inline(R.plain(x.w.change)) + " " + inline(x.w.predict) + "</summary><p><b>Answer:</b> " + inline(x.w.answer) + "</p>" + rich(x.w.why) + "</details>" + from(x.s)));
+    part("Twist warnings: predict, then open", d.twists.map(x => "<details><summary>" + oneLine(x.w.change) + " " + inline(x.w.predict) + "</summary><p><b>Answer:</b> " + inline(x.w.answer) + "</p>" + rich(x.w.why) + "<p>" + from(x.s) + "</p></details>"));
     part("What the examiner changes", d.levers.map(s => "<ul>" + s.levers.map(x => "<li>" + inline(x) + "</li>").join("") + "</ul>" + from(s)));
     return h || '<p class="nh-muted">No listed traps for this topic.</p>';
   }
@@ -132,7 +140,7 @@
       const sec = (app.data.topics[r.id].sections || []).find(s => (s.concepts || []).indexOf(c.k) >= 0);
       return "<li>" + (sec ? '<a href="' + esc(app.href("topic.lesson", { id: r.id, section: sec.id })) + '">' : "") + inline(app.data.conceptName(r.id, c.k)) + (sec ? "</a>" : "") + ' <span class="nh-small nh-muted">' + R.fmt(c.marks) + " marks</span></li>";
     }).join("");
-    return '<li class="nh-card" data-topic="' + esc(r.id) + '"><h3>' + (i + 1) + ". " + '<a href="' + esc(app.href("topic", { id: r.id })) + '">' + esc(r.m.name) + "</a> <span class=\"nh-muted\">" + pc(r.marks, total) + "%</span></h3>" + split(r)
+    return '<li class="nh-card nh-byhue ' + U.hueClass(app.manifest, r.id) + '" data-topic="' + esc(r.id) + '"><h3>' + (i + 1) + ". " + '<a href="' + esc(app.href("topic", { id: r.id })) + '">' + esc(r.m.name) + "</a> <span class=\"nh-muted\">" + pc(r.marks, total) + "%</span></h3>" + split(r)
       + '<p class="nh-facts">' + R.fmt(r.marks) + " marks in " + R.plural(r.pyqs, "past question") + " · running total " + pc(before, total) + "% to " + pc(before + r.marks, total) + "%</p>" + (ideas ? "<ol>" + ideas + "</ol>" : "")
       + '<label class="nh-row nh-doneline"><input type="checkbox" data-done="' + esc(r.id) + '" data-marks="' + r.marks + '"' + (doneSet.indexOf(r.id) >= 0 ? " checked" : "") + "><span>Revised</span></label>"
       + '<p class="nh-small"><a href="' + esc(app.href("topic.pyqs", { id: r.id })) + '">Past questions</a> · <a href="' + esc(app.href("topic.revise", { id: r.id })) + '">Revise</a></p></li>';
@@ -152,7 +160,7 @@
       const core80 = W.rows.slice(0, W.cut), rest = W.rows.slice(W.cut), held = W.rows.reduce((a, r) => a + r.held, 0);
       const reserved = app.reservedPaper?.(exam);
       const papers = S.papersOf((app.searchable || app.pyqsFor)(null, exam)), latest = !reserved && papers[0] && papers[0].paper;
-      let h = U.head("24 hours to go", info.label + " in a day: where the marks have been, what goes wrong, the methods, and the newest papers. Past weight is no promise about the next paper, and these ranks describe our question bank, not official exam weight.") + U.scopePill(app, exam);
+      let h = U.examHead(app, exam, "24h Panic", "panic", info.label + " in a day: where the marks have been, what goes wrong, the methods, and the newest papers. Past weight is no promise about the next paper, and these ranks describe our question bank, not official exam weight.") + U.scopePill(app, exam);
       if (!W.rows.length) return { title: "Panic mode", html: h + U.notice("Nothing is ready for this exam yet."), mount: root => U.bindScope(root, app) };
       const doneSet = (app.pref("panicDone", {})[exam] || []), days = app.examClock(exam).days;
       const locked = app.pref("panicLock", undefined) === undefined ? days === 0 : !!app.pref("panicLock");

@@ -700,7 +700,7 @@ details.qt[open]>summary{margin-right:4px}
 .pf-lab{font:600 .76rem var(--sans);color:var(--muted)}
 .pf-tag{font:600 .74rem var(--sans);padding:3px 10px;border-radius:999px;border:1.5px solid var(--pf);color:var(--pf)}
 
-/* ---------- stars, reports, pinboard, 24h Panic Mode, trust line ---------- */
+/* ---------- stars, reports, pinboard, 24h Panic, trust line ---------- */
 .qact,.lacts{display:inline-flex;align-items:center;gap:4px}
 .lacts{display:flex;justify-content:flex-end;margin:-4px 0 6px}
 .pinbtn{border:0;background:none;padding:2px 6px;min-width:30px;min-height:28px;border-radius:6px;cursor:pointer;color:var(--muted);font:400 1.1rem/1 var(--sans)}

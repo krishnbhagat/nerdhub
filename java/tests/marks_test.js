@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Headless Chrome gate for 24h Panic Mode, the pinboard, bug reports and the verification badge (no npm: Node 22+).
+/* Headless Chrome gate for 24h Panic, the pinboard, bug reports and the verification badge (no npm: Node 22+).
  * Offline unless a step says otherwise; any request off the local server is blocked and fails the run.
  * Usage: node tests/marks_test.js      (CHROME=/path to override, SHOTS=/dir to save screenshots) */
 "use strict";

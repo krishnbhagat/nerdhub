@@ -1,4 +1,4 @@
-/* 24h Panic Mode (#panic): the night-before view. Everything here is gathered from the topic lessons and past questions
+/* 24h Panic (#panic): the night-before view. Everything here is gathered from the topic lessons and past questions
  * already on the site. Loaded only when the page is opened. The newest paper stays locked until the reader unlocks it
  * here or reveals it in PYQ Proof. */
 (function(){
@@ -25,7 +25,7 @@ function weight(){
 }
 function topicCard(r,i,total){
   var ideas=P.ideaStats(r.t).slice(0,3).map(function(x){return '<li><a href="'+href(r.m.id,x.sec)+'">'+P.inline(x.idea)+"</a> <small>"+r1(x.marks)+" marks</small></li>"}).join("");
-  return '<li class="pm-topic" data-topic="'+esc(r.m.id)+'"><div class="pm-th"><span class="pm-rank">'+(i+1)+'</span><h3><a href="'+href(r.m.id)+'">'+esc(r.m.name)+'</a></h3><b>'+pc(r.marks,total)+"%</b></div>"
+  return '<li class="pm-topic" data-topic="'+esc(r.m.id)+'" style="--tc:'+P.topicColor(r.m.id)+'"><div class="pm-th"><span class="pm-rank">'+(i+1)+'</span><h3><a href="'+href(r.m.id)+'">'+esc(r.m.name)+'</a></h3><b>'+pc(r.marks,total)+"%</b></div>"
     +'<div class="pm-meter" aria-hidden="true"><i style="width:'+pc(r.marks,total)+'%"></i></div><p class="pm-small">'+r1(r.marks)+" marks in "+r.n+" past questions</p>"
     +(ideas?'<ol class="pm-ideas">'+ideas+"</ol>":"")
     +'<p class="pm-links"><a href="'+href(r.m.id)+'">Lessons</a><a href="'+href(r.m.id,"pyqs")+'">Past questions</a><a href="'+href(r.m.id,"revise")+'">Revise</a></p></li>';
@@ -85,7 +85,7 @@ function sprint(box){
 }
 P.pages.panic=function(root){
   var W=weight(),p=el("div","page pm");
-  p.innerHTML='<h1>24h Panic Mode</h1><p class="sub">'+esc(P.manifest.exam)+" in a day: where the marks have been, what goes wrong, the methods, and the newest papers. Built from this site's lessons and past questions. Past weight is no promise about the next paper.</p>"
+  p.innerHTML=NHEngine.topicmap.examHead("24h Panic",[{label:"Quiz 2"}],"#panic")+'<p class="sub">'+esc(P.manifest.exam)+" in a day: where the marks have been, what goes wrong, the methods, and the newest papers. Built from this site's lessons and past questions. Past weight is no promise about the next paper.</p>"
     +'<nav class="pm-jump" aria-label="On this page"></nav>'
     +'<section class="pm-sec" data-pm="pins" aria-labelledby="pm-h-pins" hidden><h2 id="pm-h-pins">My pinned items <em class="mk-count mk-inline"></em></h2><div data-pm="pinlist" aria-live="polite"></div></section>'
     +'<section class="pm-sec" data-pm="weight" aria-labelledby="pm-h-weight"><h2 id="pm-h-weight">Top topics: 80% of past marks</h2></section>'

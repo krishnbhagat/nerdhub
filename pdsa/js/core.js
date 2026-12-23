@@ -433,7 +433,7 @@ P.stageSVG=function(o,W,H){
 };
 
 /* ---------- storage ---------- */
-P.ENGINE_VERSION="pdsa-engine-1.0.0";   /* recorded in bug reports. 1.0.0: 24h Panic Mode, pins, 1-click reports, verification badge */
+P.ENGINE_VERSION="pdsa-engine-1.0.0";   /* recorded in bug reports. 1.0.0: 24h Panic, pins, 1-click reports, verification badge */
 var KEY="pdsa-q2-v1",mem=null;P.storeOK=true;
 function blank(){return {ans:{},read:{},flash:{},steps:{},solved:{},prefs:{},pins:{}}}
 P.load=function(){if(mem)return mem;try{var r=localStorage.getItem(KEY);mem=r?JSON.parse(r):blank()}catch(e){P.storeOK=false;mem=blank()}

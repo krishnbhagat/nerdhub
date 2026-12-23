@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Browser gate for 24h Panic Mode, pins, bug reports and the trust badge (the same file serves MLT and MLF):
+/* Browser gate for 24h Panic, pins, bug reports and the trust badge (the same file serves MLT and MLF):
  * nothing of Panic Mode is fetched at #home; lazy load with 3x retry; ranking recomputed here; no KaTeX errors;
  * the latest paper stays off the page until unlocked; pins survive a reload, unpin at once and merge by time;
  * reports queue offline, can be copied, and go through the sync module when it is up; light and dark at 1280 px

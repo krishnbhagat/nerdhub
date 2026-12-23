@@ -26,7 +26,7 @@ sh tools/verify-nerdhub.sh java
 | video cards in Chrome: nothing external before Play, language toggle, embed address, 1280 and 360 px | `node tests/video_test.js` |
 | browser, 360 px, dark, offline | `node tests/browser_test.js [--fixture] [--only routes]` |
 | stage transitions: glide, rapid presses, scrubber, reduced motion, offline | `node tests/motion_test.js` |
-| 24h Panic Mode (loaded on demand, 80% ranking, latest-paper lock), pins across reload, bug reports and offline queue, verification badge contrast at 1280 and 360 px | `node tests/marks_test.js` |
+| 24h Panic (loaded on demand, 80% ranking, latest-paper lock), pins across reload, bug reports and offline queue, verification badge contrast at 1280 and 360 px | `node tests/marks_test.js` |
 
 ## Adding a topic
 

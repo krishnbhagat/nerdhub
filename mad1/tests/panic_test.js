@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* 24h Panic Mode, pinboard, bug reports and the trust line, in headless Chrome, offline (same rules as browser_test.js).
+/* 24h Panic, pinboard, bug reports and the trust line, in headless Chrome, offline (same rules as browser_test.js).
  * Usage: node tests/panic_test.js [--shots DIR]     (needs Google Chrome or CHROME=/path; no npm packages) */
 "use strict";
 const http = require("http"), fs = require("fs"), path = require("path"), os = require("os"), { spawn } = require("child_process");

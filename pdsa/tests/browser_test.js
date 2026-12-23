@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Headless Chrome gate for the PDSA site (no npm: Node 22+): 24h Panic Mode, the pinboard, bug reports, the
+/* Headless Chrome gate for the PDSA site (no npm: Node 22+): 24h Panic, the pinboard, bug reports, the
  * verification badge, and a walk over every route. Offline unless a step says otherwise; any request off the local
  * server is blocked and fails the run.
  * Usage: node tests/browser_test.js      (CHROME=/path to override, SHOTS=/dir to save screenshots) */

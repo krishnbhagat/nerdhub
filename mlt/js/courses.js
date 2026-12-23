@@ -31,5 +31,5 @@
     if (!side.__obs) { side.__obs = new MutationObserver(() => { if (!$('.ctabs', side)) paint(); }); side.__obs.observe(side, { childList: true }); }
   }
 
-  window.COURSEX = { handles, view, tabs };
+  window.COURSEX = { handles, view, tabs, siblings };
 })();

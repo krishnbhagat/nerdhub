@@ -488,7 +488,7 @@
     const leg = topics.filter(t => t.legacy);
     h += '<details class="side-legacy"' + (leg.some(t => t.id === activeId) ? ' open' : '') + '><summary>Legacy (last)</summary>' + leg.map(withToc).join('') + '</details>';
     if (!q1first) h += q1h;
-    h += '<h4>Tools</h4><a class="tlink" href="#practice">Practice</a><a class="tlink" href="#panic">24h Panic Mode</a><a class="tlink" href="#pinned">Pinned<em data-pin-count></em></a><h4>Revise</h4><a class="tlink" href="#cheatsheet">Cheatsheet &amp; Traps</a><a class="tlink" href="#plan">Study Plan &amp; 90% Route</a><a class="tlink" href="#analysis">PYQ Analysis &amp; Coverage</a><a class="tlink" href="#proof">PYQ Proof</a>';
+    h += '<h4>Tools</h4><a class="tlink" href="#practice">Practice</a><a class="tlink" href="#panic">24h Panic</a><a class="tlink" href="#pinned">Pinned<em data-pin-count></em></a><h4>Revise</h4><a class="tlink" href="#cheatsheet">Cheatsheet &amp; Traps</a><a class="tlink" href="#plan">Study Plan &amp; 90% Route</a><a class="tlink" href="#analysis">PYQ Analysis &amp; Coverage</a><a class="tlink" href="#proof">PYQ Proof</a>';
     return h;
   }
   function paintSide(activeId, topic) {
@@ -830,10 +830,10 @@
     });
   }
 
-  /* ---------- 24h Panic Mode and Pinned: their file is fetched only when one is opened ---------- */
+  /* ---------- 24h Panic and Pinned: their file is fetched only when one is opened ---------- */
   function viewPanic(which) {
     cur = { view: which, topic: null }; paintSide(null, null);
-    const m = main(); m.innerHTML = '<div class="col"><p class="notice" role="status">Loading ' + (which === 'panic' ? '24h Panic Mode' : 'your pinned items') + '...</p></div>';
+    const m = main(); m.innerHTML = '<div class="col"><p class="notice" role="status">Loading ' + (which === 'panic' ? '24h Panic' : 'your pinned items') + '...</p></div>';
     const topics = Promise.all(M().topics.filter(t => t.status === 'ready').map(t => loadTopic(t.id))).then(ts => ts.every(Boolean));
     Promise.all([loadScript('js/panic.js', () => window.NHPanic && window.NHPanic.render), loadScript('js/data/backtest.js', () => window.BACKTEST), topics]).then(ok => {
       if (cur.view !== which) return;

@@ -1427,14 +1427,14 @@ html[data-focus="on"] .nh-lwrap { grid-template-columns: minmax(0, 1fr); }
 .nh-forecast { font-size: var(--nh-t5); }
 .nh-range { position: relative; max-width: var(--nh-measure); height: 14px; margin: 0 0 8px; border: 1px solid var(--nh-rule); border-radius: 7px; background: var(--nh-tint); overflow: hidden; }
 .nh-range i { position: absolute; top: 0; bottom: 0; background: var(--nh-pattern, var(--nh-ink)); }
-.nh-proofbar { display: flex; gap: 2px; max-width: var(--nh-measure); height: 22px; margin: 0 0 10px; overflow: hidden; border-radius: 11px; }
+.nh-proofbar { display: flex; gap: 2px; max-width: var(--nh-measure); height: 14px; margin: 0 0 12px; overflow: hidden; border-radius: 7px; }
 .nh-proofbar i { flex-basis: 0; min-width: 6px; }
 .nh-proofkey { list-style: none; margin: 0 0 1.4em; padding: 0; font-family: var(--nh-font-ui); font-size: var(--nh-t2); }
 .nh-proofkey li { position: relative; margin: 0 0 4px; padding-left: 22px; }
 .nh-proofkey li::before { content: ""; position: absolute; left: 0; top: .35em; width: 13px; height: 13px; border-radius: 4px; background: var(--cat); }
-.nh-proofbar [data-cat="direct"], .nh-proofkey [data-cat="direct"] { --cat: var(--nh-good); }
-.nh-proofbar [data-cat="twist"], .nh-proofkey [data-cat="twist"] { --cat: color-mix(in srgb, var(--nh-accent) 62%, var(--nh-card)); }
-.nh-proofbar [data-cat="multi"], .nh-proofkey [data-cat="multi"] { --cat: var(--nh-warn); }
+.nh-proofbar [data-cat="direct"], .nh-proofkey [data-cat="direct"] { --cat: var(--nh-example, var(--nh-good)); }
+.nh-proofbar [data-cat="twist"], .nh-proofkey [data-cat="twist"] { --cat: var(--nh-pattern, var(--nh-accent)); }
+.nh-proofbar [data-cat="multi"], .nh-proofkey [data-cat="multi"] { --cat: var(--nh-trap, var(--nh-warn)); }
 .nh-proofbar [data-cat="new"], .nh-proofkey [data-cat="new"] { --cat: var(--nh-rule-2); }
 .nh-proofbar i { background: var(--cat); }
 @media print { .nh-proofbar i, .nh-proofkey li::before { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
@@ -2133,7 +2133,6 @@ html .nh-parts li { background: var(--nh-part); }
 .nh-heat .nh-h1 { background: color-mix(in srgb, var(--nh-pattern, var(--nh-accent)) 13%, var(--nh-card)); }
 .nh-heat .nh-h2 { background: color-mix(in srgb, var(--nh-pattern, var(--nh-accent)) 32%, var(--nh-card)); }
 .nh-heat .nh-h3 { background: var(--nh-pattern, var(--nh-accent)); color: var(--nh-accent-ink); }
-.nh-proofbar [data-cat="twist"], .nh-proofkey [data-cat="twist"] { --cat: color-mix(in srgb, var(--nh-pattern, var(--nh-accent)) 62%, var(--nh-card)); }
 .nh-act, .nh-bc, .nh-patterns .nh-card, .nh-q .nh-hint, .nh-bc-ex, .nh-bc-note, .nh-live[data-kind="ex"], .nh-co, .nh-slip, .nh-q .nh-verdict[data-v], .nh-final { position: relative; }
 :is(.nh-bc, .nh-patterns .nh-card, .nh-q .nh-hint, .nh-bc-ex, .nh-bc-note, .nh-live[data-kind="ex"], .nh-co, .nh-slip, .nh-q .nh-verdict[data-v], .nh-final)::before { content: ""; position: absolute; top: 0; left: 18px; width: 44px; height: 2px; background: var(--edge); }
 /* the doors on the home page: a thin mark down the left says which is which */
@@ -2221,3 +2220,9 @@ html .nh-parts li { background: var(--nh-part); }
 .nh-morebtn { color: var(--nh-ink); }
 .nh-empty { padding: 20px 22px; }
 @media (max-width: 1060px) { .nh-menu > .nh-phone[data-write="draw"] { display: grid; } }
+/* a card that belongs to a topic: the topic's own colour down its left edge and on its bar */
+.nh-card.nh-byhue { border-left: 3px solid var(--hue); border-radius: 4px 12px 12px 4px; }
+.nh-byhue .nh-meter.nh-held { height: 8px; border: 0; background: var(--nh-well); }
+.nh-byhue .nh-meter.nh-held i { background: var(--hue); }
+.nh-more-lines > summary { width: fit-content; min-height: 36px; padding: 6px 12px; border-radius: var(--r-sm); color: var(--nh-accent); font-family: var(--nh-font-ui); font-size: var(--nh-t2); font-weight: 600; cursor: pointer; }
+.nh-more-lines > summary:hover { background: var(--nh-accent-soft); }

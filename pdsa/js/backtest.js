@@ -87,7 +87,7 @@ function view(root,data,env){
       +M.latest.map(function(x){var pri=x.it.priorIds.map(function(p){return M.byId[p.id]});return '<tr data-id="'+esc(x.q.id)+'" data-cat="'+x.it.cat+'"><td data-l="Latest question"><a class="bt-latest" href="'+esc(x.q.href)+'">Q'+esc(x.q.qno)+"</a><small>"+esc(env.topicName(x.it.topicId))+" · "+marksWord(x.it.marks)+'</small></td><td data-l="Kind">'+catPill(x.it.cat)+'</td><td data-l="Why">'+esc(x.it.why)+'</td><td data-l="Earlier match">'+(pri.length?'<span class="bt-links">'+chips(pri)+"</span>":'<span class="bt-none">None</span>')+"</td></tr>"}).join("")+"</tbody></table></div>";
   }
   var page=document.createElement("div");page.className="page bt";
-  page.innerHTML='<h1>PYQ Proof</h1><p class="bt-lead">How much of the latest paper had been asked before, what you would likely score today, and what to study next.</p>'+proof+fc
+  page.innerHTML=NHEngine.topicmap.examHead("PYQ Proof",[{label:"Quiz 2"}],"#proof")+'<p class="bt-lead">How much of the latest paper had been asked before, what you would likely score today, and what to study next.</p>'+proof+fc
     +'<section class="bt-card" aria-labelledby="bt-h-next"><h2 id="bt-h-next">Next +10 marks</h2><div data-bt="next"></div></section>'
     +'<section class="bt-card" aria-labelledby="bt-h-rev"><h2 id="bt-h-rev">Question by question</h2><p data-bt="state"></p><button type="button" class="btn" data-bt="toggle" aria-controls="bt-detail"></button><div id="bt-detail" data-bt="detail"></div></section>';
   root.appendChild(page);

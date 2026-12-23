@@ -51,6 +51,11 @@
     if (man.fullCourse !== false) list.push(item(app.href("exam", { exam: "all" }), "Full course", current === "all"));
     return '<nav class="nh-seg" aria-label="Exam">' + list.join("") + "</nav>";
   }
+  /** the title of a page about one exam, with the same page of the other exams beside it */
+  function examHead(app, exam, title, page, sub) {
+    const info = app.manifest.exams || {}, list = S.examList(app.manifest).filter(e => e.key === exam || info[e.key].url).map(e => ({ label: e.label, url: e.key === exam ? "" : info[e.key].url }));
+    return V.examHead(title, list, "#" + page) + (sub ? '<p class="nh-sub">' + R.inline(sub) + "</p>" : "");
+  }
   /** each topic keeps one of thirteen colours, by its place in the manifest, wherever it is drawn */
   /* line icons of the pages, on the same 24 px grid and stroke as the ones in boot.js */
   const ICONS = {
@@ -279,5 +284,5 @@
   }
   const fmtClock = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s % 60).padStart(2, "0"); };
 
-  return { questionBar, submitLabel, notice, empty, link, head, tabs, practiceHead, examChips, examSeg, icon, hueClass, ring, scopePill, bindScope, meter, stats, learnFirst, topicHref, topicCard, lessonFor, prep, mountQuestion, mountAll, slot, dialog, trap, setInert, fmtClock };
+  return { questionBar, submitLabel, notice, empty, link, head, tabs, practiceHead, examChips, examSeg, examHead, icon, hueClass, ring, scopePill, bindScope, meter, stats, learnFirst, topicHref, topicCard, lessonFor, prep, mountQuestion, mountAll, slot, dialog, trap, setInert, fmtClock };
 });

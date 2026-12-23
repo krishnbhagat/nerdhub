@@ -16,7 +16,7 @@ For the full [sequential gate](../../docs/README.md), run `sh tools/verify-nerdh
     node tests/cheat_browser_test.js  # cheat sheet screens and print, needs Chrome and Node 22+
     python3 -B tests/viz_verify.py    # visualizer numbers, needs numpy
     node tests/motion_browser_test.js # visualizer stages and transitions, needs Chrome
-    node tests/panic_browser_test.js  # 24h Panic Mode, pins, reports, badge, needs Chrome
+    node tests/panic_browser_test.js  # 24h Panic, pins, reports, badge, needs Chrome
 
 `verify_claims.py` needs numpy and sympy. It covers past-question keys and refresher values. It does not check every number in lesson examples, quizzes, practice or transfer questions.
 
