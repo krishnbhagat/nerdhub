@@ -12,7 +12,7 @@
 ["Lesson","Mix what you believed with what you saw","Estimation: MLE and MAP Write your belief as counts you have already seen. New data simply add to those counts.","#topic/et-estimation/lesson/belief"],
 ["Lesson","Endterm extras: MAP with a flat prior","Estimation: MLE and MAP A flat prior only fences in where the answer may be.","#topic/et-estimation/lesson/extras"],
 ["Topic","Linear regression and regularization","Least squares, gradient descent, ridge and lasso, cross-validation, bias and variance.","#topic/et-regression"],
-["Lesson","What makes a line the best line?","Linear regression and regularization Measure how far each point is from the line, square the distances, add them. The best line makes that total as small as it can be.","#topic/et-regression/lesson/fit"],
+["Lesson","What makes a line the best line?","Linear regression and regularization A miss is how far a point sits above or below the line. Square every miss and add them. The best line makes that total smallest.","#topic/et-regression/lesson/fit"],
 ["Lesson","How does gradient descent walk downhill?","Linear regression and regularization Stand on the error curve, feel which way is uphill, and step the other way. Repeat until the ground is flat.","#topic/et-regression/lesson/descent"],
 ["Lesson","What do ridge and lasso do to the weights?","Linear regression and regularization Charge a fee for large weights. Ridge makes every weight smaller. Lasso can switch some off completely.","#topic/et-regression/lesson/shrink"],
 ["Lesson","Which model should you trust?","Linear regression and regularization Judge a model on points it has not seen. A model that is perfect on its own training points may only have learnt them by heart.","#topic/et-regression/lesson/choose"],

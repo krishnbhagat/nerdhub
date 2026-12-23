@@ -12078,11 +12078,11 @@
         {
           "id": "fit",
           "title": "What makes a line the best line?",
-          "plain": "Measure how far each point is from the line, square the distances, add them. The best line makes that total as small as it can be.",
+          "plain": "A miss is how far a point sits above or below the line. Square every miss and add them. The best line makes that total smallest.",
           "concepts": [
             "ols-solution-space-orthogonality-zero-loss"
           ],
-          "goal": "640653816196",
+          "goal": "640653701275",
           "terms": [
             [
               "Residual",
@@ -12105,20 +12105,23 @@
             {
               "t": "predict",
               "title": "Which line would you keep?",
-              "prompt": "Line P misses three points by 1, 1 and 1. Line Q misses them by 0, 0 and 2. Which has the smaller sum of **squared** errors?",
+              "prompt": "Line P misses three points by 1, 1 and 1. Line Q misses them by 0, 0 and 2. Which has the smaller sum of **squared** misses?",
               "choices": [
-                "Line Q, because it is exact twice",
-                "Line P"
+                "Line Q: it is exact twice",
+                "Line P: three small misses"
               ],
               "key": 1,
               "answer": "Line P",
-              "why": "P totals $1+1+1=3$ and Q totals $0+0+4=4$. Squaring makes one big miss cost more than several small ones."
+              "why": "P totals $1+1+1=3$. Q totals $0+0+4=4$. Squaring makes one big miss cost more than several small ones."
             },
             {
-              "t": "co",
-              "kind": "analogy",
-              "title": "A story first: three springs and a rod",
-              "text": "A straight rod is pinned at the origin and can only tilt. Three nails stand at different heights, and a spring joins each nail to the rod, straight up or down.\n\nLet go, and the rod settles where the springs together are least stretched. A spring pulled twice as far stores **four** times the energy, so the rod avoids one very long spring even if two others must stretch a little.\n\n| The rod | Regression |\n| --- | --- |\n| tilt of the rod | the weight $w$ |\n| a nail | a data point |\n| a stretched spring | a residual |\n| total energy | the sum of squared errors |\n\nWhere it stops fitting: with several features the rod becomes a flat sheet, and you can no longer picture every tilt."
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 200\" role=\"img\" aria-label=\"Three points and the line y = 1.5x. A square stands on each miss. Their areas are 0.25, 1 and 0.25, in total 1.5.\"><path d=\"M40 180H310M40 180V12\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1\"/><path d=\"M40 180L310 28.8\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:2.5\"/><rect x=\"101\" y=\"124\" width=\"14\" height=\"14\" style=\"fill:var(--nh-trap);fill-opacity:.18;stroke:var(--nh-trap);stroke-width:1.5\"/><circle cx=\"115\" cy=\"124\" r=\"4.5\" style=\"fill:var(--nh-ink)\"/><text x=\"115\" y=\"195\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-ink-2)\">1</text><rect x=\"190\" y=\"96\" width=\"28\" height=\"28\" style=\"fill:var(--nh-trap);fill-opacity:.18;stroke:var(--nh-trap);stroke-width:1.5\"/><circle cx=\"190\" cy=\"124\" r=\"4.5\" style=\"fill:var(--nh-ink)\"/><text x=\"190\" y=\"195\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-ink-2)\">2</text><rect x=\"251\" y=\"40\" width=\"14\" height=\"14\" style=\"fill:var(--nh-trap);fill-opacity:.18;stroke:var(--nh-trap);stroke-width:1.5\"/><circle cx=\"265\" cy=\"40\" r=\"4.5\" style=\"fill:var(--nh-ink)\"/><text x=\"265\" y=\"195\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-ink-2)\">3</text><text x=\"96\" y=\"135\" text-anchor=\"end\" style=\"font:12px sans-serif;fill:var(--nh-ink)\">0.25</text><text x=\"204\" y=\"114\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-ink)\">1</text><text x=\"246\" y=\"50\" text-anchor=\"end\" style=\"font:12px sans-serif;fill:var(--nh-ink)\">0.25</text><text x=\"46\" y=\"24\" style=\"font:12px sans-serif;fill:var(--nh-ink)\">total = 0.25 + 1 + 0.25 = 1.5</text><text x=\"312\" y=\"20\" text-anchor=\"end\" style=\"font:12px sans-serif;fill:var(--nh-accent)\">y = 1.5x</text></svg>",
+              "caption": "Each square's area is one squared miss."
+            },
+            {
+              "t": "p",
+              "text": "A **residual** is label minus prediction. The **SSE** adds the squared residuals. The best line has the smallest SSE."
             },
             {
               "t": "player",
@@ -12145,7 +12148,7 @@
                 "xl": "x",
                 "yl": "y"
               },
-              "data": "Fresh data: (1, 2), (2, 2), (3, 5). The model is y = wx. Dashed lines are the residuals.",
+              "data": "Points (1, 2), (2, 2), (3, 5). Model: y = wx.",
               "frames": [
                 {
                   "el": [
@@ -12155,7 +12158,7 @@
                         0,
                         0,
                         3.6,
-                        0.0
+                        0
                       ],
                       "c": "hi",
                       "w": 2.5
@@ -12224,12 +12227,8 @@
                       "r": 6
                     }
                   ],
-                  "say": "w = 0. The line lies flat and predicts 0 everywhere. Every label is a miss.",
+                  "say": "w = 0: a flat line. Misses 2, 2, 5.",
                   "math": [
-                    [
-                      "residuals",
-                      "2, 2, 5"
-                    ],
                     [
                       "SSE",
                       "4 + 4 + 25 = 33",
@@ -12314,12 +12313,8 @@
                       "r": 6
                     }
                   ],
-                  "say": "w = 1. The middle point is exact and the total falls a lot.",
+                  "say": "w = 1: one point is exact. Misses 1, 0, 2.",
                   "math": [
-                    [
-                      "residuals",
-                      "1, 0, 2"
-                    ],
                     [
                       "SSE",
                       "1 + 0 + 4 = 5",
@@ -12405,12 +12400,8 @@
                       "r": 6
                     }
                   ],
-                  "say": "w = 2. Too steep: now the line passes above two points. The total is 5 again.",
+                  "say": "w = 2: too steep. Misses 0, −2, −1.",
                   "math": [
-                    [
-                      "residuals",
-                      "0, −2, −1"
-                    ],
                     [
                       "SSE",
                       "0 + 4 + 1 = 5",
@@ -12459,7 +12450,7 @@
                         2,
                         2,
                         2,
-                        3.0
+                        3
                       ],
                       "c": "mut",
                       "w": 2,
@@ -12496,12 +12487,8 @@
                       "r": 6
                     }
                   ],
-                  "say": "w = 1.5. No point is hit exactly, and still no other tilt has a smaller total.",
+                  "say": "w = 1.5: the smallest total. Misses 0.5, −1, 0.5.",
                   "math": [
-                    [
-                      "residuals",
-                      "0.5, −1, 0.5"
-                    ],
                     [
                       "SSE",
                       "0.25 + 1 + 0.25 = 1.5",
@@ -12514,53 +12501,115 @@
             },
             {
               "t": "p",
-              "text": "**Find the bottom without trying tilts.** For one feature and no intercept, the SSE is a parabola in $w$ and its lowest point is\n\n$$w^*=\\frac{\\sum_i x_iy_i}{\\sum_i x_i^2}=\\frac{2+4+15}{1+4+9}=\\frac{21}{14}=1.5$$"
+              "text": "No need to try tilts. With one feature and no intercept, the bottom is at\n\n$$w^*=\\frac{\\sum x_iy_i}{\\sum x_i^2}=\\frac{21}{14}=1.5$$"
             },
             {
-              "t": "p",
-              "text": "**With many features** the same formula needs matrices. This course puts one **data point per column** of $X$, so $X$ has $d$ rows and $n$ columns, and the prediction vector is $X^\\top w$:\n\n$$XX^\\top w^*=Xy,\\qquad w^*=(XX^\\top)^{-1}Xy$$\n\nSome questions put one point per **row** instead. Then $X$ and $X^\\top$ swap places everywhere. Read the shape first: $(d,n)$ or $(n,d)$."
-            },
-            {
-              "t": "co",
-              "kind": "extra",
-              "title": "Why the bottom is where it is",
-              "text": "At the bottom, no feature can help any more. Take the residuals $(0.5,-1,0.5)$ and multiply each by its $x$: $0.5-2+1.5=0$.\n\nIn general every **feature row** gives zero against the residuals: $X(y-X^\\top w^*)=0$. If some feature still gave a non-zero total, changing its weight a little would lower the error, so you would not be at the bottom yet."
-            },
-            {
-              "t": "p",
-              "text": "**When can the training error be exactly zero?** Only when the labels can be built from the feature rows: $y=X^\\top w$ for some $w$. Extra points or extra noise usually make that impossible."
-            },
-            {
-              "t": "trace",
-              "title": "Can these labels be hit exactly? Feature rows (1, 0, 2) and (0, 1, 1)",
-              "cols": [
-                "Labels y",
-                "From points 1 and 2",
-                "Point 3 needs",
-                "Training SSE"
+              "t": "table",
+              "head": [
+                "Point",
+                "$x\\,y$",
+                "$x^2$"
               ],
               "rows": [
                 [
-                  "(2, 1, 5)",
-                  "w = (2, 1)",
-                  "2·2 + 1·1 = 5",
-                  "0"
+                  "(1, 2)",
+                  "2",
+                  "1"
                 ],
                 [
-                  "(2, 1, 6)",
-                  "w = (2, 1)",
-                  "5, but the label is 6",
-                  "more than 0"
+                  "(2, 2)",
+                  "4",
+                  "4"
+                ],
+                [
+                  "(3, 5)",
+                  "15",
+                  "9"
+                ],
+                [
+                  "**Sum**",
+                  "**21**",
+                  "**14**"
                 ]
-              ],
-              "notes": [
-                "Point 1 sees only feature 1 and point 2 only feature 2, so they fix both weights. Point 3 then agrees: y is 2 times row one plus 1 times row two.",
-                "The same two weights are forced, and point 3 disagrees by 1. Least squares will spread that miss over all three points."
               ]
             },
             {
               "t": "p",
-              "text": "**When is the best $w$ not unique?** When one feature repeats what others already say. If feature 2 is always twice feature 1, then $w=(3,0)$ and $w=(1,1)$ give the same predictions for every point, because $3x_1=x_1+2x_1$. The predictions and the error stay the same. Only the weights are undecided, and $XX^\\top$ has no inverse."
+              "text": "At the best $w$, **input × miss adds to 0**. If it did not, a small tilt would still lower the SSE. So it also checks any proposed $w$."
+            },
+            {
+              "t": "table",
+              "head": [
+                "$x$",
+                "Miss",
+                "$x\\times$ miss"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "0.5",
+                  "0.5"
+                ],
+                [
+                  "2",
+                  "−1",
+                  "−2"
+                ],
+                [
+                  "3",
+                  "0.5",
+                  "1.5"
+                ],
+                [
+                  "",
+                  "**Total**",
+                  "**0**"
+                ]
+              ]
+            },
+            {
+              "t": "p",
+              "text": "**Many features.** This course puts one point per **column** of $X$. So each **row** is a feature, and the predictions are $X^\\top w$. Make every row × miss total 0:\n\n$$XX^\\top w^*=Xy,\\quad w^*=(XX^\\top)^{-1}Xy$$"
+            },
+            {
+              "t": "co",
+              "kind": "warn",
+              "title": "The trap: rows or columns?",
+              "text": "Some questions put one point per **row**. Then $X$ and $X^\\top$ swap places. Read the shape, $(d,n)$ or $(n,d)$, first."
+            },
+            {
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 156\" role=\"img\" aria-label=\"Feature rows (1, 0, 2) and (0, 1, 1). The labels (2, 1, 5) are twice the first row plus once the second.\"><text x=\"150\" y=\"16\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-ink-2)\">point 1</text><text x=\"205\" y=\"16\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-ink-2)\">point 2</text><text x=\"260\" y=\"16\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-ink-2)\">point 3</text><rect x=\"125\" y=\"29\" width=\"160\" height=\"24\" rx=\"5\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:1.5\"/><text x=\"12\" y=\"46\" style=\"font:12px sans-serif;fill:var(--nh-ink)\">feature row 1</text><text x=\"150\" y=\"46\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-ink)\">1</text><text x=\"205\" y=\"46\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-ink)\">0</text><text x=\"260\" y=\"46\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-ink)\">2</text><rect x=\"125\" y=\"61\" width=\"160\" height=\"24\" rx=\"5\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:1.5\"/><text x=\"12\" y=\"78\" style=\"font:12px sans-serif;fill:var(--nh-ink)\">feature row 2</text><text x=\"150\" y=\"78\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-ink)\">0</text><text x=\"205\" y=\"78\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-ink)\">1</text><text x=\"260\" y=\"78\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-ink)\">1</text><path d=\"M12 94H308\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1\"/><text x=\"12\" y=\"116\" style=\"font:12px sans-serif;fill:var(--nh-example)\">labels y</text><text x=\"150\" y=\"116\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-example)\">2</text><text x=\"205\" y=\"116\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-example)\">1</text><text x=\"260\" y=\"116\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-example)\">5</text><text x=\"160\" y=\"146\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-ink)\">y = 2 × row 1 + 1 × row 2</text></svg>",
+              "caption": "Points 1 and 2 force w = (2, 1). Point 3 agrees."
+            },
+            {
+              "t": "p",
+              "text": "**Zero training error** needs $y=X^\\top w$: the labels are a mix of the feature **rows**. All labels 0? Then $w=0$ fits, whatever the features are."
+            },
+            {
+              "t": "p",
+              "text": "A **copied** feature leaves every prediction alone but makes $w$ undecided: $XX^\\top$ has no inverse. Here $x_2=2x_1$:"
+            },
+            {
+              "t": "table",
+              "head": [
+                "$w$",
+                "Prediction"
+              ],
+              "rows": [
+                [
+                  "$(3,0)$",
+                  "$3x_1+0=3x_1$"
+                ],
+                [
+                  "$(1,1)$",
+                  "$x_1+2x_1=3x_1$"
+                ],
+                [
+                  "$(-1,2)$",
+                  "$-x_1+4x_1=3x_1$"
+                ]
+              ]
             },
             {
               "t": "handTrace",
@@ -12680,11 +12729,87 @@
                 "You need two sums."
               ],
               "sol": {
-                "idea": "One feature, no intercept: divide the two sums.",
+                "idea": "One feature, no intercept: divide two sums.",
                 "steps": [
-                  "$\\sum xy=2+12=14$ and $\\sum x^2=1+9=10$.",
+                  "$\\sum xy=1\\cdot2+3\\cdot4=14$.",
+                  "$\\sum x^2=1+9=10$.",
                   "$w^*=14/10=$ **1.4**."
+                ],
+                "trap": "Dividing the sum of labels by the sum of inputs. Multiply and square point by point, then add.",
+                "slips": [
+                  {
+                    "answer": "1.5",
+                    "why": "That is $6/4$: the sum of $y$ over the sum of $x$. Multiply each $x$ by its own $y$ first, then add.",
+                    "step": 1
+                  },
+                  {
+                    "answer": "0.875",
+                    "why": "That is $14/16$: the inputs were added, then squared. Square each one, then add.",
+                    "step": 2
+                  },
+                  {
+                    "answer": "1.667",
+                    "why": "That is the average of the two ratios $y/x$. Least squares lets the larger $x$ count for more: use the two sums.",
+                    "step": 1
+                  },
+                  {
+                    "answer": "0.714",
+                    "why": "That is $10/14$: upside down. The sum with the labels goes on top.",
+                    "step": 3
+                  },
+                  {
+                    "answer": "1",
+                    "why": "That is the slope of the line joining the two points. That line needs an intercept; this one must pass through the origin.",
+                    "step": 3
+                  }
                 ]
+              },
+              "again": {
+                "id": "reg-fit-w2",
+                "type": "SA",
+                "stem": "Fit $y=wx$ by least squares to $(1,3)$ and $(2,3)$. What is $w^*$?",
+                "key": [
+                  "1.8"
+                ],
+                "hints": [
+                  "Multiply x by y, square x, add each list."
+                ],
+                "sol": {
+                  "idea": "One feature, no intercept: divide two sums.",
+                  "steps": [
+                    "$\\sum xy=3+6=9$.",
+                    "$\\sum x^2=1+4=5$.",
+                    "$w^*=9/5=$ **1.8**."
+                  ],
+                  "trap": "Averaging the labels over the inputs in place of using the two sums.",
+                  "slips": [
+                    {
+                      "answer": "2",
+                      "why": "That is $6/3$: the sum of $y$ over the sum of $x$. Multiply point by point first.",
+                      "step": 1
+                    },
+                    {
+                      "answer": "1",
+                      "why": "That is $9/9$: $1+2$ was squared. Square each input, then add.",
+                      "step": 2
+                    },
+                    {
+                      "answer": "2.25",
+                      "why": "That is the average of $3/1$ and $3/2$. Use the two sums, so the larger $x$ counts for more.",
+                      "step": 1
+                    },
+                    {
+                      "answer": "0.556",
+                      "why": "That is $5/9$: upside down.",
+                      "step": 3
+                    },
+                    {
+                      "answer": "0",
+                      "why": "That is the slope of the line joining the two points, which needs an intercept. This line starts at the origin.",
+                      "step": 3
+                    }
+                  ]
+                }
               }
             },
             {
@@ -12701,27 +12826,198 @@
                 "The first and third labels fix the two weights."
               ],
               "sol": {
-                "idea": "Build $y$ as $a(1,1,0)+b(0,1,1)=(a,a+b,b)$.",
+                "idea": "Zero error means the labels are a mix of the rows.",
                 "steps": [
-                  "The middle label must be the sum of the outer two.",
-                  "$2+3=5$, so **(2, 5, 3)** works with $w=(2,3)$."
+                  "A mix of the rows is $a(1,1,0)+b(0,1,1)=(a,\\,a+b,\\,b)$.",
+                  "So the middle label must be the sum of the outer two: $2+3=5$, giving $w=(2,3)$."
                 ],
+                "trap": "Trying to build the labels from the columns. The columns are the data points; mix the feature rows.",
                 "optionNotes": {
                   "A": {
-                    "why": "The middle label would have to be 5."
+                    "why": "The outer labels give $w=(2,3)$, so the middle prediction is $5$, not $4$.",
+                    "step": 2
                   },
                   "C": {
-                    "why": "The outer labels force the middle one to be 2."
+                    "why": "The outer labels give $w=(1,1)$, so the middle prediction is $2$, not $1$.",
+                    "step": 2
+                  }
+                }
+              },
+              "again": {
+                "id": "reg-fit-zero2",
+                "type": "MCQ",
+                "stem": "The feature rows are $(1,0,1)$ and $(1,1,0)$. Which labels can be fitted with zero training error?",
+                "options": [
+                  "$(6,2,3)$",
+                  "$(4,4,4)$",
+                  "$(5,2,3)$"
+                ],
+                "key": "C",
+                "hints": [
+                  "The last two labels fix the two weights."
+                ],
+                "sol": {
+                  "idea": "Zero error means the labels are a mix of the rows.",
+                  "steps": [
+                    "A mix of the rows is $a(1,0,1)+b(1,1,0)=(a+b,\\,b,\\,a)$.",
+                    "So the first label must be the sum of the other two: $2+3=5$."
+                  ],
+                  "trap": "Assuming labels with a simple pattern must be reachable. Check them against the rows.",
+                  "optionNotes": {
+                    "A": {
+                      "why": "The last two labels give the weights $3$ and $2$, so the first prediction is $5$, not $6$.",
+                      "step": 2
+                    },
+                    "B": {
+                      "why": "The last two labels give the weights $4$ and $4$, so the first prediction is $8$, not $4$.",
+                      "step": 2
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": "reg-fit-many",
+              "type": "MCQ",
+              "stem": "Feature 2 is always $3\\times$ feature 1, and $w=(2,1)$ is a best fit. Which is also a best fit?",
+              "options": [
+                "$(5,0)$",
+                "$(1,2)$",
+                "$(3,0)$"
+              ],
+              "key": "A",
+              "hints": [
+                "Write the prediction using feature 1 only."
+              ],
+              "sol": {
+                "idea": "Only the total effect on $x_1$ is fixed.",
+                "steps": [
+                  "$x_2=3x_1$, so the prediction is $(w_1+3w_2)\\,x_1=5x_1$.",
+                  "Any $w$ with $w_1+3w_2=5$ predicts the same: $(5,0)$ does."
+                ],
+                "trap": "Adding the two weights as they are. A copy that is a multiple counts that many times.",
+                "optionNotes": {
+                  "B": {
+                    "why": "This predicts $1+6=7$ times $x_1$. Swapping the weights changes the fit, because feature 2 counts three times.",
+                    "step": 2
+                  },
+                  "C": {
+                    "why": "This predicts $3x_1$: the weights were added as $2+1$. The second weight counts three times.",
+                    "step": 2
+                  }
+                }
+              },
+              "again": {
+                "id": "reg-fit-many2",
+                "type": "MCQ",
+                "stem": "Feature 2 is always $2\\times$ feature 1, and $w=(4,1)$ is a best fit. Which is also a best fit?",
+                "options": [
+                  "$(1,4)$",
+                  "$(0,3)$",
+                  "$(5,0)$"
+                ],
+                "key": "B",
+                "hints": [
+                  "Write the prediction using feature 1 only."
+                ],
+                "sol": {
+                  "idea": "Only the total effect on $x_1$ is fixed.",
+                  "steps": [
+                    "The prediction is $(w_1+2w_2)\\,x_1=6x_1$.",
+                    "$(0,3)$ gives $0+2\\cdot3=6$, the same predictions."
+                  ],
+                  "trap": "Adding the two weights as they are.",
+                  "optionNotes": {
+                    "A": {
+                      "why": "This gives $1+8=9$ times $x_1$: the weights were swapped.",
+                      "step": 2
+                    },
+                    "C": {
+                      "why": "This gives $5x_1$: the weights were added as $4+1$, but the second counts twice.",
+                      "step": 2
+                    }
                   }
                 }
               }
             }
           ],
           "remember": [
-            "w* = Σxy / Σx² for one feature with no intercept.",
-            "At the best w, every feature row times the residuals is 0.",
-            "Zero training error: y is a combination of the feature rows.",
-            "A repeated feature leaves the predictions alone and makes the weights undecided."
+            "One feature, no intercept: w = Σxy / Σx².",
+            "Zero loss: y is a mix of the feature rows. A copied feature: many best w."
+          ],
+          "flow": [
+            {
+              "title": "Which line would you keep?",
+              "core": [
+                0
+              ]
+            },
+            {
+              "title": "Each miss becomes a square",
+              "core": [
+                1,
+                2
+              ],
+              "plain": true
+            },
+            {
+              "title": "Tilt to the bottom",
+              "core": [
+                3
+              ]
+            },
+            {
+              "title": "Two sums give the answer",
+              "core": [
+                4,
+                5
+              ]
+            },
+            {
+              "title": "Your turn: find w",
+              "check": "reg-fit-w"
+            },
+            {
+              "title": "At the bottom, misses cancel",
+              "core": [
+                6,
+                7
+              ]
+            },
+            {
+              "title": "Many features: same rule",
+              "core": [
+                8,
+                9
+              ]
+            },
+            {
+              "title": "When can the error be 0?",
+              "core": [
+                10,
+                11
+              ]
+            },
+            {
+              "title": "Your turn: exact fit",
+              "check": "reg-fit-zero"
+            },
+            {
+              "title": "A copied feature, many answers",
+              "core": [
+                12,
+                13
+              ],
+              "remember": true
+            },
+            {
+              "title": "Your turn: another best w",
+              "check": "reg-fit-many"
+            },
+            {
+              "title": "Now a real one",
+              "goal": true
+            }
           ]
         },
         {
@@ -12748,26 +13044,46 @@
           ],
           "core": [
             {
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 150\" role=\"img\" aria-label=\"A bowl-shaped error curve. A ball sits at w = 2, to the right of the lowest point, where the slope is +6.\"><path d=\"M40 14.2L49 28.7L58 42.2L67 54.7L76 66L85 76.3L94 85.4L103 93.5L112 100.6L121 106.5L130 111.4L139 115.1L148 117.8L157 119.5L166 120L175 119.5L184 117.8L193 115.1L202 111.4L211 106.5L220 100.6L229 93.5L238 85.4L247 76.3L256 66L265 54.7L274 42.2L283 28.7L292 14.2\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:2.5\"/><path d=\"M20 128H308\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1\"/><path d=\"M256 66V128\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1;stroke-dasharray:4 4\"/><path d=\"M233.5 93L278.5 39\" style=\"fill:none;stroke:var(--nh-trap);stroke-width:2.5\"/><circle cx=\"256\" cy=\"66\" r=\"6\" style=\"fill:var(--nh-ink)\"/><text x=\"312\" y=\"92\" text-anchor=\"end\" style=\"font:12px sans-serif;fill:var(--nh-trap)\">slope +6</text><text x=\"256\" y=\"144\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-ink)\">w = 2</text><text x=\"166\" y=\"144\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-ink-2)\">lowest</text><text x=\"20\" y=\"16\" style=\"font:12px sans-serif;fill:var(--nh-ink-2)\">error</text></svg>",
+              "caption": ""
+            },
+            {
               "t": "predict",
               "title": "Which way do you step?",
-              "prompt": "At $w=2$ the slope of the error curve is $+6$. You want a smaller error. Which way should $w$ move?",
+              "prompt": "At $w=2$ the slope is $+6$. To lower the error, which way should $w$ go?",
               "choices": [
-                "Up, because the slope is positive",
+                "Up: the slope is positive",
                 "Down"
               ],
               "key": 1,
               "answer": "Down",
-              "why": "A positive slope means the error rises as $w$ grows. Walk the other way: subtract."
-            },
-            {
-              "t": "co",
-              "kind": "analogy",
-              "title": "A story first: down a foggy hill",
-              "text": "You are on a hillside in thick fog and want the valley. You cannot see it, but your feet feel the slope. So you step downhill, feel again, and step again.\n\nOn steep ground you take long steps. Near the bottom the ground is almost flat and your steps shrink by themselves.\n\nIf your legs are too long for the valley, you step right over it and land on the far side, perhaps higher than before. That is a learning rate that is too big.\n\nWhere it stops fitting: a hill can have several valleys. The least-squares error has only one."
+              "why": "A positive slope means the error rises as $w$ grows. So walk the other way."
             },
             {
               "t": "p",
-              "text": "**The rule.** With one data point per column of $X$ and the plain sum of squares $f(w)=\\sum_i(x_i^\\top w-y_i)^2$,\n\n$$\\nabla f=2X(X^\\top w-y),\\qquad w\\leftarrow w-\\eta\\,\\nabla f$$\n\nFor a single point it reads $2(\\hat y-y)\\,x$: the size of the miss, times the input that caused it."
+              "text": "**The rule:** $w\\leftarrow w-\\eta\\times\\text{slope}$. The sign of the slope picks the direction. The **learning rate** $\\eta$ sets the length. At $w=2$ with $\\eta=0.1$:"
+            },
+            {
+              "t": "table",
+              "head": [
+                "Slope",
+                "New $w$"
+              ],
+              "rows": [
+                [
+                  "$+6$",
+                  "$2-0.6=1.4$: go down"
+                ],
+                [
+                  "$-6$",
+                  "$2+0.6=2.6$: go up"
+                ],
+                [
+                  "$0$",
+                  "stay: the ground is flat"
+                ]
+              ]
             },
             {
               "t": "player",
@@ -13403,7 +13719,7 @@
                         0.8,
                         3.3999999999999986,
                         1.2000000000000002,
-                        1.0
+                        1
                       ],
                       "c": "mut",
                       "w": 2,
@@ -13431,7 +13747,7 @@
                       "t": "pt",
                       "p": [
                         1.2000000000000002,
-                        1.0
+                        1
                       ],
                       "c": "in",
                       "r": 7,
@@ -13643,7 +13959,7 @@
                         0.8,
                         3.3999999999999986,
                         1.2000000000000002,
-                        1.0
+                        1
                       ],
                       "c": "mut",
                       "w": 2,
@@ -13653,7 +13969,7 @@
                       "t": "line",
                       "p": [
                         1.2000000000000002,
-                        1.0,
+                        1,
                         1.4000000000000001,
                         0.40000000000000036
                       ],
@@ -13683,7 +13999,7 @@
                       "t": "pt",
                       "p": [
                         1.2000000000000002,
-                        1.0
+                        1
                       ],
                       "c": "mut",
                       "r": 4
@@ -13717,50 +14033,63 @@
             },
             {
               "t": "p",
-              "text": "**Two features, one step.** Do it in the same order every time: predictions, errors, gradient, step. Points $(1,2)$ with label $3$ and $(-1,1)$ with label $0$. Start at $w=(1,0)$ with $\\eta=0.1$."
+              "text": "**One point**, loss $(w^\\top x-y)^2$. With $\\hat y=w^\\top x$:\n\n$$\\nabla=2(\\hat y-y)\\,x$$\n\nThe miss says which way and how hard. The input says how much each weight is to blame."
             },
             {
-              "t": "trace",
-              "title": "One full step",
-              "cols": [
+              "t": "p",
+              "text": "A $\\tfrac12$ in front of the loss cancels the 2. If no choice has the 2, take the one along $(\\hat y-y)\\,x$."
+            },
+            {
+              "t": "p",
+              "text": "**Many points:** add their pulls, $\\nabla f=2X(X^\\top w-y)$. Points $(1,2)$, label 3, and $(-1,1)$, label 0. Start $w=(1,0)$, $\\eta=0.1$."
+            },
+            {
+              "t": "table",
+              "head": [
                 "Do this",
-                "Working",
                 "Result"
               ],
               "rows": [
                 [
-                  "Predictions",
-                  "1·1 + 0·2 and 1·(−1) + 0·1",
+                  "Predictions $w^\\top x$",
                   "1 and −1"
                 ],
                 [
-                  "Errors: prediction − label",
-                  "1 − 3 and −1 − 0",
+                  "Prediction − label",
                   "−2 and −1"
                 ],
                 [
-                  "Error times input, added",
-                  "−2(1, 2) − 1(−1, 1)",
+                  "Add error × input",
                   "(−1, −5)"
                 ],
                 [
-                  "Gradient: times 2",
-                  "2(−1, −5)",
+                  "Times 2",
                   "(−2, −10)"
                 ],
                 [
-                  "Step",
-                  "(1, 0) − 0.1(−2, −10)",
+                  "$w-0.1\\times$ that",
                   "(1.2, 1)"
                 ]
-              ],
-              "notes": [
-                "Use the old w for both points.",
-                "Prediction first. Swapping the order flips every sign after this.",
-                "Each point pushes along its own input vector.",
-                "The 2 comes from the square. If the loss has ½ in front, leave it out.",
-                "Subtract the gradient. Both entries move at once."
               ]
+            },
+            {
+              "t": "co",
+              "kind": "warn",
+              "title": "Three slips that cost the mark",
+              "text": "- Dropping the **2**.\n- Label − prediction: every sign flips.\n- **Adding** the gradient."
+            },
+            {
+              "t": "p",
+              "text": "**Exam shortcut:** work one entry of the new $w$, strike the choices that disagree, then work the next."
+            },
+            {
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 178\" role=\"img\" aria-label=\"One error bowl. From w = 0 a step size of 0.1 lands at the bottom, w = 1.6. A step size of 0.2 jumps to w = 3.2 and back.\"><path d=\"M30 18.7L38.1 34.4L46.2 49.2L54.4 62.9L62.5 75.6L70.6 87.3L78.8 97.9L86.9 107.6L95 116.2L103.1 123.8L111.2 130.4L119.4 136L127.5 140.6L135.6 144.1L143.8 146.7L151.9 148.2L160 148.7L168.1 148.2L176.2 146.7L184.4 144.1L192.5 140.6L200.6 136L208.8 130.4L216.9 123.8L225 116.2L233.1 107.6L241.2 97.9L249.4 87.3L257.5 75.6L265.6 62.9L273.8 49.2L281.9 34.4L290 18.7\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:2\"/><path d=\"M14 156H306\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1\"/><path d=\"M62 65.5H258\" style=\"fill:none;stroke:var(--nh-trap);stroke-width:2;stroke-dasharray:6 4\"/><path d=\"M62 65.5l9 -5v10zM258 65.5l-9 -5v10z\" style=\"fill:none;stroke:var(--nh-trap);stroke-width:1.5\"/><path d=\"M56 65.5L160 148.7\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:2.5\"/><circle cx=\"56\" cy=\"65.5\" r=\"5\" style=\"fill:var(--nh-ink)\"/><text x=\"56\" y=\"172\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-ink-2)\">w = 0</text><circle cx=\"160\" cy=\"148.7\" r=\"5\" style=\"fill:var(--nh-ink)\"/><text x=\"160\" y=\"172\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-ink-2)\">w = 1.6</text><circle cx=\"264\" cy=\"65.5\" r=\"5\" style=\"fill:var(--nh-ink)\"/><text x=\"264\" y=\"172\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-ink-2)\">w = 3.2</text><text x=\"160\" y=\"56\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-trap)\">η = 0.2: bounces</text><text x=\"170\" y=\"106\" style=\"font:12px sans-serif;fill:var(--nh-accent)\">η = 0.1: lands</text></svg>",
+              "caption": ""
+            },
+            {
+              "t": "p",
+              "text": "The same valley. $\\eta=0.1$ lands at 1.6. $\\eta=0.2$ bounces $0\\to3.2\\to0$. $\\eta=0.25$ goes $0\\to4\\to-2$: further away each time."
             },
             {
               "t": "handTrace",
@@ -13854,38 +14183,13 @@
                 "You still walk against the gradient. The sign of the step never depends on a constant in front.",
                 "The slope is halved too, and so is every step."
               ]
-            },
-            {
-              "t": "whatIf",
-              "title": "Change the step size",
-              "base": "On the error $5w^2-16w+13$, starting at $w=0$ with $\\eta=0.05$, each step halves the distance to $w^*=1.6$.",
-              "twists": [
-                {
-                  "change": "$\\eta=0.1$",
-                  "predict": "Where are you after one step?",
-                  "answer": "$w=1.6$, exactly at the bottom.",
-                  "why": "$0-0.1(-16)=1.6$. For one parabola there is one perfect step size."
-                },
-                {
-                  "change": "$\\eta=0.2$",
-                  "predict": "Where do you land, and then?",
-                  "answer": "At $3.2$, then back at $0$, for ever.",
-                  "why": "The step is exactly twice too long, so you land just as far away on the other side."
-                },
-                {
-                  "change": "$\\eta=0.25$",
-                  "predict": "Does it settle?",
-                  "answer": "No. It lands at $4$, then at $-2$, further away each time.",
-                  "why": "Beyond $0.2$ each jump overshoots by more than it gains."
-                }
-              ]
             }
           ],
           "quiz": [
             {
               "id": "reg-gd-one",
               "type": "SA",
-              "stem": "One point $x=(1,3)$ with label $2$, and $w=(1,1)$. What is the **second** entry of the gradient of the squared error $(w^\\top x-y)^2$?",
+              "stem": "One point $x=(1,3)$ with label $2$, and $w=(1,1)$. What is the **second** entry of the gradient of $(w^\\top x-y)^2$?",
               "key": [
                 "12"
               ],
@@ -13893,11 +14197,75 @@
                 "Find the prediction first."
               ],
               "sol": {
-                "idea": "For one point the gradient is $2(\\hat y-y)x$.",
+                "idea": "Gradient = 2 × miss × input.",
                 "steps": [
-                  "$\\hat y=1+3=4$, so the error is $4-2=2$.",
-                  "$2\\times2\\times(1,3)=(4,12)$. The second entry is **12**."
+                  "$\\hat y=1+3=4$, so the miss is $\\hat y-y=4-2=2$.",
+                  "$\\nabla=2\\times2\\times(1,3)=(4,12)$, so the second entry is **12**."
+                ],
+                "trap": "Stopping at miss times input, without the 2 that the square brings down.",
+                "slips": [
+                  {
+                    "answer": "6",
+                    "why": "That is miss × input. The square brings down a factor of 2.",
+                    "step": 2
+                  },
+                  {
+                    "answer": "4",
+                    "why": "That is the first entry. The second uses the second input.",
+                    "step": 2
+                  },
+                  {
+                    "answer": "-12",
+                    "why": "The miss was taken as label − prediction. Use prediction − label.",
+                    "step": 1
+                  },
+                  {
+                    "answer": "24",
+                    "why": "That uses the prediction $4$ where the miss $4-2$ belongs.",
+                    "step": 1
+                  }
                 ]
+              },
+              "again": {
+                "id": "reg-gd-one2",
+                "type": "SA",
+                "stem": "One point $x=(2,-1)$ with label $4$, and $w=(1,1)$. What is the **second** entry of the gradient of $(w^\\top x-y)^2$?",
+                "key": [
+                  "6"
+                ],
+                "hints": [
+                  "The miss is negative here."
+                ],
+                "sol": {
+                  "idea": "Gradient = 2 × miss × input.",
+                  "steps": [
+                    "$\\hat y=2-1=1$, so the miss is $1-4=-3$.",
+                    "$\\nabla=2\\times(-3)\\times(2,-1)=(-12,6)$, so the second entry is **6**."
+                  ],
+                  "trap": "Losing a sign: the miss and the input can both be negative.",
+                  "slips": [
+                    {
+                      "answer": "3",
+                      "why": "That is miss × input, without the factor 2.",
+                      "step": 2
+                    },
+                    {
+                      "answer": "-6",
+                      "why": "The miss was taken as label − prediction. Use prediction − label.",
+                      "step": 1
+                    },
+                    {
+                      "answer": "-12",
+                      "why": "That is the first entry. Use the second input.",
+                      "step": 2
+                    },
+                    {
+                      "answer": "-2",
+                      "why": "That uses the prediction $1$ where the miss $1-4$ belongs.",
+                      "step": 1
+                    }
+                  ]
+                }
               }
             },
             {
@@ -13916,24 +14284,192 @@
               "sol": {
                 "idea": "The change is $-\\eta$ times the gradient.",
                 "steps": [
-                  "$-0.1\\times(3,-1)=$ **(−0.3, 0.1)**."
+                  "The gradient $(3,-1)$ points uphill, so walk the other way.",
+                  "Change $=-0.1\\times(3,-1)=$ **(−0.3, 0.1)**."
                 ],
+                "trap": "Adding the gradient, or forgetting the learning rate.",
                 "optionNotes": {
                   "A": {
-                    "why": "This walks uphill."
+                    "why": "This walks uphill: the minus sign in the rule is missing.",
+                    "step": 1
                   },
                   "B": {
-                    "why": "The learning rate is missing."
+                    "why": "The direction is right, but the learning rate was left out.",
+                    "step": 2
+                  }
+                }
+              },
+              "again": {
+                "id": "reg-gd-sign2",
+                "type": "MCQ",
+                "stem": "At the current $w$ the gradient is $(-4,2)$ and $\\eta=0.5$. How does $w$ change?",
+                "options": [
+                  "It gains $(2,-1)$",
+                  "It gains $(-2,1)$",
+                  "It gains $(4,-2)$"
+                ],
+                "key": "A",
+                "hints": [
+                  "Minus times minus."
+                ],
+                "sol": {
+                  "idea": "The change is $-\\eta$ times the gradient.",
+                  "steps": [
+                    "Walk against $(-4,2)$.",
+                    "Change $=-0.5\\times(-4,2)=$ **(2, −1)**."
+                  ],
+                  "trap": "Reading a negative gradient entry as a reason to move that weight down.",
+                  "optionNotes": {
+                    "B": {
+                      "why": "This is $+\\eta$ times the gradient: it walks uphill.",
+                      "step": 1
+                    },
+                    "C": {
+                      "why": "This is minus the gradient with the learning rate left out.",
+                      "step": 2
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": "reg-gd-step",
+              "type": "MCQ",
+              "stem": "$x_1=(2,1)$, $y_1=2$ and $x_2=(1,-1)$, $y_2=1$. The loss is $\\sum_i(w^\\top x_i-y_i)^2$. One step from $w=(0,1)$ with $\\eta=0.1$ gives?",
+              "options": [
+                "$(0.4,0.9)$",
+                "$(0.8,0.8)$",
+                "$(-0.8,1.2)$"
+              ],
+              "key": "B",
+              "hints": [
+                "Use the old w for both points."
+              ],
+              "sol": {
+                "idea": "Predictions, misses, gradient, step.",
+                "steps": [
+                  "Predictions are $1,\\,-1$, so the misses are $-1,\\,-2$.",
+                  "Gradient $=2[-1\\,(2,1)-2\\,(1,-1)]=(-8,2)$.",
+                  "$w=(0,1)-0.1(-8,2)=$ **(0.8, 0.8)**."
+                ],
+                "trap": "Dropping the factor 2, or adding the gradient.",
+                "optionNotes": {
+                  "A": {
+                    "why": "This step used half the gradient: the factor 2 was dropped. There is no ½ in this loss.",
+                    "step": 2
+                  },
+                  "C": {
+                    "why": "This adds the gradient. Label − prediction with a minus step does the same. Walk against $2X(X^\\top w-y)$.",
+                    "step": 3
+                  }
+                }
+              },
+              "again": {
+                "id": "reg-gd-step2",
+                "type": "MCQ",
+                "stem": "$x_1=(1,2)$, $y_1=1$ and $x_2=(3,0)$, $y_2=5$. The loss is $\\sum_i(w^\\top x_i-y_i)^2$. One step from $w=(1,1)$ with $\\eta=0.1$ gives?",
+                "options": [
+                  "$(0.2,1.8)$",
+                  "$(1.4,0.6)$",
+                  "$(1.8,0.2)$"
+                ],
+                "key": "C",
+                "hints": [
+                  "Use the old w for both points."
+                ],
+                "sol": {
+                  "idea": "Predictions, misses, gradient, step.",
+                  "steps": [
+                    "Predictions are $3,\\,3$, so the misses are $2,\\,-2$.",
+                    "Gradient $=2[2\\,(1,2)-2\\,(3,0)]=(-8,8)$.",
+                    "$w=(1,1)-0.1(-8,8)=$ **(1.8, 0.2)**."
+                  ],
+                  "trap": "Dropping the factor 2, or adding the gradient.",
+                  "optionNotes": {
+                    "A": {
+                      "why": "This adds the gradient. Subtract it.",
+                      "step": 3
+                    },
+                    "B": {
+                      "why": "Half a step: the factor 2 is missing.",
+                      "step": 2
+                    }
                   }
                 }
               }
             }
           ],
           "remember": [
-            "Order: predictions, errors, error times input, times 2, step.",
-            "Error is prediction minus label; the step subtracts.",
-            "A ½ in front of the loss removes the 2.",
-            "Too big an η jumps over the bottom."
+            "w ← w − η × gradient, and gradient = 2 × (prediction − label) × input.",
+            "A ½ in front of the loss removes the 2."
+          ],
+          "flow": [
+            {
+              "title": "Which way do you step?",
+              "core": [
+                0,
+                1
+              ]
+            },
+            {
+              "title": "Step against the slope",
+              "core": [
+                2,
+                3
+              ],
+              "plain": true
+            },
+            {
+              "title": "Three steps down one valley",
+              "core": [
+                4
+              ]
+            },
+            {
+              "title": "Your turn: which change?",
+              "check": "reg-gd-sign"
+            },
+            {
+              "title": "One point: miss × input",
+              "core": [
+                5,
+                6
+              ]
+            },
+            {
+              "title": "Your turn: one entry",
+              "check": "reg-gd-one"
+            },
+            {
+              "title": "One full step",
+              "core": [
+                7,
+                8
+              ]
+            },
+            {
+              "title": "Where the marks go",
+              "core": [
+                9,
+                10
+              ],
+              "remember": true
+            },
+            {
+              "title": "Your turn: a whole step",
+              "check": "reg-gd-step"
+            },
+            {
+              "title": "Too big a step overshoots",
+              "core": [
+                11,
+                12
+              ]
+            },
+            {
+              "title": "Now a real one",
+              "goal": true
+            }
           ]
         },
         {
@@ -13970,25 +14506,19 @@
           "core": [
             {
               "t": "predict",
-              "title": "Two fees",
-              "prompt": "A weight is already tiny, 0.1. Ridge charges $w^2$ and lasso charges $|w|$. Which fee still gives a real reason to push it all the way to 0?",
+              "title": "Which fee can finish the job?",
+              "prompt": "A weight is down to 0.1. Ridge charges its square, lasso charges its size. Which still pushes hard to make it exactly 0?",
               "choices": [
-                "Lasso, which still charges 0.1",
-                "Ridge, which charges 0.01"
+                "Lasso: it still charges 0.1",
+                "Ridge: it charges 0.01"
               ],
               "key": 0,
-              "answer": "Lasso, which still charges 0.1",
-              "why": "Squaring a small number makes it almost free, so ridge stops caring. The absolute value keeps charging at the same rate until the weight is exactly 0."
-            },
-            {
-              "t": "co",
-              "kind": "analogy",
-              "title": "A story first: two ways to cut a budget",
-              "text": "A college must cut spending on its clubs.\n\n**Office R** charges each club a fee that grows with the square of its budget. Big clubs shrink a lot, small ones barely notice, and nobody closes.\n\n**Office L** takes the same flat amount from every club. A club that gets less than that amount has nothing left and **closes**.\n\n| Budget cut | Regression |\n| --- | --- |\n| a club's budget | one weight |\n| office R | ridge |\n| office L | lasso |\n| a closed club | a weight that is exactly 0 |\n| how harsh the cut is | $\\lambda$ |\n\nWhere it stops fitting: weights can be negative, and both offices then push them **up** towards 0."
+              "answer": "Lasso: it still charges 0.1",
+              "why": "Near 0 a square is almost free, so ridge stops caring. Lasso keeps charging at the same rate until the weight is 0."
             },
             {
               "t": "p",
-              "text": "**Ridge** minimises $\\|X^\\top w-y\\|^2+\\lambda\\|w\\|^2$, with one point per column of $X$:\n\n$$w_R=(XX^\\top+\\lambda I)^{-1}Xy$$\n\nWith one feature and no intercept this is a single fraction, $\\dfrac{\\sum xy}{\\sum x^2+\\lambda}$. The fee sits in the **denominator**, so the weight shrinks but never reaches 0."
+              "text": "**Ridge** adds a fee to the error: $\\|X^\\top w-y\\|^2+\\lambda\\|w\\|^2$. With one feature and no intercept:\n\n$$w_R=\\frac{\\sum xy}{\\sum x^2+\\lambda}$$\n\n$\\lambda$ sits in the **bottom**, so the weight shrinks but never hits 0."
             },
             {
               "t": "player",
@@ -14015,7 +14545,7 @@
                 "xl": "x",
                 "yl": "y"
               },
-              "data": "The data of the first lesson: Σxy = 21, Σx² = 14. The dashed line is least squares.",
+              "data": "Σxy = 21, Σx² = 14. Dashed: no fee.",
               "frames": [
                 {
                   "el": [
@@ -14288,48 +14818,69 @@
             },
             {
               "t": "p",
-              "text": "**Several features at once.** Suppose $XX^\\top$ has $4$ and $1$ on its diagonal and zeros elsewhere, and $Xy=(8,3)$. Each weight is then its own fraction. Watch which one gives way first."
+              "text": "**Several features:** add $\\lambda$ to the diagonal, $w_R=(XX^\\top+\\lambda I)^{-1}Xy$. When $XX^\\top$ is diagonal $(4,1)$ and $Xy=(8,3)$, each weight is its own fraction:"
             },
             {
-              "t": "trace",
-              "title": "Ridge on two separate features",
-              "cols": [
-                "λ",
-                "First weight",
-                "Second weight"
+              "t": "table",
+              "head": [
+                "$\\lambda$",
+                "$w_1$",
+                "$w_2$"
               ],
               "rows": [
                 [
                   "0",
-                  "8 / 4 = 2",
-                  "3 / 1 = 3"
+                  "8/4 = 2",
+                  "3/1 = 3"
                 ],
                 [
                   "1",
-                  "8 / 5 = 1.6",
-                  "3 / 2 = 1.5"
+                  "8/5 = 1.6",
+                  "3/2 = 1.5"
                 ],
                 [
                   "4",
-                  "8 / 8 = 1",
-                  "3 / 5 = 0.6"
+                  "8/8 = 1",
+                  "3/5 = 0.6"
                 ]
-              ],
-              "notes": [
-                "Least squares.",
-                "The second weight has halved, the first has lost a fifth.",
-                "The feature with little data behind it (1, not 4) shrinks the most."
               ]
             },
             {
-              "t": "p",
-              "text": "**Lasso** charges $\\lambda\\sum|w_j|$ instead. In the simple case where $XX^\\top=I$, its rule is short: move each least-squares weight **towards 0 by $\\lambda/2$**, and stop at 0."
+              "t": "predict",
+              "title": "Which could it be?",
+              "prompt": "Ridge gives $(3,4,-2)$ at $\\lambda=1$. Which could it give at $\\lambda=5$?",
+              "choices": [
+                "$(1,5,-2)$",
+                "$(4,3,-2)$",
+                "$(2,2,-1)$"
+              ],
+              "key": 2,
+              "answer": "$(2,2,-1)$",
+              "why": "The squared length was $29$. These have $30$, $29$ and $9$. A larger fee must give a shorter vector."
             },
             {
-              "t": "trace",
-              "title": "Same start, both fees. Least squares gives (3, 0.4)",
-              "cols": [
-                "λ",
+              "t": "co",
+              "kind": "warn",
+              "title": "The trap: checking one weight",
+              "text": "As $\\lambda$ grows the **whole vector** gets shorter and the training error rises. One entry may still grow. Compare $\\sum w_j^2$."
+            },
+            {
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 148\" role=\"img\" aria-label=\"Least squares sits at the dashed circle's centre. The ridge circle is first touched off the axes. The lasso diamond is first touched at a corner, where w2 is 0.\"><path d=\"M4 80H144M44 24V124\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1\"/><circle cx=\"44\" cy=\"80\" r=\"38.4\" style=\"fill:var(--nh-accent);fill-opacity:.16;stroke:var(--nh-accent);stroke-width:2\"/><circle cx=\"114.4\" cy=\"57.6\" r=\"35.5\" style=\"fill:none;stroke:var(--nh-formula);stroke-width:1.5;stroke-dasharray:4 3\"/><circle cx=\"114.4\" cy=\"57.6\" r=\"4\" style=\"fill:var(--nh-formula)\"/><circle cx=\"80.5923\" cy=\"68.357\" r=\"5\" style=\"fill:var(--nh-ink)\"/><text x=\"144\" y=\"95\" text-anchor=\"end\" style=\"font:12px sans-serif;fill:var(--nh-ink-2)\">w₁</text><text x=\"48\" y=\"33\" style=\"font:12px sans-serif;fill:var(--nh-ink-2)\">w₂</text><path d=\"M164 80H304M204 24V124\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1\"/><path d=\"M242.4 80L204 41.6L165.6 80L204 118.4Z\" style=\"fill:var(--nh-accent);fill-opacity:.16;stroke:var(--nh-accent);stroke-width:2\"/><circle cx=\"274.4\" cy=\"57.6\" r=\"39.1\" style=\"fill:none;stroke:var(--nh-formula);stroke-width:1.5;stroke-dasharray:4 3\"/><circle cx=\"274.4\" cy=\"57.6\" r=\"4\" style=\"fill:var(--nh-formula)\"/><circle cx=\"242.4\" cy=\"80\" r=\"5\" style=\"fill:var(--nh-ink)\"/><text x=\"304\" y=\"95\" text-anchor=\"end\" style=\"font:12px sans-serif;fill:var(--nh-ink-2)\">w₁</text><text x=\"208\" y=\"33\" style=\"font:12px sans-serif;fill:var(--nh-ink-2)\">w₂</text><text x=\"76\" y=\"12\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-ink)\">ridge: circle</text><text x=\"236\" y=\"12\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-ink)\">lasso: diamond</text><text x=\"76\" y=\"140\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-ink)\">both weights stay</text><text x=\"236\" y=\"140\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-ink)\">w₂ is exactly 0</text></svg>",
+              "caption": "Dashed: weights with equal error. Its centre is least squares."
+            },
+            {
+              "t": "p",
+              "text": "A fee acts like a **budget**: $w$ stays in the shaded shape. **Lasso** ($\\lambda\\sum|w_j|$) has corners on the axes, so the best point often lands on one: a weight **exactly 0**. A circle has no corner."
+            },
+            {
+              "t": "p",
+              "text": "When $XX^\\top=I$: ridge **divides** by $1+\\lambda$. Lasso moves each weight $\\lambda/2$ **towards 0** and stops there. Start from $(3,\\,0.4)$:"
+            },
+            {
+              "t": "table",
+              "head": [
+                "$\\lambda$",
                 "Ridge",
                 "Lasso"
               ],
@@ -14349,18 +14900,32 @@
                   "(1, 0.13)",
                   "(2, 0)"
                 ]
-              ],
-              "notes": [
-                "Ridge divides both by 1.5. Lasso takes 0.25 off both.",
-                "Lasso would take 0.5 off a weight of 0.4, so it stops at exactly 0.",
-                "Ridge keeps a small second weight. Lasso has dropped that feature."
               ]
             },
             {
-              "t": "co",
-              "kind": "extra",
-              "title": "Where the fee comes from: a belief about the weights",
-              "text": "Suppose each label is $w^\\top x$ plus Gaussian noise of variance $\\sigma^2$, and before seeing data you believe each weight comes from a Gaussian around 0 with variance $\\tau^2$. The most probable $w$ after seeing the data (the **MAP** estimate) minimises\n\n$$\\frac{1}{2\\sigma^2}\\|X^\\top w-y\\|^2+\\frac{1}{2\\tau^2}\\|w\\|^2$$\n\nMultiply by $2\\sigma^2$: it is ridge with $\\lambda=\\sigma^2/\\tau^2$.\n\n- Noisy data (large $\\sigma^2$): trust the labels less, so a **larger** fee.\n- A wide prior (large $\\tau^2$): any weight is plausible, so a **smaller** fee.\n- A prior written as $\\mathcal N(0,\\alpha^{-1}I)$ has variance $1/\\alpha$. With noise variance 1 that gives $\\lambda=\\alpha$.\n- A **Laplace** prior, which has a sharp peak at 0, gives lasso."
+              "t": "p",
+              "text": "The fee is a **belief**: weights are probably near 0. With noise variance $\\sigma^2$ and a prior of variance $\\tau^2$, the most probable $w$ (**MAP**) is ridge with $\\lambda=\\sigma^2/\\tau^2$."
+            },
+            {
+              "t": "table",
+              "head": [
+                "Prior on $w$",
+                "You get"
+              ],
+              "rows": [
+                [
+                  "Gaussian, variance $\\tau^2$",
+                  "ridge, $\\lambda=\\sigma^2/\\tau^2$"
+                ],
+                [
+                  "$\\mathcal N(0,\\alpha^{-1}I)$, $\\sigma^2=1$",
+                  "ridge, $\\lambda=\\alpha$"
+                ],
+                [
+                  "Laplace",
+                  "lasso"
+                ]
+              ]
             },
             {
               "t": "handTrace",
@@ -14483,8 +15048,72 @@
                 "idea": "The top of the fraction does not depend on λ, so the bottom must double.",
                 "steps": [
                   "$\\sum x^2=1+1+4=6$.",
-                  "$6+\\lambda=12$, so $\\lambda=$ **6**. The labels do not matter."
+                  "Half the weight needs $6+\\lambda=12$, so $\\lambda=$ **6**. The labels do not matter."
+                ],
+                "trap": "Giving the new denominator as the fee. The fee is only what was added.",
+                "slips": [
+                  {
+                    "answer": "12",
+                    "why": "That is the new bottom, $\\sum x^2+\\lambda$. Take $\\sum x^2$ away from it.",
+                    "step": 2
+                  },
+                  {
+                    "answer": "3",
+                    "why": "That is half of $\\sum x^2$. To halve the weight, the bottom must double.",
+                    "step": 2
+                  },
+                  {
+                    "answer": "4",
+                    "why": "That uses $1+1+2$, the sum of $x$. The bottom has the sum of $x^2$.",
+                    "step": 1
+                  },
+                  {
+                    "answer": "16",
+                    "why": "That is $(1+1+2)^2$. Square each input first, then add.",
+                    "step": 1
+                  }
                 ]
+              },
+              "again": {
+                "id": "reg-shr-w2",
+                "type": "SA",
+                "stem": "The points are $(2,1)$, $(3,4)$ and $(1,2)$, with the model $y=wx$. Which $\\lambda$ makes the ridge weight **one third** of the least-squares weight?",
+                "key": [
+                  "28"
+                ],
+                "hints": [
+                  "By what factor must the bottom grow?"
+                ],
+                "sol": {
+                  "idea": "The top stays, so the bottom must be three times as large.",
+                  "steps": [
+                    "$\\sum x^2=4+9+1=14$.",
+                    "A third needs $14+\\lambda=42$, so $\\lambda=$ **28**."
+                  ],
+                  "trap": "Giving the new denominator as the fee, or dividing where the bottom must grow.",
+                  "slips": [
+                    {
+                      "answer": "42",
+                      "why": "That is the new bottom. Take the old $14$ away.",
+                      "step": 2
+                    },
+                    {
+                      "answer": "14",
+                      "why": "That only doubles the bottom, which halves the weight.",
+                      "step": 2
+                    },
+                    {
+                      "answer": "4.667",
+                      "why": "That is $14/3$. The bottom must grow to three times its size, not shrink.",
+                      "step": 2
+                    },
+                    {
+                      "answer": "12",
+                      "why": "That uses the sum of $x$, $6$. The bottom has the sum of $x^2$.",
+                      "step": 1
+                    }
+                  ]
+                }
               }
             },
             {
@@ -14503,23 +15132,206 @@
               "sol": {
                 "idea": "$\\lambda=\\sigma^2/\\tau^2$.",
                 "steps": [
-                  "$9/3=$ **3**."
+                  "Noise variance goes on top, prior variance below: $\\lambda=\\sigma^2/\\tau^2$.",
+                  "$\\lambda=9/3=$ **3**."
                 ],
+                "trap": "Turning the fraction upside down. Noisier labels must raise the fee.",
                 "optionNotes": {
                   "A": {
-                    "why": "This multiplies the two variances."
+                    "why": "This multiplies the two variances. A wide prior should lower the fee, so divide by it.",
+                    "step": 1
                   },
                   "B": {
-                    "why": "This is upside down: noisier labels would then lower the fee."
+                    "why": "This is upside down: noisier labels would then lower the fee.",
+                    "step": 1
+                  }
+                }
+              },
+              "again": {
+                "id": "reg-shr-lam2",
+                "type": "MCQ",
+                "stem": "The prior is $w\\sim\\mathcal N(0,\\alpha^{-1}I)$ with $\\alpha=0.5$, and the noise variance is $4$. Which $\\lambda$ makes ridge the MAP estimate?",
+                "options": [
+                  "$8$",
+                  "$2$",
+                  "$0.125$"
+                ],
+                "key": "B",
+                "hints": [
+                  "What is the variance of the prior?"
+                ],
+                "sol": {
+                  "idea": "First turn $\\alpha$ into a variance, then divide.",
+                  "steps": [
+                    "The prior variance is $1/\\alpha=2$.",
+                    "$\\lambda=\\sigma^2/\\tau^2=4/2=$ **2**."
+                  ],
+                  "trap": "Using α as the prior variance. It is one over the variance.",
+                  "optionNotes": {
+                    "A": {
+                      "why": "This takes $\\alpha$ as the variance. The variance is $1/\\alpha$.",
+                      "step": 1
+                    },
+                    "C": {
+                      "why": "This is $\\alpha/\\sigma^2$, upside down on the noise: noisier labels must raise the fee.",
+                      "step": 2
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": "reg-shr-zero",
+              "type": "MSQ",
+              "stem": "Feature 2 copies feature 1, and $\\lambda>0$. What is true?",
+              "options": [
+                "Least squares has many best $w$",
+                "Ridge must zero one weight",
+                "Lasso may zero one weight",
+                "Ridge fits training data better"
+              ],
+              "key": [
+                "A",
+                "C"
+              ],
+              "hints": [
+                "Only the sum of the two weights changes a prediction."
+              ],
+              "sol": {
+                "idea": "A copy leaves only $w_1+w_2$ fixed by the data.",
+                "steps": [
+                  "Only $w_1+w_2$ changes the predictions, so plain least squares has many best vectors.",
+                  "Ridge's $w_1^2+w_2^2$ is smallest when the copies share the sum equally.",
+                  "Lasso's fee is the same for every same-sign split, so a split with a $0$ is allowed.",
+                  "Least squares already has the smallest training error, so a fee cannot beat it."
+                ],
+                "trap": "Giving ridge the zeros that belong to lasso.",
+                "optionNotes": {
+                  "B": {
+                    "why": "Ridge does the opposite with copies: it gives each half. Dropping one is what lasso can do.",
+                    "step": 2
+                  },
+                  "D": {
+                    "why": "Least squares minimises the training error. A fee helps new points, never the training ones.",
+                    "step": 4
+                  }
+                }
+              },
+              "again": {
+                "id": "reg-shr-zero2",
+                "type": "MSQ",
+                "stem": "Ridge: $\\lambda$ grows from $0$. What is true?",
+                "options": [
+                  "Some weight must reach 0",
+                  "$\\|w\\|$ does not grow",
+                  "Training error does not fall",
+                  "Every weight must shrink"
+                ],
+                "key": [
+                  "B",
+                  "C"
+                ],
+                "hints": [
+                  "Which gets cheaper: a long vector or a short one?"
+                ],
+                "sol": {
+                  "idea": "A dearer fee buys a shorter vector and pays with training fit.",
+                  "steps": [
+                    "Each unit of $\\|w\\|^2$ costs more, so the length of $w$ does not grow.",
+                    "Giving up fit to save fee means the training error does not fall.",
+                    "Only the whole vector is sure to shrink: one weight may grow, and none is forced to 0."
+                  ],
+                  "trap": "Giving ridge the exact zeros of lasso.",
+                  "optionNotes": {
+                    "A": {
+                      "why": "Exact zeros are lasso's habit. Ridge shrinks without reaching 0.",
+                      "step": 3
+                    },
+                    "D": {
+                      "why": "Only the whole vector is sure to shrink. One entry may grow while others fall further.",
+                      "step": 3
+                    }
                   }
                 }
               }
             }
           ],
           "remember": [
-            "Ridge: λ joins the denominator. Weights shrink, not to zero.",
-            "Lasso: a flat push towards 0, so some weights become exactly 0.",
+            "Ridge: λ joins the denominator, shorter w, no exact zeros. Lasso: exact zeros.",
             "Gaussian prior gives ridge with λ = σ²/τ². Laplace prior gives lasso."
+          ],
+          "flow": [
+            {
+              "title": "Which fee reaches zero?",
+              "core": [
+                0
+              ]
+            },
+            {
+              "title": "Ridge: λ joins the bottom",
+              "core": [
+                1
+              ],
+              "plain": true
+            },
+            {
+              "title": "Raise the fee, watch it sink",
+              "core": [
+                2
+              ]
+            },
+            {
+              "title": "Your turn: halve the weight",
+              "check": "reg-shr-w"
+            },
+            {
+              "title": "Several features",
+              "core": [
+                3,
+                4
+              ]
+            },
+            {
+              "title": "More fee, shorter vector",
+              "core": [
+                5,
+                6
+              ]
+            },
+            {
+              "title": "Why lasso makes zeros",
+              "core": [
+                7,
+                8
+              ]
+            },
+            {
+              "title": "Divide, or subtract",
+              "core": [
+                9,
+                10
+              ],
+              "remember": true
+            },
+            {
+              "title": "Your turn: a copy",
+              "check": "reg-shr-zero"
+            },
+            {
+              "title": "Where the fee comes from",
+              "core": [
+                11,
+                12
+              ]
+            },
+            {
+              "title": "Your turn: find λ",
+              "check": "reg-shr-lam"
+            },
+            {
+              "title": "Now a real one",
+              "goal": true
+            }
           ]
         },
         {
@@ -14530,7 +15342,7 @@
             "overfitting-underfitting-bias-variance-learning",
             "leave-one-out-cross-validation"
           ],
-          "goal": "640653701286",
+          "goal": "6406531045130",
           "terms": [
             [
               "Training error",
@@ -14567,12 +15379,6 @@
               "why": "Only the new paper tests understanding. A's gap between the two scores is what overfitting looks like."
             },
             {
-              "t": "co",
-              "kind": "analogy",
-              "title": "A story first: a suit for one photograph",
-              "text": "A tailor makes a suit from a single photograph. Tailor one owns only one size: the suit hangs badly on everybody. Tailor two copies the photograph fold by fold, creases included: perfect in that pose, and it tears when you sit down. Tailor three measures shoulders, waist and arms, and ignores the creases.\n\nThe first suit **underfits**. The second **overfits**. The third has learnt the body and not the photograph.\n\nWhere it stops fitting: a tailor can see which folds are creases. A model cannot tell noise from pattern except by meeting new points."
-            },
-            {
               "t": "player",
               "printAll": true,
               "title": "Three curves through the same five points",
@@ -14598,7 +15404,7 @@
                 "xl": "x",
                 "yl": "y"
               },
-              "data": "Fresh data. Filled points were used for fitting. Hollow points were held out.",
+              "data": "Filled: fitted. Hollow: held out.",
               "frames": [
                 {
                   "el": [
@@ -14726,7 +15532,7 @@
                           2.63
                         ],
                         [
-                          2.0,
+                          2,
                           2.72
                         ],
                         [
@@ -14939,15 +15745,11 @@
                       "m": "h"
                     }
                   ],
-                  "say": "A straight line. It cannot bend, so it misses both kinds of points: underfitting.",
+                  "say": "A straight line cannot bend: underfitting.",
                   "math": [
                     [
-                      "error on the training points",
-                      "1.76"
-                    ],
-                    [
-                      "error on the held-out points",
-                      "0.82",
+                      "train · held out",
+                      "1.76 · 0.82",
                       "on"
                     ]
                   ]
@@ -15078,7 +15880,7 @@
                           1.205
                         ],
                         [
-                          2.0,
+                          2,
                           1.291
                         ],
                         [
@@ -15291,15 +16093,11 @@
                       "m": "h"
                     }
                   ],
-                  "say": "A quadratic. It bends once, follows the shape and does best on the hollow points.",
+                  "say": "A quadratic bends once and follows the shape.",
                   "math": [
                     [
-                      "error on the training points",
-                      "0.33"
-                    ],
-                    [
-                      "error on the held-out points",
-                      "0.05",
+                      "train · held out",
+                      "0.33 · 0.05",
                       "on"
                     ]
                   ],
@@ -15431,7 +16229,7 @@
                           2.116
                         ],
                         [
-                          2.0,
+                          2,
                           2.2
                         ],
                         [
@@ -15644,15 +16442,11 @@
                       "m": "h"
                     }
                   ],
-                  "say": "A quartic goes through every filled point exactly, by swinging between them. It overfits.",
+                  "say": "A quartic hits every filled point: overfitting.",
                   "math": [
                     [
-                      "error on the training points",
-                      "0.00"
-                    ],
-                    [
-                      "error on the held-out points",
-                      "0.59",
+                      "train · held out",
+                      "0.00 · 0.59",
                       "on"
                     ]
                   ],
@@ -15661,78 +16455,142 @@
               ]
             },
             {
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 176\" role=\"img\" aria-label=\"Training error keeps falling as the model gets more flexible. Held-out error falls, reaches a bottom, then rises.\"><path d=\"M36 14V140H308\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1\"/><path d=\"M46 48C96 106 180 121 300 128\" style=\"fill:none;stroke:var(--nh-example);stroke-width:2.5\"/><path d=\"M46 22C78 76 118 92 160 92S262 76 300 28\" style=\"fill:none;stroke:var(--nh-trap);stroke-width:2.5\"/><path d=\"M160 92V140\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1;stroke-dasharray:4 4\"/><text x=\"300\" y=\"118\" text-anchor=\"end\" style=\"font:12px sans-serif;fill:var(--nh-example)\">training</text><text x=\"266\" y=\"34\" text-anchor=\"end\" style=\"font:12px sans-serif;fill:var(--nh-trap)\">held-out</text><text x=\"80\" y=\"156\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-ink)\">underfits</text><text x=\"160\" y=\"156\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-ink)\">best</text><text x=\"256\" y=\"156\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-ink)\">overfits</text><text x=\"42\" y=\"14\" style=\"font:12px sans-serif;fill:var(--nh-ink-2)\">error</text><text x=\"308\" y=\"171\" text-anchor=\"end\" style=\"font:12px sans-serif;fill:var(--nh-ink-2)\">more flexible model →</text></svg>",
+              "caption": ""
+            },
+            {
               "t": "p",
-              "text": "**Read a table of errors in two looks.** First: are both errors large? Then the model underfits. Second: is the training error small and the other much larger? Then it overfits."
+              "text": "Training error **falls** as a model gets more flexible. Held-out error falls, then **rises**. Too stiff **underfits**; too flexible **overfits**."
+            },
+            {
+              "t": "p",
+              "text": "**Read a table in two looks.** Training error already large? Underfit. Small, but held-out much larger? Overfit. On a loss plot, the lower curve is usually training."
             },
             {
               "t": "table",
               "head": [
-                "Training error",
-                "Held-out error",
+                "Train",
+                "Held-out",
                 "Verdict"
               ],
               "rows": [
                 [
                   "6.1",
                   "6.4",
-                  "underfits: poor everywhere"
+                  "underfits"
                 ],
                 [
                   "0.1",
                   "4.9",
-                  "overfits: the gap is the sign"
+                  "overfits"
                 ],
                 [
                   "0.8",
                   "1.0",
-                  "the one to keep"
+                  "keep this one"
                 ]
               ]
             },
             {
-              "t": "co",
-              "kind": "extra",
-              "title": "Two ways to be wrong",
-              "text": "Fit the same kind of model on many fresh samples of the same size.\n\n**Bias**: the average of those fits is still off. A straight line on curved data is wrong in the same way every time.\n\n**Variance**: the fits disagree with each other. A wiggly curve changes completely when a few points change.\n\nA more flexible curve usually lowers the first and raises the second. That is why the held-out error first falls and then rises. More flexible is **not always** worse on new points: going from the line to the quadratic above helped."
+              "t": "fig",
+              "svg": "<svg viewBox=\"0 0 320 132\" role=\"img\" aria-label=\"Left: three straight fits lie close together but miss the curved truth. Right: three wiggly fits surround the truth but differ a lot from each other.\"><path d=\"M12 92L18.8 82.5L25.6 74L32.4 66.5L39.2 60L46 54.5L52.8 50L59.6 46.5L66.4 44L73.2 42.5L80 42L86.8 42.5L93.6 44L100.4 46.5L107.2 50L114 54.5L120.8 60L127.6 66.5L134.4 74L141.2 82.5L148 92\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:2;stroke-dasharray:5 4\"/><path d=\"M172 92L178.8 82.5L185.6 74L192.4 66.5L199.2 60L206 54.5L212.8 50L219.6 46.5L226.4 44L233.2 42.5L240 42L246.8 42.5L253.6 44L260.4 46.5L267.2 50L274 54.5L280.8 60L287.6 66.5L294.4 74L301.2 82.5L308 92\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:2;stroke-dasharray:5 4\"/><path d=\"M12 66L148 60\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:1.5\"/><path d=\"M12 58L148 62\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:1.5\"/><path d=\"M12 60L148 58\" style=\"fill:none;stroke:var(--nh-accent);stroke-width:1.5\"/><path d=\"M172 92L178.8 89.8L185.6 86.9L192.4 82.3L199.2 75.2L206 65.8L212.8 54.9L219.6 44L226.4 34.6L233.2 28.2L240 26L246.8 28.2L253.6 34.6L260.4 44L267.2 54.9L274 65.8L280.8 75.2L287.6 82.3L294.4 86.9L301.2 89.8L308 92\" style=\"fill:none;stroke:var(--nh-trap);stroke-width:1.5\"/><path d=\"M172 105.9L178.8 91.2L185.6 75.7L192.4 60.8L199.2 48.1L206 39L212.8 34.3L219.6 34.1L226.4 37.5L233.2 43.3L240 50L246.8 55.9L253.6 59.9L260.4 61.4L267.2 60.7L274 58.6L280.8 56.7L287.6 56.4L294.4 59.4L301.2 66.5L308 78.1\" style=\"fill:none;stroke:var(--nh-trap);stroke-width:1.5\"/><path d=\"M172 78.1L178.8 66.5L185.6 59.4L192.4 56.4L199.2 56.7L206 58.6L212.8 60.7L219.6 61.4L226.4 59.9L233.2 55.9L240 50L246.8 43.3L253.6 37.5L260.4 34.1L267.2 34.3L274 39L280.8 48.1L287.6 60.8L294.4 75.7L301.2 91.2L308 105.9\" style=\"fill:none;stroke:var(--nh-trap);stroke-width:1.5\"/><text x=\"160\" y=\"14\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-ink-2)\">dashed: the true pattern</text><text x=\"80\" y=\"126\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-ink)\">stiff: high bias</text><text x=\"240\" y=\"126\" text-anchor=\"middle\" style=\"font:12px sans-serif;fill:var(--nh-ink)\">flexible: high variance</text></svg>",
+              "caption": ""
             },
             {
               "t": "p",
-              "text": "**Too few points to hold any out?** Take turns. **Leave-one-out** fits the model $n$ times. Each time one point waits outside, and you measure the error on that one."
+              "text": "**Bias:** even the average fit is off. **Variance:** fits jump when the data change. More flexible: bias down, variance up."
             },
             {
-              "t": "trace",
-              "title": "Leave-one-out for the simplest model: predict the average. Data 1, 3, 5",
-              "cols": [
+              "t": "co",
+              "kind": "warn",
+              "title": "The trap word: always",
+              "text": "“More complexity always raises test error” is **false**. Left of the bottom it lowers it."
+            },
+            {
+              "t": "p",
+              "text": "**Leave-one-out:** fit $n$ times. Each time one point waits outside; square the miss on it. Average the $n$ squares. Model: predict the average. Data 1, 3, 5."
+            },
+            {
+              "t": "table",
+              "head": [
                 "Left out",
-                "Average of the rest",
-                "Squared error"
+                "Prediction",
+                "Squared miss"
               ],
               "rows": [
                 [
                   "1",
-                  "(3 + 5) / 2 = 4",
+                  "(3+5)/2 = 4",
                   "9"
                 ],
                 [
                   "3",
-                  "(1 + 5) / 2 = 3",
+                  "(1+5)/2 = 3",
                   "0"
                 ],
                 [
                   "5",
-                  "(1 + 3) / 2 = 2",
+                  "(1+3)/2 = 2",
                   "9"
+                ],
+                [
+                  "",
+                  "**Mean**",
+                  "**6**"
                 ]
-              ],
-              "notes": [
-                "The point outside never helps to predict itself.",
-                "This one sits exactly at the average of the others.",
-                "Leave-one-out error: (9 + 0 + 9) / 3 = 6."
               ]
             },
             {
               "t": "p",
-              "text": "**With classes** you count mistakes instead. Take a nearest-neighbour rule on a line: points at 1 (+), 2 (+), 3.5 (−) and 7 (−). Leave out 3.5 and its nearest remaining neighbour is 2, which says +: wrong. The other three are right, so the leave-one-out error is $1/4$."
+              "text": "**With a line** $y=\\beta x$, refit $\\beta=\\sum xy/\\sum x^2$ on the points that stay. Data $(1,2)$, $(1,4)$, $(2,4)$:"
+            },
+            {
+              "t": "table",
+              "head": [
+                "Left out",
+                "$\\beta$",
+                "Squared miss"
+              ],
+              "rows": [
+                [
+                  "(1, 2)",
+                  "12/5 = 2.4",
+                  "0.16"
+                ],
+                [
+                  "(1, 4)",
+                  "10/5 = 2",
+                  "4"
+                ],
+                [
+                  "(2, 4)",
+                  "6/2 = 3",
+                  "4"
+                ],
+                [
+                  "",
+                  "**Mean**",
+                  "**2.72**"
+                ]
+              ]
+            },
+            {
+              "t": "yourMove",
+              "id": "reg-cho-move",
+              "title": "Pick with the right number",
+              "prompt": "You compare four values of $\\lambda$. Which number decides?",
+              "choices": [
+                "The error on the training points",
+                "The size of the weights",
+                "The error on points kept out of the fitting"
+              ],
+              "key": 2,
+              "why": [
+                "This always prefers $\\lambda=0$, because any fee makes the training fit worse.",
+                "Small weights are a means. They are worth nothing if new points are predicted badly.",
+                "Then report the final quality on a third set, which had no part in choosing."
+              ]
             },
             {
               "t": "handTrace",
@@ -15796,21 +16654,8 @@
               ]
             },
             {
-              "t": "yourMove",
-              "id": "reg-cho-move",
-              "title": "Pick with the right number",
-              "prompt": "You compare four values of $\\lambda$. Which number decides?",
-              "choices": [
-                "The error on the training points",
-                "The size of the weights",
-                "The error on points kept out of the fitting"
-              ],
-              "key": 2,
-              "why": [
-                "This always prefers $\\lambda=0$, because any fee makes the training fit worse.",
-                "Small weights are a means. They are worth nothing if new points are predicted badly.",
-                "Then report the final quality on a third set, which had no part in choosing."
-              ]
+              "t": "p",
+              "text": "**With classes** you count mistakes instead. Take a nearest-neighbour rule on a line: points at 1 (+), 2 (+), 3.5 (−) and 7 (−). Leave out 3.5 and its nearest remaining neighbour is 2, which says +: wrong. The other three are right, so the leave-one-out error is $1/4$."
             },
             {
               "t": "whatIf",
@@ -15844,11 +16689,75 @@
                 "Leave out each point in turn."
               ],
               "sol": {
-                "idea": "Average the other two, then square the miss.",
+                "idea": "Predict each point from the other two, square, average.",
                 "steps": [
-                  "Leaving out 0, 2, 4 gives predictions $3,2,1$.",
-                  "Squared errors $9,0,9$, and their mean is **6**."
+                  "Leaving out $0,\\,2,\\,4$ gives the predictions $3,\\,2,\\,1$.",
+                  "Squared misses $9,\\,0,\\,9$, and their mean is **6**."
+                ],
+                "trap": "Letting the left-out point help to predict itself.",
+                "slips": [
+                  {
+                    "answer": "18",
+                    "why": "That is the sum of the squared misses. Divide by the number of points.",
+                    "step": 2
+                  },
+                  {
+                    "answer": "2.667",
+                    "why": "That predicts the average of all three points every time. The one left out must not be used.",
+                    "step": 1
+                  },
+                  {
+                    "answer": "2",
+                    "why": "That averages the misses without squaring them.",
+                    "step": 2
+                  },
+                  {
+                    "answer": "9",
+                    "why": "That divides by 2. There are three rounds, so divide by 3.",
+                    "step": 2
+                  }
                 ]
+              },
+              "again": {
+                "id": "reg-cho-loo2",
+                "type": "SA",
+                "stem": "The model predicts the average of its training points. What is the leave-one-out error (mean of the squared errors) on the data $1,\\,2,\\,6$?",
+                "key": [
+                  "10.5"
+                ],
+                "hints": [
+                  "Three rounds, three squares."
+                ],
+                "sol": {
+                  "idea": "Predict each point from the other two, square, average.",
+                  "steps": [
+                    "Leaving out $1,\\,2,\\,6$ gives the predictions $4,\\,3.5,\\,1.5$.",
+                    "Squared misses $9,\\,2.25,\\,20.25$, and their mean is **10.5**."
+                  ],
+                  "trap": "Letting the left-out point help to predict itself.",
+                  "slips": [
+                    {
+                      "answer": "31.5",
+                      "why": "That is the sum. Divide by 3.",
+                      "step": 2
+                    },
+                    {
+                      "answer": "4.667",
+                      "why": "That predicts the average of all three every time. Leave the tested point out.",
+                      "step": 1
+                    },
+                    {
+                      "answer": "3",
+                      "why": "That averages the misses without squaring them.",
+                      "step": 2
+                    },
+                    {
+                      "answer": "15.75",
+                      "why": "That divides by 2. There are three rounds.",
+                      "step": 2
+                    }
+                  ]
+                }
               }
             },
             {
@@ -15865,25 +16774,198 @@
                 "Which kind of wrong is this?"
               ],
               "sol": {
-                "idea": "A small training error with a large validation error is overfitting.",
+                "idea": "A tiny training error with a large validation error is overfitting.",
                 "steps": [
+                  "Training error 0.05 is tiny and validation error 3.8 is far larger: it **overfits**.",
                   "Make the noise harder to memorise: **more data or more regularisation**."
                 ],
+                "trap": "Treating every large error as a reason for a bigger model.",
                 "optionNotes": {
                   "A": {
-                    "why": "This gives it more room to memorise."
+                    "why": "More room to memorise widens the gap.",
+                    "step": 1
                   },
                   "C": {
-                    "why": "The training error is already almost 0."
+                    "why": "The training error is already almost 0; the trouble is on new points.",
+                    "step": 2
+                  }
+                }
+              },
+              "again": {
+                "id": "reg-cho-read2",
+                "type": "MCQ",
+                "stem": "A model has training error 4.8 and validation error 5.0, where 0.5 would be good. What helps most?",
+                "options": [
+                  "A more flexible model",
+                  "A larger ridge $\\lambda$",
+                  "More training data"
+                ],
+                "key": "A",
+                "hints": [
+                  "Look at the training error first."
+                ],
+                "sol": {
+                  "idea": "Both errors high with a small gap is underfitting.",
+                  "steps": [
+                    "The training error 4.8 is already large and the gap is small: it **underfits**.",
+                    "It needs **more flexibility**."
+                  ],
+                  "trap": "Reaching for more data or a larger fee when the model cannot even fit what it has.",
+                  "optionNotes": {
+                    "B": {
+                      "why": "A larger fee makes a stiff model stiffer.",
+                      "step": 2
+                    },
+                    "C": {
+                      "why": "More points do not let a stiff model bend. More data cures a gap, and here the gap is small.",
+                      "step": 1
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": "reg-cho-bias",
+              "type": "MCQ",
+              "stem": "The truth at one $x$ is $14$. A model fitted on four different samples predicts $9,\\,11,\\,10,\\,10$ there. What does it have?",
+              "options": [
+                "Low bias, high variance",
+                "Low bias, low variance",
+                "High bias, low variance"
+              ],
+              "key": "C",
+              "hints": [
+                "First average them, then look at the spread."
+              ],
+              "sol": {
+                "idea": "Bias is where the average lands. Variance is how much the fits jump.",
+                "steps": [
+                  "The average is $(9+11+10+10)/4=10$, but the truth is $14$: **high bias**.",
+                  "All four sit between $9$ and $11$, so they barely jump: **low variance**."
+                ],
+                "trap": "Calling steady predictions unbiased. Agreeing with each other is not the same as being right.",
+                "optionNotes": {
+                  "A": {
+                    "why": "The words are swapped: the average misses the truth, while the fits stay close together.",
+                    "step": 1
+                  },
+                  "B": {
+                    "why": "The fits agree with each other, but their average is far from the truth.",
+                    "step": 1
+                  }
+                }
+              },
+              "again": {
+                "id": "reg-cho-bias2",
+                "type": "MCQ",
+                "stem": "The truth at one $x$ is $10$. A model fitted on four different samples predicts $4,\\,17,\\,8,\\,11$ there. What does it have?",
+                "options": [
+                  "High bias, low variance",
+                  "Low bias, high variance",
+                  "High bias, high variance"
+                ],
+                "key": "B",
+                "hints": [
+                  "First average them, then look at the spread."
+                ],
+                "sol": {
+                  "idea": "Bias is where the average lands. Variance is how much the fits jump.",
+                  "steps": [
+                    "The average is $(4+17+8+11)/4=10$, exactly the truth: **low bias**.",
+                    "The fits run from $4$ to $17$, so they jump a lot: **high variance**."
+                  ],
+                  "trap": "Judging bias from one fit. Bias is about the average of the fits.",
+                  "optionNotes": {
+                    "A": {
+                      "why": "The words are swapped: the average is right, and the fits are far apart.",
+                      "step": 1
+                    },
+                    "C": {
+                      "why": "Single fits miss, but their average is exactly the truth.",
+                      "step": 1
+                    }
                   }
                 }
               }
             }
           ],
           "remember": [
-            "Both errors high: underfits. Large gap: overfits.",
-            "Choose λ or the degree on held-out points, never on training error.",
-            "Leave-one-out: n fits, each judged on the one point outside."
+            "Both errors high: underfit. Small training error, big gap: overfit.",
+            "Leave-one-out: refit n times, square the miss on the point left out, average."
+          ],
+          "flow": [
+            {
+              "title": "Who understands better?",
+              "core": [
+                0
+              ]
+            },
+            {
+              "title": "Three curves",
+              "core": [
+                1
+              ]
+            },
+            {
+              "title": "The U curve",
+              "core": [
+                2,
+                3
+              ],
+              "plain": true
+            },
+            {
+              "title": "Two looks at a table",
+              "core": [
+                4,
+                5
+              ]
+            },
+            {
+              "title": "Your turn: what helps?",
+              "check": "reg-cho-read"
+            },
+            {
+              "title": "Bias and variance",
+              "core": [
+                6,
+                7,
+                8
+              ]
+            },
+            {
+              "title": "Your turn: name the fault",
+              "check": "reg-cho-bias"
+            },
+            {
+              "title": "Leave one out",
+              "core": [
+                9,
+                10
+              ]
+            },
+            {
+              "title": "Your turn: leave one out",
+              "check": "reg-cho-loo"
+            },
+            {
+              "title": "With a line, refit each time",
+              "core": [
+                11,
+                12
+              ]
+            },
+            {
+              "title": "Choose λ on unseen points",
+              "core": [
+                13
+              ],
+              "remember": true
+            },
+            {
+              "title": "Now a real one",
+              "goal": true
+            }
           ]
         }
       ],
