@@ -18085,7 +18085,7 @@
             {
               "t": "predict",
               "title": "How often do both happen?",
-              "prompt": "Among days when the train is late, 75% are foggy and 50% are rainy. **If fog and rain have nothing to do with each other on those days**, how many late days have both?",
+              "prompt": "Among **late** days, 75% are foggy and 50% are rainy. On those days, fog and rain have **nothing to do with each other**. How many late days have both?",
               "choices": [
                 "12.5%",
                 "37.5%",
@@ -18093,13 +18093,61 @@
               ],
               "key": 1,
               "answer": "37.5%",
-              "why": "Half of the foggy 75% are rainy: $0.5\\times0.75=0.375$."
+              "why": "Half of the foggy 75% are rainy too: $0.75\\times0.5=0.375$."
+            },
+            {
+              "t": "fig",
+              "caption": "Unrelated means: rain fills the same half with fog or without.",
+              "svg": "<svg viewBox=\"0 0 320 236\" role=\"img\" aria-label=\"A square holds all late days. Fog takes three quarters of its width and rain takes half of its height. The part with both is 0.75 times 0.5, which is 0.375 of the square.\" style=\"display:block;width:100%;max-width:420px;height:auto\"><path d=\"M80 30h135v180h-135z\" style=\"fill:var(--nh-accent);fill-opacity:.16\"/><path d=\"M80 120h180v90h-180z\" style=\"fill:var(--nh-example);fill-opacity:.2\"/><path d=\"M80 30h180v180h-180z\" style=\"fill:none;stroke:var(--nh-ink);stroke-width:2\"/><path d=\"M215 30v180M80 120h180\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1.5;stroke-dasharray:5 4\"/><text x=\"147\" y=\"21\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">fog 0.75</text><text x=\"238\" y=\"21\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">no fog</text><text x=\"72\" y=\"79\" text-anchor=\"end\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">no rain</text><text x=\"72\" y=\"162\" text-anchor=\"end\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">rain</text><text x=\"72\" y=\"179\" text-anchor=\"end\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">0.5</text><text x=\"147\" y=\"158\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">both: 0.75 × 0.5</text><text x=\"147\" y=\"180\" text-anchor=\"middle\" style=\"font:15px var(--nh-font-ui);fill:var(--nh-ink)\">= 0.375</text><text x=\"170\" y=\"229\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink-2)\">the square = all late days</text></svg>"
+            },
+            {
+              "t": "p",
+              "text": "**The assumption.** Inside **one class**, the chance of a whole row is one factor per feature, multiplied:\n\n$$\\begin{aligned}P(x_1,x_2,x_3\\mid y)\\ =\\ &P(x_1\\mid y)\\\\ &\\times P(x_2\\mid y)\\\\ &\\times P(x_3\\mid y)\\end{aligned}$$\n\nEvery factor keeps the $\\mid y$. Without it you claim something else: that the features are unrelated over **all** days."
+            },
+            {
+              "t": "yourMove",
+              "id": "nb-ass-move",
+              "title": "Which rows count?",
+              "prompt": "You need $P(f=1\\mid y=0)$ from a table of 50 rows, 20 of them with $y=0$. What do you divide by?",
+              "choices": [
+                "50, all the rows",
+                "The number of rows with $f=1$",
+                "20, the rows with $y=0$"
+              ],
+              "key": 2,
+              "why": [
+                "That gives $P(f=1,\\,y=0)$, the share of all rows with both.",
+                "That turns the condition round: it gives $P(y=0\\mid f=1)$.",
+                "The condition after the bar chooses the rows. Everything else is ignored."
+              ]
+            },
+            {
+              "t": "fig",
+              "caption": "",
+              "svg": "<svg viewBox=\"0 0 320 188\" role=\"img\" aria-label=\"Five days. Days 1, 2 and 3 are late: fog is 1, 1, 0 and rain is 1, 0, 1. Days 4 and 5 are on time: fog is 0, 1 and rain is 0, 0.\" style=\"display:block;width:100%;max-width:420px;height:auto\"><path d=\"M14 30h292v80h-292z\" style=\"fill:var(--nh-accent);fill-opacity:.12;stroke:var(--nh-accent);stroke-width:1.5\"/><path d=\"M14 116h292v58h-292z\" style=\"fill:none;stroke:var(--nh-ink-2);stroke-width:1.5;stroke-dasharray:5 4\"/><text x=\"40\" y=\"18\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink-2)\">Day</text><text x=\"108\" y=\"18\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink-2)\">Fog</text><text x=\"176\" y=\"18\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink-2)\">Rain</text><text x=\"40\" y=\"50\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">1</text><text x=\"108\" y=\"50\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">1</text><text x=\"176\" y=\"50\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">1</text><text x=\"40\" y=\"76\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">2</text><text x=\"108\" y=\"76\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">1</text><text x=\"176\" y=\"76\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">0</text><text x=\"40\" y=\"102\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">3</text><text x=\"108\" y=\"102\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">0</text><text x=\"176\" y=\"102\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">1</text><text x=\"40\" y=\"136\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">4</text><text x=\"108\" y=\"136\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">0</text><text x=\"176\" y=\"136\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">0</text><text x=\"40\" y=\"162\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">5</text><text x=\"108\" y=\"162\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">1</text><text x=\"176\" y=\"162\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">0</text><text x=\"254\" y=\"75\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">late: 3 days</text><text x=\"254\" y=\"150\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink-2)\">on time: 2 days</text></svg>"
+            },
+            {
+              "t": "p",
+              "text": "**Count inside one class.**\n\nPrior of late: 3 days of 5, so $3/5$.\n\nFog among late days: $2/3$.\n\nRain among on-time days: $0/2$."
             },
             {
               "t": "co",
-              "kind": "analogy",
-              "title": "A story first: a detective with separate notebooks",
-              "text": "A detective sorts old cases into two folders, *late train* and *on time*. In each folder she keeps one tiny notebook per clue: one for fog, one for rain, one for weekend. Each notebook holds a single number, the share of cases with that clue.\n\nA new day arrives with fog and rain. She has never seen exactly this mix, but it does not matter. She opens the *late* folder, takes the fog number and the rain number, and multiplies.\n\n| The office | Naive Bayes |\n| --- | --- |\n| a folder | a class |\n| thickness of the folder | the prior |\n| one notebook | one feature inside one class |\n| multiplying the notebooks | conditional independence |\n\nWhere it stops fitting: if fog and rain really come together, the notebooks count the same hint twice. The method is called *naive* for this reason."
+              "kind": "warn",
+              "title": "A 0 still gives a factor",
+              "text": "A feature that is **0** is not skipped. Its factor is **one minus** the share.\n\nLate day with fog but **no** rain: $0.75\\times(1-0.5)=0.375$."
+            },
+            {
+              "t": "p",
+              "text": "**One zero wipes out the class.** No on-time day had rain, so every rainy day scores 0 for on time.\n\n**Fix: smoothing.** Add the made-up rows the question names, then count again:\n\n$$\\frac{\\text{ones}+\\text{added ones}}{\\text{rows}+\\text{added rows}}$$\n\nOne row of 1s and one of 0s turn $0/2$ into $1/4$."
+            },
+            {
+              "t": "fig",
+              "caption": "",
+              "svg": "<svg viewBox=\"0 0 320 164\" role=\"img\" aria-label=\"With 3 yes or no features: 1 number for the prior, 3 for the late class and 3 for the on time class. That is 7 numbers.\" style=\"display:block;width:100%;max-width:420px;height:auto\"><text x=\"14\" y=\"30\" text-anchor=\"start\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">prior P(late)</text><path d=\"M222 12h24v26h-24z\" style=\"fill:var(--nh-formula);fill-opacity:.2;stroke:var(--nh-formula);stroke-width:1.5\"/><text x=\"14\" y=\"72\" text-anchor=\"start\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">late: one per feature</text><path d=\"M222 54h24v26h-24z\" style=\"fill:var(--nh-accent);fill-opacity:.2;stroke:var(--nh-accent);stroke-width:1.5\"/><path d=\"M252 54h24v26h-24z\" style=\"fill:var(--nh-accent);fill-opacity:.2;stroke:var(--nh-accent);stroke-width:1.5\"/><path d=\"M282 54h24v26h-24z\" style=\"fill:var(--nh-accent);fill-opacity:.2;stroke:var(--nh-accent);stroke-width:1.5\"/><text x=\"14\" y=\"114\" text-anchor=\"start\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">on time: one per feature</text><path d=\"M222 96h24v26h-24z\" style=\"fill:var(--nh-example);fill-opacity:.2;stroke:var(--nh-example);stroke-width:1.5\"/><path d=\"M252 96h24v26h-24z\" style=\"fill:var(--nh-example);fill-opacity:.2;stroke:var(--nh-example);stroke-width:1.5\"/><path d=\"M282 96h24v26h-24z\" style=\"fill:var(--nh-example);fill-opacity:.2;stroke:var(--nh-example);stroke-width:1.5\"/><path d=\"M14 134h292\" style=\"stroke:var(--nh-ink-2);stroke-width:1\"/><text x=\"160\" y=\"156\" text-anchor=\"middle\" style=\"font:15px var(--nh-font-ui);fill:var(--nh-ink)\">1 + 3 + 3 = 7 numbers</text></svg>"
+            },
+            {
+              "t": "p",
+              "text": "$d$ yes/no features and a yes/no label: $2d+1$ numbers.\n\nWithout the assumption, 3 features would need **15**."
             },
             {
               "t": "player",
@@ -18601,110 +18649,10 @@
               ]
             },
             {
-              "t": "p",
-              "text": "**The assumption**, for three features:\n\n$$P(x_1,x_2,x_3\\mid y)=P(x_1\\mid y)\\,P(x_2\\mid y)\\,P(x_3\\mid y)$$\n\nThe bar and the $y$ stay in every factor. A product without $\\mid y$ says something else: that the features are unrelated over **all** days."
-            },
-            {
               "t": "co",
               "kind": "extra",
               "title": "Unrelated inside a class, related overall",
               "text": "Late days are 40% of all days, with fog 0.75 and rain 0.5. On-time days are 60%, with fog 0.25 and rain 0.25. Inside each class multiply freely.\n\nOver all days: fog is $0.4(0.75)+0.6(0.25)=0.45$ and rain is $0.4(0.5)+0.6(0.25)=0.35$. Both together are $0.4(0.375)+0.6(0.0625)=0.1875$, but $0.45\\times0.35=0.1575$.\n\nFog hints at a late day, and late days are rainier. So the features are linked overall, although they are not linked inside either class. Both facts hold at once."
-            },
-            {
-              "t": "p",
-              "text": "**Where the numbers come from: counting.** The prior is the share of rows in the class. Each likelihood is a share **inside** that class. A small table with fog, rain and late:"
-            },
-            {
-              "t": "table",
-              "head": [
-                "Day",
-                "Fog",
-                "Rain",
-                "Late y"
-              ],
-              "rows": [
-                [
-                  "1",
-                  "1",
-                  "1",
-                  "1"
-                ],
-                [
-                  "2",
-                  "1",
-                  "0",
-                  "1"
-                ],
-                [
-                  "3",
-                  "0",
-                  "1",
-                  "1"
-                ],
-                [
-                  "4",
-                  "0",
-                  "0",
-                  "0"
-                ],
-                [
-                  "5",
-                  "1",
-                  "0",
-                  "0"
-                ]
-              ]
-            },
-            {
-              "t": "trace",
-              "title": "Count, always inside one class",
-              "cols": [
-                "Number",
-                "Rows to look at",
-                "Count"
-              ],
-              "rows": [
-                [
-                  "P(y = 1)",
-                  "all five",
-                  "3/5"
-                ],
-                [
-                  "P(fog = 1 | y = 1)",
-                  "days 1, 2, 3",
-                  "2/3"
-                ],
-                [
-                  "P(rain = 1 | y = 1)",
-                  "days 1, 2, 3",
-                  "2/3"
-                ],
-                [
-                  "P(fog = 1 | y = 0)",
-                  "days 4, 5",
-                  "1/2"
-                ],
-                [
-                  "P(rain = 1 | y = 0)",
-                  "days 4, 5",
-                  "0/2 = 0"
-                ]
-              ],
-              "notes": [
-                "Late days over all days.",
-                "Two of the three late days are foggy. The denominator is 3, not 5.",
-                "Same three rows, next column.",
-                "A new folder, so a new denominator.",
-                "A zero wipes out the whole product on every rainy day, whatever the other features say."
-              ]
-            },
-            {
-              "t": "p",
-              "text": "**Repairing the zero.** Add made-up rows before counting. A common choice is one row of all ones and one row of all zeros in each class, so a count becomes $(\\text{ones}+1)/(\\text{rows}+2)$. Here $P(\\text{rain}=1\\mid y=0)$ becomes $(0+1)/(2+2)=0.25$.\n\nQuestions may add other rows. Write the extra rows into the table and count again: nothing else changes."
-            },
-            {
-              "t": "p",
-              "text": "**Why bother with the assumption?** Without it, every combination of features needs its own number. For two classes and yes/no features:"
             },
             {
               "t": "table",
@@ -18729,13 +18677,33 @@
                   "2047",
                   "21"
                 ]
-              ]
+              ],
+              "title": "Why not learn every combination?"
             },
             {
               "t": "co",
               "kind": "extra",
               "title": "Where those two columns come from",
               "text": "A yes/no question needs **one** number, because the other is one minus it.\n\n**Naive Bayes** needs one number per feature in each of the two classes, and one prior: $2d+1$.\n\n**Every combination**: $d$ yes/no features make $2^d$ different rows. Their shares add to 1, so $2^d-1$ of them are free. In two classes, with one prior: $2(2^d-1)+1$."
+            },
+            {
+              "t": "whatIf",
+              "title": "Turn one knob",
+              "base": "Fog and rain are the only features. $P(\\text{fog}\\mid\\text{late})=0.75$ and $P(\\text{rain}\\mid\\text{late})=0.5$.",
+              "twists": [
+                {
+                  "change": "You add a third feature that is an exact copy of fog.",
+                  "predict": "What does naive Bayes use for a foggy, rainy late day?",
+                  "answer": "$0.75\\times0.5\\times0.75=0.28125$.",
+                  "why": "It counts the fog twice. The true share is still 0.375."
+                },
+                {
+                  "change": "The day has fog but **no** rain.",
+                  "predict": "What is the likelihood in the late class?",
+                  "answer": "$0.75\\times0.5=0.375$.",
+                  "why": "A 0 uses one minus the share: $1-0.5=0.5$. Leaving the factor out is the usual slip."
+                }
+              ]
             },
             {
               "t": "handTrace",
@@ -18787,42 +18755,6 @@
                 "0.25",
                 "0.5"
               ]
-            },
-            {
-              "t": "yourMove",
-              "id": "nb-ass-move",
-              "title": "Which rows count?",
-              "prompt": "You need $P(f=1\\mid y=0)$ from a table of 50 rows, 20 of them with $y=0$. What do you divide by?",
-              "choices": [
-                "50, all the rows",
-                "The number of rows with $f=1$",
-                "20, the rows with $y=0$"
-              ],
-              "key": 2,
-              "why": [
-                "That gives $P(f=1,\\,y=0)$, the share of all rows with both.",
-                "That turns the condition round: it gives $P(y=0\\mid f=1)$.",
-                "The condition after the bar chooses the rows. Everything else is ignored."
-              ]
-            },
-            {
-              "t": "whatIf",
-              "title": "Turn one knob",
-              "base": "Fog and rain are the only features. $P(\\text{fog}\\mid\\text{late})=0.75$ and $P(\\text{rain}\\mid\\text{late})=0.5$.",
-              "twists": [
-                {
-                  "change": "You add a third feature that is an exact copy of fog.",
-                  "predict": "What does naive Bayes use for a foggy, rainy late day?",
-                  "answer": "$0.75\\times0.5\\times0.75=0.28125$.",
-                  "why": "It counts the fog twice. The true share is still 0.375."
-                },
-                {
-                  "change": "The day has fog but **no** rain.",
-                  "predict": "What is the likelihood in the late class?",
-                  "answer": "$0.75\\times0.5=0.375$.",
-                  "why": "A 0 uses one minus the share: $1-0.5=0.5$. Leaving the factor out is the usual slip."
-                }
-              ]
             }
           ],
           "quiz": [
@@ -18837,10 +18769,77 @@
                 "What does $f_2=0$ use?"
               ],
               "sol": {
-                "idea": "A 0 uses one minus the share.",
+                "idea": "A 1 uses the share. A 0 uses one minus the share.",
                 "steps": [
-                  "$0.8\\times(1-0.3)=0.8\\times0.7=$ **0.56**."
+                  "$f_1=1$, so its factor is $0.8$.",
+                  "$f_2=0$, so its factor is $1-0.3=0.7$.",
+                  "Multiply them: $0.8\\times0.7=$ **0.56**."
+                ],
+                "trap": "Using the share of a 1 for a feature that is 0.",
+                "slips": [
+                  {
+                    "answer": "0.24",
+                    "why": "That is $0.8\\times0.3$: the share for $f_2=1$ was used. Here $f_2=0$, so take one minus it.",
+                    "step": 2
+                  },
+                  {
+                    "answer": "0.8",
+                    "why": "That is $f_1$ alone: the 0 feature was skipped. It still gives the factor $1-0.3$.",
+                    "step": 2
+                  },
+                  {
+                    "answer": "0.14",
+                    "why": "That is $0.2\\times0.7$: one minus was used on $f_1$ too. $f_1=1$ keeps its share.",
+                    "step": 1
+                  },
+                  {
+                    "answer": "0.06",
+                    "why": "That is $0.2\\times0.3$: the two rules were swapped. A 1 keeps the share, a 0 takes one minus it.",
+                    "step": 2
+                  }
                 ]
+              },
+              "again": {
+                "id": "nb-ass-q02",
+                "type": "SA",
+                "stem": "Inside a class, $P(f_1=1)=0.6$ and $P(f_2=1)=0.9$. What does naive Bayes give for the row $f_1=0,\\ f_2=1$ in this class?",
+                "key": [
+                  "0.36"
+                ],
+                "hints": [
+                  "Which of the two is a 0?"
+                ],
+                "sol": {
+                  "idea": "A 1 uses the share. A 0 uses one minus the share.",
+                  "steps": [
+                    "$f_1=0$, so its factor is $1-0.6=0.4$.",
+                    "$f_2=1$, so its factor is $0.9$.",
+                    "Multiply them: $0.4\\times0.9=$ **0.36**."
+                  ],
+                  "trap": "Using the share of a 1 for a feature that is 0.",
+                  "slips": [
+                    {
+                      "answer": "0.54",
+                      "why": "That is $0.6\\times0.9$: the share for $f_1=1$ was used. Here $f_1=0$.",
+                      "step": 1
+                    },
+                    {
+                      "answer": "0.9",
+                      "why": "That is $f_2$ alone: the 0 feature was skipped. It still gives the factor $1-0.6$.",
+                      "step": 1
+                    },
+                    {
+                      "answer": "0.04",
+                      "why": "That is $0.4\\times0.1$: one minus was used on both. $f_2=1$ keeps its share.",
+                      "step": 2
+                    },
+                    {
+                      "answer": "0.06",
+                      "why": "That is $0.6\\times0.1$: the two rules were swapped.",
+                      "step": 1
+                    }
+                  ]
+                }
               }
             },
             {
@@ -18870,13 +18869,233 @@
                   }
                 }
               }
+            },
+            {
+              "id": "nb-ass-smooth",
+              "type": "MCQ",
+              "stem": "Class 0 has 3 rows, and $f=1$ in **none** of them. You add two made-up rows to this class: one with $f=1$ and one with $f=0$. What is $P(f=1\\mid y=0)$ now?",
+              "options": [
+                "$0$",
+                "$\\frac13$",
+                "$\\frac15$",
+                "$\\frac25$"
+              ],
+              "key": "C",
+              "hints": [
+                "Count the rows of the class again, after adding."
+              ],
+              "sol": {
+                "idea": "Added rows join both the count and the total of their class.",
+                "steps": [
+                  "The class now has $3+2=5$ rows.",
+                  "The ones: none before, plus 1 added, so 1.",
+                  "The share is **1/5**."
+                ],
+                "trap": "Adding to the count and forgetting the total.",
+                "optionNotes": {
+                  "A": {
+                    "why": "That is the plain $0/3$: the added rows were left out. Add them, then count again.",
+                    "step": 1
+                  },
+                  "B": {
+                    "why": "That is $1/3$: the new 1 went into the count, but the new rows did not go into the total.",
+                    "step": 1
+                  },
+                  "D": {
+                    "why": "That is $2/5$: both new rows were counted as ones. The row with $f=0$ joins the total only.",
+                    "step": 2
+                  }
+                }
+              },
+              "again": {
+                "id": "nb-ass-smooth2",
+                "type": "MCQ",
+                "stem": "Class 1 has 4 rows, and $f=1$ in 1 of them. You add just **one** made-up row, with $f=1$, to this class. What is $P(f=1\\mid y=1)$ now?",
+                "options": [
+                  "$\\frac14$",
+                  "$\\frac25$",
+                  "$\\frac12$",
+                  "$\\frac13$"
+                ],
+                "key": "B",
+                "hints": [
+                  "How many rows were added here?"
+                ],
+                "sol": {
+                  "idea": "Add exactly the rows the question names, to the count and to the total.",
+                  "steps": [
+                    "The class now has $4+1=5$ rows.",
+                    "The ones: 1 before, plus 1 added, so 2.",
+                    "The share is **2/5**."
+                  ],
+                  "trap": "Using the habit of adding 1 on top and 2 below when only one row was added.",
+                  "optionNotes": {
+                    "A": {
+                      "why": "That is the plain $1/4$: the added row was left out.",
+                      "step": 1
+                    },
+                    "C": {
+                      "why": "That is $2/4$: the new row went into the count but not into the total.",
+                      "step": 1
+                    },
+                    "D": {
+                      "why": "That is $2/6$: it adds 2 rows below. This question adds only one row.",
+                      "step": 1
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": "nb-ass-params",
+              "type": "MCQ",
+              "stem": "A naive Bayes model has **4** yes/no features and a yes/no label. How many numbers must it learn?",
+              "options": [
+                "31",
+                "8",
+                "10",
+                "9"
+              ],
+              "key": "D",
+              "hints": [
+                "One prior, then one share per feature in each class."
+              ],
+              "sol": {
+                "idea": "One free prior, plus one share per feature in each class.",
+                "steps": [
+                  "The prior needs one number: $P(y=1)$.",
+                  "Each class needs one share per feature: $2\\times4=8$.",
+                  "Total: $1+8=$ **9**."
+                ],
+                "trap": "Counting both a chance and its opposite.",
+                "optionNotes": {
+                  "A": {
+                    "why": "That is $2(2^4-1)+1$: every combination learnt on its own. Naive Bayes needs one number per feature in each class.",
+                    "step": 2
+                  },
+                  "B": {
+                    "why": "These are the feature shares only. The prior $P(y=1)$ must be learnt too.",
+                    "step": 1
+                  },
+                  "C": {
+                    "why": "Both priors were counted. The second is one minus the first, so it is not learnt.",
+                    "step": 1
+                  }
+                }
+              },
+              "again": {
+                "id": "nb-ass-params2",
+                "type": "MCQ",
+                "stem": "A naive Bayes model has **7** yes/no features and a yes/no label. How many numbers must it learn?",
+                "options": [
+                  "15",
+                  "14",
+                  "16",
+                  "255"
+                ],
+                "key": "A",
+                "hints": [
+                  "One prior, then one share per feature in each class."
+                ],
+                "sol": {
+                  "idea": "One free prior, plus one share per feature in each class.",
+                  "steps": [
+                    "The prior needs one number: $P(y=1)$.",
+                    "Each class needs one share per feature: $2\\times7=14$.",
+                    "Total: $1+14=$ **15**."
+                  ],
+                  "trap": "Counting both a chance and its opposite.",
+                  "optionNotes": {
+                    "B": {
+                      "why": "These are the feature shares only. The prior $P(y=1)$ must be learnt too.",
+                      "step": 1
+                    },
+                    "C": {
+                      "why": "Both priors were counted. The second is one minus the first, so it is not learnt.",
+                      "step": 1
+                    },
+                    "D": {
+                      "why": "That is $2(2^7-1)+1$: every combination learnt on its own. Naive Bayes needs one number per feature in each class.",
+                      "step": 2
+                    }
+                  }
+                }
+              }
             }
           ],
           "remember": [
-            "Multiply inside one class: every factor keeps the | y.",
-            "The condition after the bar chooses the rows you divide by.",
-            "A feature equal to 0 uses one minus its share.",
-            "A zero count kills the product: add the made-up rows, then count again."
+            "Count inside one class. A 0 uses 1 − share. Smooth only when asked.",
+            "Yes/no features, two classes: 2d + 1 numbers to learn."
+          ],
+          "flow": [
+            {
+              "title": "Guess: fog and rain",
+              "core": [
+                0
+              ]
+            },
+            {
+              "title": "Unrelated means multiply",
+              "core": [
+                1
+              ],
+              "plain": true
+            },
+            {
+              "title": "Only inside one class",
+              "core": [
+                2
+              ]
+            },
+            {
+              "title": "Which rows do you count?",
+              "core": [
+                3
+              ]
+            },
+            {
+              "title": "Every number is a count",
+              "core": [
+                4,
+                5
+              ]
+            },
+            {
+              "title": "When the feature is 0",
+              "core": [
+                6
+              ]
+            },
+            {
+              "title": "Your turn: one row",
+              "check": "nb-ass-q0"
+            },
+            {
+              "title": "A zero count, and the fix",
+              "core": [
+                7
+              ]
+            },
+            {
+              "title": "Your turn: smooth it",
+              "check": "nb-ass-smooth"
+            },
+            {
+              "title": "How many numbers to learn?",
+              "core": [
+                8,
+                9
+              ],
+              "remember": true
+            },
+            {
+              "title": "Your turn: count them",
+              "check": "nb-ass-params"
+            },
+            {
+              "title": "Now a real one",
+              "goal": true
+            }
           ]
         },
         {
@@ -18906,24 +19125,123 @@
             {
               "t": "predict",
               "title": "Is a better match enough?",
-              "prompt": "A row is 3 times as typical for class 1 as for class 0. But class 0 is 9 times as common. Which class is more probable?",
+              "prompt": "A row $x$ shows up in **60%** of class-1 rows and only **10%** of class-0 rows. But 90% of all rows are class 0. You see $x$. Which class is more probable?",
               "choices": [
-                "Class 1, it matches better",
-                "Class 0"
+                "Class 0",
+                "Class 1: it matches far better"
               ],
-              "key": 1,
+              "key": 0,
               "answer": "Class 0",
-              "why": "The scores are in the ratio $1\\times3$ to $9\\times1$. Being common can outweigh a better match."
+              "why": "Count in 100 rows: class 0 gives $90\\times0.1=9$ rows like $x$, class 1 gives $10\\times0.6=6$."
             },
             {
-              "t": "co",
-              "kind": "analogy",
-              "title": "A story first: two boxes of sweets",
-              "text": "A big jar was filled from two bags. The *mint* bag gave 90 sweets, of which 9 are green. The *lime* bag gave 10 sweets, of which 8 are green. You pull out a green sweet. Which bag?\n\nLime sweets are green far more often, 80% against 10%. Still, the jar holds 9 green mints and only 8 green limes. Of the 17 green sweets, 9 are mint: $9/17\\approx0.53$.\n\n| The jar | Naive Bayes |\n| --- | --- |\n| size of a bag | the prior |\n| share of green in a bag | the likelihood |\n| green sweets from one bag | the class score |\n| all green sweets | the evidence |\n\nWhere it stops fitting: a real row has many features, so you cannot count matching rows directly. You multiply instead."
+              "t": "fig",
+              "caption": "",
+              "svg": "<svg viewBox=\"0 0 320 238\" role=\"img\" aria-label=\"A hundred rows. Ninety are class 0 and 9 of them look like x. Ten are class 1 and 6 of them look like x.\" style=\"display:block;width:100%;max-width:420px;height:auto\"><path d=\"M40 34h18v15h-18zM40 52h18v15h-18zM40 70h18v15h-18zM40 88h18v15h-18zM40 106h18v15h-18zM40 124h18v15h-18zM40 142h18v15h-18zM40 160h18v15h-18zM40 178h18v15h-18zM62 34h18v15h-18zM62 52h18v15h-18zM62 70h18v15h-18zM62 88h18v15h-18zM62 106h18v15h-18zM62 124h18v15h-18zM62 142h18v15h-18zM62 160h18v15h-18zM62 178h18v15h-18zM84 34h18v15h-18zM84 52h18v15h-18zM84 70h18v15h-18zM84 88h18v15h-18zM84 106h18v15h-18zM84 124h18v15h-18zM84 142h18v15h-18zM84 160h18v15h-18zM84 178h18v15h-18zM106 34h18v15h-18zM106 52h18v15h-18zM106 70h18v15h-18zM106 88h18v15h-18zM106 106h18v15h-18zM106 124h18v15h-18zM106 142h18v15h-18zM106 160h18v15h-18zM106 178h18v15h-18zM128 34h18v15h-18zM128 52h18v15h-18zM128 70h18v15h-18zM128 88h18v15h-18zM128 106h18v15h-18zM128 124h18v15h-18zM128 142h18v15h-18zM128 160h18v15h-18zM128 178h18v15h-18zM150 34h18v15h-18zM150 52h18v15h-18zM150 70h18v15h-18zM150 88h18v15h-18zM150 106h18v15h-18zM150 124h18v15h-18zM150 142h18v15h-18zM150 160h18v15h-18zM150 178h18v15h-18zM172 34h18v15h-18zM172 52h18v15h-18zM172 70h18v15h-18zM172 88h18v15h-18zM172 106h18v15h-18zM172 124h18v15h-18zM172 142h18v15h-18zM172 160h18v15h-18zM172 178h18v15h-18zM194 34h18v15h-18zM194 52h18v15h-18zM194 70h18v15h-18zM194 88h18v15h-18zM194 106h18v15h-18zM194 124h18v15h-18zM194 142h18v15h-18zM194 160h18v15h-18zM194 178h18v15h-18zM216 34h18v15h-18zM216 52h18v15h-18zM216 70h18v15h-18zM216 88h18v15h-18zM216 106h18v15h-18zM216 124h18v15h-18zM216 142h18v15h-18zM216 160h18v15h-18zM216 178h18v15h-18z\" style=\"fill:var(--nh-ink-2);fill-opacity:.2\"/><path d=\"M40 196h18v15h-18zM62 196h18v15h-18zM84 196h18v15h-18zM106 196h18v15h-18zM128 196h18v15h-18zM150 196h18v15h-18zM172 196h18v15h-18zM194 196h18v15h-18zM216 196h18v15h-18z\" style=\"fill:var(--nh-accent)\"/><path d=\"M252 34h18v15h-18zM252 52h18v15h-18zM252 70h18v15h-18zM252 88h18v15h-18z\" style=\"fill:var(--nh-example);fill-opacity:.3\"/><path d=\"M252 106h18v15h-18zM252 124h18v15h-18zM252 142h18v15h-18zM252 160h18v15h-18zM252 178h18v15h-18zM252 196h18v15h-18z\" style=\"fill:var(--nh-formula)\"/><text x=\"137\" y=\"22\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">class 0: 90 rows</text><text x=\"261\" y=\"22\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">class 1: 10</text><text x=\"137\" y=\"230\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">9 look like x</text><text x=\"261\" y=\"230\" text-anchor=\"middle\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">6 like x</text></svg>"
             },
             {
               "t": "p",
-              "text": "**Three words that are easy to mix up.** For each class:\n\n$$\\underbrace{P(y)\\,P(x\\mid y)}_{\\text{score}},\\qquad P(y\\mid x)=\\frac{\\text{score of }y}{\\text{sum of all scores}}$$\n\nTo **predict**, compare the scores: the sum is the same for every class. To give a **probability**, divide."
+              "text": "15 rows look like $x$, and 9 of them are class 0. So $P(0\\mid x)=9/15=0.6$."
+            },
+            {
+              "t": "p",
+              "text": "**Score** = prior × likelihood: how often this class **and** this row happen together.\n\n$$\\begin{aligned}s_0&=0.9\\times0.1=0.09\\\\ s_1&=0.1\\times0.6=0.06\\end{aligned}$$\n\n**Posterior** = one score ÷ the sum:\n\n$$P(0\\mid x)=\\frac{0.09}{0.09+0.06}=0.6$$"
+            },
+            {
+              "t": "p",
+              "text": "Today: **fog**, **rain**, **not** a weekend. The shares were counted inside each class (weekend: 0.25 of late days, 0.5 of on-time days).\n\nMultiply down each column."
+            },
+            {
+              "t": "table",
+              "head": [
+                "Factor",
+                "Late",
+                "On time"
+              ],
+              "rows": [
+                [
+                  "Prior",
+                  "0.4",
+                  "0.6"
+                ],
+                [
+                  "Fog",
+                  "0.75",
+                  "0.25"
+                ],
+                [
+                  "Rain",
+                  "0.5",
+                  "0.25"
+                ],
+                [
+                  "Not weekend",
+                  "1 − 0.25",
+                  "1 − 0.5"
+                ],
+                [
+                  "**Score**",
+                  "**0.1125**",
+                  "**0.01875**"
+                ]
+              ]
+            },
+            {
+              "t": "fig",
+              "caption": "",
+              "svg": "<svg viewBox=\"0 0 320 100\" role=\"img\" aria-label=\"A bar split in two parts, late 0.1125 and on time 0.01875. Late takes 0.857 of the bar and on time 0.143.\" style=\"display:block;width:100%;max-width:420px;height:auto\"><path d=\"M10 40h257v28h-257z\" style=\"fill:var(--nh-accent);fill-opacity:.25;stroke:var(--nh-accent);stroke-width:1.5\"/><path d=\"M267 40h43v28h-43z\" style=\"fill:var(--nh-ink-2);fill-opacity:.2;stroke:var(--nh-ink-2);stroke-width:1.5\"/><text x=\"10\" y=\"16\" text-anchor=\"start\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">late</text><text x=\"10\" y=\"32\" text-anchor=\"start\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">0.1125</text><text x=\"310\" y=\"16\" text-anchor=\"end\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">on time</text><text x=\"310\" y=\"32\" text-anchor=\"end\" style=\"font:13px var(--nh-font-ui);fill:var(--nh-ink)\">0.01875</text><text x=\"138\" y=\"88\" text-anchor=\"middle\" style=\"font:15px var(--nh-font-ui);fill:var(--nh-ink)\">0.857</text><text x=\"310\" y=\"88\" text-anchor=\"end\" style=\"font:15px var(--nh-font-ui);fill:var(--nh-ink-2)\">0.143</text></svg>"
+            },
+            {
+              "t": "p",
+              "text": "$$\\begin{aligned}P(\\text{late}\\mid x)&=\\frac{0.1125}{0.1125+0.01875}\\\\ &\\approx0.857\\end{aligned}$$\n\nSmall scores are normal. Only their ratio matters."
+            },
+            {
+              "t": "p",
+              "text": "The last line of the question decides where you stop."
+            },
+            {
+              "t": "table",
+              "head": [
+                "Asked for",
+                "You give"
+              ],
+              "rows": [
+                [
+                  "Predicted label",
+                  "the bigger score"
+                ],
+                [
+                  "$P(y\\mid x)$",
+                  "score ÷ sum of scores"
+                ],
+                [
+                  "$P(x\\mid y)$",
+                  "likelihood only: no prior"
+                ]
+              ]
+            },
+            {
+              "t": "yourMove",
+              "id": "nb-post-move",
+              "title": "What is missing?",
+              "prompt": "You are told $P(x\\mid y=1)=0.2$ and $P(x\\mid y=0)=0.05$, and nothing else. What can you say about the label?",
+              "choices": [
+                "Predict 1, because $0.2>0.05$",
+                "Nothing yet: the priors are missing",
+                "Predict 1 with probability $0.8$"
+              ],
+              "key": 1,
+              "why": [
+                "This holds only if class 0 is less than 4 times as common as class 1.",
+                "With $P(y=1)=0.1$ the scores are $0.02$ and $0.045$, so 0 wins. With equal priors, 1 wins.",
+                "$0.2/0.25$ silently assumes equal priors."
+              ]
+            },
+            {
+              "t": "co",
+              "kind": "warn",
+              "title": "Where the mark goes",
+              "text": "**Stopping at the score.** 0.1125 is not the probability: divide by the sum.\n\n**Smoothing nobody asked for.** Use plain counts unless the question adds rows."
             },
             {
               "t": "player",
@@ -19349,16 +19667,6 @@
               ]
             },
             {
-              "t": "p",
-              "text": "**Small scores are normal.** They are shares of *all* rows, and a row with three given features is rare. Only their ratio decides."
-            },
-            {
-              "t": "co",
-              "kind": "extra",
-              "title": "Taking the formula apart",
-              "text": "| Piece | If you forget it |\n| --- | --- |\n| the prior $P(y)$ | you answer as if both classes were equally common |\n| the factor $1-p$ for a feature that is 0 | the absent features stop counting |\n| dividing by the sum | you report 0.1125 in place of 0.857 |\n| the $\\mid y$ in each factor | both classes get the same number and nothing is decided |"
-            },
-            {
               "t": "handTrace",
               "title": "A clear weekend",
               "prompt": "Same shares. Today: no fog, rain, weekend. Multiply step by step.",
@@ -19430,31 +19738,6 @@
               ]
             },
             {
-              "t": "p",
-              "text": "**Turn that into a probability.** The sum is $0.0125+0.05625=0.06875$, so $P(\\text{late}\\mid x)=0.0125/0.06875\\approx0.18$. The other class gets the rest, about $0.82$."
-            },
-            {
-              "t": "p",
-              "text": "**Read what is asked.** *Predicted label*: compare the scores and stop. *Probability that the label is 1*: divide by the sum. *Probability of the row, given label 1*: only the likelihood, with no prior."
-            },
-            {
-              "t": "yourMove",
-              "id": "nb-post-move",
-              "title": "What is missing?",
-              "prompt": "You are told $P(x\\mid y=1)=0.2$ and $P(x\\mid y=0)=0.05$, and nothing else. What can you say about the label?",
-              "choices": [
-                "Predict 1, because $0.2>0.05$",
-                "Nothing yet: the priors are missing",
-                "Predict 1 with probability $0.8$"
-              ],
-              "key": 1,
-              "why": [
-                "This holds only if class 0 is less than 4 times as common as class 1.",
-                "With $P(y=1)=0.1$ the scores are $0.02$ and $0.045$, so 0 wins. With equal priors, 1 wins.",
-                "$0.2/0.25$ silently assumes equal priors."
-              ]
-            },
-            {
               "t": "whatIf",
               "title": "Turn one knob",
               "base": "Today's scores are $0.1125$ for late and $0.01875$ for on time.",
@@ -19462,7 +19745,7 @@
                 {
                   "change": "The railway improves and only 10% of days are late. The shares inside each class stay.",
                   "predict": "Who wins now?",
-                  "answer": "Late, barely: $0.028125$ against $0.028125$. It is a tie.",
+                  "answer": "Neither: $0.028125$ each. It is a tie.",
                   "why": "The matches are $0.28125$ and $0.03125$, a ratio of 9 to 1. A prior of 1 to 9 cancels it exactly."
                 },
                 {
@@ -19486,10 +19769,151 @@
                 "Divide by what?"
               ],
               "sol": {
-                "idea": "The posterior is one score over the sum.",
+                "idea": "The posterior is one score over the sum of the scores.",
                 "steps": [
-                  "$0.03/(0.03+0.01)=$ **0.75**."
+                  "The sum of the scores is $0.03+0.01=0.04$.",
+                  "Divide the score for $y=1$ by it: $0.03/0.04=$ **0.75**."
+                ],
+                "trap": "Reporting a score as if it were a probability.",
+                "slips": [
+                  {
+                    "answer": "0.03",
+                    "why": "That is the score itself. Divide it by the sum of both scores.",
+                    "step": 2
+                  },
+                  {
+                    "answer": "0.25",
+                    "why": "That is the other class, $0.01/0.04$. Put the score for $y=1$ on top.",
+                    "step": 2
+                  },
+                  {
+                    "answer": "3",
+                    "why": "That is $0.03/0.01$, one score over the other. Divide by the sum, so the answer stays below 1.",
+                    "step": 1
+                  },
+                  {
+                    "answer": "0.04",
+                    "why": "That is the sum, the evidence. Now divide the score for $y=1$ by it.",
+                    "step": 2
+                  }
                 ]
+              },
+              "again": {
+                "id": "nb-post-p2",
+                "type": "SA",
+                "stem": "Two class scores are $0.012$ for $y=1$ and $0.048$ for $y=0$. What is $P(y=1\\mid x)$?",
+                "key": [
+                  "0.2"
+                ],
+                "hints": [
+                  "Add the two scores first."
+                ],
+                "sol": {
+                  "idea": "The posterior is one score over the sum of the scores.",
+                  "steps": [
+                    "The sum of the scores is $0.012+0.048=0.06$.",
+                    "Divide the score for $y=1$ by it: $0.012/0.06=$ **0.2**."
+                  ],
+                  "trap": "Reporting a score as if it were a probability.",
+                  "slips": [
+                    {
+                      "answer": "0.012",
+                      "why": "That is the score itself. Divide it by the sum of both scores.",
+                      "step": 2
+                    },
+                    {
+                      "answer": "0.8",
+                      "why": "That is the other class, $0.048/0.06$. Put the score for $y=1$ on top.",
+                      "step": 2
+                    },
+                    {
+                      "answer": "0.25",
+                      "why": "That is $0.012/0.048$, one score over the other. Divide by the sum.",
+                      "step": 1
+                    },
+                    {
+                      "answer": "0.06",
+                      "why": "That is the sum, the evidence. Now divide the score for $y=1$ by it.",
+                      "step": 2
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "nb-post-full",
+              "type": "MCQ",
+              "stem": "| Days | Late | On time |\n| --- | --- | --- |\n| all | 3 | 5 |\n| cloudy | 2 | 1 |\n| wet road | 2 | 2 |\n\nCloudy, wet road. $P(\\text{late})$ today?",
+              "options": [
+                "0.167",
+                "0.769",
+                "0.847",
+                "0.545"
+              ],
+              "key": "B",
+              "hints": [
+                "Two scores first. Each starts with its prior."
+              ],
+              "sol": {
+                "idea": "Score both classes, counting inside each, then divide by the sum.",
+                "steps": [
+                  "Late score: $\\frac38\\cdot\\frac23\\cdot\\frac23=\\frac16$.",
+                  "On-time score: $\\frac58\\cdot\\frac15\\cdot\\frac25=\\frac1{20}$.",
+                  "Share out: $\\frac{1/6}{1/6+1/20}\\approx$ **0.769**."
+                ],
+                "trap": "Stopping at one score, or leaving the priors out.",
+                "optionNotes": {
+                  "A": {
+                    "why": "That is the late score, $1/6$. Divide it by the sum of both scores.",
+                    "step": 3
+                  },
+                  "C": {
+                    "why": "The priors $3/8$ and $5/8$ were left out. Each score starts with its class share.",
+                    "step": 1
+                  },
+                  "D": {
+                    "why": "Cloudy and wet were divided by all 8 days. Divide by 3 for late and by 5 for on time.",
+                    "step": 1
+                  }
+                }
+              },
+              "again": {
+                "id": "nb-post-full2",
+                "type": "MCQ",
+                "stem": "Days counted by class:\n\n| Days | Late | On time |\n| --- | --- | --- |\n| all | 5 | 3 |\n| clear sky | 3 | 1 |\n| dry road | 2 | 2 |\n\nToday is clear with a dry road. What is $P(\\text{late}\\mid\\text{today})$?",
+                "options": [
+                  "0.519",
+                  "0.833",
+                  "0.643",
+                  "0.15"
+                ],
+                "key": "C",
+                "hints": [
+                  "Two scores first. Each starts with its prior."
+                ],
+                "sol": {
+                  "idea": "Score both classes, counting inside each, then divide by the sum.",
+                  "steps": [
+                    "Late score: $\\frac58\\cdot\\frac35\\cdot\\frac25=\\frac3{20}$.",
+                    "On-time score: $\\frac38\\cdot\\frac13\\cdot\\frac23=\\frac1{12}$.",
+                    "Share out: $\\frac{3/20}{3/20+1/12}\\approx$ **0.643**."
+                  ],
+                  "trap": "Stopping at one score, or leaving the priors out.",
+                  "optionNotes": {
+                    "A": {
+                      "why": "The priors $5/8$ and $3/8$ were left out. Each score starts with its class share.",
+                      "step": 1
+                    },
+                    "B": {
+                      "why": "Clear and dry were divided by all 8 days. Divide by 5 for late and by 3 for on time.",
+                      "step": 1
+                    },
+                    "D": {
+                      "why": "That is the late score, $3/20$. Divide it by the sum of both scores.",
+                      "step": 3
+                    }
+                  }
+                }
               }
             },
             {
@@ -19508,14 +19932,50 @@
               "sol": {
                 "idea": "The thing after *if* goes after the bar.",
                 "steps": [
-                  "The label is known, so only the likelihood is asked: **the first option**."
+                  "The label is given as 1, so nothing about the label is uncertain.",
+                  "Ask how likely the row is inside class 1: the likelihood $P(x\\mid y=1)$."
                 ],
+                "trap": "Multiplying by the prior when the label is already given.",
                 "optionNotes": {
                   "B": {
-                    "why": "This is the chance of the row and the label together."
+                    "why": "This is the chance of the row and the label together. A given label needs no prior.",
+                    "step": 2
                   },
                   "C": {
-                    "why": "Here the row is given and the label is uncertain."
+                    "why": "Here the row is given and the label is uncertain. The question says the reverse.",
+                    "step": 1
+                  }
+                }
+              },
+              "again": {
+                "id": "nb-post-ask2",
+                "type": "MCQ",
+                "stem": "You have both class scores for $x$: $0.002$ for class 1 and $0.005$ for class 0. A question asks only for the **predicted label**. What must you still do?",
+                "options": [
+                  "Divide both by their sum first",
+                  "Multiply each by its prior",
+                  "Nothing: take the class with the bigger score"
+                ],
+                "key": "C",
+                "hints": [
+                  "What does dividing do to the order of two numbers?"
+                ],
+                "sol": {
+                  "idea": "Both scores share one divisor, so the bigger score wins.",
+                  "steps": [
+                    "A score already holds the prior and the likelihood.",
+                    "Dividing both by one sum keeps the order, so **class 0** wins now."
+                  ],
+                  "trap": "Doing extra steps that cannot change the answer.",
+                  "optionNotes": {
+                    "A": {
+                      "why": "Dividing both by the same sum cannot change which is bigger. It is needed only for a probability.",
+                      "step": 2
+                    },
+                    "B": {
+                      "why": "A score already has its prior in it. Multiplying again would count the prior twice.",
+                      "step": 1
+                    }
                   }
                 }
               }
@@ -19523,9 +19983,79 @@
           ],
           "remember": [
             "Score = prior × one factor per feature.",
-            "Predict: compare scores. Probability: divide by their sum.",
-            "Likelihoods alone decide nothing without the priors.",
-            "Tiny scores are fine. The ratio decides."
+            "Label: the bigger score. Probability: score ÷ sum of scores."
+          ],
+          "flow": [
+            {
+              "title": "Guess: match or common?",
+              "core": [
+                0
+              ]
+            },
+            {
+              "title": "Count the rows like x",
+              "core": [
+                1,
+                2
+              ],
+              "plain": true
+            },
+            {
+              "title": "Score, then share out",
+              "core": [
+                3
+              ]
+            },
+            {
+              "title": "Your turn: two scores",
+              "check": "nb-post-p"
+            },
+            {
+              "title": "One factor per feature",
+              "core": [
+                4,
+                5
+              ]
+            },
+            {
+              "title": "Now share out 100%",
+              "core": [
+                6,
+                7
+              ]
+            },
+            {
+              "title": "Your turn: from counts",
+              "check": "nb-post-full"
+            },
+            {
+              "title": "Read what is asked",
+              "core": [
+                8,
+                9
+              ]
+            },
+            {
+              "title": "Your turn: what to give?",
+              "check": "nb-post-ask"
+            },
+            {
+              "title": "No priors, no answer",
+              "core": [
+                10
+              ]
+            },
+            {
+              "title": "Where marks are lost",
+              "core": [
+                11
+              ],
+              "remember": true
+            },
+            {
+              "title": "Now a real one",
+              "goal": true
+            }
           ]
         }
       ],
