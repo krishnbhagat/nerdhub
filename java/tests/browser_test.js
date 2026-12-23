@@ -190,7 +190,7 @@ const PAGE = `window.T={
   await load(qs);
   requests.length = 0;
   await load(qs + (qs ? "" : ""));
-  const early = requests.filter(u => /\/topic-[\w-]+\.js|\/pyqs\/|\/patch-|backtest/.test(u));
+  const early = requests.filter(u => /\/data\/topic-[\w-]+\.js|\/pyqs\/|\/patch-|backtest/.test(u));
   checks++; if (early.length) fail("lazy loading", "topic files fetched at #home: " + early.join(", "));
   await expect("home", `var m=document.getElementById("main"),order=[].map.call(m.querySelectorAll(".home>*"),function(e){return e.id||e.className});
     if(order.join()!=="home-top,home-map,home-topics,home-weight")return "home order "+order;

@@ -60,28 +60,29 @@ for (const [name, set, ok] of [["light", light, blocks(okPart, ":root")[0]], ["d
 
 const lch = v => /^oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)/.exec(v).slice(1).map(Number);
 const okLight = blocks(okPart, ":root")[0], okDark = blocks(okPart, ':root[data-theme="dark"]')[0];
-test("the night is a soft ink, not black and not a slab of grey: one quiet blue-black, each step told from the last, and paper is not dyed", () => {
+test("the night is true black, its boxes a neutral graphite: each step told from the last, none a slab of grey, and paper is not dyed", () => {
   for (const k of T.SURFACES) assert.ok(lch(okLight[k])[1] <= 0.012, "paper: chroma of " + k);
-  /* the page itself: dark enough for one in the morning, never the hard black that makes words shimmer */
-  const [l] = lch(okDark.canvas);
-  assert.ok(l >= 0.16 && l <= 0.21, "night: how dark the page is: " + l);
-  /* one family of ink: the same hue all the way up, and only a breath of it */
-  for (const k of T.SURFACES) { const [, c, h] = lch(okDark[k]); assert.ok(c >= 0.008 && c <= 0.03 && h >= 255 && h <= 275, "night: " + k + " leaves the ink family"); }
-  /* a box is seen without its hairline, on the page and inside another box, and is a gentle step, not a slab */
-  for (const [a, b] of [["card", "canvas"], ["panel", "card"], ["card", "well"]]) { const r = T.contrast(dark[a], dark[b]); assert.ok(r >= 1.08 && r <= 1.16, a + " on " + b + ": " + r.toFixed(3)); }
+  /* the page itself is black, so a box is known by its hairline and one small step of light. Words on it are not pure white: that pair is what makes them shimmer */
+  assert.equal(dark.canvas, "#000000"); assert.equal(light.card, "#ffffff");
+  assert.ok(T.contrast(dark.ink, dark.canvas) <= 18.5 && lch(okDark.ink)[0] <= 0.96, "night: the words are softer than white");
+  /* one family of graphite: nearly neutral, and what breath of colour it has leans the same way all the way up */
+  for (const k of T.SURFACES) { const [, c, h] = lch(okDark[k]); assert.ok(c <= 0.016, "night: " + k + " is dyed: " + c); if (c > 0.004) assert.ok(h >= 255 && h <= 290, "night: " + k + " leaves the graphite family: " + h); }
+  /* a box is a gentle step from the page and from the box it is in, never a slab */
+  for (const [a, b] of [["card", "canvas"], ["panel", "card"], ["card", "well"]]) { const r = T.contrast(dark[a], dark[b]); assert.ok(r >= 1.05 && r <= 1.16, a + " on " + b + ": " + r.toFixed(3)); }
   assert.ok(lch(okDark.hover)[0] <= 0.31, "a small control is dark too");
-  const step = ["well", "canvas", "card", "panel", "hover", "line", "line-2"].map(k => lch(okDark[k])[0]);
+  const step = ["canvas", "well", "card", "panel", "hover", "line", "line-2"].map(k => lch(okDark[k])[0]);
   step.slice(1).forEach((x, i) => assert.ok(x > step[i], "night: the steps go up"));
-  /* the hairline is seen on every surface, and quiet */
-  for (const k of ["canvas", "card", "panel"]) { const r = T.contrast(dark.line, dark[k]); assert.ok(r >= 1.15 && r <= 1.65, "hairline on " + k + ": " + r.toFixed(2)); }
+  /* the hairline does the framing now: seen on every surface, and quiet */
+  for (const k of ["canvas", "card", "panel"]) { const r = T.contrast(dark.line, dark[k]); assert.ok(r >= 1.2 && r <= 1.65, "hairline on " + k + ": " + r.toFixed(2)); }
 });
-test("nothing glows: no spotlight or haze, in the recipes or on a page, and dots only under the topic map", () => {
+test("nothing glows: no spotlight or haze, in the recipes or on a page, and dots only under the topic map and the drawings on the topic cards", () => {
   const lit = read("assets/css/topic.css").match(/radial-gradient\([^;]*/g) || [];
   assert.equal(lit.length, 1); assert.match(lit[0], /\.8px, transparent 1\.1px\)$/);
-  assert.match(read("assets/css/topic.css"), /:is\(\.mapcard, \.hmap, \.nh-mapbox\) \{ background-image: radial-gradient/);
+  const dotted = read("assets/css/topic.css").match(/[^\n{}]*\{[^{}]*var\(--nh-dots\)/g).map(x => x.split("{")[0].trim());
+  assert.deepEqual(dotted.sort(), [".nh-tc-top", "html:root :is(.mapcard, .hmap, .nh-mapbox)"]);
   assert.ok(!/conic-gradient|blur\(/.test(read("assets/css/topic.css")));
   assert.ok(!/radial-gradient|conic-gradient|blur\(/.test(css));
-  for (const f of ["assets/css/base.css", "assets/css/nerdhub.css", "assets/css/subjects.css", "dashboard.css", "engine/v1/theme/surfaces.css", "study.css", "guide/index.html"]) assert.ok(!/radial-gradient|--nh-(aura|lamp|head|grid|sheen|call)\b/.test(read(f)), f);
+  for (const f of ["assets/css/base.css", "assets/css/nerdhub.css", "assets/css/subjects.css", "dashboard.css", "engine/v1/theme/surfaces.css", "study.css", "guide/index.html"]) assert.ok(!/radial-gradient|--nh-dots|--nh-(aura|lamp|head|grid|sheen|call)\b/.test(read(f)), f);
 });
 /* one meaning, one colour. --nh-fill is the solid button; the rest are ink */
 const ROLES = ["accent", "rule-c", "formula", "pattern", "trap", "example"];

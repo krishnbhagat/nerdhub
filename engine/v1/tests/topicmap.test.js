@@ -21,3 +21,27 @@ test("data cannot write markup, and one topic alone is no map", () => {
   assert.equal(M.draw({ nodes: [node("a")], edges: [], wide: at(["a"]) }), "");
   assert.equal(M.draw({ nodes: [node("a"), node("b")], edges: [] }), "");
 });
+
+test("the battery: any start lights a cell, the last one waits for the end", () => {
+  const lit = p => (/width:(?:calc\()?(\d+)%/.exec(M.battery(p)) || [0, 0])[1] | 0;
+  assert.deepEqual([0, 1, 7, 50, 99, 100].map(lit), [0, 5, 5, 50, 95, 100]);
+  assert.equal(lit(-4), 0); assert.equal(lit("x"), 0); assert.equal(lit(400), 100);
+});
+test("the lesson list: a dot for each paper, oldest first, filled where the lesson was asked", () => {
+  const rows = [{ id: "a", href: "#a", title: "One", mins: 7.6 }, { id: "b", href: "#b", title: "Two", read: true }, { id: "c", href: "#c", title: "Three" }];
+  const html = M.lessonList(rows, [{ sec: "a", paper: "2024 Mar 24" }, { sec: "a", paper: "Aug 2023" }, { sec: "a", paper: "11 Dec 2022" }, { sec: "b", paper: "Aug 2023" }, { sec: "", paper: "Jan 2020" }, { sec: "b", paper: "no date" }]);
+  const li = html.split("<li").slice(1);
+  assert.equal(li.length, 3);
+  assert.deepEqual([...li[1].matchAll(/title="([^"]+)"/g)].map(m => m[1]), ["11 Dec 2022", "Aug 2023", "2024 Mar 24"]);
+  assert.deepEqual(li.map(x => (x.match(/<i class="on"/g) || []).length), [3, 1, 0]);
+  assert.match(li[0], /asked 3 times/); assert.match(li[1], /asked once/); assert.match(li[2], /not asked yet/);
+  assert.match(li[0], />8 min</); assert.match(li[1], /class="is-read"/); assert.match(li[1], / read</);
+  assert.ok(!/nh-ll-d/.test(M.lessonList(rows, [])), "no dots without papers");
+  assert.ok(!/<script/.test(M.lessonList([{ id: "x", href: '"><script>', title: "t" }], [])));
+});
+test("the cover: one next step, in words, and nothing where there is none", () => {
+  const o = { name: "none", kicker: "Subject <b>", title: "A & B", html: "<p>x</p>" };
+  assert.ok(!/nh-go/.test(M.cover(o))); assert.match(M.cover(o), /A &amp; B/); assert.match(M.cover(o), /Subject &lt;b&gt;/);
+  assert.match(M.cover({ ...o, next: { href: "#a", started: false, what: "1. X, lesson 1" } }), /Start here/);
+  assert.match(M.cover({ ...o, next: { href: "#a", started: true, what: "1. X, lesson 2" } }), /Carry on/);
+});

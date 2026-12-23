@@ -77,7 +77,7 @@ const QUIET = `(function(){
   var bad=[],all=document.querySelectorAll('#nh-root *'),emoji=/[\\p{Extended_Pictographic}\\u{1F300}-\\u{1FAFF}]/u;
   for(var i=0;i<all.length;i++){var el=all[i],s=getComputedStyle(el);
     if(s.textTransform==='uppercase'&&!el.closest('.nh-micro,.nh-co-title'))bad.push('uppercase '+(el.className||el.tagName));
-    if(/gradient/.test(s.backgroundImage)&&!el.matches('mark,strong,.nh-co-title,.nh-slip h4')&&!(el.matches('.nh-mapbox')&&/^radial-gradient\\([^,]*circle/.test(s.backgroundImage)&&s.backgroundImage.split('gradient').length===2&&s.backgroundSize==='14px 14px'))bad.push('gradient '+(el.className||el.tagName));
+    if(/gradient/.test(s.backgroundImage)&&!el.matches('mark,strong,.nh-co-title,.nh-slip h4')&&!(el.matches('.nh-mapbox,.nh-tc-top')&&/^radial-gradient\\([^,]*circle/.test(s.backgroundImage)&&s.backgroundImage.split('gradient').length===2&&s.backgroundSize==='14px 14px'))bad.push('gradient '+(el.className||el.tagName));
     if(s.backdropFilter&&s.backdropFilter!=='none')bad.push('blur '+(el.className||el.tagName))}
   var t=document.getElementById('nh-root').innerText;
   if(emoji.test(t))bad.push('emoji in text: '+t.match(emoji)[0]);

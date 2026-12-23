@@ -189,10 +189,11 @@ const MATHS = `(function(){var m=document.getElementById('nh-main'),raw='',n;
     if (err) { fail("start failed: " + err); return false; }
     return await until(SETTLED, "first page");
   }
-  async function go(hash) {
+  /* landed: where an address that moved ends up; the page is settled only once it is there */
+  async function go(hash, landed) {
     await ev(`(location.hash=${JSON.stringify(hash)},true)`);
     await sleep(20);
-    return until(SETTLED + `&&nhApp.route().hash===nhApp.router.parse(${JSON.stringify(hash)}).hash`, "page " + hash);
+    return until(SETTLED + `&&nhApp.route().hash===nhApp.router.parse(${JSON.stringify(landed || hash)}).hash`, "page " + hash);
   }
   const text = () => ev(`document.getElementById('nh-main').innerText`);
   const click = sel => ev(`(function(){var e=document.querySelector(${JSON.stringify(sel)});if(!e)return false;e.click();return true})()`);
@@ -271,7 +272,7 @@ const MATHS = `(function(){var m=document.getElementById('nh-main'),raw='',n;
             if (hash === "#panic") ok(await ev(`Array.from(document.querySelectorAll("[data-paper]")).every(b => b.dataset.paper !== nhApp.reservedPaper(nhApp.exam()))`), "Panic keeps the mock separate");
             ok(!/This page did not load/.test(await text()) && await ev(OVERFLOW) <= 0, hash + " loads and fits");
           }
-          await go("#sheet");
+          await go("#sheet", "#cheat");
           ok(await ev("location.hash") === "#cheat" && !(await text()).includes(info.paper), "the old sheet address opens the cheat sheet, without the newest paper");
           if (exam === "et") {
             await go("#topic/et-ensembles");
@@ -338,7 +339,7 @@ const MATHS = `(function(){var m=document.getElementById('nh-main'),raw='',n;
     console.log(protectedSet.length + " reserved questions across " + topics.length + " topics checked");
     return finish();
   }
-  const ROUTES = ["#home", "#exam/et", "#endterm", "#practice", "#mock", "#mistakes", "#today", "#panic", "#cheat", "#proof", "#sheet", "#search", "#settings", "#glossary", "#cards"]
+  const ROUTES = ["#home", "#exam/et", "#endterm", "#practice", "#mock", "#mistakes", "#today", "#panic", "#cheat", "#proof", "#search", "#settings", "#glossary"]
     .concat(["#topic/" + topics[0], "#topic/" + topics[0] + "/pyqs", "#pyq/" + all[0].uid]);
   for (const width of [360, 1280]) for (const dark of [false, true]) {
     await view(width, dark);
@@ -349,6 +350,12 @@ const MATHS = `(function(){var m=document.getElementById('nh-main'),raw='',n;
     for (const h of ["#home", "#topic/" + topics[0] + "/pyqs", "#mock", "#today"]) { await go(h); await ev("(scrollTo(0,0),true)"); await shot(h.replace(/[#/]+/g, "-").slice(1) + "-" + width + (dark ? "-dark" : "-light")); }
   }
   await view(360, false);
+  where = "addresses that moved";
+  for (const [old, now, title] of [["#sheet", "#cheat", "Cheat sheet"], ["#board", "#cheat", "Cheat sheet"], ["#cards", "#practice", "Practice"]]) {
+    await go("#home");
+    ok(await go(old, now) && await ev("location.hash") === now, old + " lands on " + now);
+    ok(await ev(`document.querySelector('#nh-main h1').innerText`) === title, old + " shows " + title);
+  }
   where = "every topic";
   for (const id of topics) { await checkPage("#topic/" + id, "topic", 360); await checkPage("#topic/" + id + "/pyqs", "topic", 360); }
 
@@ -360,7 +367,7 @@ const MATHS = `(function(){var m=document.getElementById('nh-main'),raw='',n;
   ok(await ev(`!!${SEG}.querySelector('a[href="../q1/"]')`), "Quiz 1 opens the sibling exam");
   ok(await ev(`[].some.call(${SEG}.querySelectorAll('a'),function(a){return a.getAttribute('href')==='../'&&/Quiz 2/.test(a.textContent)})`), "Quiz 2 in the switcher goes to the Quiz 2 site");
   ok(!/Full course/.test(t) && await ev(`!/Full course/.test(${SEG}.textContent)`), "no Full course choice");
-  ok(await ev(`(function(){var s=${SEG},c=[].slice.call(s.children);return c.length===4&&c.every(function(e){return Math.abs(e.offsetTop-c[0].offsetTop)<2})})()`), "the four choices sit on one line");
+  ok(await ev(`(function(){var s=${SEG},c=[].slice.call(s.children);return c.length===3&&c.every(function(e){return Math.abs(e.offsetTop-c[0].offsetTop)<2})})()`), "the three exams sit on one line");
   ok(await ev(`document.querySelectorAll('#nh-rail .nh-toprows li .nh-pring').length`) === 10, "every topic in the rail has a progress ring");
   ok(await ev(`document.querySelectorAll('#nh-main .nh-map-wide .nh-map-n').length`) === 10, "the topic map draws all ten topics");
   ok(await ev(`document.querySelectorAll('#nh-main .nh-mb li').length`) === 10, "marks by topic has a bar for every topic");
@@ -388,7 +395,9 @@ const MATHS = `(function(){var m=document.getElementById('nh-main'),raw='',n;
   await noted("#panic", "Panic Mode");
   ok(await ev(`document.querySelectorAll('#nh-main .nh-fstrip li').length`) === 52, "the formula strip lists all 52 formulas");
   await noted("#topic/et-regression/revise", "Revise");
-  ok(/Forgetting the factor 2/.test(await text()) && /Method cards/.test(await text()), "the solved questions' traps and rules are on Revise");
+  /* where a topic has cheat cards they stand in for the separate lists of traps, rules and methods */
+  ok(await ev(`document.querySelectorAll('#nh-main [data-card^="et-regression:"]').length`) >= 5 && await ev(`document.querySelectorAll('#nh-main .nh-bc-note[data-kind=trap]').length`) >= 5, "Revise has the topic's cards, and their traps");
+  ok(/If the question says/.test(await text()), "Revise has the first moves");
 
   await go("#paper/13%20Sep%202026");
   await click("[data-a=show]");
@@ -495,7 +504,11 @@ const MATHS = `(function(){var m=document.getElementById('nh-main'),raw='',n;
   for (const scheme of ["light", "dark"]) {
     await send("Emulation.setEmulatedMedia", { media: "print", features: [{ name: "prefers-color-scheme", value: scheme }] });
     await sleep(300);
-    const pdf = Buffer.from((await send("Page.printToPDF", { preferCSSPageSize: true, printBackground: false })).data, "base64");
+    /* read in pieces: every card on paper is over 6 MB, more than one message holds */
+    const { stream } = await send("Page.printToPDF", { preferCSSPageSize: true, printBackground: false, transferMode: "ReturnAsStream" }), parts = [];
+    for (let part; !part || !part.eof;) { part = await send("IO.read", { handle: stream, size: 1 << 20 }); parts.push(Buffer.from(part.data, part.base64Encoded ? "base64" : "latin1")); }
+    await send("IO.close", { handle: stream });
+    const pdf = Buffer.concat(parts);
     const pages = (pdf.toString("latin1").match(/\/Type\s*\/Page(?![s\w])/g) || []).length;
     ok(pages >= 1 && await ev(`['.nh-top','.nh-bottom','.nh-foot','.nh-rail'].every(function(s){var e=document.querySelector(s);return !e||getComputedStyle(e).display==='none'})`), "the cheat sheet prints without the menus (" + scheme + ")");
     if (SHOTS && scheme === "light") { fs.mkdirSync(SHOTS, { recursive: true }); fs.writeFileSync(path.join(SHOTS, "cheat-a4.pdf"), pdf); }
