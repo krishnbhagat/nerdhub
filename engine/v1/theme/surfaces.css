@@ -1811,6 +1811,8 @@ html[data-focus="on"] .nh-lwrap { grid-template-columns: minmax(0, 1fr); }
 .nh-qimg[data-ink="line"] { position: relative; top: -.11em; max-width: 100% !important; }   /* centred on the capitals, not on the small letters */
 .nh-qimg[data-ink="line"] + .nh-zoom { position: absolute; margin: 0 0 0 -8px; background: var(--nh-card); box-shadow: var(--nh-lift); opacity: 0; }
 .nh-qimg[data-ink="line"]:hover + .nh-zoom, .nh-qimg[data-ink="line"] + .nh-zoom:is(:hover, :focus-visible) { opacity: 1; }
+/* on a phone a tap on the formula itself enlarges it; beside one that ends a line, the unseen button would widen the page */
+@media (max-width: 700px) { .nh-qimg[data-ink="line"] + .nh-zoom { margin-left: -32px; pointer-events: none; } }
 :root[data-theme="dark"] .nh-qimg:not([data-ink]) { padding: 4px 6px; background: var(--nh-ink); border-radius: 6px; filter: brightness(0.9); }
 :root[data-theme="dark"] .nh-qimg[data-ink] { mix-blend-mode: screen; filter: invert(1) contrast(1.12); }
 @media (prefers-color-scheme: dark) {
