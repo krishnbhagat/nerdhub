@@ -162,6 +162,28 @@ function copyTreeBase() {
   return copied;
 }
 
+/* packs.lock.json names the packs commit this commit was checked with. The build uses exactly that one, so new packs never meet an old engine,
+ * an old deploy can be built again, and pushing the two repositories in the wrong order stops the build instead of publishing half a change.
+ * NERDHUB_PACKS_SHA names another commit; "latest" takes the branch as it is (for a fork with its own packs). */
+function usePinnedCommit(dir, repo, branch, env) {
+  const git = (...args) => execFileSync("git", ["-C", dir, ...args], { stdio: "pipe", env, encoding: "utf8" }).trim();
+  const lock = path.join(REPO, "packs.lock.json");
+  const want = (process.env.NERDHUB_PACKS_SHA || "").trim() || (fs.existsSync(lock) ? JSON.parse(fs.readFileSync(lock, "utf8")).commit : "latest");
+  const head = git("rev-parse", "HEAD");
+  const stop = (msg) => { throw Object.assign(new Error(msg), { packsPin: true }); };
+  if (want !== "latest" && !/^[0-9a-f]{40}$/.test(want)) stop("The packs commit must be 40 hex digits or \"latest\", not " + want.slice(0, 60));
+  if (want !== "latest" && want !== head) {
+    try {
+      git("fetch", "--depth", "1", "origin", want);
+      git("checkout", "--detach", want);
+    } catch {
+      stop(`${repo} has no commit ${want.slice(0, 12)}, which packs.lock.json asks for (${branch} is at ${head.slice(0, 12)}). Push the packs repository first, then build again.`);
+    }
+    if (!fs.existsSync(path.join(dir, "manifest.json"))) stop(`${repo} at ${want.slice(0, 12)} is missing manifest.json.`);
+  }
+  console.log(`assemble-build [${mode}]: packs at ${(want === "latest" ? head : want).slice(0, 12)}${want === "latest" ? " (not pinned)" : ""}`);
+}
+
 function resolvePacksDir() {
   if (hasLocalPacks) {
     return { dir: localPacks, cleanup: () => {} };
@@ -197,10 +219,11 @@ function resolvePacksDir() {
       if (!fs.existsSync(path.join(tmp, "manifest.json"))) {
         throw new Error(`Cloned ${repo} (${branch}) is missing manifest.json.`);
       }
+      usePinnedCommit(tmp, repo, branch, gitEnv);
     } catch (err) {
       fs.rmSync(tmp, { recursive: true, force: true });
       const rawErr = err && err.stderr ? String(err.stderr) : (err && err.message ? err.message : "");
-      if (rawErr.includes("is missing manifest.json")) throw err;
+      if (rawErr.includes("is missing manifest.json") || (err && err.packsPin)) throw err;
       const summary = redact(rawErr, [token, basic]).replace(/\s+/g, " ").trim().slice(0, 240);
       throw new Error(
         `Failed to clone ${repo} (branch ${branch}). Check repo name, branch, and read-only PAT.` +

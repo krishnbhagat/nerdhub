@@ -260,6 +260,7 @@ test("remote clone succeeds via insteadOf redirect, validates manifest.json, and
       NERDHUB_BUILD_OUT: out,
       NERDHUB_PACKS_REPO: "owner/nerdhub-packs",
       NERDHUB_PACKS_TOKEN: "ghp_local_mock_token",
+      NERDHUB_PACKS_SHA: "latest",
     });
     assert.equal(r.status, 1);
     assert.match(r.stdout, /assemble-build \[hybrid\]: overlaid 0 question and data files/);
@@ -270,9 +271,23 @@ test("remote clone succeeds via insteadOf redirect, validates manifest.json, and
       NERDHUB_BUILD_OUT: out,
       NERDHUB_PACKS_REPO: "owner/empty-packs",
       NERDHUB_PACKS_TOKEN: "ghp_local_mock_token",
+      NERDHUB_PACKS_SHA: "latest",
     });
     assert.equal(rMissing.status, 1);
     assert.match(rMissing.stderr, /is missing manifest\.json/);
+
+    /* the pin: an older commit is built as asked, and one that was never pushed stops the build with the reason */
+    const first = execFileSync("git", ["-C", work, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+    fs.writeFileSync(path.join(work, "later.txt"), "a newer commit");
+    execFileSync("git", ["-C", work, "add", "."], { stdio: "pipe" });
+    execFileSync("git", ["-C", work, "commit", "-m", "later"], { stdio: "pipe" });
+    execFileSync("git", ["-C", work, "push"], { stdio: "pipe" });
+    const at = (sha) => runBuild({ GIT_CONFIG_GLOBAL: gitcfg, NERDHUB_BUILD_OUT: out, NERDHUB_PACKS_REPO: "owner/nerdhub-packs", NERDHUB_PACKS_TOKEN: "ghp_local_mock_token", NERDHUB_PACKS_SHA: sha });
+    assert.match(at(first).stdout, new RegExp("packs at " + first.slice(0, 12)));
+    const none = at("0".repeat(40));
+    assert.equal(none.status, 1);
+    assert.match(none.stderr, /Push the packs repository first/);
+    assert.match(at("main; rm").stderr, /40 hex digits/);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
