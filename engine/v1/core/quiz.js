@@ -29,8 +29,9 @@
   }
   /* options that point at each other or at the picture cannot be reordered: "both A and B", "none of the above", "Option A" */
   const POINTS_ELSEWHERE = /\b(?:all|none|both|neither|any) of the (?:above|options?)\b|\b(?:both|and|or|neither|nor)\s+\(?[A-H]\)?\s+(?:and|or|nor)\s+\(?[A-H]\)?\b|^\s*option\s+[A-H]\s*$/i;
-  /** the official key is wrong, or leaves out an answer that is right too: `answer` is what the maths gives (choices by their place in the bank, or typed keys) */
-  const isDisputed = q => !!(q && q.sol && q.sol.keyNote && Array.isArray(q.sol.keyNote.answer) && q.sol.keyNote.answer.length);
+  /** the official key is wrong, or leaves out an answer that is right too: `answer` is what the maths gives (choices by their place in the bank, or typed keys);
+   *  an empty list says that no choice listed is right */
+  const isDisputed = q => !!(q && q.sol && q.sol.keyNote && Array.isArray(q.sol.keyNote.answer));
   /* shown, never counted: no key, or a key the maths does not support */
   const isUnscored = q => isDisputed(q) || !!q && q.tag === "[FLAG]" && (q.key == null || q.key === "" || (Array.isArray(q.key) && !q.key.length));
 

@@ -157,6 +157,10 @@ test("a disputed key: shown, never counted, and the card is told whose answer it
   const typed = num(Object.assign({ key: ["24"] }, note(["26", "0.5 to 0.6"])));
   assert.deepEqual([g(typed, "24"), g(typed, "26.0"), g(typed, "0.55"), g(typed, "3")], ["key", "maths", "maths", "neither"]);
   assert.equal(grade(typed, "").verdict, "unanswered");
+  const none = mcq(note([]));   /* no choice listed is right: whatever is picked, nothing is counted */
+  assert.equal(quiz.isUnscored(none), true);
+  assert.deepEqual([g(none, [2]), g(none, [0]), g(none, [1])], ["key", "neither", "neither"]);
+  assert.equal(grade(none, []).verdict, "unanswered");
   assert.equal(grade(mcq({ sol: { keyNote: { official: "o", verified: "v" } } }), [2]).verdict, "correct", "a note on the wording alone still scores");
 });
 test("shownLabel: after an attempt vs without one", () => {

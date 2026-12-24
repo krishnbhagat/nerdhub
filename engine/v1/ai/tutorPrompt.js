@@ -105,7 +105,7 @@
       + "- Refer to options by the letters used below: they are the letters on the student's screen.");
 
     const truth = [];
-    if (keyNote && keyNote.answer) truth.push("The official answer to this question is wrong or incomplete. The key note below has what the maths gives, and that is what to teach. Say plainly that the official key differs.");
+    if (keyNote && keyNote.answer) truth.push("The official answer to this question is wrong or incomplete. The key note below has what the maths gives, and that is what to teach. Say plainly that the official key differs." + (keyNote.answer.length ? "" : " None of the options listed is right: say so, and do not pick one."));
     else if (a.unscored || !a.key.length) truth.push("The official answer to this question is missing or disputed. Say that plainly, and do not present any answer as certain.");
     else truth.push("The official answer key below decides what is right. Never tell the student that a different answer is correct.");
     if (solution) truth.push("A verified worked solution is given below. Teach the same method and reach the same result; do not contradict it.");

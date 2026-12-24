@@ -138,7 +138,7 @@ function readSolutions(data, bankId, blocks, keys) {
       sol.keyNote = { official, verified, ...(why ? { why } : {}) };
       if (answer !== undefined) {   // the key itself is wrong or incomplete: what the maths gives, and the question is no longer counted
         const n = (block.options || []).length, given = keys.get(id);
-        if (!Array.isArray(answer) || !answer.length || !answer.every(isText)) fail('"keyNote.answer" is a list: letters in the bank\'s order, or typed answers ("0.5", "6.9 to 7")');
+        if (!Array.isArray(answer) || (!answer.length && !n) || !answer.every(isText)) fail('"keyNote.answer" is a list: letters in the bank\'s order ([] when no choice is right), or typed answers ("0.5", "6.9 to 7")');
         sol.keyNote.answer = n ? answer.map((l) => LETTERS.indexOf(l)).sort((a, b) => a - b) : answer;
         if (n && !sol.keyNote.answer.every((i) => i >= 0 && i < n)) fail(`"keyNote.answer" names a choice it does not have (${n} choices)`);
         if (n && JSON.stringify(sol.keyNote.answer) === JSON.stringify([].concat(given.answer_indices).sort((a, b) => a - b))) fail('"keyNote.answer" is the official key: leave it out when the key is right');

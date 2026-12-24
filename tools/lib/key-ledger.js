@@ -36,7 +36,7 @@ ${by.length ? `<p class="meta">${plural(entries.length, "question")} in ${plural
 <nav class="toc" aria-label="Exams"><ul>${by.map(({ e, list }) => `<li><a href="#${e.id}">${esc(name(e))}</a> (${list.length})</li>`).join("")}</ul></nav>
 ${by.map(({ e, list }) => `<section id="${e.id}"><h2>${esc(name(e))}</h2>\n${list.map(x => item(e, x)).join("\n")}</section>`).join("\n")}`
     : `<p>The entries come with the question packs, which this copy of the site does not have.</p>`}
-<h2>What is not here</h2><p>A misprint or loose wording under a key that still holds is explained on the question itself, and the question is marked as usual. This page is our own working. It does not change any official result.</p>
+<h2>What is not here</h2><p>A misprint or loose wording under a key that still holds is explained on the question itself, and the question is marked as usual. A question where none of the choices is right is not counted, and says so itself. This page is our own working. It does not change any official result.</p>
 <p>Think a proof is wrong? <a href="mailto:support@nerdhub.tech?subject=${encodeURIComponent("Key Ledger")}">Write to us</a> with the paper and the question number.</p>`;
   return [[REL + "index.html", frame({ rel: REL, site: { level: "data-science", accent: "sapphire" }, about: "IIT Madras BS in Data Science", foot: "Key Ledger", kind: "Errata", katex: "../mlt/vendor/katex/",
     crumbs: [["nerdhub", "/"], ["Key Ledger", "/" + REL]], h1: "Key Ledger", title: "Key Ledger: wrong answers in official keys, with proofs · IITM BS",

@@ -65,9 +65,13 @@ test('every official key grades as correct in the engine, and a wrong answer doe
     const answer = given.sol && given.sol.keyNote && given.sol.keyNote.answer;
     if (answer) {   // a disputed key counts for nobody, whichever answer is given
       assert.equal(quiz.grade(given, given.options ? given.key : given.key[0].split(' to ')[0]).verdict, 'unscored', `${given.uid}: the official answer`);
-      const maths = quiz.grade(given, given.options ? (given.type === 'MSQ' ? answer : [answer[0]]) : answer[0].split(' to ')[0]);
-      assert.equal(maths.verdict, 'unscored', `${given.uid}: the answer of the maths`);
-      assert.match(maths.agrees, /^(maths|both)$/, given.uid);
+      if (answer.length) {
+        const maths = quiz.grade(given, given.options ? (given.type === 'MSQ' ? answer : [answer[0]]) : answer[0].split(' to ')[0]);
+        assert.equal(maths.verdict, 'unscored', `${given.uid}: the answer of the maths`);
+        assert.match(maths.agrees, /^(maths|both)$/, given.uid);
+      } else {   // no choice is right
+        for (const i of given.options.keys()) assert.match(quiz.grade(given, [i]).agrees, /^(key|neither)$/, given.uid);
+      }
     }
     const r = answer ? { ...given, sol: undefined } : given;
     if (r.options) {

@@ -166,5 +166,13 @@ test("the Verified Math Note says both, only once the answer is out, and the key
   assert.match(picked, /Not counted\.<\/b> Your answer is what the maths gives/);
   assert.match(picked, /In the official key/); assert.match(picked, /Right by the maths/); assert.match(picked, /not counted, for you or against you/);
   assert.ok(!/Not correct, your answer|Why did I fall for this/.test(picked));
+  /* an empty `answer`: no choice is right, so none is marked right and the official one is still named */
+  const N = Object.assign({}, Q, { sol: { steps: ["a step"], keyNote: Object.assign({ answer: [] }, Q.sol.keyNote) } });
+  assert.match(C.html(N, C.newState(), { keyStatus: true }), /Key disputed/);
+  for (const [pick, agrees, says] of [[0, "key", /Not counted\.<\/b> Your answer is the official one, but by the maths none/], [1, "neither", /Not counted\.<\/b> By the maths none of the choices is right/]]) {
+    const html = C.html(N, Object.assign(C.newState(), { phase: "done", tried: true, picked: [pick], res: { verdict: "unscored", agrees } }), {});
+    assert.match(html, says); assert.match(html, /In the official key/); assert.match(html, /None of the choices listed/); assert.match(html, /not counted, for you or against you/);
+    assert.ok(!/data-verdict="key"|Right by the maths|Correct<\/span>/.test(html));
+  }
   assert.ok(!C.html(Object.assign({}, Q, { sol: { steps: ["a step"] } }), Object.assign(C.newState(), { phase: "done", shown: true }), {}).includes("Verified Math Note"));
 });

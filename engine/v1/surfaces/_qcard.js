@@ -224,11 +224,16 @@
     key: "Your answer is the official one, but the maths gives something else.",
     neither: "The official key and the maths disagree here, and your answer is neither. Both are below."
   };
+  /* the same, where no choice listed is right: there is no answer to have found */
+  const NONE_RIGHT = {
+    key: "Your answer is the official one, but by the maths none of the choices is right.",
+    neither: "By the maths none of the choices is right, and the official key marks another one."
+  };
   function verdictHtml(q, st, o) {
     const r = st.res;
     if (r && r.verdict === "shown") return "";
     if (!r || (st.phase === "answering" && !st.nudge)) return st.nudge ? '<p class="nh-verdict" data-v="retry" tabindex="-1" role="status">' + mark("again") + esc(st.nudge) + "</p>" : "";
-    if (Q.isDisputed(q)) return '<div class="nh-verdict" data-v="unscored" tabindex="-1" role="status"><b>' + mark("none") + "Not counted.</b> " + AGREES[r.agrees || "neither"] + "</div>";
+    if (Q.isDisputed(q)) return '<div class="nh-verdict" data-v="unscored" tabindex="-1" role="status"><b>' + mark("none") + "Not counted.</b> " + (q.sol.keyNote.answer.length ? AGREES : NONE_RIGHT)[r.agrees || "neither"] + "</div>";
     if (r.verdict === "unscored") return '<div class="nh-verdict" data-v="unscored" tabindex="-1" role="status"><b>' + mark("none") + 'Not scored.</b> The key for this question is disputed or missing, so it is shown but not counted.</div>';
     if (st.phase === "retry") {
       const p = Q.present(q, o.seed), chosen = (st.lastPick || []).map(i => p.options[i] && noteOf(q, p.options[i].index)).filter(Boolean);
@@ -259,6 +264,7 @@
       const keys = disputed ? q.sol.keyNote.answer.map(p.letterOf) : p.keyLetters();
       /* a choice that is a block of code or a table is named by its letter: it is already on screen above */
       a = p.options.filter(x => keys.indexOf(x.letter) >= 0).map(x => '<span class="nh-final-a"><b>' + x.letter + "</b>" + (R.isBlock(x.text) ? "" : " " + inline(x.text)) + "</span>").join("");
+      if (disputed && !keys.length) a = "None of the choices listed";
     }
     return a ? '<div class="nh-final"><span class="nh-micro">' + (disputed ? "What the maths gives" : "Final answer") + "</span>" + a + "</div>" : "";
   }

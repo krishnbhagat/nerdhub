@@ -26,6 +26,12 @@ const at = (q, seed, orig) => Q.present(q, seed).displayOf(orig);
 const letter = (q, seed, orig) => Q.present(q, seed).letterOf(orig);
 const section = (prompt, name) => (prompt.split("\n\n").find(s => s.startsWith(name + "\n")) || "").slice(name.length + 1);
 
+test("where no choice listed is right, the tutor is told so and picks none", () => {
+  const none = { ...solved, sol: { ...solved.sol, keyNote: { ...solved.sol.keyNote, answer: [] } } };
+  const p = T.system(none, { seed: "3", picked: [], language: "English" });
+  assert.match(p, /None of the options listed is right/); assert.match(p, /this question is not counted/);
+  assert.doesNotMatch(T.system({ ...none, sol: { ...none.sol, keyNote: { ...none.sol.keyNote, answer: [2] } } }, { seed: "3", picked: [], language: "English" }), /None of the options listed is right/);
+});
 test("a solved question is grounded in the stem, the options, the key and every part of our solution", () => {
   const p = T.system(solved, { seed: "3", picked: [], language: "English" });
   for (const bit of ["STEM what is $2+2$?", "OPT-three", "OPT-four", "OPT-five", "OPT-six", "IDEA count up", "1. STEP-one start at $2$", "2. STEP-two add $2$",
