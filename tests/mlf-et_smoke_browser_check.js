@@ -2,6 +2,7 @@
  *  - every lesson in steps: one step on screen, Continue moves on, Read all shows them all
  *  - the pencil in the lesson bar and on a question: in its bar, over nothing, nothing over it; one press opens the canvas, a stroke leaves ink
  *    and the next press closes it; until then no drawing tool floats on the page
+ *  - on a laptop a lesson stands in the middle, wide and in larger type; the page never shows through the top bar once a choice is picked
  *  - /key-ledger/ lists every entry of the exam, and its link opens the question
  *  - questions with a disputed key: one of this exam, and one of Quiz 1 where no choice listed is right. Marked for nobody, note shown
  *  - everywhere: no console error, no failed file, no KaTeX error, no raw TeX, nothing scrolls sideways
@@ -144,6 +145,13 @@ const STEP = `document.querySelector('.nh-fs:not([hidden])')`;
           await clean();
           await c.run(`(document.querySelector('.nh-flow [data-flow=all]').click(),true)`);
           if (lessons === 1) await pencil(".nh-flow-bar .nh-drawb", "lesson-" + size);
+          if (lessons === 1 && width > 1000) for (const rail of ["with the topics", "without them"]) {
+            const m = await c.run(`(()=>{const p=document.querySelector('.nh-page').getBoundingClientRect(),f=document.querySelector('.nh-flow').getBoundingClientRect(),r=document.querySelector('.nh-rail').getBoundingClientRect(),w=document.documentElement.clientWidth;
+              return {left:Math.round(p.left-r.right),right:Math.round(w-p.right),lesson:Math.round(f.width),gap:Math.round(p.right-f.right),type:parseFloat(getComputedStyle(document.querySelector('.nh-flow')).fontSize)}})()`);
+            ok(Math.abs(m.left - m.right) <= 2 && m.gap <= 16, "the lesson is not in the middle " + rail + ": " + JSON.stringify(m));
+            ok(m.lesson >= 700 && m.type >= 20, "the lesson is small " + rail + ": " + JSON.stringify(m));
+            await c.run("(document.querySelector('[data-drawer]').click(),true)");
+          }
         }
       }
       where = EXAM + " at " + width;
@@ -152,6 +160,11 @@ const STEP = `document.querySelector('.nh-fs:not([hidden])')`;
       await go(EXAM + "#topic/" + topics[0] + "/pyqs", "document.querySelector('.nh-q .nh-opt')");
       await pencil(".nh-q .nh-drawb", "question-" + size);
       await clean();
+
+      where = "a picked choice at " + width;
+      await go(EXAM + "#pyq/et:" + disputed.id, "document.querySelector('.nh-q .nh-opt')");
+      await c.run("(document.querySelector('.nh-q .nh-opt input').click(),true)"); await sleep(500);
+      ok(await c.run("getComputedStyle(document.querySelector('.nh-top')).opacity") === "1", "the page shows through the top bar once a choice is picked");
 
       where = LEDGER + " at " + width;
       await go(LEDGER, "document.querySelector('main article.q')");

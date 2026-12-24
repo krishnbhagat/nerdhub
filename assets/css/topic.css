@@ -98,10 +98,11 @@ html:root .nh-ll-k { max-width: none; margin: 10px 0 24px; color: var(--nh-muted
   .nh-ll-m { grid-column: 3; grid-row: 1; align-self: start; padding-top: 3px; }
   .nh-ll .nh-arr { display: none; }
 }
-/* solving: from the moment an option is picked until it is checked, the menus around the page step back. A pointer or the keyboard brings them straight up */
+/* solving: from the moment an option is picked until it is checked, the menus around the page step back. A pointer or the keyboard brings them straight up.
+ * In a bar across the top only what stands in it fades: the page scrolls under the bar and must not show through */
 @media (hover: hover) and (min-width: 1001px) {
-  :is(.nh-rail, .nh-top, #app-top, #side, .topbar, #top) { transition: opacity .35s ease; }
-  body:has(.nh-q .nh-opt input:checked:not(:disabled), .qcard .opt.sel:not(.locked), .opts .opt.sel input:not(:disabled)) :is(.nh-rail, .nh-top, #app-top, #side, .topbar, #top):not(:hover, :focus-within) { opacity: .38; }
+  :is(.nh-rail, #side, :is(.nh-top, #app-top, .topbar, #top) > *) { transition: opacity .35s ease; }
+  body:has(.nh-q .nh-opt input:checked:not(:disabled), .qcard .opt.sel:not(.locked), .opts .opt.sel input:not(:disabled)) :is(:is(.nh-rail, #side):not(:hover, :focus-within), :is(.nh-top, #app-top, .topbar, #top):not(:hover, :focus-within) > *) { opacity: .38; }
 }
 /* one short bar for each lesson */
 .nh-slots { display: flex; gap: 2px; }

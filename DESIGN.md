@@ -69,7 +69,7 @@ Colour answers three questions, each in its own place. Never let one answer anot
 
 ## Type
 
-Source Serif 4 to read, Inter to act, JetBrains Mono for code, choice letters and numbers in a strip. Reading is 18/1.65, 17/1.6 on a phone, 66 characters a line.
+Source Serif 4 to read, Inter to act, JetBrains Mono for code, choice letters and numbers in a strip. Reading is 18/1.65, 17/1.6 on a phone, 66 characters a line. A lesson on a laptop is a fifth larger and stands in the middle of the page.
 Seven sizes, `--nh-t1` to `--nh-t7`. Numbers that line up are tabular. The slanted serif is for `fig.` captions and formulas only: an `<i>` elsewhere stays
 upright, which saves a 50 KB font. Capitals are for small labels.
 

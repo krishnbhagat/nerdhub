@@ -2333,6 +2333,13 @@ html .nh-parts li { background: var(--nh-part); }
 .nh-thead:has(+ .nh-lwrap[data-flow]) > :is(.nh-rdy, .nh-learn) { display: none; }
 .nh-thead:has(+ .nh-lwrap[data-flow]) > .nh-th { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (prefers-reduced-motion: no-preference) { .nh-fs-in { animation: nh-in .2s ease-out; } }
+/* on a laptop the lesson is the page: larger type, a wider column, and the page as wide as the lesson and its list, so it stands in the middle */
+@media (min-width: 1001px) {
+  .nh-flow { --nh-t1: .84rem; --nh-t2: .95rem; --nh-t3: 1.2rem; --nh-t4: 1.35rem; --nh-t5: 1.55rem; --nh-t6: 1.95rem; font-size: var(--nh-t3); }
+  .nh-flow .nh-fig svg:not(.katex *) { max-height: max(220px, 36vh); }   /* the picture and its first words share a screen */
+  .nh-page:has(> .nh-lwrap[data-flow]) { max-width: calc(42rem + 244px); margin-inline: auto; }
+  .nh-page:has(> .nh-lwrap[data-flow][data-closed="true"]) { max-width: calc(42rem + 64px); }
+}
 
 @media (max-width: 1000px) {
   /* on a phone the lesson starts at the top: the topic's name, tabs and basics are one tap away under More */
