@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" data-level="data-science" data-accent="amethyst">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A stump that is mostly wrong · Ensembles problem, MLT End term</title>
+<meta name="description" content="A stump that is mostly wrong: an original Ensembles problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong answer…">
+<link rel="canonical" href="https://nerdhub.tech/mlt/endterm/study/upsolve/ens-worse-than-coin/">
+<meta property="og:type" content="article"><meta property="og:title" content="A stump that is mostly wrong · Ensembles problem, MLT End term"><meta property="og:description" content="A stump that is mostly wrong: an original Ensembles problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong answer…"><meta property="og:url" content="https://nerdhub.tech/mlt/endterm/study/upsolve/ens-worse-than-coin/">
+<meta property="og:image" content="https://nerdhub.tech/assets/og/nerdhub.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../../../../mlt/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../../../../study.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"A stump that is mostly wrong","description":"A stump that is mostly wrong: an original Ensembles problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong answer…","url":"https://nerdhub.tech/mlt/endterm/study/upsolve/ens-worse-than-coin/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Practice problem","about":"Machine Learning Techniques","educationalLevel":"Undergraduate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"nerdhub","item":"https://nerdhub.tech/"},{"@type":"ListItem","position":2,"name":"MLT End term notes","item":"https://nerdhub.tech/mlt/endterm/study/"},{"@type":"ListItem","position":3,"name":"Upsolve","item":"https://nerdhub.tech/mlt/endterm/study/upsolve/"},{"@type":"ListItem","position":4,"name":"A stump that is mostly wrong","item":"https://nerdhub.tech/mlt/endterm/study/upsolve/ens-worse-than-coin/"}]}]}</script>
+</head>
+<body>
+<header><nav aria-label="Breadcrumb"><a href="/">nerdhub</a> / <a href="/mlt/endterm/study/">MLT End term notes</a> / <a href="/mlt/endterm/study/upsolve/">Upsolve</a> / A stump that is mostly wrong</nav><h1>A stump that is mostly wrong</h1></header>
+<main>
+<p class="meta">Sign flip · Bagging, random forests and boosting<br>Adapted from 10-601 Machine Learning Exam 3 Practice Problems · Spring 2024 · Q6.1.4</p>
+<article class="q"><p>An AdaBoost weak learner $h_t$ has weighted error $\epsilon_t=0.9$ and is given the usual $\alpha_t=\frac12\ln\frac{1-\epsilon_t}{\epsilon_t}$. Which statements are true?</p><ol type="A"><li>Its $\alpha_t$ is negative</li><li>The points it gets wrong gain weight</li><li>It votes like its flipped version with a positive weight</li><li>Under $D_{t+1}$ its own weighted error is $0.5$</li></ol><p class="meta">One or more answers are right.</p>
+<details class="fold"><summary>Hint</summary><div><ul><li>Put $\epsilon_t=0.9$ into the update and see which weights grow.</li></ul></div></details>
+<details class="fold"><summary>Worked solution</summary><div><p><b>A.</b> Its $\alpha_t$ is negative<br><b>C.</b> It votes like its flipped version with a positive weight<br><b>D.</b> Under $D_{t+1}$ its own weighted error is $0.5$</p><p><b>Idea.</b> The formulas still work: a bad learner is a good learner upside down.</p><ol><li>$\alpha=\frac12\ln\frac19\approx-1.10$.</li><li>Wrong points are multiplied by $e^{\alpha}=\frac13$, right points by $e^{-\alpha}=3$.</li><li>$\alpha h(x)=(-\alpha)(-h(x))$, so it is the flipped learner with weight $+1.10$.</li><li>New masses: wrong $0.9/3=0.3$, right $0.1\times3=0.3$, so the error is $0.5$.</li></ol><div class="co formula"><b class="bt">Shortcut</b><p>Negative α = flipped learner with +α.</p></div><div class="co warn"><b class="bt">The usual mistake</b><p>Using the rule that wrong points always gain weight without checking the sign of alpha.</p></div></div></details>
+<details class="fold"><summary>Why the other answers are wrong</summary><div><ul><li><b>B.</b> That rule needs a positive alpha. Here the wrong points are multiplied by one third and lose weight.</li></ul></div></details></article>
+<p><a class="btn" href="../../../#upsolve/et-ensembles/up-ens-worse-than-coin">Solve it in the app →</a><a class="btn" href="../../ensembles/">Read Ensembles</a></p>
+<h2>More problems</h2><ul><li>Next: <a href="../ens-one-voice/">Three stumps, how many matter?</a></li><li>Previous: <a href="../ens-fresh-weights/">The next stump, after reweighting</a></li><li><a href="../">All 32 problems</a></li></ul>
+</main>
+<footer><p>IITM BS · End term · unofficial, not affiliated with IIT Madras.</p><p><a href="mailto:support@nerdhub.tech?subject=nerdhub%20feedback%3A%20mlt%2Fendterm%2Fstudy%2Fupsolve%2Fens-worse-than-coin%2F">Report a mistake or ask for something</a> · <a href="/privacy.html">Privacy</a></p></footer>
+<script defer src="../../../../../mlt/vendor/katex/katex.min.js"></script>
+<script defer src="../../../../../mlt/vendor/katex/auto-render.min.js"></script>
+<script>addEventListener("DOMContentLoaded",function(){window.renderMathInElement&&renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],ignoredClasses:["dollar"],throwOnError:false})})</script>
+<script defer src="/shared/analytics.js"></script>
+<script defer src="/shared/founding-pass.js"></script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" data-level="data-science" data-accent="amethyst">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Right on the edge of the step size · Regression problem, MLT End term</title>
+<meta name="description" content="Right on the edge of the step size: an original Regression problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong…">
+<link rel="canonical" href="https://nerdhub.tech/mlt/endterm/study/upsolve/reg-step-edge/">
+<meta property="og:type" content="article"><meta property="og:title" content="Right on the edge of the step size · Regression problem, MLT End term"><meta property="og:description" content="Right on the edge of the step size: an original Regression problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong…"><meta property="og:url" content="https://nerdhub.tech/mlt/endterm/study/upsolve/reg-step-edge/">
+<meta property="og:image" content="https://nerdhub.tech/assets/og/nerdhub.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../../../../mlt/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../../../../study.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"Right on the edge of the step size","description":"Right on the edge of the step size: an original Regression problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong…","url":"https://nerdhub.tech/mlt/endterm/study/upsolve/reg-step-edge/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Practice problem","about":"Machine Learning Techniques","educationalLevel":"Undergraduate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"nerdhub","item":"https://nerdhub.tech/"},{"@type":"ListItem","position":2,"name":"MLT End term notes","item":"https://nerdhub.tech/mlt/endterm/study/"},{"@type":"ListItem","position":3,"name":"Upsolve","item":"https://nerdhub.tech/mlt/endterm/study/upsolve/"},{"@type":"ListItem","position":4,"name":"Right on the edge of the step size","item":"https://nerdhub.tech/mlt/endterm/study/upsolve/reg-step-edge/"}]}]}</script>
+</head>
+<body>
+<header><nav aria-label="Breadcrumb"><a href="/">nerdhub</a> / <a href="/mlt/endterm/study/">MLT End term notes</a> / <a href="/mlt/endterm/study/upsolve/">Upsolve</a> / Right on the edge of the step size</nav><h1>Right on the edge of the step size</h1></header>
+<main>
+<p class="meta">Boundary trap · Linear regression and regularization<br>Adapted from CS 189/289A Midterm · Fall 2026 · Q2(c)</p>
+<article class="q"><p>$f(w)=\sum_i(x_iw-y_i)^2$ with $(x_i,y_i)=(1,2),(2,4)$. Gradient descent $w\leftarrow w-\eta\,\nabla f(w)$ starts at $w=0$. Which statements are true?</p><ol type="A"><li>With $\eta=0.25$ it still converges, only more slowly</li><li>With $\eta=0.1$ it reaches the minimum in one step</li><li>With $\eta=0.15$ it overshoots the minimum but still converges</li><li>With $\eta=0.2$ it jumps between two values for ever</li></ol><p class="meta">One or more answers are right.</p>
+<details class="fold"><summary>Hint</summary><div><ul><li>Write how the distance from the best w changes in one step.</li></ul></div></details>
+<details class="fold"><summary>Worked solution</summary><div><p><b>B.</b> With $\eta=0.1$ it reaches the minimum in one step<br><b>C.</b> With $\eta=0.15$ it overshoots the minimum but still converges<br><b>D.</b> With $\eta=0.2$ it jumps between two values for ever</p><p><b>Idea.</b> For a quadratic, each step multiplies the error by one fixed number.</p><ol><li>$\nabla f(w)=2X(X^\top w-y)=2(5w-10)$ with $X=[1\;\,2]$ and $y=(2,4)^\top$, so the minimum is $w=2$.</li><li>$w-2$ is multiplied by $1-10\eta$ at every step.</li><li>The factors are: $\eta=0.1$ gives $0$, $0.15$ gives $-0.5$, $0.2$ gives $-1$, $0.25$ gives $-1.5$.</li></ol><div class="co formula"><b class="bt">Shortcut</b><p>Error multiplies by 1 − 2ηΣxᵢ²; its size decides everything.</p></div><div class="co warn"><b class="bt">The usual mistake</b><p>Thinking a larger step only changes the speed.</p></div></div></details>
+<details class="fold"><summary>Why the other answers are wrong</summary><div><ul><li><b>A.</b> The factor is $-1.5$. Its size is above $1$, so the error grows and $w$ diverges.</li></ul></div></details></article>
+<p><a class="btn" href="../../../#upsolve/et-regression/up-reg-step-edge">Solve it in the app →</a><a class="btn" href="../../regression/">Read Regression</a></p>
+<h2>More problems</h2><ul><li>Next: <a href="../reg-lasso-off/">The price that kills a weight</a></li><li>Previous: <a href="../reg-which-zero-loss/">Four perfect fits, one answer</a></li><li><a href="../">All 32 problems</a></li></ul>
+</main>
+<footer><p>IITM BS · End term · unofficial, not affiliated with IIT Madras.</p><p><a href="mailto:support@nerdhub.tech?subject=nerdhub%20feedback%3A%20mlt%2Fendterm%2Fstudy%2Fupsolve%2Freg-step-edge%2F">Report a mistake or ask for something</a> · <a href="/privacy.html">Privacy</a></p></footer>
+<script defer src="../../../../../mlt/vendor/katex/katex.min.js"></script>
+<script defer src="../../../../../mlt/vendor/katex/auto-render.min.js"></script>
+<script>addEventListener("DOMContentLoaded",function(){window.renderMathInElement&&renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],ignoredClasses:["dollar"],throwOnError:false})})</script>
+<script defer src="/shared/analytics.js"></script>
+<script defer src="/shared/founding-pass.js"></script>
+</body>
+</html>

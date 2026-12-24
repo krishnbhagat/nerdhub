@@ -9,7 +9,8 @@
  *   status         "planned" until its page exists: the folder is routed, but nothing links to it
  *   reservedPaper  the paper kept unseen for the mock. Left out, it is the newest one by date
  *   questions      how many past questions; needed with "progress", which shows them on the hub
- *   ownPage        its index.html is written by hand, not by entries.js
+ *   ownPage        its index.html is written by hand, not by entries.js; its study pages are generated like any other's
+ *   topicPages     one plain page to read for each topic, at <route>/study/<topic>/ (lib/exam-study.js)
  *   files          source file names, when they are not <subject>-<exam>.md, .keys.json and solutions.json */
 const fs = require("node:fs"), path = require("node:path");
 
@@ -21,7 +22,7 @@ const SHARED_DIRS = ["assets", "engine", "shared", "guide", "icons", "oppe"];
 const TAKEN = new Set([...SHARED_DIRS, "admin", "tests", "tools", "dist", "public", "docs", "functions", "constructor"]);
 const slug = s => typeof s === "string" && /^[a-z][a-z0-9-]*$/.test(s) && !TAKEN.has(s);
 const text = v => typeof v === "string" && v.trim() !== "";
-const EXAM_FIELDS = new Set(["route", "engine", "tier", "status", "reservedPaper", "questions", "progress", "searchName", "ownPage", "files"]);
+const EXAM_FIELDS = new Set(["route", "engine", "tier", "status", "reservedPaper", "questions", "progress", "searchName", "ownPage", "topicPages", "files"]);
 const SUBJECT_FIELDS = new Set(["id", "short", "title", "level", "accent", "guide", "exams"]);
 /* the jewel a subject's pages use for links, progress and focus: one [data-accent] set each in assets/css/tokens.css */
 const ACCENTS = ["sapphire", "amethyst", "jade", "ruby", "aquamarine", "peridot"];
@@ -56,11 +57,12 @@ function parseCatalog(raw) {
       if (routes.has(dir)) bad("another exam has the route " + dir);
       routes.add(dir);
       if (e.reservedPaper !== undefined && (!text(e.reservedPaper) || engine === "legacy")) bad("reservedPaper is a paper label, and only for a v1 exam (a legacy site keeps it in backtest.js)");
+      if (e.topicPages && engine === "legacy") bad("topicPages is for a v1 exam: an older site's topic pages are always made");
       if (e.progress && !(Number.isInteger(e.questions) && e.questions > 0)) bad("progress on the hub needs the number of questions");
       const files = { bank: at + ".md", keys: at + ".keys.json", solutions: "solutions.json", ...e.files };
       const entry = {
         id: at, subject: s.id, exam, dir, engine, status, tier: e.tier, short: s.short, title: s.title, label: labels[exam], level: s.level, accent: s.accent || ACCENTS[0],
-        pilot: Boolean(e.ownPage), legacy: engine === "legacy", files, reservedPaper: e.reservedPaper || null, questions: e.questions || null, progress: Boolean(e.progress),
+        pilot: Boolean(e.ownPage), topicPages: Boolean(e.topicPages), legacy: engine === "legacy", files, reservedPaper: e.reservedPaper || null, questions: e.questions || null, progress: Boolean(e.progress),
         searchName: e.searchName || (engine === "legacy" ? s.short : s.short + " " + labels[exam])
       };
       subject.exams.push(entry); all.push(entry);

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" data-level="data-science" data-accent="amethyst">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The clue that is missing · Naive Bayes problem, MLT End term</title>
+<meta name="description" content="The clue that is missing: an original Naive Bayes problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong answer fails.">
+<link rel="canonical" href="https://nerdhub.tech/mlt/endterm/study/upsolve/nb-silence-speaks/">
+<meta property="og:type" content="article"><meta property="og:title" content="The clue that is missing · Naive Bayes problem, MLT End term"><meta property="og:description" content="The clue that is missing: an original Naive Bayes problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong answer fails."><meta property="og:url" content="https://nerdhub.tech/mlt/endterm/study/upsolve/nb-silence-speaks/">
+<meta property="og:image" content="https://nerdhub.tech/assets/og/nerdhub.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../../../../mlt/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../../../../study.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"The clue that is missing","description":"The clue that is missing: an original Naive Bayes problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong answer fails.","url":"https://nerdhub.tech/mlt/endterm/study/upsolve/nb-silence-speaks/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Practice problem","about":"Machine Learning Techniques","educationalLevel":"Undergraduate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"nerdhub","item":"https://nerdhub.tech/"},{"@type":"ListItem","position":2,"name":"MLT End term notes","item":"https://nerdhub.tech/mlt/endterm/study/"},{"@type":"ListItem","position":3,"name":"Upsolve","item":"https://nerdhub.tech/mlt/endterm/study/upsolve/"},{"@type":"ListItem","position":4,"name":"The clue that is missing","item":"https://nerdhub.tech/mlt/endterm/study/upsolve/nb-silence-speaks/"}]}]}</script>
+</head>
+<body>
+<header><nav aria-label="Breadcrumb"><a href="/">nerdhub</a> / <a href="/mlt/endterm/study/">MLT End term notes</a> / <a href="/mlt/endterm/study/upsolve/">Upsolve</a> / The clue that is missing</nav><h1>The clue that is missing</h1></header>
+<main>
+<p class="meta">Sign flip · Naive Bayes<br>Adapted from CSC 311 Practice Final · Q5(a)</p>
+<article class="q"><p>Bernoulli naive Bayes. A point has a $0$ in one feature. Which feature&#39;s $0$ changes the odds of class $1$ by the largest factor?</p><div class="tw"><table><thead><tr><th scope="col">feature</th><th scope="col">$P(x_j{=}1\mid y{=}1)$</th><th scope="col">$P(x_j{=}1\mid y{=}0)$</th></tr></thead><tbody><tr><td>$x_1$</td><td>0.60</td><td>0.20</td></tr><tr><td>$x_2$</td><td>0.15</td><td>0.05</td></tr><tr><td>$x_3$</td><td>0.99</td><td>0.90</td></tr><tr><td>$x_4$</td><td>0.50</td><td>0.50</td></tr></tbody></table></div><ol type="A"><li>$x_1$</li><li>$x_2$</li><li>$x_3$</li><li>$x_4$</li></ol><p class="meta">One answer is right.</p>
+<details class="fold"><summary>Hint</summary><div><ul><li>A zero uses one minus each probability.</li></ul></div></details>
+<details class="fold"><summary>Worked solution</summary><div><p><b>C.</b> $x_3$</p><p><b>Idea.</b> Absence is evidence, and it is strongest when both classes nearly always show the feature.</p><ol><li>A $0$ multiplies the odds by $\frac{1-p_1}{1-p_0}$, where $p_c=P(x_j=1\mid y=c)$.</li><li>$x_1$: $0.4/0.8=0.5$. $x_2$: $0.85/0.95\approx0.89$.</li><li>$x_3$: $0.01/0.10=0.1$, a tenfold change. $x_4$: $1$, no change.</li></ol><div class="co formula"><b class="bt">Shortcut</b><p>For a 0, compare (1−p₁)/(1−p₀), not p₁/p₀.</p></div><div class="co warn"><b class="bt">The usual mistake</b><p>Ranking features by the ratio used when they are present.</p></div></div></details>
+<details class="fold"><summary>Why the other answers are wrong</summary><div><ul><li><b>A.</b> Its factor for a 0 is one half, a twofold change. Another feature changes the odds tenfold.</li><li><b>B.</b> Its ratio is 3 when present, but when absent it is only 0.85 over 0.95.</li><li><b>D.</b> Equal probabilities give a factor of 1, so this feature never changes the odds.</li></ul></div></details></article>
+<p><a class="btn" href="../../../#upsolve/et-naive-bayes/up-nb-silence-speaks">Solve it in the app →</a><a class="btn" href="../../naive-bayes/">Read Naive Bayes</a></p>
+<h2>More problems</h2><ul><li>Next: <a href="../lin-tie-every-time/">Count every update</a></li><li>Previous: <a href="../nb-smoothing-flip/">Does smoothing change the call?</a></li><li><a href="../">All 32 problems</a></li></ul>
+</main>
+<footer><p>IITM BS · End term · unofficial, not affiliated with IIT Madras.</p><p><a href="mailto:support@nerdhub.tech?subject=nerdhub%20feedback%3A%20mlt%2Fendterm%2Fstudy%2Fupsolve%2Fnb-silence-speaks%2F">Report a mistake or ask for something</a> · <a href="/privacy.html">Privacy</a></p></footer>
+<script defer src="../../../../../mlt/vendor/katex/katex.min.js"></script>
+<script defer src="../../../../../mlt/vendor/katex/auto-render.min.js"></script>
+<script>addEventListener("DOMContentLoaded",function(){window.renderMathInElement&&renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],ignoredClasses:["dollar"],throwOnError:false})})</script>
+<script defer src="/shared/analytics.js"></script>
+<script defer src="/shared/founding-pass.js"></script>
+</body>
+</html>

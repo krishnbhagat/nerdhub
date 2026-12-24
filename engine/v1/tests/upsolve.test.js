@@ -25,6 +25,8 @@ test("upsolve has its own route, for the course and for one topic", () => {
   assert.equal(one.name, "upsolve.topic");
   assert.equal(one.params.id, "t1");
   assert.equal(app.href("upsolve.topic", { id: "t1" }), "#upsolve/t1");
+  const problem = app.router.parse("#upsolve/t1/up-a");   /* the address on a problem's plain page */
+  assert.deepEqual([problem.name, problem.params], ["upsolve.topic", { id: "t1", problem: "up-a" }]);
 });
 
 test("the problems load only when the page asks, from the file the manifest names", async () => {

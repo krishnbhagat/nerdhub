@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" data-level="data-science" data-accent="amethyst">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Same input, mixed labels · Linear classifiers problem, MLT End term</title>
+<meta name="description" content="Same input, mixed labels: an original Linear classifiers problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong answer…">
+<link rel="canonical" href="https://nerdhub.tech/mlt/endterm/study/upsolve/lin-noisy-copies/">
+<meta property="og:type" content="article"><meta property="og:title" content="Same input, mixed labels · Linear classifiers problem, MLT End term"><meta property="og:description" content="Same input, mixed labels: an original Linear classifiers problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong answer…"><meta property="og:url" content="https://nerdhub.tech/mlt/endterm/study/upsolve/lin-noisy-copies/">
+<meta property="og:image" content="https://nerdhub.tech/assets/og/nerdhub.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../../../../mlt/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../../../../study.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"Same input, mixed labels","description":"Same input, mixed labels: an original Linear classifiers problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong answer…","url":"https://nerdhub.tech/mlt/endterm/study/upsolve/lin-noisy-copies/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Practice problem","about":"Machine Learning Techniques","educationalLevel":"Undergraduate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"nerdhub","item":"https://nerdhub.tech/"},{"@type":"ListItem","position":2,"name":"MLT End term notes","item":"https://nerdhub.tech/mlt/endterm/study/"},{"@type":"ListItem","position":3,"name":"Upsolve","item":"https://nerdhub.tech/mlt/endterm/study/upsolve/"},{"@type":"ListItem","position":4,"name":"Same input, mixed labels","item":"https://nerdhub.tech/mlt/endterm/study/upsolve/lin-noisy-copies/"}]}]}</script>
+</head>
+<body>
+<header><nav aria-label="Breadcrumb"><a href="/">nerdhub</a> / <a href="/mlt/endterm/study/">MLT End term notes</a> / <a href="/mlt/endterm/study/upsolve/">Upsolve</a> / Same input, mixed labels</nav><h1>Same input, mixed labels</h1></header>
+<main>
+<p class="meta">Algebra shortcut · Perceptron, logistic regression and losses<br>Adapted from 10-601 Machine Learning Practice Problems · Fall 2025 · Q2.3(c)</p>
+<article class="q"><p>Logistic regression with no bias, $P(y=1\mid x)=\sigma(wx)$. The five training pairs $(x_i,y_i)$ all have $x_i=2$, with labels $1,1,1,1,0$. What is the maximum likelihood $w$? ($\ln4\approx1.3863$) Give your answer to 2 decimal places.</p><p class="meta">The answer is a number.</p>
+<details class="fold"><summary>Hint</summary><div><ul><li>What single probability would you give to this input?</li></ul></div></details>
+<details class="fold"><summary>Worked solution</summary><div><p><b>0.69</b> (within 0.01)</p><p><b>Idea.</b> With one distinct input, the best model predicts the share of ones.</p><ol><li>The likelihood $p^4(1-p)$ is largest at $p=4/5$.</li><li>So $\sigma(2w)=\frac45$, giving $2w=\ln 4$.</li><li>$w=\ln 4/2\approx 0.69$.</li></ol><div class="co formula"><b class="bt">Shortcut</b><p>Identical inputs: set σ(wx) to the share of ones, then solve for w.</p></div><div class="co warn"><b class="bt">The usual mistake</b><p>Stopping at the log-odds and forgetting to divide by the feature value.</p></div></div></details>
+<details class="fold"><summary>Why the other answers are wrong</summary><div><ul><li><b>1.39.</b> That is the log-odds, which equals w times x. Divide by x = 2.</li><li><b>0.8.</b> That is the probability, not the weight. Turn it into log-odds first.</li><li><b>-0.69.</b> That uses the odds upside down. Four ones against one zero means a positive score.</li></ul></div></details></article>
+<p><a class="btn" href="../../../#upsolve/et-linear-classifiers/up-lin-noisy-copies">Solve it in the app →</a><a class="btn" href="../../linear-classifiers/">Read Linear classifiers</a></p>
+<h2>More problems</h2><ul><li>Next: <a href="../lin-zero-weights/">Doing nothing, scored four ways</a></li><li>Previous: <a href="../lin-tie-every-time/">Count every update</a></li><li><a href="../">All 32 problems</a></li></ul>
+</main>
+<footer><p>IITM BS · End term · unofficial, not affiliated with IIT Madras.</p><p><a href="mailto:support@nerdhub.tech?subject=nerdhub%20feedback%3A%20mlt%2Fendterm%2Fstudy%2Fupsolve%2Flin-noisy-copies%2F">Report a mistake or ask for something</a> · <a href="/privacy.html">Privacy</a></p></footer>
+<script defer src="../../../../../mlt/vendor/katex/katex.min.js"></script>
+<script defer src="../../../../../mlt/vendor/katex/auto-render.min.js"></script>
+<script>addEventListener("DOMContentLoaded",function(){window.renderMathInElement&&renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],ignoredClasses:["dollar"],throwOnError:false})})</script>
+<script defer src="/shared/analytics.js"></script>
+<script defer src="/shared/founding-pass.js"></script>
+</body>
+</html>

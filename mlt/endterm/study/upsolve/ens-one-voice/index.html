@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" data-level="data-science" data-accent="amethyst">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three stumps, how many matter? · Ensembles problem, MLT End term</title>
+<meta name="description" content="Three stumps, how many matter?: an original Ensembles problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong answer…">
+<link rel="canonical" href="https://nerdhub.tech/mlt/endterm/study/upsolve/ens-one-voice/">
+<meta property="og:type" content="article"><meta property="og:title" content="Three stumps, how many matter? · Ensembles problem, MLT End term"><meta property="og:description" content="Three stumps, how many matter?: an original Ensembles problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong answer…"><meta property="og:url" content="https://nerdhub.tech/mlt/endterm/study/upsolve/ens-one-voice/">
+<meta property="og:image" content="https://nerdhub.tech/assets/og/nerdhub.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../../../../mlt/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../../../../study.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"Three stumps, how many matter?","description":"Three stumps, how many matter?: an original Ensembles problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong answer…","url":"https://nerdhub.tech/mlt/endterm/study/upsolve/ens-one-voice/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Practice problem","about":"Machine Learning Techniques","educationalLevel":"Undergraduate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"nerdhub","item":"https://nerdhub.tech/"},{"@type":"ListItem","position":2,"name":"MLT End term notes","item":"https://nerdhub.tech/mlt/endterm/study/"},{"@type":"ListItem","position":3,"name":"Upsolve","item":"https://nerdhub.tech/mlt/endterm/study/upsolve/"},{"@type":"ListItem","position":4,"name":"Three stumps, how many matter?","item":"https://nerdhub.tech/mlt/endterm/study/upsolve/ens-one-voice/"}]}]}</script>
+</head>
+<body>
+<header><nav aria-label="Breadcrumb"><a href="/">nerdhub</a> / <a href="/mlt/endterm/study/">MLT End term notes</a> / <a href="/mlt/endterm/study/upsolve/">Upsolve</a> / Three stumps, how many matter?</nav><h1>Three stumps, how many matter?</h1></header>
+<main>
+<p class="meta">Boundary trap · Bagging, random forests and boosting<br>Adapted from CS 189/289A Final · Spring 2025 · Q5(d)</p>
+<article class="q"><p>AdaBoost combines $h_1,h_2,h_3$ with weighted errors $0.25,\;0.25,\;0.05$. Each outputs $\pm1$. What does the final classifier $\text{sign}(\sum_t\alpha_th_t)$ equal?</p><ol type="A"><li>The majority vote of the three</li><li>$h_1$ when $h_1=h_2$, otherwise $h_3$</li><li>$h_3$ on every input</li><li>A tie whenever $h_1=h_2\ne h_3$</li></ol><p class="meta">One answer is right.</p>
+<details class="fold"><summary>Hint</summary><div><ul><li>Compare the third say with the sum of the first two.</li></ul></div></details>
+<details class="fold"><summary>Worked solution</summary><div><p><b>C.</b> $h_3$ on every input</p><p><b>Idea.</b> One say larger than all the others together decides alone.</p><ol><li>$\alpha_1=\alpha_2=\frac12\ln3$, so $\alpha_1+\alpha_2=\frac12\ln9$.</li><li>$\alpha_3=\frac12\ln19$.</li><li>Since $19&gt;9$, $h_3$ outweighs the other two together.</li></ol><div class="co formula"><b class="bt">Shortcut</b><p>α = ½ln of odds: compare 19 with 3×3.</p></div><div class="co warn"><b class="bt">The usual mistake</b><p>Counting votes when the votes have different weights.</p></div></div></details>
+<details class="fold"><summary>Why the other answers are wrong</summary><div><ul><li><b>A.</b> A plain majority ignores the weights. The third stump outweighs the other two combined.</li><li><b>B.</b> Even when the first two agree, their total say is smaller than the third say.</li><li><b>D.</b> A tie would need $\frac12\ln19=\frac12\ln9$, and $19\ne9$.</li></ul></div></details></article>
+<p><a class="btn" href="../../../#upsolve/et-ensembles/up-ens-one-voice">Solve it in the app →</a><a class="btn" href="../../ensembles/">Read Ensembles</a></p>
+<h2>More problems</h2><ul><li>Next: <a href="../nn-three-hinges/">Three ReLUs and their shape</a></li><li>Previous: <a href="../ens-worse-than-coin/">A stump that is mostly wrong</a></li><li><a href="../">All 32 problems</a></li></ul>
+</main>
+<footer><p>IITM BS · End term · unofficial, not affiliated with IIT Madras.</p><p><a href="mailto:support@nerdhub.tech?subject=nerdhub%20feedback%3A%20mlt%2Fendterm%2Fstudy%2Fupsolve%2Fens-one-voice%2F">Report a mistake or ask for something</a> · <a href="/privacy.html">Privacy</a></p></footer>
+<script defer src="../../../../../mlt/vendor/katex/katex.min.js"></script>
+<script defer src="../../../../../mlt/vendor/katex/auto-render.min.js"></script>
+<script>addEventListener("DOMContentLoaded",function(){window.renderMathInElement&&renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],ignoredClasses:["dollar"],throwOnError:false})})</script>
+<script defer src="/shared/analytics.js"></script>
+<script defer src="/shared/founding-pass.js"></script>
+</body>
+</html>

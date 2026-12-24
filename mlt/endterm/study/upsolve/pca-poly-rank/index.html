@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" data-level="data-science" data-accent="amethyst">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A big kernel matrix on a thin line · PCA and kernels problem, MLT End term</title>
+<meta name="description" content="A big kernel matrix on a thin line: an original PCA and kernels problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong…">
+<link rel="canonical" href="https://nerdhub.tech/mlt/endterm/study/upsolve/pca-poly-rank/">
+<meta property="og:type" content="article"><meta property="og:title" content="A big kernel matrix on a thin line · PCA and kernels problem, MLT End term"><meta property="og:description" content="A big kernel matrix on a thin line: an original PCA and kernels problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong…"><meta property="og:url" content="https://nerdhub.tech/mlt/endterm/study/upsolve/pca-poly-rank/">
+<meta property="og:image" content="https://nerdhub.tech/assets/og/nerdhub.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../../../../mlt/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../../../../study.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"A big kernel matrix on a thin line","description":"A big kernel matrix on a thin line: an original PCA and kernels problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong…","url":"https://nerdhub.tech/mlt/endterm/study/upsolve/pca-poly-rank/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Practice problem","about":"Machine Learning Techniques","educationalLevel":"Undergraduate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"nerdhub","item":"https://nerdhub.tech/"},{"@type":"ListItem","position":2,"name":"MLT End term notes","item":"https://nerdhub.tech/mlt/endterm/study/"},{"@type":"ListItem","position":3,"name":"Upsolve","item":"https://nerdhub.tech/mlt/endterm/study/upsolve/"},{"@type":"ListItem","position":4,"name":"A big kernel matrix on a thin line","item":"https://nerdhub.tech/mlt/endterm/study/upsolve/pca-poly-rank/"}]}]}</script>
+</head>
+<body>
+<header><nav aria-label="Breadcrumb"><a href="/">nerdhub</a> / <a href="/mlt/endterm/study/">MLT End term notes</a> / <a href="/mlt/endterm/study/upsolve/">Upsolve</a> / A big kernel matrix on a thin line</nav><h1>A big kernel matrix on a thin line</h1></header>
+<main>
+<p class="meta">Rank trick · PCA and kernel methods<br>Adapted from CSE 446 Final Exam · Spring 2025 · Q23</p>
+<article class="q"><p>$200$ distinct points $x_i\in\mathbb{R}^2$ lie on a line: the second coordinate is twice the first. With $k(x,y)=(x^\top y+1)^2$, what is the rank of the $200\times200$ kernel matrix $K$?</p><ol type="A"><li>$6$</li><li>$200$</li><li>$1$</li><li>$3$</li></ol><p class="meta">One answer is right.</p>
+<details class="fold"><summary>Hint</summary><div><ul><li>Write each point as one number times a fixed vector.</li></ul></div></details>
+<details class="fold"><summary>Worked solution</summary><div><p><b>D.</b> $3$</p><p><b>Idea.</b> On the line the kernel only sees one number per point, so only a few features are independent.</p><ol><li>Write $x_i=s_i(1,2)^\top$. Then $x_i^\top x_j=5s_is_j$.</li><li>$K_{ij}=(1+5s_is_j)^2=1+10\,s_is_j+25\,s_i^2s_j^2$.</li><li>So $K=\Phi^\top\Phi$, where column $i$ of $\Phi\in\mathbb{R}^{3\times200}$ is $(1,\sqrt{10}\,s_i,5s_i^2)^\top$. Its rows are independent, so the rank is $3$.</li></ol><div class="co formula"><b class="bt">Shortcut</b><p>Data on a line: a degree-d kernel has rank at most d+1.</p></div><div class="co warn"><b class="bt">The usual mistake</b><p>Reading the rank off the size of the general feature map instead of the features the data can actually use.</p></div></div></details>
+<details class="fold"><summary>Why the other answers are wrong</summary><div><ul><li><b>A.</b> $6$ is the length of the degree-2 feature map for general points in $\mathbb{R}^2$. On a line many of those features are copies.</li><li><b>B.</b> The size of the matrix is only an upper limit. The rank cannot exceed the number of independent features.</li><li><b>C.</b> $1$ is the rank of the raw data matrix. The kernel also has a constant and a squared feature.</li></ul></div></details></article>
+<p><a class="btn" href="../../../#upsolve/et-pca/up-pca-poly-rank">Solve it in the app →</a><a class="btn" href="../../pca/">Read PCA and kernels</a></p>
+<h2>More problems</h2><ul><li>Next: <a href="../pca-copies/">Photocopying the data</a></li><li>Previous: <a href="../pca-mean-moves/">When does the first axis turn?</a></li><li><a href="../">All 32 problems</a></li></ul>
+</main>
+<footer><p>IITM BS · End term · unofficial, not affiliated with IIT Madras.</p><p><a href="mailto:support@nerdhub.tech?subject=nerdhub%20feedback%3A%20mlt%2Fendterm%2Fstudy%2Fupsolve%2Fpca-poly-rank%2F">Report a mistake or ask for something</a> · <a href="/privacy.html">Privacy</a></p></footer>
+<script defer src="../../../../../mlt/vendor/katex/katex.min.js"></script>
+<script defer src="../../../../../mlt/vendor/katex/auto-render.min.js"></script>
+<script>addEventListener("DOMContentLoaded",function(){window.renderMathInElement&&renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],ignoredClasses:["dollar"],throwOnError:false})})</script>
+<script defer src="/shared/analytics.js"></script>
+<script defer src="/shared/founding-pass.js"></script>
+</body>
+</html>

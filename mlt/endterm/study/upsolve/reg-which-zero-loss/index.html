@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" data-level="data-science" data-accent="amethyst">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Four perfect fits, one answer · Regression problem, MLT End term</title>
+<meta name="description" content="Four perfect fits, one answer: an original Regression problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong answer…">
+<link rel="canonical" href="https://nerdhub.tech/mlt/endterm/study/upsolve/reg-which-zero-loss/">
+<meta property="og:type" content="article"><meta property="og:title" content="Four perfect fits, one answer · Regression problem, MLT End term"><meta property="og:description" content="Four perfect fits, one answer: an original Regression problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong answer…"><meta property="og:url" content="https://nerdhub.tech/mlt/endterm/study/upsolve/reg-which-zero-loss/">
+<meta property="og:image" content="https://nerdhub.tech/assets/og/nerdhub.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../../../../mlt/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../../../../study.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"Four perfect fits, one answer","description":"Four perfect fits, one answer: an original Regression problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong answer…","url":"https://nerdhub.tech/mlt/endterm/study/upsolve/reg-which-zero-loss/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Practice problem","about":"Machine Learning Techniques","educationalLevel":"Undergraduate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"nerdhub","item":"https://nerdhub.tech/"},{"@type":"ListItem","position":2,"name":"MLT End term notes","item":"https://nerdhub.tech/mlt/endterm/study/"},{"@type":"ListItem","position":3,"name":"Upsolve","item":"https://nerdhub.tech/mlt/endterm/study/upsolve/"},{"@type":"ListItem","position":4,"name":"Four perfect fits, one answer","item":"https://nerdhub.tech/mlt/endterm/study/upsolve/reg-which-zero-loss/"}]}]}</script>
+</head>
+<body>
+<header><nav aria-label="Breadcrumb"><a href="/">nerdhub</a> / <a href="/mlt/endterm/study/">MLT End term notes</a> / <a href="/mlt/endterm/study/upsolve/">Upsolve</a> / Four perfect fits, one answer</nav><h1>Four perfect fits, one answer</h1></header>
+<main>
+<p class="meta">Rank trick · Linear regression and regularization<br>Adapted from CS 189/289A Final · Spring 2025 · Q1(f)</p>
+<article class="q"><p>Gradient descent with a small learning rate $\eta$ minimises $\sum_i(w^\top x_i-y_i)^2$ with $x_1=(1,1,0)^\top$, $y_1=2$ and $x_2=(0,1,1)^\top$, $y_2=4$, starting at $w_0=(1,-1,1)^\top$. All four choices fit perfectly. Where does it converge?</p><ol type="A"><li>$(0,2,2)$</li><li>$(1,1,3)$</li><li>$(2,0,4)$</li><li>$(-1,3,1)$</li></ol><p class="meta">One answer is right.</p>
+<details class="fold"><summary>Hint</summary><div><ul><li>Which directions can a gradient step never move along?</li></ul></div></details>
+<details class="fold"><summary>Worked solution</summary><div><p><b>B.</b> $(1,1,3)$</p><p><b>Idea.</b> Every gradient is a combination of the data points, so the rest of w0 is never touched.</p><ol><li>Updates lie in the span of $x_1,x_2$. The direction $(1,-1,1)$ is orthogonal to both, so it is kept: that is all of $w_0$.</li><li>The limit is $w=w_0+a x_1+b x_2$.</li><li>Fitting: $2a+b=2$ and $a+2b=4$, so $a=0$, $b=2$.</li><li>$w=(1,-1,1)+(0,2,2)=(1,1,3)$.</li></ol><div class="co formula"><b class="bt">Shortcut</b><p>GD keeps the part of w0 orthogonal to all data; the rest becomes min-norm.</p></div><div class="co warn"><b class="bt">The usual mistake</b><p>Quoting the minimum-norm solution even when the start is not zero.</p></div></div></details>
+<details class="fold"><summary>Why the other answers are wrong</summary><div><ul><li><b>A.</b> That is the minimum-norm fit, reached from a zero start. The start here has a part that gradient steps never remove.</li><li><b>C.</b> It fits, but $(2,0,4)-w_0=(1,1,3)$ is not a combination of $x_1$ and $x_2$.</li><li><b>D.</b> It fits, but $(-1,3,1)-w_0=(-2,4,0)$ is not a combination of $x_1$ and $x_2$.</li></ul></div></details></article>
+<p><a class="btn" href="../../../#upsolve/et-regression/up-reg-which-zero-loss">Solve it in the app →</a><a class="btn" href="../../regression/">Read Regression</a></p>
+<h2>More problems</h2><ul><li>Next: <a href="../reg-step-edge/">Right on the edge of the step size</a></li><li>Previous: <a href="../reg-twin-feature/">The same feature twice</a></li><li><a href="../">All 32 problems</a></li></ul>
+</main>
+<footer><p>IITM BS · End term · unofficial, not affiliated with IIT Madras.</p><p><a href="mailto:support@nerdhub.tech?subject=nerdhub%20feedback%3A%20mlt%2Fendterm%2Fstudy%2Fupsolve%2Freg-which-zero-loss%2F">Report a mistake or ask for something</a> · <a href="/privacy.html">Privacy</a></p></footer>
+<script defer src="../../../../../mlt/vendor/katex/katex.min.js"></script>
+<script defer src="../../../../../mlt/vendor/katex/auto-render.min.js"></script>
+<script>addEventListener("DOMContentLoaded",function(){window.renderMathInElement&&renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],ignoredClasses:["dollar"],throwOnError:false})})</script>
+<script defer src="/shared/analytics.js"></script>
+<script defer src="/shared/founding-pass.js"></script>
+</body>
+</html>

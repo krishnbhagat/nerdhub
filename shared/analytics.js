@@ -39,7 +39,7 @@
 
   var path = location.pathname;
   var subject = (path.match(/* catalog:subjects */ /^\/(pdsa|mlt|mad1|mlf|java)\// /* end catalog:subjects */) || [])[1] || null;
-  var surface = /^\/[^/]+\/study\//.test(path) ? "notes" : subject ? "app" : (path === "/" || path === "/index.html" || /^\/(guide|oppe)(\/|$)/.test(path)) ? "hub" : "home";
+  var surface = /^\/[^/]+\/(?:[^/]+\/)?study\//.test(path) ? "notes" : subject ? "app" : (path === "/" || path === "/index.html" || /^\/(guide|oppe)(\/|$)/.test(path)) ? "hub" : "home";
   var ph = null, waiting = [];
 
   /* addresses lose invite codes; anything that looks like an email address is replaced */

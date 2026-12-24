@@ -5,7 +5,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { dataOf } = require("../lib/check-emit");
 
-for (const [dir, exam, latest] of [["mlt/endterm", "et", "13 Sep 2026"], ["mlt/q1", "q1", "15 Nov 2026"], ["mlf/q1", "q1", "15 Nov 2026"]]) {
+for (const [dir, exam, latest] of [["mlt/endterm", "et", "13 Sep 2026"], ["mlt/q1", "q1", "15 Nov 2026"], ["mlf/q1", "q1", "15 Nov 2026"], ["mlf/et", "et", "13 Sep 2026"]]) {
   test("backtest data (" + dir + ") holds ids, topics, kinds and marks only, and matches earlier papers", () => {
     const data = dataOf(dir + "/js/data");
     const APP = { qs: [], registerPack(e, t, p) { this.qs.push(...p.pyqs.map(q => Object.assign({ topic: t }, q))); } };

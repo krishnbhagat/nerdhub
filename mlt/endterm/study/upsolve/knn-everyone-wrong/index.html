@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" data-level="data-science" data-accent="amethyst">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nearly everyone gets a vote · Trees and k-NN problem, MLT End term</title>
+<meta name="description" content="Nearly everyone gets a vote: an original Trees and k-NN problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong answer…">
+<link rel="canonical" href="https://nerdhub.tech/mlt/endterm/study/upsolve/knn-everyone-wrong/">
+<meta property="og:type" content="article"><meta property="og:title" content="Nearly everyone gets a vote · Trees and k-NN problem, MLT End term"><meta property="og:description" content="Nearly everyone gets a vote: an original Trees and k-NN problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong answer…"><meta property="og:url" content="https://nerdhub.tech/mlt/endterm/study/upsolve/knn-everyone-wrong/">
+<meta property="og:image" content="https://nerdhub.tech/assets/og/nerdhub.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../../../../mlt/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../../../../study.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"Nearly everyone gets a vote","description":"Nearly everyone gets a vote: an original Trees and k-NN problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong answer…","url":"https://nerdhub.tech/mlt/endterm/study/upsolve/knn-everyone-wrong/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Practice problem","about":"Machine Learning Techniques","educationalLevel":"Undergraduate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"nerdhub","item":"https://nerdhub.tech/"},{"@type":"ListItem","position":2,"name":"MLT End term notes","item":"https://nerdhub.tech/mlt/endterm/study/"},{"@type":"ListItem","position":3,"name":"Upsolve","item":"https://nerdhub.tech/mlt/endterm/study/upsolve/"},{"@type":"ListItem","position":4,"name":"Nearly everyone gets a vote","item":"https://nerdhub.tech/mlt/endterm/study/upsolve/knn-everyone-wrong/"}]}]}</script>
+</head>
+<body>
+<header><nav aria-label="Breadcrumb"><a href="/">nerdhub</a> / <a href="/mlt/endterm/study/">MLT End term notes</a> / <a href="/mlt/endterm/study/upsolve/">Upsolve</a> / Nearly everyone gets a vote</nav><h1>Nearly everyone gets a vote</h1></header>
+<main>
+<p class="meta">Degenerate case · Decision trees and k-nearest neighbours<br>Adapted from CS 189/289A Midterm · Fall 2026 · Q6(c)</p>
+<article class="q"><p>$20$ distinct points, $10$ of each class. What is the leave-one-out error rate of $k$-nearest neighbours with $k=19$?</p><ol type="A"><li>$1$</li><li>$0$</li><li>$0.5$</li><li>It depends on where the points are</li></ol><p class="meta">One answer is right.</p>
+<details class="fold"><summary>Hint</summary><div><ul><li>After removing one point, count the classes that remain.</li></ul></div></details>
+<details class="fold"><summary>Worked solution</summary><div><p><b>A.</b> $1$</p><p><b>Idea.</b> With every other point voting, the left-out point&#39;s own class is always one short.</p><ol><li>Leave one point out: $19$ points remain, $9$ of its class and $10$ of the other.</li><li>All $19$ vote, so the other class wins every time.</li><li>All $20$ points are wrong: the error is $1$.</li></ol><div class="co formula"><b class="bt">Shortcut</b><p>k = n−1 is a pure majority vote; leaving a point out makes its class the minority.</p></div><div class="co warn"><b class="bt">The usual mistake</b><p>Guessing that a balanced set gives a coin-flip error.</p></div></div></details>
+<details class="fold"><summary>Why the other answers are wrong</summary><div><ul><li><b>B.</b> The left-out point is missing from its own class, so its class can never have the majority.</li><li><b>C.</b> The vote is not tied: the counts are 9 against 10, always against the true class.</li><li><b>D.</b> All 19 remaining points vote, so their positions do not matter.</li></ul></div></details></article>
+<p><a class="btn" href="../../../#upsolve/et-trees-knn/up-knn-everyone-wrong">Solve it in the app →</a><a class="btn" href="../../trees-knn/">Read Trees and k-NN</a></p>
+<h2>More problems</h2><ul><li>Next: <a href="../knn-three-rulers/">Three rulers, one query</a></li><li>Previous: <a href="../tree-no-mistake-fixed/">A split that fixes no mistake</a></li><li><a href="../">All 32 problems</a></li></ul>
+</main>
+<footer><p>IITM BS · End term · unofficial, not affiliated with IIT Madras.</p><p><a href="mailto:support@nerdhub.tech?subject=nerdhub%20feedback%3A%20mlt%2Fendterm%2Fstudy%2Fupsolve%2Fknn-everyone-wrong%2F">Report a mistake or ask for something</a> · <a href="/privacy.html">Privacy</a></p></footer>
+<script defer src="../../../../../mlt/vendor/katex/katex.min.js"></script>
+<script defer src="../../../../../mlt/vendor/katex/auto-render.min.js"></script>
+<script>addEventListener("DOMContentLoaded",function(){window.renderMathInElement&&renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],ignoredClasses:["dollar"],throwOnError:false})})</script>
+<script defer src="/shared/analytics.js"></script>
+<script defer src="/shared/founding-pass.js"></script>
+</body>
+</html>

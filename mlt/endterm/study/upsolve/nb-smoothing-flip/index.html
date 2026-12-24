@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" data-level="data-science" data-accent="amethyst">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Does smoothing change the call? · Naive Bayes problem, MLT End term</title>
+<meta name="description" content="Does smoothing change the call?: an original Naive Bayes problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong answer…">
+<link rel="canonical" href="https://nerdhub.tech/mlt/endterm/study/upsolve/nb-smoothing-flip/">
+<meta property="og:type" content="article"><meta property="og:title" content="Does smoothing change the call? · Naive Bayes problem, MLT End term"><meta property="og:description" content="Does smoothing change the call?: an original Naive Bayes problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong answer…"><meta property="og:url" content="https://nerdhub.tech/mlt/endterm/study/upsolve/nb-smoothing-flip/">
+<meta property="og:image" content="https://nerdhub.tech/assets/og/nerdhub.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../../../../mlt/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../../../../study.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"Does smoothing change the call?","description":"Does smoothing change the call?: an original Naive Bayes problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong answer…","url":"https://nerdhub.tech/mlt/endterm/study/upsolve/nb-smoothing-flip/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Practice problem","about":"Machine Learning Techniques","educationalLevel":"Undergraduate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"nerdhub","item":"https://nerdhub.tech/"},{"@type":"ListItem","position":2,"name":"MLT End term notes","item":"https://nerdhub.tech/mlt/endterm/study/"},{"@type":"ListItem","position":3,"name":"Upsolve","item":"https://nerdhub.tech/mlt/endterm/study/upsolve/"},{"@type":"ListItem","position":4,"name":"Does smoothing change the call?","item":"https://nerdhub.tech/mlt/endterm/study/upsolve/nb-smoothing-flip/"}]}]}</script>
+</head>
+<body>
+<header><nav aria-label="Breadcrumb"><a href="/">nerdhub</a> / <a href="/mlt/endterm/study/">MLT End term notes</a> / <a href="/mlt/endterm/study/upsolve/">Upsolve</a> / Does smoothing change the call?</nav><h1>Does smoothing change the call?</h1></header>
+<main>
+<p class="meta">Hidden assumption · Naive Bayes<br>Adapted from COL 774 Minor Exam · 2023-24 Semester I · Q7(b)</p>
+<article class="q"><p>Binary features $x_1,x_2$. Priors are class shares, not smoothed.</p><div class="tw"><table><thead><tr><th scope="col">class</th><th scope="col">points</th><th scope="col">with $x_1=1$</th><th scope="col">with $x_2=1$</th></tr></thead><tbody><tr><td>1</td><td>5</td><td>5</td><td>5</td></tr><tr><td>0</td><td>10</td><td>7</td><td>7</td></tr></tbody></table></div><p>Predict $x=(1,1)$ without smoothing, then with add-one smoothing ($+1$ top, $+2$ bottom).</p><ol type="A"><li>0, then 1</li><li>1, then 1</li><li>0, then 0</li><li>1, then 0</li></ol><p class="meta">One answer is right.</p>
+<details class="fold"><summary>Hint</summary><div><ul><li>Compute prior times two factors, twice.</li></ul></div></details>
+<details class="fold"><summary>Worked solution</summary><div><p><b>D.</b> 1, then 0</p><p><b>Idea.</b> Smoothing pulls a small class with perfect counts further than a large class.</p><ol><li>No smoothing: $\frac13\cdot1\cdot1=0.333$ against $\frac23\cdot0.7^2=0.327$. Predict $1$.</li><li>Smoothed factors: $\frac{6}{7}$ for class $1$ and $\frac{8}{12}$ for class $0$.</li><li>$\frac13(\frac67)^2=0.245$ against $\frac23(\frac23)^2=0.296$. Predict $0$.</li></ol><div class="co formula"><b class="bt">Shortcut</b><p>Smoothing hits the small class hardest: (5+1)/(5+2), not 1.</p></div><div class="co warn"><b class="bt">The usual mistake</b><p>Assuming smoothing only matters when some count is zero.</p></div></div></details>
+<details class="fold"><summary>Why the other answers are wrong</summary><div><ul><li><b>A.</b> The unsmoothed scores are 0.333 for class 1 and 0.327 for class 0, so class 1 wins first.</li><li><b>B.</b> Smoothing is not only for zero counts. It lowers the factor 1 of class 1 to 6/7 and flips the winner.</li><li><b>C.</b> Class 0 has the larger prior, but before smoothing class 1 still wins by a little.</li></ul></div></details></article>
+<p><a class="btn" href="../../../#upsolve/et-naive-bayes/up-nb-smoothing-flip">Solve it in the app →</a><a class="btn" href="../../naive-bayes/">Read Naive Bayes</a></p>
+<h2>More problems</h2><ul><li>Next: <a href="../nb-silence-speaks/">The clue that is missing</a></li><li>Previous: <a href="../nb-echo-feature/">One clue heard three times</a></li><li><a href="../">All 32 problems</a></li></ul>
+</main>
+<footer><p>IITM BS · End term · unofficial, not affiliated with IIT Madras.</p><p><a href="mailto:support@nerdhub.tech?subject=nerdhub%20feedback%3A%20mlt%2Fendterm%2Fstudy%2Fupsolve%2Fnb-smoothing-flip%2F">Report a mistake or ask for something</a> · <a href="/privacy.html">Privacy</a></p></footer>
+<script defer src="../../../../../mlt/vendor/katex/katex.min.js"></script>
+<script defer src="../../../../../mlt/vendor/katex/auto-render.min.js"></script>
+<script>addEventListener("DOMContentLoaded",function(){window.renderMathInElement&&renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],ignoredClasses:["dollar"],throwOnError:false})})</script>
+<script defer src="/shared/analytics.js"></script>
+<script defer src="/shared/founding-pass.js"></script>
+</body>
+</html>

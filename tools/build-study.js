@@ -13,12 +13,9 @@
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const { openTree } = require("./lib/tree");
 const { fill } = require("./lib/generated");
-const { studyPages } = require("./lib/exam-pages");
+const { studyPages } = require("./lib/exam-study");
+const { esc, plain, clip, frame } = require("./lib/study-html");
 const { legacy, exams } = require("./lib/catalog");
-const HOST = "https://nerdhub.tech";
-const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const plain = s => String(s == null ? "" : s).replace(/<[^>]+>/g, " ").replace(/\$\$?|\*\*|`|==|\\[a-z]+/g, "").replace(/\[ADDED\]\s*/g, "").replace(/\s+/g, " ").trim();
-const clip = (s, n) => { s = plain(s); return s.length <= n ? s : s.slice(0, s.lastIndexOf(" ", n - 1)) + "…"; };
 const num = x => Math.round(x * 10) / 10;
 
 /* ---------- a small, safe markdown: maths is left for KaTeX ---------- */
@@ -176,7 +173,7 @@ function siteLoaders(tree) {
     const W = [[5, "Linear regression and kernel regression", ["linear-regression", "kernel-regression"]], [6, "Probabilistic view, Ridge, Lasso and cross-validation", ["linear-regression", "ridge-lasso-map", "cross-validation"]], [7, "k-NN and decision trees", ["knn", "decision-trees"]], [8, "Generative models and Naive Bayes", ["naive-bayes"]]];
     return { topics, weeks: W.map(([n, title, ids]) => ({ num: n, title, goal: "", lectures: [], note: "The placement of topics in weeks follows the lecture order as recorded on this site; check it against your course page.", topics: ids })) };
   }
-  /* the older sites keep their data in three shapes; the exams made by the bank pipeline get their guide from lib/exam-pages.js */
+  /* the older sites keep their data in three shapes; the exams made by the bank pipeline get their pages from lib/exam-study.js */
   const own = { pdsa: pdsaSite, mlt: mltSite };
   return dir => (own[dir] ? own[dir]() : engineSite(dir));
 }
@@ -202,7 +199,7 @@ h1,h2,h3,h4{font-family:var(--nh-font-ui);line-height:1.3;text-wrap:balance}h1{f
 .meta{color:var(--nh-muted);font:400 14px/1.5 var(--nh-font-ui)}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;margin:4px 10px 6px 0;border-radius:var(--nh-radius-sm);background:var(--nh-hover);box-shadow:var(--nh-key-soft);color:var(--nh-ink);font:600 15px/1.3 var(--nh-font-ui);text-decoration:none;transition:transform .12s var(--nh-ease),background-color .12s ease}.btn:hover{background:color-mix(in srgb,var(--nh-ink) 9%,var(--nh-hover))}.btn:active{box-shadow:var(--nh-key-down);transform:translateY(1px)}p>.btn:first-child{background:var(--nh-solid),var(--nh-fill);box-shadow:var(--nh-key);color:var(--nh-fill-ink);font-weight:680}p>.btn:first-child:hover{filter:brightness(1.06);transform:translateY(-1px)}p>.btn:first-child:active{box-shadow:var(--nh-key-down);transform:translateY(1px)}
 pre{overflow-x:auto;background:var(--nh-well);border-radius:8px;box-shadow:var(--nh-cut);padding:14px 18px;font-size:14px;line-height:1.55}code{font-family:var(--nh-font-mono);font-size:.88em;overflow-wrap:anywhere}pre code{font-size:1em;overflow-wrap:normal}
-.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font:400 15px/1.5 var(--nh-font-ui);font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid var(--nh-line);padding:8px 12px;text-align:left;vertical-align:top}th{background:var(--nh-panel);font-weight:650}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font:400 15px/1.5 var(--nh-font-ui);font-variant-numeric:tabular-nums}th,td{overflow-wrap:break-word;border-bottom:1px solid var(--nh-line);padding:8px 12px;text-align:left;vertical-align:top}th{background:var(--nh-panel);font-weight:650}
 mark{background:var(--nh-hl-bg);color:var(--nh-ink)}
 .co,.ex,.box{--edge:var(--nh-rule-c);position:relative;border-radius:8px;background:var(--nh-rule-wash);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--edge) 22%,var(--nh-line));padding:14px 18px;margin:16px 0;overflow-x:auto}:is(.co,.ex,.box,section.topic)::before{content:"";position:absolute;top:0;left:20px;width:44px;height:2px;background:var(--edge)}.co.warn{--edge:var(--nh-trap);background:var(--nh-trap-wash)}.co.formula{--edge:var(--nh-formula);background:var(--nh-formula-wash)}.ex{--edge:var(--nh-example);background:var(--nh-example-wash)}:is(.co,.ex,.box)>.bt:first-child{color:var(--edge)}:is(.co,.ex,.box)>:last-child{margin-bottom:0}
 .q{background:var(--nh-card);border-radius:12px;box-shadow:var(--nh-shadow);padding:20px 22px;margin:20px 0;overflow-x:auto}.q h3{margin:0 0 8px}.q ol[type=A]{display:grid;gap:8px;margin:16px 0;padding:0;list-style:none;counter-reset:o}.q ol[type=A]>li{counter-increment:o;position:relative;min-height:46px;padding:9px 14px 9px 54px;border-radius:8px;background:var(--nh-panel);box-shadow:var(--nh-row)}.q ol[type=A]>li::before{content:counter(o,upper-alpha);position:absolute;top:8px;left:12px;display:grid;place-items:center;width:28px;height:28px;border-radius:6px;background:var(--nh-hover);box-shadow:var(--nh-pick-off);font:700 14px/1 var(--nh-font-mono)}.q ol[type=A]>li>p{margin:0}.bt{font-weight:650}
@@ -212,45 +209,21 @@ mark{background:var(--nh-hl-bg);color:var(--nh-ink)}
 img,svg{max-width:100%;height:auto}ul.cards{display:grid;gap:12px;list-style:none;padding:0;margin:16px 0}ul.cards li{padding:16px 20px;border-radius:12px;background:var(--nh-card);box-shadow:var(--nh-shadow)}footer{color:var(--nh-muted);font:400 14px/1.5 var(--nh-font-ui);padding-top:48px;padding-bottom:96px}
 section.topic{--edge:var(--nh-rule-c);position:relative;margin:20px 0;padding:22px 24px 14px;border-radius:12px;background:var(--nh-card);box-shadow:var(--nh-shadow)}section.topic h2{margin:0 0 4px}section.topic h2 a{color:var(--nh-ink);text-decoration:none}section.topic h2 a:hover{color:var(--nh-accent)}section.topic>p{margin:0 0 14px;color:var(--nh-ink-2)}.lessons,.asked{margin:0 0 12px;padding:0;list-style:none}.lessons li{padding:12px 16px;margin:0 0 8px;border-radius:8px;background:var(--nh-panel);box-shadow:var(--nh-row)}.lessons li:has(a:hover){box-shadow:var(--nh-row-on)}.lessons a{display:block;color:var(--nh-rule-c);font:650 16px/1.4 var(--nh-font-ui)}.lessons span{color:var(--nh-ink-2);font-size:16px;line-height:1.5}.asked li{display:flex;align-items:center;justify-content:space-between;gap:4px 16px;padding:4px 0;border-top:1px solid var(--nh-line);color:var(--nh-ink-2);font:400 14px/1.45 var(--nh-font-ui);font-variant-numeric:tabular-nums}.asked b{color:var(--nh-ink)}.asked .check{flex:none;font-size:14px}
 section.course{margin:16px 0;padding:18px 22px;border-radius:12px;background:var(--nh-card);box-shadow:var(--nh-shadow)}section.course h3{margin:0 0 4px;font-size:20px}
+/* pages made from the engine's lessons (lib/exam-study.js): folds, pictures, and the few colour roles the engine's pictures ask for */
+.fold{margin:12px 0;border-radius:8px;background:var(--nh-panel);box-shadow:var(--nh-row)}.fold>summary{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 14px;cursor:pointer;color:var(--nh-accent);font:650 16px/1.3 var(--nh-font-ui);list-style:none}.fold>summary::-webkit-details-marker{display:none}.fold>summary::before{content:"";flex:none;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .12s var(--nh-ease)}.fold[open]>summary::before{transform:rotate(45deg)}.fold>div{padding:0 14px 12px}.fold>div>:first-child{margin-top:4px}
+.fig{margin:20px 0}.fig svg{display:block;width:100%;max-width:480px;margin:0 auto}figcaption{margin:8px 0 0;color:var(--nh-muted);font:400 14px/1.5 var(--nh-font-ui)}
+.nh-pl-ink,.nh-ia{--c:var(--nh-ink)}.nh-pl-in{--c:var(--nh-hue-1)}.nh-pl-out{--c:var(--nh-hue-3)}.nh-pl-hi{--c:var(--nh-trap)}.nh-pl-mut{--c:var(--nh-muted)}.nh-pl-ok{--c:var(--nh-good)}.nh-pl-bad{--c:var(--nh-bad)}
+.nh-pl-s{fill:none;stroke:var(--c);stroke-linecap:round}.nh-pl-f{fill:var(--c)}.nh-pl-area{fill:var(--c);fill-opacity:.16}.nh-pl-hollow{fill:var(--nh-well);stroke:var(--c);stroke-width:2}.nh-pl-ring{fill:none;stroke:var(--nh-trap);stroke-width:2}.nh-pl-grid{stroke:var(--nh-line)}.nh-pl-axis{stroke:var(--nh-line-2);stroke-width:1.4}.nh-pl-tick{fill:var(--nh-muted);font:12px var(--nh-font-ui)}.nh-pl-lab{fill:var(--nh-ink);font:700 12px var(--nh-font-ui)}
+.nh-ia{font:400 14px/1.45 var(--nh-font-ui)}.nh-ia-main{--c:var(--nh-accent)}.nh-ia-ghost,.nh-ia-contour-on{--c:var(--nh-muted)}.nh-ia-axis,.nh-ia-contour{--c:var(--nh-line-2)}.nh-ia-grad{--c:var(--nh-trap)}.nh-ia-ok{--c:var(--nh-good)}.nh-ia-i1{--c:var(--nh-hue-1)}.nh-ia-i2{--c:var(--nh-hue-2)}.nh-ia-i3,.nh-ia-restpart{--c:var(--nh-hue-3)}.nh-ia-i4{--c:var(--nh-hue-4)}.nh-ia-i5,.nh-ia-floor,.nh-ia-floorpart,.nh-ia-floor-t{--c:var(--nh-hue-6)}
+.nh-ia-l{fill:none;stroke:var(--c);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.nh-ia-l.nh-ia-axis,.nh-ia-l.nh-ia-contour,.nh-ia-l.nh-ia-drop{stroke-width:1}.nh-ia-l:is(.nh-ia-ghost,.nh-ia-grad,.nh-ia-drop,.nh-ia-floor){stroke-dasharray:5 4}.nh-ia-f{fill:var(--c)}.nh-ia-area{fill:color-mix(in srgb,var(--nh-hue-1) 24%,transparent)}.nh-ia-ring{fill:none;stroke:var(--c);stroke-width:2.5}.nh-ia-t{fill:var(--nh-ink);font-size:12px;font-weight:600}.nh-ia-t:not(.nh-ia-ink){fill:var(--c)}.nh-ia-hit{fill:none}.nh-ia-handle{fill:var(--nh-accent-soft);stroke:var(--nh-accent);stroke-width:2}.nh-ia-key{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;margin:6px 0;padding:0;list-style:none;color:var(--nh-muted)}.nh-ia-key li{display:flex;align-items:center;gap:6px}.nh-ia-key i{width:18px;border-top:2px solid var(--c)}.nh-ia-read p{margin:4px 0}
+#papers .asked li{flex-wrap:wrap}#papers .check{min-width:44px}
 @media (max-width:600px){.q,section.topic{--edge:var(--nh-rule-c);position:relative;margin-inline:-8px;padding:16px 14px}}`;
 
-/** one page: {file, url, html} */
+/** one page: {file, html} */
 function page(site, slug, o) {
-  const depth = slug ? 3 : 2, up = "../".repeat(depth - 1); /* up to <site>/ */
-  const rel = "" + site.dir + "/study/" + (slug ? slug + "/" : ""), url = HOST + "/" + rel;
+  const rel = site.dir + "/study/" + (slug ? slug + "/" : "");
   const crumbs = [["nerdhub", "/"], [site.short + " guide", "/" + site.dir + "/study/"]].concat(slug ? [[o.crumb, "/" + rel]] : []);
-  const ld = { "@context": "https://schema.org", "@graph": [
-    { "@type": "LearningResource", name: o.h1, description: o.description, url, inLanguage: "en", isAccessibleForFree: true, learningResourceType: o.kind, about: site.course, educationalLevel: "Undergraduate" },
-    { "@type": "BreadcrumbList", itemListElement: crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c[0], item: HOST + c[1] })) }] };
-  return { file: rel + "index.html", html: `<!doctype html>
-<html lang="en" data-level="${site.level}" data-accent="${site.accent}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(o.title)}</title>
-<meta name="description" content="${esc(o.description)}">
-<link rel="canonical" href="${url}">
-<meta property="og:type" content="article"><meta property="og:title" content="${esc(o.title)}"><meta property="og:description" content="${esc(o.description)}"><meta property="og:url" content="${url}">
-<meta property="og:image" content="https://nerdhub.tech/assets/og/nerdhub.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="${up}vendor/katex/katex.min.css">
-<link rel="stylesheet" href="${"../".repeat(depth)}assets/css/tokens.css">
-<link rel="stylesheet" href="${"../".repeat(depth)}study.css">
-<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>
-</head>
-<body>
-<header><nav aria-label="Breadcrumb">${crumbs.map((c, i) => i === crumbs.length - 1 ? esc(c[0]) : '<a href="' + c[1] + '">' + esc(c[0]) + "</a>").join(" / ")}</nav><h1>${esc(o.h1)}</h1></header>
-<main>
-${o.body}
-</main>
-<footer><p>IITM BS · Quiz 2 · unofficial, not affiliated with IIT Madras.</p><p><a href="mailto:support@nerdhub.tech?subject=${encodeURIComponent("nerdhub feedback: " + rel)}">Report a mistake or ask for something</a> · <a href="/privacy.html">Privacy</a></p></footer>
-<script defer src="${up}vendor/katex/katex.min.js"></script>
-<script defer src="${up}vendor/katex/auto-render.min.js"></script>
-<script>addEventListener("DOMContentLoaded",function(){window.renderMathInElement&&renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],ignoredClasses:["dollar"],throwOnError:false})})</script>
-<script defer src="/shared/analytics.js"></script>
-<script defer src="/shared/founding-pass.js"></script>
-</body>
-</html>
-` };
+  return { file: rel + "index.html", html: frame({ ...o, rel, crumbs, site, about: site.course, katex: (slug ? "../../" : "../") + "vendor/katex/", foot: "Quiz 2" }) };
 }
 const appLink = (up, hash, label) => '<a class="btn" href="' + up + hash + '">' + label + " →</a>";
 
@@ -338,7 +311,7 @@ function guide(source, sites, noPyqs) {
     description: '<meta name="description" content="' + esc("IIT Madras BS Quiz 2: " + listed + " past year questions (PYQ) with solutions, lessons from scratch, and how to study them with GPT.") + '"><meta property="og:description" content="' + esc(listed + ": what is inside and how to study with it.") + '">',
     stats: stat(sites.length, "courses") + stat(n(sites.reduce((a, x) => a + x.e.questions, 0)), "Quiz 2 questions") + stat(sites.reduce((a, x) => a + x.data.topics.length, 0), "topics"),
     courses: "\n" + sites.map(course).join("\n") + "\n",
-    exams: exams.map(e => link("/" + e.dir + "/", esc(e.short + " " + e.label))).join(", ")
+    exams: exams.map(e => link("/" + e.dir + "/", esc(e.short + " " + e.label)) + " (" + link("/" + e.dir + "/study/", "notes") + ")").join(", ")
   };
   return Object.entries(parts).reduce((html, [name, body]) => fill(html, name, body, "guide/index.html"), source);
 }

@@ -49,6 +49,7 @@ which fills the `catalog:` blocks in `dashboard.js`, `pwa.js`, `sw.js`, `index.h
 - Subject: `id`, `short`, `title`, `level` (`foundation`, `programming`, `data-science`, `degree`), `exams` (`q1`, `q2`, `et`).
 - `accent` (optional, default `sapphire`): the subject's own colour, seen only on its front-page plate and `Open` button and on the logo tile, one of `ACCENTS` in `tools/lib/catalog.js`. A hand-written page carries it as `data-accent` on `<html>`.
 - Exam: `tier` is required. `route` defaults to `<subject>/<exam>`. `"status": "planned"` declares it with no page and no links.
+- `"topicPages": true` gives a v1 exam one plain page for each topic at `<route>/study/<topic>/`; its Upsolve problems get a page each at `study/upsolve/`. A new lesson block type needs a still form in `tools/lib/static-lesson.js`.
 - The reserved paper is the newest by date. `"reservedPaper": "<paper label>"` names another one (engine exams only; an older site names it in its own `backtest.js`).
 - Progress sync needs nothing per exam: `shared/exam-sync.js` keeps each exam page's progress in `progress/{uid}/exams/<subject>-<exam>`, and the rules accept any such name.
   MLT is the exception: its Quiz 2 page and its End term page share the older document `users/{uid}/...`, so a reset of Quiz 2 keeps the End term answers.
@@ -67,7 +68,7 @@ The tier is the aim. A gap is reported and does not block. A tab with nothing in
 
 `*/study/**`, `study.css`, anything between `catalog:` marks, `sitemap.xml`, `search-index.json`, `assets/search/**`, `emitted.json`, the packs `manifest.json`, and
 `<route>/js/data/` of v1 exams except `cheat-data.js` and `backtest.js`. Change the template, the data or the tool, then regenerate. Study page
-templates and CSS are in `tools/build-study.js` (older subjects, guide) and `tools/lib/exam-pages.js` (v1 exams). The build writes the full pages, so
+templates and CSS are in `tools/build-study.js` (older subjects, guide) and `tools/lib/exam-study.js` with `static-lesson.js` (v1 exams). The build writes the full pages, so
 one template change reaches every production page.
 
 ## Reserved paper: zero leaks

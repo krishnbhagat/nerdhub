@@ -1,5 +1,5 @@
 "use strict";
-/* The two generated pages of an exam that owns no HTML of its own: the practice page and its plain study guide. */
+/* The practice page of an exam that owns no HTML of its own. Its plain study pages are in exam-study.js. */
 const fs = require("node:fs"), path = require("node:path");
 const esc = value => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 const script = src => '<script src="' + src + '"></script>';
@@ -11,10 +11,9 @@ function markAttr(e) {
   return fs.existsSync(file) ? ' data-mark="' + esc(fs.readFileSync(file, "utf8").trim()) + '"' : "";
 }
 
-function page(e, study, siblings) {
-  const title = esc(e.short + " " + e.label + (study ? " study guide" : " practice and timed paper"));
-  const url = "https://nerdhub.tech/" + e.dir + (study ? "/study/" : "/");
-  const head = `<!doctype html>
+function page(e, siblings) {
+  const title = esc(e.short + " " + e.label + " practice and timed paper"), url = "https://nerdhub.tech/" + e.dir + "/";
+  return `<!doctype html>
 ${marker}
 <html lang="en" data-level="${e.level}" data-accent="${e.accent}">
 <head>
@@ -25,31 +24,7 @@ ${marker}
 <link rel="canonical" href="${url}">
 <meta property="og:title" content="${title}">
 <meta property="og:url" content="${url}">
-<meta property="og:image" content="https://nerdhub.tech/assets/og/nerdhub.png">`;
-  if (study) {
-    const { rows, reserved } = study;
-    const sections = rows.map(({ m, qs, t }) => {
-      const topic = "../#topic/" + m.id;
-      const lessons = (t.sections || []).map(s => `<li><a href="${topic}/lesson/${esc(s.id)}">${esc(s.title)}</a> <span>${esc(s.plain || "")}</span></li>`);
-      const publicQs = qs.filter(q => !reserved.has(String(q.id))).map(q =>
-        `<li><span><b>${esc(q.paper)} · Q${q.qno}</b>${q.marks ? " · " + q.marks + (+q.marks === 1 ? " mark" : " marks") : ""} · ${esc(q.pattern)}</span> <a class="check" href="../#pyq/${esc(q.uid)}">Check answer</a></li>`);
-      const list = (name, items) => items.length ? `<ul class="${name}">${items.join("\n")}</ul>` : "";
-      return `<section class="topic"><h2><a href="${topic}">${esc(m.name)}</a></h2><p>${esc(m.why || "")}</p>${list("lessons", lessons)}${list("asked", publicQs)}</section>`;
-    });
-    return `${head}
-<link rel="stylesheet" href="../../../assets/css/tokens.css">
-<link rel="stylesheet" href="../../../study.css">
-</head>
-<body><header><nav aria-label="Breadcrumb"><a href="../../../">NerdHub</a> / ${esc(e.short + " " + e.label)}</nav>
-<h1>${title}</h1><p>${esc(e.title)}. The newest paper is kept for the timed paper.</p><p><a class="btn" href="../">Open practice</a></p></header>
-<main>
-${sections.join("\n")}
-</main>
-<script defer src="/shared/analytics.js"></script>
-</body></html>
-`;
-  }
-  return `${head}
+<meta property="og:image" content="https://nerdhub.tech/assets/og/nerdhub.png">
 <link rel="manifest" href="../../manifest.webmanifest">
 <link rel="icon" href="../../mlt/favicon.svg">
 <link rel="stylesheet" href="../../mlt/vendor/katex/katex.min.css">
@@ -71,10 +46,4 @@ ${["js/data/manifest", "js/data/counts", "js/data/toc", "../../mlt/vendor/katex/
 `;
 }
 
-/** the study guides, by file: from the public files alone, or with every older paper's questions when the tree has the packs */
-function studyPages(exams, tree, noPyqs) {
-  const { load } = require("../build-search");
-  return exams.filter(e => !e.pilot).map(e => [e.dir + "/study/index.html", page(e, load(e.dir, tree, noPyqs))]);
-}
-
-module.exports = { esc, marker, markAttr, page, studyPages };
+module.exports = { esc, marker, markAttr, page };

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" data-level="data-science" data-accent="amethyst">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three rulers, one query · Trees and k-NN problem, MLT End term</title>
+<meta name="description" content="Three rulers, one query: an original Trees and k-NN problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong answer…">
+<link rel="canonical" href="https://nerdhub.tech/mlt/endterm/study/upsolve/knn-three-rulers/">
+<meta property="og:type" content="article"><meta property="og:title" content="Three rulers, one query · Trees and k-NN problem, MLT End term"><meta property="og:description" content="Three rulers, one query: an original Trees and k-NN problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong answer…"><meta property="og:url" content="https://nerdhub.tech/mlt/endterm/study/upsolve/knn-three-rulers/">
+<meta property="og:image" content="https://nerdhub.tech/assets/og/nerdhub.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../../../../mlt/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../../../../study.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"Three rulers, one query","description":"Three rulers, one query: an original Trees and k-NN problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong answer…","url":"https://nerdhub.tech/mlt/endterm/study/upsolve/knn-three-rulers/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Practice problem","about":"Machine Learning Techniques","educationalLevel":"Undergraduate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"nerdhub","item":"https://nerdhub.tech/"},{"@type":"ListItem","position":2,"name":"MLT End term notes","item":"https://nerdhub.tech/mlt/endterm/study/"},{"@type":"ListItem","position":3,"name":"Upsolve","item":"https://nerdhub.tech/mlt/endterm/study/upsolve/"},{"@type":"ListItem","position":4,"name":"Three rulers, one query","item":"https://nerdhub.tech/mlt/endterm/study/upsolve/knn-three-rulers/"}]}]}</script>
+</head>
+<body>
+<header><nav aria-label="Breadcrumb"><a href="/">nerdhub</a> / <a href="/mlt/endterm/study/">MLT End term notes</a> / <a href="/mlt/endterm/study/upsolve/">Upsolve</a> / Three rulers, one query</nav><h1>Three rulers, one query</h1></header>
+<main>
+<p class="meta">Geometry shortcut · Decision trees and k-nearest neighbours<br>Adapted from GATE DA · 2026 · Q36</p>
+<article class="q"><p>1-NN classifies the query $(0,0)$. Training points: red $(0,11)$, blue $(4,9)$, green $(8,8)$. Give the prediction using Manhattan, Euclidean and largest-coordinate-gap distance, in that order.</p><ol type="A"><li>red, red, green</li><li>blue, blue, green</li><li>red, blue, green</li><li>red, blue, blue</li></ol><p class="meta">One answer is right.</p>
+<details class="fold"><summary>Hint</summary><div><ul><li>Make a small table: three points by three distances.</li></ul></div></details>
+<details class="fold"><summary>Worked solution</summary><div><p><b>C.</b> red, blue, green</p><p><b>Idea.</b> Each distance has a different shape of circle, so each can pick a different neighbour.</p><ol><li>Manhattan: $11, 13, 16$, so red.</li><li>Euclidean squared: $121, 97, 128$, so blue.</li><li>Largest gap: $11, 9, 8$, so green.</li></ol><div class="co formula"><b class="bt">Shortcut</b><p>Manhattan likes points on an axis; max-gap likes points on the diagonal.</p></div><div class="co warn"><b class="bt">The usual mistake</b><p>Assuming the nearest neighbour is the same under every distance.</p></div></div></details>
+<details class="fold"><summary>Why the other answers are wrong</summary><div><ul><li><b>A.</b> Under Euclidean distance blue is closer: its squared distance is 97 against 121 for red.</li><li><b>B.</b> Under Manhattan distance red is closest: 11 against 13 for blue.</li><li><b>D.</b> Under the largest-gap distance green has 8, which beats 9 for blue.</li></ul></div></details></article>
+<p><a class="btn" href="../../../#upsolve/et-trees-knn/up-knn-three-rulers">Solve it in the app →</a><a class="btn" href="../../trees-knn/">Read Trees and k-NN</a></p>
+<h2>More problems</h2><ul><li>Next: <a href="../ens-fresh-weights/">The next stump, after reweighting</a></li><li>Previous: <a href="../knn-everyone-wrong/">Nearly everyone gets a vote</a></li><li><a href="../">All 32 problems</a></li></ul>
+</main>
+<footer><p>IITM BS · End term · unofficial, not affiliated with IIT Madras.</p><p><a href="mailto:support@nerdhub.tech?subject=nerdhub%20feedback%3A%20mlt%2Fendterm%2Fstudy%2Fupsolve%2Fknn-three-rulers%2F">Report a mistake or ask for something</a> · <a href="/privacy.html">Privacy</a></p></footer>
+<script defer src="../../../../../mlt/vendor/katex/katex.min.js"></script>
+<script defer src="../../../../../mlt/vendor/katex/auto-render.min.js"></script>
+<script>addEventListener("DOMContentLoaded",function(){window.renderMathInElement&&renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],ignoredClasses:["dollar"],throwOnError:false})})</script>
+<script defer src="/shared/analytics.js"></script>
+<script defer src="/shared/founding-pass.js"></script>
+</body>
+</html>

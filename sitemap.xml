@@ -10,7 +10,7 @@
   <url><loc>https://nerdhub.tech/mlf/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://nerdhub.tech/mlf/et/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://nerdhub.tech/java/</loc><lastmod>2026-12-15</lastmod></url>
-  <url><loc>https://nerdhub.tech/guide/</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://nerdhub.tech/guide/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://nerdhub.tech/oppe/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://nerdhub.tech/java/study/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://nerdhub.tech/java/study/cloning-notes/</loc><lastmod>2026-12-23</lastmod></url>
@@ -46,8 +46,21 @@
   <url><loc>https://nerdhub.tech/mad1/study/week-6/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://nerdhub.tech/mad1/study/week-7/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://nerdhub.tech/mad1/study/week-8/</loc><lastmod>2026-12-23</lastmod></url>
-  <url><loc>https://nerdhub.tech/mlf/et/study/</loc><lastmod>2026-12-23</lastmod></url>
-  <url><loc>https://nerdhub.tech/mlf/q1/study/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlf/et/study/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlf/et/study/bounds/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlf/et/study/calculus/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlf/et/study/convexity/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlf/et/study/dimensionality/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlf/et/study/distributions/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlf/et/study/eigen/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlf/et/study/learning/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlf/et/study/multivariable/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlf/et/study/pca/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlf/et/study/probability/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlf/et/study/projections/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlf/et/study/spaces/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlf/et/study/supervised/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlf/q1/study/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://nerdhub.tech/mlf/study/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://nerdhub.tech/mlf/study/complex-matrices-notes/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://nerdhub.tech/mlf/study/eigen-diagonalization-notes/</loc><lastmod>2026-12-23</lastmod></url>
@@ -60,7 +73,51 @@
   <url><loc>https://nerdhub.tech/mlf/study/week-6/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://nerdhub.tech/mlf/study/week-7/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://nerdhub.tech/mlf/study/week-8/</loc><lastmod>2026-12-23</lastmod></url>
-  <url><loc>https://nerdhub.tech/mlt/q1/study/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/endterm/study/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/endterm/study/clustering/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/endterm/study/ensembles/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/endterm/study/estimation/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/endterm/study/linear-classifiers/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/endterm/study/naive-bayes/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/endterm/study/neural-nets/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/endterm/study/pca/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/endterm/study/regression/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/endterm/study/svm/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/endterm/study/trees-knn/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/endterm/study/upsolve/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/endterm/study/upsolve/clu-pairwise-sum/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/endterm/study/upsolve/clu-rectangle-trap/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/endterm/study/upsolve/clu-twin-components/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/endterm/study/upsolve/ens-fresh-weights/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/endterm/study/upsolve/ens-one-voice/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/endterm/study/upsolve/ens-worse-than-coin/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/endterm/study/upsolve/est-fenced-prior/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/endterm/study/upsolve/est-priors-agree/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/endterm/study/upsolve/knn-everyone-wrong/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/endterm/study/upsolve/knn-three-rulers/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/endterm/study/upsolve/lin-noisy-copies/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/endterm/study/upsolve/lin-shout-louder/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/endterm/study/upsolve/lin-tie-every-time/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/endterm/study/upsolve/lin-zero-weights/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/endterm/study/upsolve/nb-echo-feature/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/endterm/study/upsolve/nb-silence-speaks/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/endterm/study/upsolve/nb-smoothing-flip/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/endterm/study/upsolve/nn-half-band/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/endterm/study/upsolve/nn-three-hinges/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/endterm/study/upsolve/pca-copies/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/endterm/study/upsolve/pca-gram-rank/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/endterm/study/upsolve/pca-mean-moves/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/endterm/study/upsolve/pca-poly-rank/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/endterm/study/upsolve/reg-lasso-off/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/endterm/study/upsolve/reg-step-edge/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/endterm/study/upsolve/reg-twin-feature/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/endterm/study/upsolve/reg-which-zero-loss/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/endterm/study/upsolve/svm-many-duals/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/endterm/study/upsolve/svm-photocopy/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/endterm/study/upsolve/svm-smallest-c/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/endterm/study/upsolve/svm-tiny-c/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/endterm/study/upsolve/tree-no-mistake-fixed/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://nerdhub.tech/mlt/q1/study/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://nerdhub.tech/mlt/study/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://nerdhub.tech/mlt/study/cross-validation-notes/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://nerdhub.tech/mlt/study/decision-trees-notes/</loc><lastmod>2026-12-23</lastmod></url>

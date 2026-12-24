@@ -106,7 +106,7 @@
   /* The /study/ pages are plain files: their links into nerdhub keep an incoming invite in the address, so it survives
    * even where storage is blocked. Only the code in this address is passed on, never one remembered from earlier. */
   function carry() {
-    if (!/^\/[^/]+\/study\//.test(location.pathname)) return;
+    if (!/^\/[^/]+\/(?:[^/]+\/)?study\//.test(location.pathname)) return;
     var q = new URLSearchParams(location.search), c = (q.get("inv") || "").toUpperCase(), s = (q.get("sub") || "").toLowerCase();
     if (!CODE_RE.test(c)) return;
     Array.prototype.forEach.call(document.querySelectorAll("a[href]"), function (a) {

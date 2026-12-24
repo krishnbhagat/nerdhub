@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" data-level="data-science" data-accent="amethyst">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One clue heard three times · Naive Bayes problem, MLT End term</title>
+<meta name="description" content="One clue heard three times: an original Naive Bayes problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong answer…">
+<link rel="canonical" href="https://nerdhub.tech/mlt/endterm/study/upsolve/nb-echo-feature/">
+<meta property="og:type" content="article"><meta property="og:title" content="One clue heard three times · Naive Bayes problem, MLT End term"><meta property="og:description" content="One clue heard three times: an original Naive Bayes problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong answer…"><meta property="og:url" content="https://nerdhub.tech/mlt/endterm/study/upsolve/nb-echo-feature/">
+<meta property="og:image" content="https://nerdhub.tech/assets/og/nerdhub.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../../../../mlt/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../../../../study.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"One clue heard three times","description":"One clue heard three times: an original Naive Bayes problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong answer…","url":"https://nerdhub.tech/mlt/endterm/study/upsolve/nb-echo-feature/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Practice problem","about":"Machine Learning Techniques","educationalLevel":"Undergraduate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"nerdhub","item":"https://nerdhub.tech/"},{"@type":"ListItem","position":2,"name":"MLT End term notes","item":"https://nerdhub.tech/mlt/endterm/study/"},{"@type":"ListItem","position":3,"name":"Upsolve","item":"https://nerdhub.tech/mlt/endterm/study/upsolve/"},{"@type":"ListItem","position":4,"name":"One clue heard three times","item":"https://nerdhub.tech/mlt/endterm/study/upsolve/nb-echo-feature/"}]}]}</script>
+</head>
+<body>
+<header><nav aria-label="Breadcrumb"><a href="/">nerdhub</a> / <a href="/mlt/endterm/study/">MLT End term notes</a> / <a href="/mlt/endterm/study/upsolve/">Upsolve</a> / One clue heard three times</nav><h1>One clue heard three times</h1></header>
+<main>
+<p class="meta">Degenerate case · Naive Bayes<br>Adapted from CSC 311 Practice Final · Q1(l)</p>
+<article class="q"><p>Priors are equal, $P(x_1=1\mid y=1)=0.8$ and $P(x_1=1\mid y=0)=0.4$. By mistake this feature is copied as $x_2$ and $x_3$. Naive Bayes sees $x_1=x_2=x_3=1$. What posterior does it report for $y=1$? Give your answer to 2 decimal places.</p><p class="meta">The answer is a number.</p>
+<details class="fold"><summary>Hint</summary><div><ul><li>Naive Bayes does not know the features are copies.</li></ul></div></details>
+<details class="fold"><summary>Worked solution</summary><div><p><b>0.89</b> (within 0.01)</p><p><b>Idea.</b> Naive Bayes multiplies the same evidence once per copy.</p><ol><li>Score for $y=1$: $0.5\times 0.8^3=0.256$.</li><li>Score for $y=0$: $0.5\times 0.4^3=0.032$.</li><li>Posterior $=0.256/0.288=\frac{8}{9}\approx 0.89$.</li></ol><div class="co formula"><b class="bt">Shortcut</b><p>k copies raise the likelihood ratio to the power k.</p></div><div class="co warn"><b class="bt">The usual mistake</b><p>Answering with the true posterior instead of what the model computes.</p></div></div></details>
+<details class="fold"><summary>Why the other answers are wrong</summary><div><ul><li><b>0.67.</b> That uses the feature once, which is the true posterior. The model multiplies it three times.</li><li><b>0.8.</b> That is a likelihood of one copy, not a posterior. Build both class scores first.</li><li><b>0.26.</b> That is the unnormalised score of class 1. Divide by the sum of both scores.</li></ul></div></details></article>
+<p><a class="btn" href="../../../#upsolve/et-naive-bayes/up-nb-echo-feature">Solve it in the app →</a><a class="btn" href="../../naive-bayes/">Read Naive Bayes</a></p>
+<h2>More problems</h2><ul><li>Next: <a href="../nb-smoothing-flip/">Does smoothing change the call?</a></li><li>Previous: <a href="../reg-lasso-off/">The price that kills a weight</a></li><li><a href="../">All 32 problems</a></li></ul>
+</main>
+<footer><p>IITM BS · End term · unofficial, not affiliated with IIT Madras.</p><p><a href="mailto:support@nerdhub.tech?subject=nerdhub%20feedback%3A%20mlt%2Fendterm%2Fstudy%2Fupsolve%2Fnb-echo-feature%2F">Report a mistake or ask for something</a> · <a href="/privacy.html">Privacy</a></p></footer>
+<script defer src="../../../../../mlt/vendor/katex/katex.min.js"></script>
+<script defer src="../../../../../mlt/vendor/katex/auto-render.min.js"></script>
+<script>addEventListener("DOMContentLoaded",function(){window.renderMathInElement&&renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],ignoredClasses:["dollar"],throwOnError:false})})</script>
+<script defer src="/shared/analytics.js"></script>
+<script defer src="/shared/founding-pass.js"></script>
+</body>
+</html>

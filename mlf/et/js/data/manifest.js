@@ -8,9 +8,6 @@ APP.manifest = {
  "hubUrl": "../../",
  "fullCourse": false,
  "officialKeys": true,
- "coming": [
-  "proof"
- ],
  "conceptMap": {
   "wide": {
    "w": 940,

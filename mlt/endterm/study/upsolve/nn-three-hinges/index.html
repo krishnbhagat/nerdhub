@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" data-level="data-science" data-accent="amethyst">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three ReLUs and their shape · Neural networks problem, MLT End term</title>
+<meta name="description" content="Three ReLUs and their shape: an original Neural networks problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong answer…">
+<link rel="canonical" href="https://nerdhub.tech/mlt/endterm/study/upsolve/nn-three-hinges/">
+<meta property="og:type" content="article"><meta property="og:title" content="Three ReLUs and their shape · Neural networks problem, MLT End term"><meta property="og:description" content="Three ReLUs and their shape: an original Neural networks problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong answer…"><meta property="og:url" content="https://nerdhub.tech/mlt/endterm/study/upsolve/nn-three-hinges/">
+<meta property="og:image" content="https://nerdhub.tech/assets/og/nerdhub.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../../../../mlt/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../../../../study.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"Three ReLUs and their shape","description":"Three ReLUs and their shape: an original Neural networks problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong answer…","url":"https://nerdhub.tech/mlt/endterm/study/upsolve/nn-three-hinges/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Practice problem","about":"Machine Learning Techniques","educationalLevel":"Undergraduate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"nerdhub","item":"https://nerdhub.tech/"},{"@type":"ListItem","position":2,"name":"MLT End term notes","item":"https://nerdhub.tech/mlt/endterm/study/"},{"@type":"ListItem","position":3,"name":"Upsolve","item":"https://nerdhub.tech/mlt/endterm/study/upsolve/"},{"@type":"ListItem","position":4,"name":"Three ReLUs and their shape","item":"https://nerdhub.tech/mlt/endterm/study/upsolve/nn-three-hinges/"}]}]}</script>
+</head>
+<body>
+<header><nav aria-label="Breadcrumb"><a href="/">nerdhub</a> / <a href="/mlt/endterm/study/">MLT End term notes</a> / <a href="/mlt/endterm/study/upsolve/">Upsolve</a> / Three ReLUs and their shape</nav><h1>Three ReLUs and their shape</h1></header>
+<main>
+<p class="meta">Geometry shortcut · Neural networks<br>Adapted from CSE 446/546 Final Exam · Winter 2024 · Q27</p>
+<article class="q"><p>A network computes $f(x)=\text{ReLU}(x)-2\,\text{ReLU}(x-2)+\text{ReLU}(x-6)$. What is the largest value of $f$ minus its smallest value, over all real $x$? Answer as an integer.</p><p class="meta">The answer is a number.</p>
+<details class="fold"><summary>Hint</summary><div><ul><li>Find the slope on each piece between the kinks.</li></ul></div></details>
+<details class="fold"><summary>Worked solution</summary><div><p><b>4</b></p><p><b>Idea.</b> A sum of ReLUs is a chain of straight pieces.</p><ol><li>Slopes: $0$ for $x&lt;0$, then $1$, then $-1$ after $2$, then $0$ after $6$.</li><li>$f(0)=0$, $f(2)=2$, $f(6)=-2$.</li><li>Largest minus smallest $=2-(-2)=4$.</li></ol><div class="co formula"><b class="bt">Shortcut</b><p>Track the slope: it changes only at the kinks, by the outer weight.</p></div><div class="co warn"><b class="bt">The usual mistake</b><p>Stopping at the peak and assuming a sum of ReLUs cannot go below zero.</p></div></div></details>
+<details class="fold"><summary>Why the other answers are wrong</summary><div><ul><li><b>2.</b> That assumes the lowest value is 0. After the peak the function keeps falling below zero.</li><li><b>0.</b> That drops the ReLUs and simplifies to a constant. Each ReLU is zero left of its kink.</li></ul></div></details></article>
+<p><a class="btn" href="../../../#upsolve/et-neural-nets/up-nn-three-hinges">Solve it in the app →</a><a class="btn" href="../../neural-nets/">Read Neural networks</a></p>
+<h2>More problems</h2><ul><li>Next: <a href="../nn-half-band/">Where the network cannot decide</a></li><li>Previous: <a href="../ens-one-voice/">Three stumps, how many matter?</a></li><li><a href="../">All 32 problems</a></li></ul>
+</main>
+<footer><p>IITM BS · End term · unofficial, not affiliated with IIT Madras.</p><p><a href="mailto:support@nerdhub.tech?subject=nerdhub%20feedback%3A%20mlt%2Fendterm%2Fstudy%2Fupsolve%2Fnn-three-hinges%2F">Report a mistake or ask for something</a> · <a href="/privacy.html">Privacy</a></p></footer>
+<script defer src="../../../../../mlt/vendor/katex/katex.min.js"></script>
+<script defer src="../../../../../mlt/vendor/katex/auto-render.min.js"></script>
+<script>addEventListener("DOMContentLoaded",function(){window.renderMathInElement&&renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],ignoredClasses:["dollar"],throwOnError:false})})</script>
+<script defer src="/shared/analytics.js"></script>
+<script defer src="/shared/founding-pass.js"></script>
+</body>
+</html>

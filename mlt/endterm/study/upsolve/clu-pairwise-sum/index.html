@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" data-level="data-science" data-accent="amethyst">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A cluster with no coordinates · Clustering problem, MLT End term</title>
+<meta name="description" content="A cluster with no coordinates: an original Clustering problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong answer…">
+<link rel="canonical" href="https://nerdhub.tech/mlt/endterm/study/upsolve/clu-pairwise-sum/">
+<meta property="og:type" content="article"><meta property="og:title" content="A cluster with no coordinates · Clustering problem, MLT End term"><meta property="og:description" content="A cluster with no coordinates: an original Clustering problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong answer…"><meta property="og:url" content="https://nerdhub.tech/mlt/endterm/study/upsolve/clu-pairwise-sum/">
+<meta property="og:image" content="https://nerdhub.tech/assets/og/nerdhub.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../../../../mlt/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../../../../study.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"A cluster with no coordinates","description":"A cluster with no coordinates: an original Clustering problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong answer…","url":"https://nerdhub.tech/mlt/endterm/study/upsolve/clu-pairwise-sum/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Practice problem","about":"Machine Learning Techniques","educationalLevel":"Undergraduate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"nerdhub","item":"https://nerdhub.tech/"},{"@type":"ListItem","position":2,"name":"MLT End term notes","item":"https://nerdhub.tech/mlt/endterm/study/"},{"@type":"ListItem","position":3,"name":"Upsolve","item":"https://nerdhub.tech/mlt/endterm/study/upsolve/"},{"@type":"ListItem","position":4,"name":"A cluster with no coordinates","item":"https://nerdhub.tech/mlt/endterm/study/upsolve/clu-pairwise-sum/"}]}]}</script>
+</head>
+<body>
+<header><nav aria-label="Breadcrumb"><a href="/">nerdhub</a> / <a href="/mlt/endterm/study/">MLT End term notes</a> / <a href="/mlt/endterm/study/upsolve/">Upsolve</a> / A cluster with no coordinates</nav><h1>A cluster with no coordinates</h1></header>
+<main>
+<p class="meta">Algebra shortcut · Clustering and mixture models<br>Adapted from GATE DA · 2026 · Q62</p>
+<article class="q"><p>A cluster has $4$ points. The squared distances $\|x_i-x_j\|^2$ over its $6$ unordered pairs add to $72$. What does this cluster add to the K-means objective $J=\sum_i\|x_i-\mu_{c_i}\|^2$? Answer as an integer.</p><p class="meta">The answer is a number.</p>
+<details class="fold"><summary>Hint</summary><div><ul><li>Expand the sum of squared distances between pairs around the mean.</li></ul></div></details>
+<details class="fold"><summary>Worked solution</summary><div><p><b>18</b></p><p><b>Idea.</b> Distances to the mean are fixed by the distances between the points.</p><ol><li>For one cluster of size $m$: $\sum_{i&lt;j}\|x_i-x_j\|^2 = m\sum_i\|x_i-\mu\|^2$.</li><li>Here $m=4$, so the objective part is $72/4=18$.</li></ol><div class="co formula"><b class="bt">Shortcut</b><p>Within-cluster sum of squares = (sum over unordered pairs) / size.</p></div><div class="co warn"><b class="bt">The usual mistake</b><p>Using the formula for ordered pairs on a sum over unordered pairs.</p></div></div></details>
+<details class="fold"><summary>Why the other answers are wrong</summary><div><ul><li><b>9.</b> That is $72/(2\times 4)$, the formula for ordered pairs. Each pair is counted once here, so divide by $m$ only.</li><li><b>12.</b> That averages over the 6 pairs. The identity divides by the number of points, not pairs.</li><li><b>36.</b> That halves the pair sum and stops. Divide by the cluster size $m=4$.</li></ul></div></details></article>
+<p><a class="btn" href="../../../#upsolve/et-clustering/up-clu-pairwise-sum">Solve it in the app →</a><a class="btn" href="../../clustering/">Read Clustering</a></p>
+<h2>More problems</h2><ul><li>Next: <a href="../clu-twin-components/">Two components born identical</a></li><li>Previous: <a href="../clu-rectangle-trap/">Two centres on a wide rectangle</a></li><li><a href="../">All 32 problems</a></li></ul>
+</main>
+<footer><p>IITM BS · End term · unofficial, not affiliated with IIT Madras.</p><p><a href="mailto:support@nerdhub.tech?subject=nerdhub%20feedback%3A%20mlt%2Fendterm%2Fstudy%2Fupsolve%2Fclu-pairwise-sum%2F">Report a mistake or ask for something</a> · <a href="/privacy.html">Privacy</a></p></footer>
+<script defer src="../../../../../mlt/vendor/katex/katex.min.js"></script>
+<script defer src="../../../../../mlt/vendor/katex/auto-render.min.js"></script>
+<script>addEventListener("DOMContentLoaded",function(){window.renderMathInElement&&renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],ignoredClasses:["dollar"],throwOnError:false})})</script>
+<script defer src="/shared/analytics.js"></script>
+<script defer src="/shared/founding-pass.js"></script>
+</body>
+</html>

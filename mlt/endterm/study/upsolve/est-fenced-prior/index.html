@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" data-level="data-science" data-accent="amethyst">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A prior with a fence · Estimation problem, MLT End term</title>
+<meta name="description" content="A prior with a fence: an original Estimation problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong answer fails.">
+<link rel="canonical" href="https://nerdhub.tech/mlt/endterm/study/upsolve/est-fenced-prior/">
+<meta property="og:type" content="article"><meta property="og:title" content="A prior with a fence · Estimation problem, MLT End term"><meta property="og:description" content="A prior with a fence: an original Estimation problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong answer fails."><meta property="og:url" content="https://nerdhub.tech/mlt/endterm/study/upsolve/est-fenced-prior/">
+<meta property="og:image" content="https://nerdhub.tech/assets/og/nerdhub.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../../../../mlt/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../../../../study.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"A prior with a fence","description":"A prior with a fence: an original Estimation problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong answer fails.","url":"https://nerdhub.tech/mlt/endterm/study/upsolve/est-fenced-prior/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Practice problem","about":"Machine Learning Techniques","educationalLevel":"Undergraduate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"nerdhub","item":"https://nerdhub.tech/"},{"@type":"ListItem","position":2,"name":"MLT End term notes","item":"https://nerdhub.tech/mlt/endterm/study/"},{"@type":"ListItem","position":3,"name":"Upsolve","item":"https://nerdhub.tech/mlt/endterm/study/upsolve/"},{"@type":"ListItem","position":4,"name":"A prior with a fence","item":"https://nerdhub.tech/mlt/endterm/study/upsolve/est-fenced-prior/"}]}]}</script>
+</head>
+<body>
+<header><nav aria-label="Breadcrumb"><a href="/">nerdhub</a> / <a href="/mlt/endterm/study/">MLT End term notes</a> / <a href="/mlt/endterm/study/upsolve/">Upsolve</a> / A prior with a fence</nav><h1>A prior with a fence</h1></header>
+<main>
+<p class="meta">Boundary trap · Estimation: MLE and MAP<br>Adapted from 10-601 Machine Learning Practice Problems · Fall 2025 · Q7.3</p>
+<article class="q"><p>The prior on $p=P(\text{head})$ is uniform on $[0,\,0.6]$ and zero outside. The coin then shows $17$ heads in $20$ tosses. What is the MAP estimate of $p$? Give your answer to 2 decimal places.</p><p class="meta">The answer is a number.</p>
+<details class="fold"><summary>Hint</summary><div><ul><li>Is the usual stationary point inside the range the prior allows?</li></ul></div></details>
+<details class="fold"><summary>Worked solution</summary><div><p><b>0.6</b></p><p><b>Idea.</b> The posterior is zero wherever the prior is zero, so the maximum can sit on the edge.</p><ol><li>The posterior is proportional to $p^{17}(1-p)^3$ for $0\le p\le0.6$, and zero above.</li><li>Its log has slope $\frac{17}{p}-\frac{3}{1-p}$, which is positive for every $p&lt;0.85$.</li><li>So it rises over the whole allowed range: $\hat p_{\rm MAP}=0.6$.</li></ol><div class="co formula"><b class="bt">Shortcut</b><p>If the allowed range excludes s/n, MAP sits at the nearest end of the range.</p></div><div class="co warn"><b class="bt">The usual mistake</b><p>Setting the derivative to zero without checking that the root is allowed.</p></div></div></details>
+<details class="fold"><summary>Why the other answers are wrong</summary><div><ul><li><b>0.85.</b> That is the MLE. The prior gives it zero probability, so it cannot be the MAP estimate.</li><li><b>0.82.</b> That adds one pseudo-count to each side, which is a $\text{Beta}(2,2)$ prior, not this one.</li><li><b>0.3.</b> That is the mean of the prior. MAP maximises the posterior and averages nothing.</li><li><b>0.51.</b> That squeezes the data share into the interval. The maximum simply stops at the nearer end.</li></ul></div></details></article>
+<p><a class="btn" href="../../../#upsolve/et-estimation/up-est-fenced-prior">Solve it in the app →</a><a class="btn" href="../../estimation/">Read Estimation</a></p>
+<h2>More problems</h2><ul><li>Next: <a href="../est-priors-agree/">When the prior changes nothing</a></li><li>Previous: <a href="../clu-twin-components/">Two components born identical</a></li><li><a href="../">All 32 problems</a></li></ul>
+</main>
+<footer><p>IITM BS · End term · unofficial, not affiliated with IIT Madras.</p><p><a href="mailto:support@nerdhub.tech?subject=nerdhub%20feedback%3A%20mlt%2Fendterm%2Fstudy%2Fupsolve%2Fest-fenced-prior%2F">Report a mistake or ask for something</a> · <a href="/privacy.html">Privacy</a></p></footer>
+<script defer src="../../../../../mlt/vendor/katex/katex.min.js"></script>
+<script defer src="../../../../../mlt/vendor/katex/auto-render.min.js"></script>
+<script>addEventListener("DOMContentLoaded",function(){window.renderMathInElement&&renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],ignoredClasses:["dollar"],throwOnError:false})})</script>
+<script defer src="/shared/analytics.js"></script>
+<script defer src="/shared/founding-pass.js"></script>
+</body>
+</html>

@@ -22,7 +22,7 @@ const courses = Object.fromEntries(ready.map(e => [e.dir, [e.searchName, e.title
 let opened;
 const siteTree = () => (opened ||= openTree(ROOT, rootIdx >= 0 || publicOnly ? null : packsDir()));
 
-/** one course as its page loads it, and the ids of its newest paper; noPyqs leaves every past question out */
+/** one course as its page loads it, the ids of its newest paper and its manifest; noPyqs leaves every past question out */
 function load(dir, tree = siteTree(), noPyqs = publicOnly) {
   const topics = {}, packs = {};
   const api = {
@@ -59,7 +59,8 @@ function load(dir, tree = siteTree(), noPyqs = publicOnly) {
     return { m, t, board, qs: noPyqs ? [] : (packs[m.id] || t.pyqs || []) };
   });
 
-  if (noPyqs) return { rows, reserved: new Set() };
+  const { manifest } = api;
+  if (noPyqs) return { rows, reserved: new Set(), manifest };
 
   const questions = rows.flatMap(r => r.qs);
   let hidden;
@@ -86,7 +87,7 @@ function load(dir, tree = siteTree(), noPyqs = publicOnly) {
   if (!reserved.size || questions.filter(q => reserved.has(String(q.id))).length !== reserved.size) {
     throw new Error("Check newest paper for " + dir);
   }
-  return { rows, reserved };
+  return { rows, reserved, manifest };
 }
 
 const clean = value => String(value || "")

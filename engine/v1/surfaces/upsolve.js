@@ -1,4 +1,4 @@
-/* Upsolve (#upsolve, #upsolve/<topic>): unseen problems, harder than the past papers, one at a time. A subject turns it on with
+/* Upsolve (#upsolve, #upsolve/<topic>, #upsolve/<topic>/<problem>): unseen problems, harder than the past papers, one at a time. A subject turns it on with
  * manifest.upsolve = {file, topics: {topicId: count}}. The file is loaded only when the page opens and sets
  * APP.upsolve = {problems: [{id, topic, twist, title, type, stem, options?, key, hints?, shortcut, sol, source: {exam, term, q}}]}.
  *
@@ -109,10 +109,10 @@
             else if (body.getBoundingClientRect().top < 0) body.scrollIntoView({ block: "start" });
             if (h) h.focus({ preventScroll: true });
           }
-          /* open on the first problem not yet answered */
+          /* open on the problem the address names, else on the first not yet answered */
           function filter() {
             shown = pick(app.manifest, list, topic, within ? "" : twist);
-            const d = done(), first = shown.findIndex(p => !d[uidOf(p)]);
+            const d = done(), named = shown.findIndex(p => p.id === ctx.route.params.problem), first = named >= 0 ? named : shown.findIndex(p => !d[uidOf(p)]);
             at = first < 0 ? 0 : first;
             draw();
           }

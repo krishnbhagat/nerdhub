@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" data-level="data-science" data-accent="amethyst">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The same answers, said louder · Linear classifiers problem, MLT End term</title>
+<meta name="description" content="The same answers, said louder: an original Linear classifiers problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong…">
+<link rel="canonical" href="https://nerdhub.tech/mlt/endterm/study/upsolve/lin-shout-louder/">
+<meta property="og:type" content="article"><meta property="og:title" content="The same answers, said louder · Linear classifiers problem, MLT End term"><meta property="og:description" content="The same answers, said louder: an original Linear classifiers problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong…"><meta property="og:url" content="https://nerdhub.tech/mlt/endterm/study/upsolve/lin-shout-louder/">
+<meta property="og:image" content="https://nerdhub.tech/assets/og/nerdhub.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../../../../mlt/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../../../../study.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"The same answers, said louder","description":"The same answers, said louder: an original Linear classifiers problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong…","url":"https://nerdhub.tech/mlt/endterm/study/upsolve/lin-shout-louder/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Practice problem","about":"Machine Learning Techniques","educationalLevel":"Undergraduate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"nerdhub","item":"https://nerdhub.tech/"},{"@type":"ListItem","position":2,"name":"MLT End term notes","item":"https://nerdhub.tech/mlt/endterm/study/"},{"@type":"ListItem","position":3,"name":"Upsolve","item":"https://nerdhub.tech/mlt/endterm/study/upsolve/"},{"@type":"ListItem","position":4,"name":"The same answers, said louder","item":"https://nerdhub.tech/mlt/endterm/study/upsolve/lin-shout-louder/"}]}]}</script>
+</head>
+<body>
+<header><nav aria-label="Breadcrumb"><a href="/">nerdhub</a> / <a href="/mlt/endterm/study/">MLT End term notes</a> / <a href="/mlt/endterm/study/upsolve/">Upsolve</a> / The same answers, said louder</nav><h1>The same answers, said louder</h1></header>
+<main>
+<p class="meta">Geometry shortcut · Perceptron, logistic regression and losses<br>Adapted from CSE 446 Final Exam · Spring 2025 · Q14</p>
+<article class="q"><p>A linear classifier has margins $y_i w^\top x_i$ equal to $0.5,\,2,\,3$. The weight $w$ is replaced by $4w$. Which total loss becomes larger?</p><ol type="A"><li>Perceptron loss</li><li>Hinge loss</li><li>Logistic loss</li><li>Squared loss $(1-m)^2$</li></ol><p class="meta">One answer is right.</p>
+<details class="fold"><summary>Hint</summary><div><ul><li>Draw each loss against the margin m and slide the points right.</li></ul></div></details>
+<details class="fold"><summary>Worked solution</summary><div><p><b>D.</b> Squared loss $(1-m)^2$</p><p><b>Idea.</b> All margins grow, and only a loss that rises again for large margins goes up.</p><ol><li>The new margins are $2,8,12$; the boundary does not move.</li><li>Perceptron loss stays $0$, hinge falls from $0.5$ to $0$, and logistic loss always falls as $m$ grows.</li><li>Squared loss goes from $0.25+1+4=5.25$ to $1+49+121=171$.</li></ol><div class="co formula"><b class="bt">Shortcut</b><p>Squared loss also punishes being too right.</p></div><div class="co warn"><b class="bt">The usual mistake</b><p>Assuming every surrogate loss rewards a more confident correct answer.</p></div></div></details>
+<details class="fold"><summary>Why the other answers are wrong</summary><div><ul><li><b>A.</b> All margins are positive before and after, so this loss is zero both times.</li><li><b>B.</b> Hinge is zero once the margin reaches 1, so scaling up can only remove loss here.</li><li><b>C.</b> Logistic loss decreases for every increase of the margin, so it gets smaller.</li></ul></div></details></article>
+<p><a class="btn" href="../../../#upsolve/et-linear-classifiers/up-lin-shout-louder">Solve it in the app →</a><a class="btn" href="../../linear-classifiers/">Read Linear classifiers</a></p>
+<h2>More problems</h2><ul><li>Next: <a href="../svm-tiny-c/">A very cheap penalty</a></li><li>Previous: <a href="../lin-zero-weights/">Doing nothing, scored four ways</a></li><li><a href="../">All 32 problems</a></li></ul>
+</main>
+<footer><p>IITM BS · End term · unofficial, not affiliated with IIT Madras.</p><p><a href="mailto:support@nerdhub.tech?subject=nerdhub%20feedback%3A%20mlt%2Fendterm%2Fstudy%2Fupsolve%2Flin-shout-louder%2F">Report a mistake or ask for something</a> · <a href="/privacy.html">Privacy</a></p></footer>
+<script defer src="../../../../../mlt/vendor/katex/katex.min.js"></script>
+<script defer src="../../../../../mlt/vendor/katex/auto-render.min.js"></script>
+<script>addEventListener("DOMContentLoaded",function(){window.renderMathInElement&&renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],ignoredClasses:["dollar"],throwOnError:false})})</script>
+<script defer src="/shared/analytics.js"></script>
+<script defer src="/shared/founding-pass.js"></script>
+</body>
+</html>

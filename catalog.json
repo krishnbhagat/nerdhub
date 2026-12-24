@@ -30,6 +30,7 @@
           "progress": true,
           "searchName": "MLT Endterm",
           "ownPage": true,
+          "topicPages": true,
           "files": {
             "bank": "mlt_categorized_practice_questions_endterm.md",
             "keys": "mlt_endterm_official_keys.json",
@@ -57,7 +58,7 @@
       "exams": {
         "q1": { "route": "mlf/q1", "engine": "v1", "tier": "C" },
         "q2": { "route": "mlf", "engine": "legacy", "tier": "C", "questions": 140, "progress": true },
-        "et": { "route": "mlf/et", "engine": "v1", "tier": "C" }
+        "et": { "route": "mlf/et", "engine": "v1", "tier": "C", "topicPages": true }
       }
     },
     {

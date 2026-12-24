@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" data-level="data-science" data-accent="amethyst">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A split that fixes no mistake · Trees and k-NN problem, MLT End term</title>
+<meta name="description" content="A split that fixes no mistake: an original Trees and k-NN problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong…">
+<link rel="canonical" href="https://nerdhub.tech/mlt/endterm/study/upsolve/tree-no-mistake-fixed/">
+<meta property="og:type" content="article"><meta property="og:title" content="A split that fixes no mistake · Trees and k-NN problem, MLT End term"><meta property="og:description" content="A split that fixes no mistake: an original Trees and k-NN problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong…"><meta property="og:url" content="https://nerdhub.tech/mlt/endterm/study/upsolve/tree-no-mistake-fixed/">
+<meta property="og:image" content="https://nerdhub.tech/assets/og/nerdhub.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../../../../mlt/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../../../../study.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"A split that fixes no mistake","description":"A split that fixes no mistake: an original Trees and k-NN problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong…","url":"https://nerdhub.tech/mlt/endterm/study/upsolve/tree-no-mistake-fixed/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Practice problem","about":"Machine Learning Techniques","educationalLevel":"Undergraduate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"nerdhub","item":"https://nerdhub.tech/"},{"@type":"ListItem","position":2,"name":"MLT End term notes","item":"https://nerdhub.tech/mlt/endterm/study/"},{"@type":"ListItem","position":3,"name":"Upsolve","item":"https://nerdhub.tech/mlt/endterm/study/upsolve/"},{"@type":"ListItem","position":4,"name":"A split that fixes no mistake","item":"https://nerdhub.tech/mlt/endterm/study/upsolve/tree-no-mistake-fixed/"}]}]}</script>
+</head>
+<body>
+<header><nav aria-label="Breadcrumb"><a href="/">nerdhub</a> / <a href="/mlt/endterm/study/">MLT End term notes</a> / <a href="/mlt/endterm/study/upsolve/">Upsolve</a> / A split that fixes no mistake</nav><h1>A split that fixes no mistake</h1></header>
+<main>
+<p class="meta">Hidden assumption · Decision trees and k-nearest neighbours<br>Adapted from 10-601 Machine Learning Practice Problems · Fall 2025 · Q1.5</p>
+<article class="q"><p>A node has $30$ positive and $10$ negative points. A split sends $15$ positives and $0$ negatives left, and $15$ positives and $10$ negatives right. Leaves predict the majority. Which statements are true?</p><ol type="A"><li>The number of training mistakes does not go down</li><li>The weighted Gini impurity of the children is lower than the parent&#39;s</li><li>The information gain (entropy) is zero</li><li>The right child is more impure than the parent</li></ol><p class="meta">One or more answers are right.</p>
+<details class="fold"><summary>Hint</summary><div><ul><li>Count mistakes first, then look at the class shares.</li></ul></div></details>
+<details class="fold"><summary>Worked solution</summary><div><p><b>A.</b> The number of training mistakes does not go down<br><b>B.</b> The weighted Gini impurity of the children is lower than the parent&#39;s<br><b>D.</b> The right child is more impure than the parent</p><p><b>Idea.</b> Impurity measures reward purer mixtures even when no label changes.</p><ol><li>Parent mistakes: $10$. Children: $0$ on the left and $10$ on the right.</li><li>Gini: parent $0.375$; children $0$ and $0.48$; weighted $\frac{25}{40}\times0.48=0.30$.</li><li>The class shares differ from the parent&#39;s, so the entropy gain is positive too.</li></ol><div class="co formula"><b class="bt">Shortcut</b><p>Impurity can improve while the majority vote does not.</p></div><div class="co warn"><b class="bt">The usual mistake</b><p>Judging a split by the change in training errors.</p></div></div></details>
+<details class="fold"><summary>Why the other answers are wrong</summary><div><ul><li><b>C.</b> Zero gain needs both children to keep the parent&#39;s class shares. The left child is pure, so the gain is positive.</li></ul></div></details></article>
+<p><a class="btn" href="../../../#upsolve/et-trees-knn/up-tree-no-mistake-fixed">Solve it in the app →</a><a class="btn" href="../../trees-knn/">Read Trees and k-NN</a></p>
+<h2>More problems</h2><ul><li>Next: <a href="../knn-everyone-wrong/">Nearly everyone gets a vote</a></li><li>Previous: <a href="../svm-photocopy/">Every point appears twice</a></li><li><a href="../">All 32 problems</a></li></ul>
+</main>
+<footer><p>IITM BS · End term · unofficial, not affiliated with IIT Madras.</p><p><a href="mailto:support@nerdhub.tech?subject=nerdhub%20feedback%3A%20mlt%2Fendterm%2Fstudy%2Fupsolve%2Ftree-no-mistake-fixed%2F">Report a mistake or ask for something</a> · <a href="/privacy.html">Privacy</a></p></footer>
+<script defer src="../../../../../mlt/vendor/katex/katex.min.js"></script>
+<script defer src="../../../../../mlt/vendor/katex/auto-render.min.js"></script>
+<script>addEventListener("DOMContentLoaded",function(){window.renderMathInElement&&renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],ignoredClasses:["dollar"],throwOnError:false})})</script>
+<script defer src="/shared/analytics.js"></script>
+<script defer src="/shared/founding-pass.js"></script>
+</body>
+</html>

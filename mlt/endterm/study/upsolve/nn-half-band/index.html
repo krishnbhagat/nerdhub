@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" data-level="data-science" data-accent="amethyst">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where the network cannot decide · Neural networks problem, MLT End term</title>
+<meta name="description" content="Where the network cannot decide: an original Neural networks problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong…">
+<link rel="canonical" href="https://nerdhub.tech/mlt/endterm/study/upsolve/nn-half-band/">
+<meta property="og:type" content="article"><meta property="og:title" content="Where the network cannot decide · Neural networks problem, MLT End term"><meta property="og:description" content="Where the network cannot decide: an original Neural networks problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong…"><meta property="og:url" content="https://nerdhub.tech/mlt/endterm/study/upsolve/nn-half-band/">
+<meta property="og:image" content="https://nerdhub.tech/assets/og/nerdhub.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../../../../mlt/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../../../../study.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"Where the network cannot decide","description":"Where the network cannot decide: an original Neural networks problem for the IIT Madras BS MLT end term, with a hint, a worked solution and why each wrong…","url":"https://nerdhub.tech/mlt/endterm/study/upsolve/nn-half-band/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Practice problem","about":"Machine Learning Techniques","educationalLevel":"Undergraduate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"nerdhub","item":"https://nerdhub.tech/"},{"@type":"ListItem","position":2,"name":"MLT End term notes","item":"https://nerdhub.tech/mlt/endterm/study/"},{"@type":"ListItem","position":3,"name":"Upsolve","item":"https://nerdhub.tech/mlt/endterm/study/upsolve/"},{"@type":"ListItem","position":4,"name":"Where the network cannot decide","item":"https://nerdhub.tech/mlt/endterm/study/upsolve/nn-half-band/"}]}]}</script>
+</head>
+<body>
+<header><nav aria-label="Breadcrumb"><a href="/">nerdhub</a> / <a href="/mlt/endterm/study/">MLT End term notes</a> / <a href="/mlt/endterm/study/upsolve/">Upsolve</a> / Where the network cannot decide</nav><h1>Where the network cannot decide</h1></header>
+<main>
+<p class="meta">Degenerate case · Neural networks<br>Adapted from 10-601 Machine Learning Practice Problems · Fall 2025 · Q4.2</p>
+<article class="q"><p>Hidden units $a_1=\text{ReLU}(x_1+x_2-1)$ and $a_2=\text{ReLU}(-x_1-x_2-1)$ feed a sigmoid output $\sigma(a_1+a_2)$. Where is the output exactly $0.5$?</p><ol type="A"><li>Only on the line $x_1+x_2=0$</li><li>Only on the two lines $x_1+x_2=\pm1$</li><li>Nowhere</li><li>On the whole strip $-1\le x_1+x_2\le 1$</li></ol><p class="meta">One answer is right.</p>
+<details class="fold"><summary>Hint</summary><div><ul><li>When is each hidden unit zero?</li></ul></div></details>
+<details class="fold"><summary>Worked solution</summary><div><p><b>D.</b> On the whole strip $-1\le x_1+x_2\le 1$</p><p><b>Idea.</b> The output is 0.5 exactly when both hidden units are off.</p><ol><li>$\sigma(z)=0.5$ only at $z=0$, so $a_1+a_2=0$: both must be $0$.</li><li>$a_1=0$ means $x_1+x_2\le1$.</li><li>$a_2=0$ means $x_1+x_2\ge-1$. Together they give a strip.</li></ol><div class="co formula"><b class="bt">Shortcut</b><p>Dead ReLUs give a flat region, not a thin boundary.</p></div><div class="co warn"><b class="bt">The usual mistake</b><p>Expecting every decision boundary to be a thin line.</p></div></div></details>
+<details class="fold"><summary>Why the other answers are wrong</summary><div><ul><li><b>A.</b> The line is inside the region, but every point of the strip also switches both units off.</li><li><b>B.</b> Those are only the edges. Between them both units are still zero.</li><li><b>C.</b> Both ReLUs can be zero at once, and then the sigmoid gets exactly 0.</li></ul></div></details></article>
+<p><a class="btn" href="../../../#upsolve/et-neural-nets/up-nn-half-band">Solve it in the app →</a><a class="btn" href="../../neural-nets/">Read Neural networks</a></p>
+<h2>More problems</h2><ul><li>Previous: <a href="../nn-three-hinges/">Three ReLUs and their shape</a></li><li><a href="../">All 32 problems</a></li></ul>
+</main>
+<footer><p>IITM BS · End term · unofficial, not affiliated with IIT Madras.</p><p><a href="mailto:support@nerdhub.tech?subject=nerdhub%20feedback%3A%20mlt%2Fendterm%2Fstudy%2Fupsolve%2Fnn-half-band%2F">Report a mistake or ask for something</a> · <a href="/privacy.html">Privacy</a></p></footer>
+<script defer src="../../../../../mlt/vendor/katex/katex.min.js"></script>
+<script defer src="../../../../../mlt/vendor/katex/auto-render.min.js"></script>
+<script>addEventListener("DOMContentLoaded",function(){window.renderMathInElement&&renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],ignoredClasses:["dollar"],throwOnError:false})})</script>
+<script defer src="/shared/analytics.js"></script>
+<script defer src="/shared/founding-pass.js"></script>
+</body>
+</html>

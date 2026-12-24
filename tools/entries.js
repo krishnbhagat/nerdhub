@@ -97,7 +97,7 @@ function run(write) {
       if (!updated.includes(tag) || !fs.existsSync(path.join(root, prefix, src))) throw Error(file + ": missing sibling adapter");
       outputs.set(file, updated);
     } else {
-      outputs.set(file, page(e, null, siblings));
+      outputs.set(file, page(e, siblings));
     }
   }
   const study = require("./build-study").buildStudy(publicTree, true);
@@ -122,10 +122,10 @@ function run(write) {
     changed.push(file);
   }
   if (!write && changed.length) throw Error("Run node tools/entries.js write for " + changed.join(", "));
-  // a topic or an exam that is gone leaves no page behind
+  // a topic, a problem or an exam that is gone leaves no page behind
   const stale = legacy.concat(exams).flatMap(e => {
     const dir = path.join(root, e.dir, "study");
-    return fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => e.dir + "/study/" + d.name + "/index.html") : [];
+    return fs.existsSync(dir) ? fs.readdirSync(dir, { recursive: true }).map(f => e.dir + "/study/" + f.split(path.sep).join("/")).filter(f => f.endsWith("/index.html")) : [];
   }).concat(fs.existsSync(path.join(root, search.SHARDS)) ? fs.readdirSync(path.join(root, search.SHARDS)).map(f => search.SHARDS + f) : [])
     .filter(f => fs.existsSync(path.join(root, f)) && !outputs.has(f));
   if (stale.length) throw Error("These pages are no longer generated; delete them: " + stale.join(", "));
