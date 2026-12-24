@@ -37,13 +37,6 @@ function openTree(root, packs = null) {
     for (const e of manifest.manifestPacksFiles || []) put(e, () => joinManifest(base(e.dest), json(e), e.dest));
     for (const e of manifest.pdsaOverlays || []) put(e, () => withPyqs(base(e.dest), "PDSA.topics", e.id, json(e)));
     for (const e of manifest.mltOverlays || []) put(e, () => withPyqs(base(e.dest), "window.TOPICS", e.id, json(e)));
-    const images = manifest.images || (manifest.mlfEtImages ? [{ dir: manifest.mlfEtImages.dir || "packs/mlf/et/img", dest: "mlf/et/img" }] : []);
-    for (const set of images) {
-      for (const name of fs.readdirSync(inside(packs, set.dir)).sort()) {
-        const e = { pack: set.dir + "/" + name, dest: set.dest + "/" + name };
-        if (/\.(png|jpe?g|webp)$/.test(name)) put(e, () => fs.readFileSync(file(e)));
-      }
-    }
   }
   return {
     root, packs, overlay,

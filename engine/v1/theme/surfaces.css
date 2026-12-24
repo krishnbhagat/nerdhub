@@ -288,6 +288,7 @@ dl.nh-dl { margin: 0 0 1em; font-family: var(--nh-font-ui); }
 @media (max-width: 720px) { .nh-twins { grid-template-columns: minmax(0, 1fr); } }
 .nh-fig { margin: 1em 0; max-width: 100%; overflow-x: auto; }
 .nh-fig svg { max-width: 100%; height: auto; }
+.nh-q .nh-fig > svg:not(.nh-plot) { max-width: min(100%, 36rem); margin-left: 0; }   /* as wide as the words it belongs to, and under them */
 /* KaTeX draws a root sign as an svg 400em wide that it clips itself: the rule above would squash it out of sight in a caption */
 .nh-fig .katex svg { max-width: none; height: inherit; }
 .nh-fig figcaption { font: var(--nh-t2) var(--nh-font-ui); color: var(--nh-muted); }
@@ -1802,40 +1803,6 @@ html[data-focus="on"] .nh-lwrap { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 400px) { .nh-tools .nh-guidebtn { min-width: 26px; padding: 0; } .nh-top > .nh-cta { padding: 0 5px; } .nh-top > .nh-brand { flex: 0 1 auto; } .nh-brand-name { min-width: 0; } }
 
-/* a picture inside a question or a choice: its own size, shrinking to fit a narrow card */
-.nh-qimg { box-sizing: border-box; max-width: 100%; height: auto; vertical-align: middle; }
-/* the pictures are black on white paper. One that is only black ink (data-ink, _qcard.js looks) is printed straight onto the card: its white
- * drops out, and in dark mode the ink turns light. Anything with colour or shading in it stays a slightly dimmed slip of paper, never inverted */
-.nh-qimg[data-ink] { mix-blend-mode: multiply; }
-/* a formula inside a line reads as part of it: its enlarge button waits for a pointer on it, or for the keyboard */
-.nh-qimg[data-ink="line"] { position: relative; top: -.11em; max-width: 100% !important; }   /* centred on the capitals, not on the small letters */
-.nh-qimg[data-ink="line"] + .nh-zoom { position: absolute; margin: 0 0 0 -8px; background: var(--nh-card); box-shadow: var(--nh-lift); opacity: 0; }
-.nh-qimg[data-ink="line"]:hover + .nh-zoom, .nh-qimg[data-ink="line"] + .nh-zoom:is(:hover, :focus-visible) { opacity: 1; }
-/* on a phone a tap on the formula itself enlarges it; beside one that ends a line, the unseen button would widen the page */
-@media (max-width: 700px) { .nh-qimg[data-ink="line"] + .nh-zoom { margin-left: -32px; pointer-events: none; } }
-:root[data-theme="dark"] .nh-qimg:not([data-ink]) { padding: 4px 6px; background: var(--nh-ink); border-radius: 6px; filter: brightness(0.9); }
-:root[data-theme="dark"] .nh-qimg[data-ink] { mix-blend-mode: screen; filter: invert(1) contrast(1.12); }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .nh-qimg:not([data-ink]) { padding: 4px 6px; background: var(--nh-ink); border-radius: 6px; filter: brightness(0.9); }
-  :root:not([data-theme="light"]) .nh-qimg[data-ink] { mix-blend-mode: screen; filter: invert(1) contrast(1.12); }
-}
-@media print { .nh-qimg { padding: 0 !important; filter: none !important; mix-blend-mode: normal !important; } }
-
-/* the button beside a question picture, and the full-size viewer it opens */
-.nh-zoom { display: inline-grid; place-items: center; width: 32px; height: 32px; margin: 0 2px; border-radius: var(--r-sm); color: var(--nh-muted); vertical-align: middle; cursor: zoom-in; }
-.nh-zoom:hover { background: var(--nh-hover); color: var(--nh-ink); }
-.nh-zoom svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-img.nh-qimg { cursor: zoom-in; }
-img.nh-qimg:has(+ .nh-zoom) { max-width: calc(100% - 40px); }   /* the button stays beside its picture */
-label img.nh-qimg, .nh-zoomview img.nh-qimg { cursor: auto; }
-.nh-zoomdlg { box-sizing: border-box; width: min(96vw, 1200px); max-width: none; max-height: 92vh; padding: 0; overflow: hidden; border: 1px solid var(--nh-rule); border-radius: var(--nh-radius, 16px); background: var(--nh-card); color: var(--nh-ink); }
-.nh-zoomdlg[open] { display: flex; flex-direction: column; }
-.nh-zoomdlg::backdrop { background: var(--nh-scrim); }
-.nh-zoombar { display: flex; justify-content: flex-end; gap: 8px; padding: 8px; }
-.nh-zoomview { min-height: 0; overflow: auto; padding: 0 8px 8px; }
-.nh-zoomview img.nh-qimg { display: block; max-width: none; height: auto; margin: 0 auto; }
-@media print { .nh-zoom, .nh-zoomdlg { display: none !important; } }
-
 /* ================= the degree level: one tint, in two places only =================
  * the dot before the breadcrumb and the marker of the page you are on (data-level on <html>, tokens.css) */
 .nh-crumbs::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--nh-level); }
@@ -1885,7 +1852,7 @@ i:empty { font-style: normal; }   /* bars and swatches: an empty italic box woul
 .nh-dd[data-current] > summary { background: none; color: var(--nh-ink); }
 .nh-top > .nh-search { border-color: transparent; border-radius: var(--r-sm); background: var(--nh-card); }
 .nh-top > .nh-search:hover { background: var(--nh-hover); color: var(--nh-ink); }
-:is(.nh-dd-list, .nh-menu, .nh-q-menu, .nh-pop, .nh-modal-box, .nh-zoomdlg) { border-color: transparent; background: var(--nh-card); box-shadow: var(--nh-lift); }
+:is(.nh-dd-list, .nh-menu, .nh-q-menu, .nh-pop, .nh-modal-box) { border-color: transparent; background: var(--nh-card); box-shadow: var(--nh-lift); }
 .nh-dd-list a, .nh-menu a, .nh-menu button { border-radius: var(--r-sm); }
 .nh-dd-list a:hover, .nh-menu a:hover, .nh-menu button:hover { background: var(--nh-hover); }
 .nh-bottom, .nh-app[data-qnav="on"]:not([data-chrome="mock"]) .nh-qnav { border-top: 1px solid var(--nh-line); background: var(--nh-canvas); }

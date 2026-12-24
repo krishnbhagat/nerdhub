@@ -11,7 +11,6 @@
  *   code(src, lang, opt)        a neutral code box: line numbers, a Copy button, six syntax colours for any language label except plain text;
  *                               opt.highlight(src, lang) may return finished HTML (a plug-in), and must escape its own text
  *   glossary(list)              {re, map, list} for ctx.gloss; ctx.seen is the record of terms already underlined in this lesson
- *                               ![words](img/name.png) is drawn as a picture; any other address stays as text
  *   badge(tag)                  "[SRC]" -> a small badge with words, never a bare tag in capitals
  * ctx.uses = [{text, steps}] wraps those words of a question in <span class="nh-use" data-use="0 2">, for the worked steps that use
  * them (surfaces/_qcard.js). Words inside a formula mark the whole formula, which KaTeX then draws inside the span.
@@ -28,9 +27,6 @@
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ESC[c]);
   /* private-use characters stand in for text set aside while the rest of a line is read (they cannot occur in lesson text) */
   const OPEN = "", CLOSE = "", DOLLAR = "";
-  /* the one picture syntax: ![words](img/name.png), a file in the subject page's own img/ folder. No other address is ever drawn */
-  const PICTURE = /!\[([^\]\n]*)\]\((img\/[\w-]+\.(?:png|jpe?g|webp))\)/g;
-  const CODE_OR_PICTURE = new RegExp("(`[^`]*`)|" + PICTURE.source, "g");
   const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
   const BADGES = { SRC: ["From the bank", "The answer key comes from the official paper"], DERIVED: ["Derived", "Worked out by running or computing it"], ADDED: ["Added", "Written for this site, not taken from a paper"], FLAG: ["Flagged", "The key is disputed or missing: shown, not scored"] };
@@ -95,10 +91,7 @@
   function inline(s, ctx) {
     const kept = [];
     const keep = html => { kept.push(html); return OPEN + (kept.length - 1) + CLOSE; };
-    /* pictures are set aside first: their words may hold *, = or a backtick. Inside `code` the syntax stays as typed */
-    const pictured = String(s == null ? "" : s).replace(CODE_OR_PICTURE, (m, code, alt, url) => (code ? m
-      : keep('<img class="nh-qimg" src="' + url + '" alt="' + esc(alt) + '" decoding="async">')));
-    const src = pictured.replace(/\\\$/g, DOLLAR), parts = src.split("`");
+    const src = String(s == null ? "" : s).replace(/\\\$/g, DOLLAR), parts = src.split("`");
     if (parts.length % 2 === 0) parts[parts.length - 2] += "`" + parts.pop();   /* an unbalanced backtick stays as typed */
     const dollar = new RegExp(DOLLAR, "g");
     const text = parts.map((part, i) => {
@@ -320,7 +313,7 @@
   const flow = (s, ctx) => (isBlock(s) ? rich(s, ctx) : inline(s, ctx));
 
   /** plain text for a title, a search index or an aria-label: markup characters removed */
-  const plain = s => String(s == null ? "" : s).replace(PICTURE, "$1").replace(/```[\w]*|[`*=$\\]/g, "").replace(/\s+/g, " ").trim();
+  const plain = s => String(s == null ? "" : s).replace(/```[\w]*|[`*=$\\]/g, "").replace(/\s+/g, " ").trim();
   const fmt = n => { const v = Math.round((+n || 0) * 10) / 10; return String(v); };
   /** a count with its unit: plural(1, "lesson") is "1 lesson", plural(2, "lesson") is "2 lessons" */
   const plural = (n, one, many) => n + " " + (n === 1 ? one : many || one + "s");

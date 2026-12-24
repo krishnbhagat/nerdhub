@@ -59,6 +59,9 @@ const loadCommitted = (bank) => ({
   decisions: readJson(path.join(bank.dir, 'decisions.json')),
 });
 
+/** the bank's pictures typed out, by file name; null for a bank without pictures */
+const readTyped = (bank) => { const file = path.join(bank.dir, 'typed.json'); return fs.existsSync(file) ? readJson(file) : null; };
+
 // One record per line keeps diffs readable; everything else is compact JSON.
 function formatManifest(m) {
   const body = Object.entries(m).map(([k, v]) => {
@@ -68,4 +71,4 @@ function formatManifest(m) {
   return `{\n${body.join(',\n')}\n}\n`;
 }
 
-module.exports = { sourcesDir, readJson, readSite, loadSources, loadCommitted, formatManifest };
+module.exports = { sourcesDir, readJson, readSite, loadSources, loadCommitted, readTyped, formatManifest };

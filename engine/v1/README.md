@@ -63,7 +63,7 @@ Without packs (`npm run build:oss`) the routes that need past questions are not 
 - **Teacher board.** Everything on a slide is in sight at once: question, chain, contrast, rule, cue, trap. Holding the answer back is a switch the student may turn on.
 - **Timed paper.** The running mock is data (`core/session.js`) in `prefs.mockRun`, so a closed tab can go on. Times go to `core/pacing.js`. The menus step aside; the pencil is in its top bar.
 - **Drawing on the page.** `shared/writing.js` does it. `NHWriting.pencil()` gives the older sites the same button. Keys: D to draw, F to focus on the question.
-- **Saving for offline.** `app.saveOffline` keeps the pages and questions; pictures are a second button that says how many megabytes they are. After an update of the site a saved exam is topped up on its own.
+- **Saving for offline.** `app.saveOffline` keeps the pages and questions. After an update of the site a saved exam is topped up on its own.
 - **Two tabs.** The store compares before each save and merges what another tab wrote; `store.watch(window)` redraws where nothing is half done.
 - **The exam date** is `manifest.exams[x].examDate`, or the one a student types (`prefs.examDates`). Days are counted in the device's time zone. Inside 48 hours Panic comes first.
 - **The newest paper** stays unseen until a mock or the student opens it (`prefs.latestOpen`).

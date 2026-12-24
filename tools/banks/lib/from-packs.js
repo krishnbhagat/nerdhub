@@ -4,6 +4,7 @@
 // the emitter last wrote from this same bank. A change to a question, a key or a paper still needs the sources.
 const { sha256 } = require('./hash');
 const { loadPacks } = require('./check-emit');
+const { typedPin } = require('./emit');
 const { unescapeMinus } = require('./text');
 
 const CHOICE = new Set(['MCQ', 'MSQ']);
@@ -16,6 +17,7 @@ function packedSources({ bank, manifest, target }) {
   const emitted = target.emitted;
   if (!emitted) no('nothing was emitted yet');
   if (emitted.bankFp !== manifest.bankFp) no('the bank manifest has changed since the last emit');
+  if (typedPin(target.typed).typedFp !== emitted.typedFp) no('typed.json has changed since the last emit');
   const texts = [];
   for (const [file, hash] of Object.entries(emitted.files)) {
     if (!target.exists(file) || sha256(target.read(file)) !== hash) no(`${file} is not what the emitter wrote`);

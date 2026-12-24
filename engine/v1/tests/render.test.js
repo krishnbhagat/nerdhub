@@ -75,13 +75,8 @@ test("code: plain labels and no label are not coloured; one short compact line h
   assert.ok(R.code("x = 1  // not a comment", "python").indexOf("nh-s-com") < 0);
 });
 
-test("a local picture is drawn with its words as alt; any other address stays as text", () => {
-  const html = R.inline("Let ![a * b = `c`](img/abc123.png) be **true**");
-  assert.match(html, /<img class="nh-qimg" src="img\/abc123\.png" alt="a \* b = `c`" decoding="async">/);
-  assert.match(html, /<strong>true<\/strong>/);
-  for (const bad of ["![x](https://example.test/a.png)", "![x](img/../a.png)", "![x](javascript:alert(1))", '![x](img/a.png" onerror="1)', "`![x](img/a.png)`"]) {
-    assert.doesNotMatch(R.inline(bad), /<img/, bad);
+test("no text ever becomes a picture: the Markdown form and a tag both stay as words", () => {
+  for (const s of ["![x](img/a.png)", "![x](https://example.test/a.png)", "![x](javascript:alert(1))", '![x](img/a.png" onerror="1)', "<img src=x onerror=alert(1)>"]) {
+    for (const f of [R.inline, R.rich, R.flow]) assert.doesNotMatch(f(s), /<img/i, s);
   }
-  assert.match(R.rich("![\"quoted\" <b>](img/a.png)"), /alt="&quot;quoted&quot; &lt;b&gt;"/);
-  assert.equal(R.plain("Find ![the mean](img/a.png) now"), "Find the mean now");
 });

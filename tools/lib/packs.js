@@ -6,8 +6,8 @@
  *   NERDHUB_PACKS_DIR=          no packs: the public tree on its own
  *
  * Layout of the packs repository: bank-sidecars/<bank>/ (keys, solutions, private lesson topics, pins),
- * packs/<path in this repository> (question packs, counts, backtests, exam pictures), private-tests/, manifest.json. */
-const fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto");
+ * packs/<path in this repository> (question packs, counts, backtests), private-tests/, manifest.json. */
+const fs = require("node:fs"), path = require("node:path");
 
 const REPO = path.resolve(__dirname, "../..");
 const SIBLING = path.resolve(REPO, "../nerdhub-packs");
@@ -51,16 +51,11 @@ function buildManifest(dir, prev = {}) {
   const files = walk(path.join(dir, "packs"));
   const entry = (rel, dest = rel) => ({ pack: "packs/" + rel, dest });
   const out = { ...prev, schema: prev.schema || 1, pyqFiles: [], backtestFiles: [], countsFiles: [], manifestPacksFiles: [], pdsaOverlays: [], mltOverlays: [], extraPrivateJs: [] };
-  const images = new Map();
   for (const rel of files) {
-    const at = /^(.*)\/js\/data\/(.*)$/.exec(rel), overlay = /^(pdsa|mlt)\/pyqs-overlay\/(.*)\.json$/.exec(rel), img = /^(.*\/img)\/([^/]+)$/.exec(rel);
+    const at = /^(.*)\/js\/data\/(.*)$/.exec(rel), overlay = /^(pdsa|mlt)\/pyqs-overlay\/(.*)\.json$/.exec(rel);
     if (overlay) {
       const [, site, id] = overlay;
       out[site + "Overlays"].push({ id, ...entry(rel, site === "pdsa" ? "pdsa/js/data/topic-" + id + ".js" : "mlt/topics/" + id + ".js") });
-    } else if (img) {
-      if (!images.has(img[1])) images.set(img[1], []);
-      const bytes = fs.readFileSync(path.join(dir, "packs", rel));
-      images.get(img[1]).push({ file: img[2], sha256: crypto.createHash("sha256").update(bytes).digest("hex"), bytes: bytes.length });
     } else if (at && at[2].startsWith("pyqs/")) out.pyqFiles.push(entry(rel));
     else if (at && at[2] === "backtest.js") out.backtestFiles.push(entry(rel));
     else if (at && at[2] === "counts.js") out.countsFiles.push(entry(rel));
@@ -68,8 +63,7 @@ function buildManifest(dir, prev = {}) {
     else if (rel.endsWith(".js") || rel === "key-ledger/entries.json" || rel.endsWith("/forecast.json")) out.extraPrivateJs.push(entry(rel));
     else throw new Error("packs/" + rel + ": no rule in tools/lib/packs.js says where this goes");
   }
-  for (const old of ["mlfEtImages", "studyPyqPages", "studyIndexOriginals", "sitemapPyqEntries"]) delete out[old];   /* images has a new shape; study pages are not stored */
-  out.images = [...images].map(([dest, list]) => ({ dir: "packs/" + dest, dest, count: list.length, totalBytes: list.reduce((n, f) => n + f.bytes, 0), files: list }));
+  for (const old of ["images", "mlfEtImages", "studyPyqPages", "studyIndexOriginals", "sitemapPyqEntries"]) delete out[old];   /* there are no exam pictures, and study pages are not stored */
   out.bankSidecars = walk(path.join(dir, "bank-sidecars")).map(rel => ({ bank: rel.split("/")[0], pack: "bank-sidecars/" + rel }));
   return out;
 }

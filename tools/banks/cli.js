@@ -11,7 +11,7 @@ const { sha256 } = require('./lib/hash');
 const { buildBank, compareManifests } = require('./lib/build');
 const { checkCommitted } = require('./lib/check');
 const { checkContent } = require('./lib/content');
-const { checkEmitted, imagesIn, siteOf, solutionsTextOf } = require('./lib/check-emit');
+const { checkEmitted, siteOf, solutionsTextOf } = require('./lib/check-emit');
 const { STUBS, PACK_PARTS, packsDir, manifestState, syncManifest } = require('../lib/packs');
 const { splitManifest } = require('../lib/page-data');
 const { emitSite, emitRecord } = require('./lib/emit');
@@ -26,18 +26,7 @@ function report(label, { issues, warnings }) {
   return issues.length === 0;
 }
 
-/* copy the pictures the packs show from <sources>/../papers/<bank>/images/ into the img/ folder the packs repository keeps for the page, and drop unused ones */
-function copyImages(bank, target, files) {
-  const used = imagesIn(Object.values(files));
-  const from = path.resolve(sourcesDir(), '..', 'papers', bank.id, 'images');
-  const to = target.imgDir;
-  if (used.size) fs.mkdirSync(to, { recursive: true });
-  for (const name of used) fs.copyFileSync(path.join(from, name), path.join(to, name));
-  if (fs.existsSync(to)) for (const name of fs.readdirSync(to)) if (!used.has(name)) fs.rmSync(path.join(to, name));
-}
-
-function write(bank, target, files, bankFp, solutionsText, pictures = true) {
-  if (pictures) copyImages(bank, target, files);
+function write(bank, target, files, bankFp, solutionsText) {
   const put = (full, text) => {
     fs.mkdirSync(path.dirname(full), { recursive: true });
     fs.writeFileSync(full, text);
@@ -55,7 +44,7 @@ function write(bank, target, files, bankFp, solutionsText, pictures = true) {
   for (const old of Object.keys((target.emitted && target.emitted.files) || {})) {
     if (!files[old]) fs.rmSync(target.path(old), { force: true });
   }
-  const record = emitRecord(bankFp, files, solutionsText, target.site);
+  const record = emitRecord(bankFp, files, solutionsText, target.site, target.typed);
   fs.writeFileSync(target.emittedFile, `${JSON.stringify(record, null, 2)}\n`);
   if (!quiet) console.log(`wrote ${Object.keys(files).length} files to ${path.relative(process.cwd(), target.outDir)}${target.privateDir ? ` and ${path.relative(process.cwd(), target.privateDir)}` : ''} (${bank.id})`);
 }
@@ -106,7 +95,7 @@ function run(argv) {
       }
       const text = solutionsTextOf(bank);
       const files = emitSite({ bank, ...packedSources({ bank, manifest: committed.manifest, target }), site: target.site, solutions: text ? JSON.parse(text) : null });
-      write(bank, target, files, committed.manifest.bankFp, text, false);
+      write(bank, target, files, committed.manifest.bankFp, text);
       continue;
     }
     const dir = sourcesDir();
@@ -139,7 +128,7 @@ function run(argv) {
         continue;
       }
       const text = solutionsTextOf(bank);
-      write(bank, target, emitSite({ bank, built, sidecarRows: src.sidecarRows, site: target.site, solutions: text ? JSON.parse(text) : null }), built.manifest.bankFp, text);
+      write(bank, target, emitSite({ bank, built, sidecarRows: src.sidecarRows, site: target.site, solutions: text ? JSON.parse(text) : null, typed: target.typed }), built.manifest.bankFp, text);
     } else if (update) {
       fs.writeFileSync(path.join(bank.dir, 'bank-manifest.json'), formatManifest(built.manifest));
       if (!quiet) console.log(`wrote ${path.relative(process.cwd(), path.join(bank.dir, 'bank-manifest.json'))}`);

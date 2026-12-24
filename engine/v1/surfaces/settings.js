@@ -10,7 +10,6 @@
   const R = core("render"), S = core("select"), H = core("share"), E = core("exam"), Rd = core("reading");
   const U = surf("ui");
   const { esc } = R;
-  const PICTURE_KB = 21;   /* the usual size of one question picture, for the "about N MB" on the button */
   const MODES = [["system", "Match my device"], ["light", "Light"], ["dark", "Dark"]];
 
   return {
@@ -38,7 +37,7 @@
         + '<div class="nh-field nh-gap"><label for="nh-pack">Load a pack from a file</label><input id="nh-pack" class="nh-input" type="file" accept="application/json,.json" data-f="pack"></div><p class="nh-small" data-r="pack-msg" role="status" aria-live="polite"></p>';
       /* the service worker keeps the files; the progress is on this device already. Kept quiet: one button and one line. */
       const kept = app.pref("offline", null), canKeep = !!(app.canSaveOffline && app.canSaveOffline());
-      h += '<h2>Work without signal</h2><p class="nh-prose">Keep this course\'s pages and past questions on this device, so they open with no signal or on slow data. Your progress is already saved here.</p><div class="nh-row nh-gap"><button type="button" class="nh-btn" data-a="offline-save"' + (canKeep ? "" : " disabled") + '>Save for offline</button><button type="button" class="nh-btn" data-a="offline-pics" hidden></button></div><p class="nh-small" data-r="offline-msg" role="status" aria-live="polite">'
+      h += '<h2>Work without signal</h2><p class="nh-prose">Keep this course\'s pages and past questions on this device, so they open with no signal or on slow data. Your progress is already saved here.</p><div class="nh-row nh-gap"><button type="button" class="nh-btn" data-a="offline-save"' + (canKeep ? "" : " disabled") + '>Save for offline</button></div><p class="nh-small" data-r="offline-msg" role="status" aria-live="polite">'
         + (!canKeep ? "This browser or page cannot keep files for offline use." : kept && kept.t ? "Last saved " + esc(new Date(kept.t).toLocaleDateString([], { day: "numeric", month: "short" })) + "." : "") + "</p>";
       h += '<h2>Your progress</h2><p class="nh-prose">' + (acct && acct.signedIn() ? "It is saved in this browser and synced to your account. A file keeps a copy of your own." : "It is saved in this browser only. A file lets you move it to another device or keep a copy.") + '</p><div class="nh-row nh-gap"><button type="button" class="nh-btn" data-a="export">Save progress to a file</button></div>'
         + '<div class="nh-field nh-gap"><label for="nh-import">Load progress from a file</label><input id="nh-import" class="nh-input" type="file" accept="application/json,.json" data-f="import"></div>'
@@ -102,16 +101,7 @@
             rd.readAsText(f);
           });
           const obtn = root.querySelector('[data-a="offline-save"]'), omsg = root.querySelector('[data-r="offline-msg"]');
-          const pbtn = root.querySelector('[data-a="offline-pics"]');
-          let leaving = false, pics = null;
-          pbtn.addEventListener("click", async () => {
-            pbtn.disabled = obtn.disabled = true; omsg.textContent = "Saving pictures…";
-            const r = await app.saveOffline(p => { if (!leaving && (p.done === p.total || p.done % 10 === 0)) omsg.textContent = "Saving picture " + p.done + " of " + p.total + "…"; }, pics.urls);
-            if (leaving) return;
-            pbtn.disabled = obtn.disabled = false;
-            if (r.ok) { pbtn.hidden = true; omsg.textContent = "Saved " + R.plural(r.done, "picture") + ". The whole course, pictures included, now opens without signal."; }
-            else omsg.textContent = r.reason === "some-failed" ? "Saved " + r.done + " of " + r.total + " pictures. Press the button again for the rest." : "The pictures did not finish saving. Check your connection and press the button again: it carries on from where it stopped.";
-          });
+          let leaving = false;
           obtn.addEventListener("click", async () => {
             obtn.disabled = true; omsg.textContent = "Saving…";
             const r = await app.saveOffline(p => { if (!leaving && (p.done === p.total || p.done % 5 === 0)) omsg.textContent = "Saving " + p.done + " of " + p.total + " files…"; });
@@ -120,14 +110,7 @@
             if (r.ok) {
               app.setPref("offline", { t: app.now(), n: r.done, own: app.offlineBuild() });
               const low = r.persisted === false ? " The browser may still clear them if the phone runs very low on space." : "";
-              omsg.textContent = "Saved " + R.plural(r.done, "file") + " on this device." + low;
-              pics = await app.offlinePictures().catch(() => ({ urls: [], questions: 0 }));
-              if (leaving) return;
-              omsg.textContent = "Saved " + R.plural(r.done, "file") + " on this device. " + (pics.urls.length
-                ? "Lessons and solutions now open without signal, but " + R.plural(pics.questions, "question") + " " + (pics.questions === 1 ? "is" : "are") + " partly a picture, and pictures are not saved yet."
-                : "This course now opens without signal.") + low;
-              pbtn.hidden = !pics.urls.length;
-              pbtn.textContent = "Save " + R.plural(pics.urls.length, "picture") + " too (about " + Math.max(1, Math.round(pics.urls.length * PICTURE_KB / 1024)) + " MB)";
+              omsg.textContent = "Saved " + R.plural(r.done, "file") + " on this device. This course now opens without signal." + low;
             } else if (r.reason === "some-failed") omsg.textContent = "Saved " + r.done + " of " + r.total + " files. " + r.failed + " could not be fetched: check your connection and press the button again.";
             else if (r.reason === "timeout") omsg.textContent = "That took too long. Check your connection and try again.";
             else omsg.textContent = "Saving for offline is not ready on this page yet. Stay online, reload once, and try again.";

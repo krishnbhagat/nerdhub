@@ -96,16 +96,23 @@ function topicNotes(topic, records) {
   };
 }
 
-/* the bank points at its pictures under ../papers/<bank>/images/; the page serves copies from its own img/ folder (cli.js copies them) */
-function localImages(text, bankId, where) {
-  const out = text.split(`](../papers/${bankId}/images/`).join('](img/');
-  if (/!\[[^\]\n]*\]\((?!img\/[\w-]+\.(?:png|jpe?g|webp)\))/.test(out)) throw new Error(`${where}: a picture the page cannot serve`);
-  return out;
+/**
+ * No page ever loads an exam picture: the bank's `![words](../papers/<bank>/images/<name>)` is replaced by what typed.json gives for that
+ * name, the picture typed out as text, maths or a table (or an image description, for a drawing the solution's `stemFigure` redraws).
+ */
+function typePictures(text, typed, where) {
+  const out = String(text).replace(/!\[[^\]\n]*\]\(([^()\s]*)\)(?: (?=[,.;:?!]))?/g, (_, url) => {
+    const words = typed && typed[url.split('/').pop()];
+    if (typeof words !== 'string' || !words.trim()) throw new Error(`${where}: the picture ${url.split('/').pop()} is not typed out in typed.json`);
+    return words.includes('\n') ? `\n\n${words}\n\n` : words;
+  });
+  if (/!\[|<img\b/i.test(out.replace(/`[^`]*`/g, ''))) throw new Error(`${where}: a picture the page cannot show`);
+  return out === String(text) ? out : out.replace(/\n{3,}/g, '\n\n').trim();
 }
 
-function record({ bankId, block, meta, sidecar, parent, conceptId, subId, tolerance, solution }) {
-  const clean = (text) => localImages(unescapeMinus(text), bankId, `question ${block.id}`);
-  const own = splitFigure(block.stem, `question ${block.id}`);
+function record({ typed, block, meta, sidecar, parent, conceptId, subId, tolerance, solution }) {
+  const type = (text) => typePictures(text, typed, `question ${block.id}`), clean = unescapeMinus;
+  const own = splitFigure(type(block.stem), `question ${block.id}`);
   const choice = CHOICE.has(block.type);
   const r = {
     id: block.id,
@@ -123,7 +130,7 @@ function record({ bankId, block, meta, sidecar, parent, conceptId, subId, tolera
     tag: `[${meta.key.tag}]`,
   };
   if (parent) {
-    const p = splitFigure(parent.stem, `parent ${parent.id}`);
+    const p = splitFigure(type(parent.stem), `parent ${parent.id}`);
     r.parent = { id: parent.id, text: clean(p.text) };
     if (p.figureNote) r.parent.figureNote = p.figureNote;
     if (p.figureAfter) r.parent.figureAfter = p.figureAfter;
@@ -132,7 +139,7 @@ function record({ bankId, block, meta, sidecar, parent, conceptId, subId, tolera
   if (own.figureNote) r.figureNote = own.figureNote;
   if (own.figureAfter) r.figureAfter = own.figureAfter;
   if (choice) {
-    r.options = block.options.map((o) => clean(o.text));
+    r.options = block.options.map((o) => clean(type(o.text)));
     r.key = sidecar.answer_indices.slice();
   } else {
     r.key = sidecar.answer.slice();
@@ -145,11 +152,12 @@ function record({ bankId, block, meta, sidecar, parent, conceptId, subId, tolera
 }
 
 /**
- * @param {{bank: object, built: {manifest: object, graded: object[], parentBlocks: Map}, sidecarRows: object[], site: object, solutions?: ?object, recordOf?: function}} o
+ * @param {{bank: object, built: {manifest: object, graded: object[], parentBlocks: Map}, sidecarRows: object[], site: object, solutions?: ?object, typed?: ?object, recordOf?: function}} o
+ *   typed: the bank's pictures typed out, by file name (typed.json)
  *   recordOf: makes a question's record from a pack in place of the bank (from-packs.js)
  * @returns {Object<string, string>} file contents by path relative to site.out
  */
-function emitSite({ bank, built, sidecarRows, site, solutions, recordOf }) {
+function emitSite({ bank, built, sidecarRows, site, solutions, typed, recordOf }) {
   const { manifest: m, graded, parentBlocks } = built;
   const exam = bank.exam;
   const head = banner(bank.id);
@@ -225,7 +233,7 @@ function emitSite({ bank, built, sidecarRows, site, solutions, recordOf }) {
         parent = parentBlocks.get(q.parentId);
         if (!parent) throw new Error(`question ${q.id}: parent ${q.parentId} has no kept text`);
       }
-      return record({ bankId: bank.id, block, meta: q, sidecar: sidecar.get(q.id), parent, ...extra });
+      return record({ typed, block, meta: q, sidecar: sidecar.get(q.id), parent, ...extra });
     });
     cs.share = Number((cs.marks / totalMarks).toFixed(6));
     countTopics[t.id] = cs;
@@ -281,11 +289,14 @@ function emitSite({ bank, built, sidecarRows, site, solutions, recordOf }) {
 
 /** the record of what was written, committed next to the bank manifest so a hand edit of an output fails the check. solutionsText: the
  * sidecar as read, so a solution edited without emitting again fails the check too */
-const emitRecord = (bankFp, files, solutionsText, site) => ({
+/* the typed-out pictures the packs were made with */
+const typedPin = (typed) => (typed ? { typedFp: sha256(JSON.stringify(typed)) } : {});
+const emitRecord = (bankFp, files, solutionsText, site, typed) => ({
   bankFp,
   ...(solutionsText ? { solutionsFp: sha256(solutionsText) } : {}),
   files: Object.fromEntries(Object.keys(files).sort().map((f) => [f, sha256(files[f])])),
   siteFp: sha256(JSON.stringify(site)),
+  ...typedPin(typed),
 });
 
-module.exports = { emitSite, emitRecord, plainName, slugify, splitFigure };
+module.exports = { emitSite, emitRecord, plainName, slugify, splitFigure, typedPin, typePictures };

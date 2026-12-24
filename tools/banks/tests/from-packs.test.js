@@ -16,7 +16,7 @@ test('every bank comes back byte for byte from its own packs', { skip }, () => {
   for (const bank of Object.values(BANKS)) {
     const { target, manifest, text } = setUp(bank);
     const files = emitSite({ bank, ...packedSources({ bank, manifest, target }), site: target.site, solutions: text ? JSON.parse(text) : null });
-    assert.deepEqual(emitRecord(manifest.bankFp, files, text, target.site), target.emitted, bank.id);
+    assert.deepEqual(emitRecord(manifest.bankFp, files, text, target.site, target.typed), target.emitted, bank.id);
   }
 });
 

@@ -8,7 +8,7 @@ const { esc } = R;
 
 /* the engine's class names mean nothing to study.css; a picture file lives in the app's own folder, so its words stand in for it */
 const tidy = html => html.replaceAll('class="nh-dollar"', 'class="dollar"').replaceAll('class="nh-tw"', 'class="tw"').replace(/ class="nh-(?:table|icode|dm)[^"]*"/g, "")
-  .replace(/<span class="nh-badge[^>]*>[^<]*<\/span>\s*/g, "").replace(/<img class="nh-qimg"[^>]* alt="([^"]*)"[^>]*>/g, "<em>(Picture: $1)</em>");
+  .replace(/<span class="nh-badge[^>]*>[^<]*<\/span>\s*/g, "");
 const inline = s => tidy(R.inline(s)), rich = s => tidy(R.rich(String(s == null ? "" : s)));
 const table = (head, rows) => tidy(R.table(head, rows));
 const pre = s => "<pre><code>" + esc(s) + "</code></pre>";

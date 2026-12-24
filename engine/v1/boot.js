@@ -26,7 +26,7 @@
 (function (root) {
   "use strict";
   const NH = root.NHEngine = root.NHEngine || {};
-  const VERSION = "1.36.1";   /* bumped on every engine change (M-2.1 rule 4) */
+  const VERSION = "1.37.0";   /* bumped on every engine change (M-2.1 rule 4) */
   const SELF = typeof document !== "undefined" && document.currentScript ? document.currentScript.src : "";
   const CORE = ["adapt", "merge", "quiz", "router", "store", "bank", "render", "select", "data", "plugins", "theme", "exam", "momentum", "pacing", "session", "share", "reading", "report", "topicmap"];
   /* a route name -> the surface that draws it; the files each surface needs, in the order they must load */
@@ -736,31 +736,10 @@
     /* sw.js takes 300 addresses a message and works through each message in order: long lists go as several, a few at a time */
     const SAVE_PART = 250, SAVE_LANES = 4, SAVE_QUIET = 60000;
     /**
-     * the pictures inside this course's questions, which "Save for offline" leaves out unless asked: there can be hundreds
-     * @returns {Promise<{urls: string[], questions: number}>} questions: how many show at least one
-     */
-    app.offlinePictures = async () => {
-      const urls = new Set();
-      let questions = 0;
-      for (const m of manifest.topics || []) {
-        for (const e of Object.keys(m.packs || {})) {
-          let list = [];
-          try { await bank.ensure(m.id, e); list = bank.pyqs({ exam: e, scope: "topic", topic: m.id }) || []; } catch { /* a pack that cannot load has no pictures to save */ }
-          for (const q of list) {
-            const found = JSON.stringify(q).match(/\]\(img\/[\w-]+\.(?:png|jpe?g|webp)\)/g);
-            if (!found) continue;
-            questions++;
-            found.forEach(x => urls.add(new win.URL(siteBase + x.slice(2, -1), win.location.href).href));
-          }
-        }
-      }
-      return { urls: Array.from(urls), questions };
-    };
-    /**
      * "Save for offline": the service worker fetches and keeps the files, and says how far it is. Also asks the browser not to clear them
      * when space runs low (navigator.storage.persist), which it may refuse.
      * @param {function({done: number, total: number, failed: number}): void} [onProgress]
-     * @param {string[]} [urls] what to keep; the whole course without its question pictures when left out
+     * @param {string[]} [urls] what to keep; the whole course when left out
      * @returns {Promise<{ok: boolean, reason?: string, done?: number, total?: number, failed?: number, persisted?: boolean|null}>}
      */
     app.saveOffline = async (onProgress, urls) => {

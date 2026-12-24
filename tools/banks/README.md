@@ -22,7 +22,7 @@ A bank is split over two repositories. `tools/lib/packs.js` finds the private on
 | `tools/banks/<bank>/site.json` (here) | the page's names, order and settings |
 | `<packs>/bank-sidecars/<bank>/` | decisions, pins, solutions, lesson topics, `emitted.json` |
 | `<route>/js/data/` (here) | `manifest.js` without its pack lists, `toc.js`, lesson topics, cheat sheet, empty `counts.js` and `backtest.js` |
-| `<packs>/packs/<route>/` | `pyqs/`, full `counts.js`, `backtest.js`, `manifest-packs.json`, `img/` |
+| `<packs>/packs/<route>/` | `pyqs/`, full `counts.js`, `backtest.js`, `manifest-packs.json` |
 
 `emit` writes both halves and refreshes the packs `manifest.json`. The hash in `emitted.json` is of the file a page gets, with the halves joined.
 
@@ -43,9 +43,11 @@ A full re-parse also fails on: header count differing from parsed blocks, leftov
 
 `lib/emit.js` writes what the v1 engine loads for a subject page: `manifest.js`, `counts.js`, `toc.js`, one `topic-<id>.js` and one `pyqs/<exam>/<id>.js` per topic. For `mlt-et` that is `mlt/endterm/js/data/`. It refuses to run unless the sources match the committed bank manifest, and it throws if a graded question would not land in exactly one pack. A whole-line `\[Image Description: ...\]` becomes `figureNote` (with `figureAfter` when text follows it); a parent travels with each child as `parent: {id, text, figureNote?}`. A concept is the bank's question pattern.
 
-A bank may show pictures as `![words](../papers/<bank>/images/<name>.png)`, a path into the private sources. `emit` rewrites
-it to `img/<name>.png`, copies the file into the entry's `img/` folder and drops unused ones; `check` fails on a missing copy.
-The engine draws only that `img/` form. Commit the copies with the packs.
+No picture file reaches a page. A bank may show one as `![words](../papers/<bank>/images/<name>.png)`, a path into the private sources;
+`bank-sidecars/<bank>/typed.json` says what it shows, as `{"<name>.png": "..."}`: KaTeX, Markdown or a table, copied exactly, with the paper's own
+misprints. `emit` puts that text in its place and stops at a picture that has none. For a drawing the text is one line
+`\[Image Description: ...\]`, and the question's `stemFigure` in `solutions.json` redraws it as SVG. The gate's `no picture files` row
+(`tools/lib/no-raster.js`) fails on any raster file or `<img` in an exam on this engine.
 
 Two more files per bank:
 

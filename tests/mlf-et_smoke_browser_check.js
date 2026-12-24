@@ -5,7 +5,8 @@
  *  - on a laptop a lesson stands in the middle, wide and in larger type; the page never shows through the top bar once a choice is picked
  *  - /key-ledger/ lists every entry of the exam, and its link opens the question
  *  - questions with a disputed key: one of this exam, and one of Quiz 1 where no choice listed is right. Marked for nobody, note shown
- *  - everywhere: no console error, no failed file, no KaTeX error, no raw TeX, nothing scrolls sideways
+ *  - every past question of every topic: words, maths, tables and SVG drawings, and not one <img>
+ *  - everywhere: no <img>, no console error, no failed file, no KaTeX error, no raw TeX, nothing scrolls sideways
  * Usage: npm run gate (leaves dist/), then node tests/mlf-et_smoke_browser_check.js [folder] [--shots DIR] */
 "use strict";
 const fs = require("node:fs"), path = require("node:path"), vm = require("node:vm"), { open, sleep } = require("./chrome.js");
@@ -64,6 +65,8 @@ const STEP = `document.querySelector('.nh-fs:not([hidden])')`;
     for (const bad of await c.run(`T.text(document.querySelector(${JSON.stringify(root)}))`)) ok(false, bad);
     const wide = await c.run("T.wide()");
     ok(wide <= 0, "scrolls sideways by " + wide);
+    const pictures = await c.run("[...document.images].map(e=>e.getAttribute('src')).slice(0,3)");
+    ok(!pictures.length, "a picture file is on the page: " + pictures.join(", "));
     ok(!c.errors.length, c.errors.splice(0).slice(0, 3).join(" | "));
   };
   const mouse = (type, x, y, buttons) => c.send("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons, clickCount: type === "mouseMoved" ? 0 : 1 });
@@ -156,6 +159,17 @@ const STEP = `document.querySelector('.nh-fs:not([hidden])')`;
       }
       where = EXAM + " at " + width;
       ok(lessons >= topics.length, "only " + lessons + " lessons");
+      let shown = 0;
+      for (const topic of topics) {
+        where = topic + "/pyqs at " + width;
+        await c.run(`(window.__last=document.querySelector('#nh-main .nh-page'),location.hash="#topic/${topic}/pyqs",true)`);
+        await c.until("(p=>p&&p!==window.__last&&p.querySelector('[data-q-wrap] .nh-q *'))(document.querySelector('#nh-main .nh-page'))");
+        await c.until("!T.text(document.querySelector('#nh-main')).length", 4000).catch(() => {});
+        const n = await c.run("document.querySelectorAll('#nh-main .nh-q').length");
+        ok(n > 0, "no questions");
+        shown += n;
+        await clean();
+      }
       where = "a question at " + width;
       await go(EXAM + "#topic/" + topics[0] + "/pyqs", "document.querySelector('.nh-q .nh-opt')");
       await pencil(".nh-q .nh-drawb", "question-" + size);
@@ -178,7 +192,7 @@ const STEP = `document.querySelector('.nh-fs:not([hidden])')`;
       await uncounted(EXAM, "et", disputed, "disputed-" + size, /maths/);
       ok(noneRight.length > 0, "no question without a right choice in " + QUIZ);
       if (noneRight.length) await uncounted(QUIZ, "q1", noneRight[0], "none-right-" + size, /none of the choices is right/);
-      console.log(width + "x" + height + (dark ? " dark" : " light") + ": " + lessons + " lessons, the pencil twice, " + entries.length + " ledger entries, 2 disputed questions");
+      console.log(width + "x" + height + (dark ? " dark" : " light") + ": " + lessons + " lessons, " + shown + " past questions, the pencil twice, " + entries.length + " ledger entries, 2 disputed questions");
     }
   } finally { await c.close(); }
   for (const p of problems) console.log("FAIL " + p);

@@ -242,6 +242,10 @@ row("docs", () => { const r = require("./lib/docs-check.js").checkDocs(ROOT); re
 row("solutions recomputed", () => (packs ? unproved() : skip(PRIVATE)));
 row("tiers", () => (packs ? tiers() : skip(PRIVATE)));
 const distRow = row("build: dist", async () => built(await build(DIST, env)));
+row("no picture files", need(distRow, () => {
+  const { checkRaster } = require("./lib/no-raster.js"), exams = catalog.exams.filter(e => e.engine === "v1"), r = checkRaster(exams, packs, DIST);
+  return problems(r.errors, "0 raster files and 0 <img> in " + r.files + " files of " + exams.length + " exams");
+}));
 const ossRow = row("build: public", async () => built(await build(OSS, { NERDHUB_PACKS_DIR: "" })));
 const both = Promise.all([distRow, ossRow]).then(([a, b]) => ({ ok: a.ok && b.ok }));
 row("public build is public", need(both, publicOnly));

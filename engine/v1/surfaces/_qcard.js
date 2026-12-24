@@ -45,67 +45,6 @@
   const drawButton = () => (typeof window !== "undefined" && window.NHWriting ? '<button type="button" class="nh-drawb nh-no-print" aria-label="Draw on the page" title="Draw on the page (D)">'
     + '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg></button>' : "");
   const CONF = ["Sure", "Unsure", "Guess"];
-  /**
-   * A picture that is only black ink on white (a formula, a graph drawn in lines) is printed on the card itself: data-ink, see surfaces.css;
-   * data-ink="line" when it is no taller than a line or two of text.
-   * One with colour, or large grey or black areas, or whose description speaks of shades, keeps its paper. When in doubt, paper.
-   */
-  function isInk(data) {
-    let seen = 0, dark = 0, grey = 0;
-    for (let i = 0; i < data.length; i += 4) {
-      const a = data[i + 3] / 255, r = 255 + (data[i] - 255) * a, g = 255 + (data[i + 1] - 255) * a, b = 255 + (data[i + 2] - 255) * a;
-      if (Math.max(r, g, b) - Math.min(r, g, b) > 28) return false;
-      seen++;
-      if (r < 90) dark++; else if (r < 235) grey++;
-    }
-    return seen > 0 && dark + grey > 0 && dark / seen < 0.22 && grey / seen < 0.3;
-  }
-  function markInk(img) {
-    if (typeof document === "undefined" || !img.addEventListener || /\b(black|white|shad\w*|dark\w*|light\w*|gr[ae]y\w*|colou?r\w*)\b/i.test(img.alt || "")) return;
-    const look = () => {
-      const w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, 320 / Math.max(w, h, 1));
-      if (!w || !h) return;
-      try {
-        const c = document.createElement("canvas"), x = c.getContext("2d", { willReadFrequently: true });
-        c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
-        x.drawImage(img, 0, 0, c.width, c.height);
-        if (isInk(x.getImageData(0, 0, c.width, c.height).data)) img.setAttribute("data-ink", (img.getBoundingClientRect().height || h) < 72 ? "line" : "");
-      } catch (e) { /* a picture that cannot be read stays on its paper */ }
-    };
-    if (img.complete && img.naturalWidth) look(); else img.addEventListener("load", look, { once: true });
-  }
-
-  const ZOOM_BUTTON = '<button type="button" class="nh-zoom" aria-haspopup="dialog" title="Enlarge" aria-label="Enlarge picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button>';
-  /* the picture at full size in a native dialog: it keeps focus inside and closes on Esc; a tap beside the panel closes it too */
-  function enlarge(img, opener) {
-    const doc = img.ownerDocument, win = doc.defaultView, dlg = doc.createElement("dialog");
-    if (!dlg.showModal) { win.open(img.src, "_blank", "noopener"); return; }
-    dlg.className = "nh-zoomdlg";
-    dlg.setAttribute("aria-label", "Enlarged picture");
-    dlg.innerHTML = '<div class="nh-zoombar"><button type="button" class="nh-btn" data-zoom="size" aria-pressed="false">Fit to screen</button><button type="button" class="nh-btn" data-zoom="close">Close</button></div><div class="nh-zoomview" tabindex="0"><img class="nh-qimg" alt=""></div>';
-    const big = dlg.querySelector("img");
-    big.src = img.currentSrc || img.src;
-    big.alt = img.alt;
-    /* small pictures are doubled, large ones keep their own size and scroll */
-    const full = () => { const w = img.naturalWidth, room = dlg.querySelector(".nh-zoomview").clientWidth; if (w) big.style.width = Math.max(w, Math.min(room, 2 * w)) + "px"; };
-    const done = () => { win.removeEventListener("hashchange", close); dlg.remove(); if (opener && opener.focus && opener.isConnected) opener.focus({ preventScroll: true }); };
-    const close = () => dlg.close();
-    dlg.addEventListener("close", done);
-    dlg.addEventListener("click", e => {
-      if (e.target === dlg) return close();
-      const b = e.target.closest("[data-zoom]");
-      if (!b) return;
-      if (b.dataset.zoom === "close") return close();
-      const fit = b.getAttribute("aria-pressed") !== "true";
-      b.setAttribute("aria-pressed", String(fit));
-      if (fit) big.style.width = "100%"; else full();
-    });
-    dlg.addEventListener("keydown", e => e.stopPropagation());   /* letter keys must not answer the question behind */
-    win.addEventListener("hashchange", close);
-    doc.body.appendChild(dlg);
-    dlg.showModal();
-    full();
-  }
   const TYPE_NAME = { MCQ: "Choose one", MSQ: "Choose all that apply", NUM: "Number", SA: "Short answer", TF: "True or false", COMP: "Comprehension" };
   let serial = 0;
 
@@ -506,18 +445,8 @@
         if (on) lit.forEach(el => { const copy = el.cloneNode(true); copy.removeAttribute("data-use"); from.appendChild(copy); });
       });
     }
-    /* each question picture gets a button beside it; a picture in a choice keeps its tap for choosing */
-    function addZoom() {
-      if (!host.querySelectorAll) return;
-      host.querySelectorAll("img.nh-qimg").forEach(img => {
-        markInk(img); if (!inner(img)) img.insertAdjacentHTML("afterend", ZOOM_BUTTON); });
-    }
     function draw(focusResult) {
-      /* in a long list a picture waits until its question is near the screen */
-      const late = host.closest && host.closest(".nh-qwrap");
-      host.innerHTML = late ? html(q, st, o).replace(/(<img class="nh-qimg"[^>]*)>/g, '$1 loading="lazy">') : html(q, st, o);
-      addZoom();
-      /* pictures first: the cards mounted below have their own */
+      host.innerHTML = html(q, st, o);
       if (o.visuals) host.querySelectorAll("[data-visual]").forEach(el => {
         const where = el.getAttribute("data-visual"), figs = st.figs || (st.figs = {});
         o.visuals(el, where === "lent" ? o.lent.blocks : visualsOf(q, where), figs[where] || (figs[where] = {}), where !== "stem" && where !== "sol");   /* a figure a student has moved stays moved when the card redraws */
@@ -629,9 +558,6 @@
     host.addEventListener("keydown", e => { const m = e.key === "Escape" && menuOf(); if (m) { m.open = false; m.firstChild.focus(); e.stopPropagation(); } });
     host.addEventListener("submit", e => { e.preventDefault(); e.stopPropagation(); if (!mock && st.phase !== "done") submit(); });
     host.addEventListener("click", e => {
-      const at = e.target && e.target.closest ? e.target : null;
-      const zoom = at && !inner(at) && (at.closest(".nh-zoom") || (at.matches && at.matches("img.nh-qimg") && !at.closest("label, button, a, summary") && at));
-      if (zoom) { e.preventDefault(); enlarge(zoom.matches("img") ? zoom : zoom.previousElementSibling, zoom); return; }
       const b = e.target && e.target.closest && e.target.closest("[data-act]");
       if (!b || !host.contains(b) || inner(b)) return;
       const act = b.dataset.act;

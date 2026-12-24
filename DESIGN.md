@@ -96,7 +96,7 @@ Every subject has the same pages under the same names, so a student learns the s
 - Inline SVG, `currentColor`, 1.5 to 2px strokes, sized in `em` so an icon sits on the words beside it. Never a text star, a text play sign or an emoji.
 - Figures follow the rules in `CLAUDE.md`. Arrowheads take the colour of their line. The five `fig.` plates and captions on the front page are originals: sharpen
   the ink if needed, never redraw them, and keep their ground flat.
-- A black-and-white exam picture lies on the card as ink. A coloured one keeps its white paper.
+- What a paper printed as a picture is set as type, a table or an SVG drawing, so it follows the theme like every other line.
 - A printed page is always the light set on white paper, whatever the theme on screen: the dark sets of `tokens.css` are for screens only.
 
 ## Signature touches

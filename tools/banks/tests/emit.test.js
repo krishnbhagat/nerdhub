@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const { BANKS } = require('../banks');
 const { buildBank } = require('../lib/build');
-const { emitSite, emitRecord, slugify, splitFigure } = require('../lib/emit');
+const { emitSite, emitRecord, slugify, splitFigure, typePictures } = require('../lib/emit');
 const { checkEmitted, loadPacks, siteOf, solutionsTextOf } = require('../lib/check-emit');
 const { sourcesDir, loadSources, loadCommitted } = require('../lib/io');
 const { BANK, fixture, build: buildMini } = require('./helpers');
@@ -246,9 +246,19 @@ const build = () => {
   return buildBank({ bank, ...src, decisions: c.decisions, dropped: c.dropped });
 };
 
+test('a picture in a bank becomes its typed text, and one that was not typed out stops the emit', () => {
+  const typed = { 'a.png': '$x_1$', 'b.png': 'One.\n\n$$y=1$$', 'c.png': ' ' }, at = (n) => `![words](../papers/demo/images/${n}.png)`;
+  assert.equal(typePictures(`Let ${at('a')} , ${at('a')} be`, typed, 't'), 'Let $x_1$, $x_1$ be');
+  assert.equal(typePictures(`Find:\n${at('b')}\nNow`, typed, 't'), 'Find:\n\nOne.\n\n$$y=1$$\n\nNow');
+  assert.equal(typePictures('No picture \n\n\n here ', null, 't'), 'No picture \n\n\n here ');
+  for (const n of ['c', 'd']) assert.throws(() => typePictures(at(n), typed, 't'), /not typed out/);
+  assert.throws(() => typePictures(at('a'), null, 't'), /not typed out/);
+  assert.throws(() => typePictures('<img src="a">', typed, 't'), /cannot show/);
+});
+
 test('emitting from the private sources gives exactly the committed files', { skip }, () => {
   const files = emitSite({ bank, built: build(), sidecarRows: src.sidecarRows, site: target.site, solutions: solutionsText ? JSON.parse(solutionsText) : null });
-  assert.deepEqual(emitRecord(manifest.bankFp, files, solutionsText, target.site), target.emitted);
+  assert.deepEqual(emitRecord(manifest.bankFp, files, solutionsText, target.site, target.typed), target.emitted);
 });
 
 test('tables and stems survive word for word: only picture lines move and \\- loses its backslash', { skip }, () => {

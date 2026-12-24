@@ -7,7 +7,8 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { sha256 } = require('./hash');
 const { issue } = require('./errors');
-const { readSite } = require('./io');
+const { readSite, readTyped } = require('./io');
+const { typedPin } = require('./emit');
 const { REPO, packsDir, isPrivate, PACK_PARTS, walk } = require('../../lib/packs');
 const { joinManifest, runData } = require('../../lib/page-data');
 
@@ -19,9 +20,6 @@ function loadPacks(texts) {
   return packs;
 }
 
-/** the picture file names that pack texts show (the page's img/ folder) */
-const imagesIn = (texts) => new Set(texts.flatMap((t) => [...t.matchAll(/\]\(img\/([\w-]+\.(?:png|jpe?g|webp))\)/g)].map((x) => x[1])));
-
 /** target: siteOf(bank), which knows which repository holds each file */
 function checkEmitted({ manifest: m, emitted, target, solutionsText }) {
   const issues = [];
@@ -29,6 +27,7 @@ function checkEmitted({ manifest: m, emitted, target, solutionsText }) {
   if (!emitted) return { issues: [issue('EMIT_MISSING', 'no emitted.json: run node tools/banks/cli.js emit')], warnings: [] };
   if (emitted.bankFp !== m.bankFp) fail('EMIT_STALE', 'the packs were emitted from a different bank manifest: run node tools/banks/cli.js emit');
   if ((solutionsText ? sha256(solutionsText) : undefined) !== emitted.solutionsFp) fail('EMIT_STALE', 'the solutions sidecar changed since the packs were emitted: run node tools/banks/cli.js emit');
+  if (typedPin(target.typed).typedFp !== emitted.typedFp) fail('EMIT_STALE', 'typed.json changed since the packs were emitted: run node tools/banks/cli.js emit');
 
   const texts = [];
   for (const [file, hash] of Object.entries(emitted.files)) {
@@ -43,9 +42,7 @@ function checkEmitted({ manifest: m, emitted, target, solutionsText }) {
   for (const f of target.list('pyqs')) if (!emitted.files[f]) fail('EMIT_EXTRA', `${f} was not written by the emitter`);
   for (const f of target.leaks()) fail('EMIT_LEAK', `${f} holds private data in the public repository: run node tools/banks/cli.js emit`);
 
-  for (const name of imagesIn(texts.map(([, text]) => text))) {
-    if (!fs.existsSync(path.join(target.imgDir, name))) fail('EMIT_MISSING', `picture img/${name} is gone`);
-  }
+  for (const [file, text] of texts) if (/\]\([^()\s]*\.(?:png|jpe?g|webp|gif)\)|<img\b/i.test(text)) fail('EMIT_PICTURE', `${file} shows a picture file: type it out in typed.json`);
 
   const seen = new Map();
   for (const { exam, topic, pack } of loadPacks(texts)) {
@@ -89,7 +86,6 @@ function dataOf(out, packs = packsDir()) {
   return {
     outDir,
     privateDir,
-    imgDir: path.join(privateDir || outDir, '..', '..', 'img'),
     path: at,
     exists: (rel) => fs.existsSync(at(rel)),
     /** the text a page gets once the build has put the two halves together */
@@ -116,7 +112,7 @@ function siteOf(bank) {
   if (!fs.existsSync(path.join(bank.publicDir, 'site.json'))) return null;
   const site = readSite(bank.publicDir, bank.dir);
   const emittedFile = path.join(bank.dir, 'emitted.json');
-  return { site, emittedFile, emitted: fs.existsSync(emittedFile) ? JSON.parse(fs.readFileSync(emittedFile, 'utf8')) : null, ...dataOf(site.out, bank.dir === bank.publicDir ? null : packsDir()) };
+  return { site, typed: readTyped(bank), emittedFile, emitted: fs.existsSync(emittedFile) ? JSON.parse(fs.readFileSync(emittedFile, 'utf8')) : null, ...dataOf(site.out, bank.dir === bank.publicDir ? null : packsDir()) };
 }
 
-module.exports = { checkEmitted, dataOf, imagesIn, loadPacks, siteOf, solutionsTextOf };
+module.exports = { checkEmitted, dataOf, loadPacks, siteOf, solutionsTextOf };

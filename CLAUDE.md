@@ -8,7 +8,7 @@ Read this before touching anything. It is written for coding agents: work start 
 | Folder | Holds | Rule |
 |---|---|---|
 | `~/dev/nerdhub-oss` (this one, public) | engine, tools, pages, original lessons, the public half of every exam | never put a past question, key, solution, exam picture or bank file here |
-| `~/dev/nerdhub-packs` (private) | `packs/` (question packs, counts, proof data, pictures), `bank-sidecars/` (pins, decisions, solutions, lesson topics), `private-tests/`, `manifest.json` | mostly written by the tools; its own `CLAUDE.md` says what is edited by hand |
+| `~/dev/nerdhub-packs` (private) | `packs/` (question packs, counts, proof data), `bank-sidecars/` (pins, decisions, solutions, typed-out pictures, lesson topics), `private-tests/`, `manifest.json` | mostly written by the tools; its own `CLAUDE.md` says what is edited by hand |
 | `~/dev/nerdhub-sources` (private) | question banks and keys (`banks/`), papers, PDFs | read only, unless the task is about the sources |
 | `~/dev/krishnbhagat.dev` | another site | **never touch it** |
 
@@ -107,5 +107,6 @@ After a visual change run `node tests/design_look.js` and look at the pictures.
 - `viewBox` width 320 or 640. Under 4 KB. `role="img"` and an `aria-label` that says what the picture shows.
 - Colour only through theme tokens (`var(--nh-accent)`, `currentColor`), so it works in dark mode. No hex colours.
 - No `<style>`, `<image>`, `<script>`, links or event handlers.
+- An exam on the v1 engine has no picture file at all: a bank's picture is typed out in `typed.json` as KaTeX, a table or SVG, checked against the original. The gate's `no picture files` row fails on a raster file or an `<img` tag.
 - The gate's `figures` row (`tools/lib/svg-lint.js`) enforces all of this. `tools/lib/svg-legacy.json` lists the older MLT figures by hash: never add to it, and an old figure that is changed must follow the rules.
 - Never read exam pictures in bulk. Work from the bank's text and image descriptions; open a single picture only when the text is not enough.

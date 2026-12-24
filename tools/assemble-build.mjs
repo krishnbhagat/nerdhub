@@ -236,7 +236,7 @@ function resolvePacksDir() {
 }
 
 function overlayPacks(packsDir) {
-  let pyqCopied = 0, imgCopied = 0;
+  let pyqCopied = 0;
   const put = (rel, data) => {
     const dst = safeJoin(OUT, rel);
     fs.mkdirSync(path.dirname(dst), { recursive: true });
@@ -246,10 +246,9 @@ function overlayPacks(packsDir) {
   const tree = require("./lib/tree.js").openTree(OUT, packsDir);
   for (const [rel, make] of tree.overlay) {
     put(rel, make());
-    if (/\/img\/[^/]+$/.test(rel)) imgCopied++;
-    else if (rel.endsWith(".js")) pyqCopied++;
+    if (rel.endsWith(".js")) pyqCopied++;
   }
-  return { pyqCopied, imgCopied };
+  return { pyqCopied };
 }
 
 /* Every page under a study/ folder, the guide and the sitemap are made here from the data now in OUT; none is stored in either
@@ -276,7 +275,7 @@ function main() {
     const { dir, cleanup } = resolvePacksDir();
     try {
       const stats = overlayPacks(dir);
-      console.log(`assemble-build [hybrid]: overlaid ${stats.pyqCopied} question and data files, ${stats.imgCopied} exam pictures`);
+      console.log(`assemble-build [hybrid]: overlaid ${stats.pyqCopied} question and data files`);
       execFileSync(process.execPath, [path.join(REPO, "tools/build-search.js"), "--root", OUT], { stdio: "inherit", env: childEnvWithoutToken() });
     } finally {
       cleanup();
