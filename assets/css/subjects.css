@@ -315,8 +315,6 @@ html:root #top .hm-look { display: none; }
   html:root #top .hm-look { display: flex; }
 }
 @media (max-width: 340px) { html:root #brand .logo { display: none; } }
-/* an id is for a report, not for the student who is solving */
-html:root body:not(.showtags) .qid { display: none; }
 /* the line that says what a page is for */
 html:root #main .sub { font-family: var(--nh-font-ui); color: var(--nh-ink-2); line-height: 1.55; }
 /* clips and plans are things to open, so they take the colour of actions; teal is for examples and progress */
