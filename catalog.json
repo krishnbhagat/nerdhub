@@ -69,6 +69,14 @@
       "accent": "aquamarine",
       "guide": { "topic1": "#topic/oop-dispatch" },
       "exams": { "q2": { "route": "java", "engine": "legacy", "tier": "C", "questions": 135, "progress": true } }
+    },
+    {
+      "id": "math2",
+      "short": "Maths 2",
+      "title": "Mathematics for Data Science II",
+      "level": "foundation",
+      "accent": "sapphire",
+      "exams": { "et": { "tier": "A" } }
     }
   ]
 }

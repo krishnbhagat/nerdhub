@@ -1,0 +1,124 @@
+{
+  "out": "math2/et/js/data",
+  "manifest": {
+    "slug": "math2",
+    "subject": "Mathematics for Data Science II",
+    "short": "Maths 2",
+    "dataVersion": 1,
+    "defaultExam": "et",
+    "hubUrl": "../../",
+    "fullCourse": false,
+    "officialKeys": true,
+    "coming": [
+      "proof",
+      "cheat"
+    ]
+  },
+  "exams": {
+    "et": {
+      "label": "End term",
+      "status": "ready",
+      "weeks": [],
+      "examDate": "2027-01-10"
+    }
+  },
+  "topics": [
+    {
+      "bankTitle": "Topic 1: Systems of Linear Equations",
+      "id": "m2-systems",
+      "name": "Systems of Linear Equations",
+      "short": "Linear systems",
+      "why": "When a system has no, one or infinitely many solutions, and how elimination shows which.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 2: Matrices, Determinants and Rank",
+      "id": "m2-matrices",
+      "name": "Matrices, Determinants and Rank",
+      "short": "Matrices",
+      "why": "Determinants, rank and inverses, and what survives a change of basis.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 3: Vector Spaces, Span, Basis and Dimension",
+      "id": "m2-spaces",
+      "name": "Vector Spaces, Span, Basis and Dimension",
+      "short": "Vector spaces",
+      "why": "What spans, what is independent, and how many directions a space has.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 4: Linear Transformations",
+      "id": "m2-transformations",
+      "name": "Linear Transformations",
+      "short": "Linear maps",
+      "why": "Linear maps, their kernel and image, and their matrices.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 5: Affine Subspaces and Affine Maps",
+      "id": "m2-affine",
+      "name": "Affine Subspaces and Affine Maps",
+      "short": "Affine spaces",
+      "why": "Solution sets moved off the origin, and maps that shift as well as stretch.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 6: Inner Products, Orthogonality and Projections",
+      "id": "m2-orthogonality",
+      "name": "Inner Products, Orthogonality and Projections",
+      "short": "Orthogonality",
+      "why": "Lengths and angles, right-angle bases, and the closest point in a subspace.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 7: Limits, Continuity and Differentiability",
+      "id": "m2-limits",
+      "name": "Limits, Continuity and Differentiability",
+      "short": "Limits",
+      "why": "When a function of two variables has a limit, is continuous or can be differentiated.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 8: Gradients, Directional Derivatives and Tangents",
+      "id": "m2-gradients",
+      "name": "Gradients, Directional Derivatives and Tangents",
+      "short": "Gradients",
+      "why": "The direction of steepest change, and the plane that touches a surface.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 9: Critical Points and Optimisation",
+      "id": "m2-hessians",
+      "name": "Critical Points and Optimisation",
+      "short": "Critical points",
+      "why": "Finding critical points and telling a minimum from a saddle.",
+      "sections": []
+    }
+  ],
+  "syllabus": {
+    "source": "https://study.iitm.ac.in/ds/course_pages/BSMA1003.html",
+    "checked": "2026-12-25",
+    "weeks": [
+      "Vectors, matrices, linear systems and determinants",
+      "Cramer's rule, echelon form and Gaussian elimination",
+      "Vector spaces, linear dependence and independence",
+      "Basis, dimension and rank",
+      "Rank, nullity and linear transformations",
+      "Ordered bases, matrices of maps, image and kernel",
+      "Similar matrices, affine subspaces, norms and inner products",
+      "Orthogonality, projections and Gram-Schmidt",
+      "Multivariable functions, partial and directional derivatives, limits",
+      "Steepest ascent, tangent planes and critical points",
+      "Hessian matrix, local extrema and differentiability",
+      "Revision"
+    ]
+  },
+  "notation": {
+    "determinant": "det A",
+    "nullity and rank": "nullity(T) + rank(T) = dim V for T : V → W",
+    "gradient": "∇f = (∂f/∂x, ∂f/∂y)",
+    "Hessian": "D = f_xx f_yy − (f_xy)²"
+  },
+  "outOfScope": []
+}

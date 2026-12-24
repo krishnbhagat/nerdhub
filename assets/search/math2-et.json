@@ -1,0 +1,11 @@
+[
+["Topic","Systems of Linear Equations","When a system has no, one or infinitely many solutions, and how elimination shows which.","#topic/m2-systems"],
+["Topic","Matrices, Determinants and Rank","Determinants, rank and inverses, and what survives a change of basis.","#topic/m2-matrices"],
+["Topic","Vector Spaces, Span, Basis and Dimension","What spans, what is independent, and how many directions a space has.","#topic/m2-spaces"],
+["Topic","Linear Transformations","Linear maps, their kernel and image, and their matrices.","#topic/m2-transformations"],
+["Topic","Affine Subspaces and Affine Maps","Solution sets moved off the origin, and maps that shift as well as stretch.","#topic/m2-affine"],
+["Topic","Inner Products, Orthogonality and Projections","Lengths and angles, right-angle bases, and the closest point in a subspace.","#topic/m2-orthogonality"],
+["Topic","Limits, Continuity and Differentiability","When a function of two variables has a limit, is continuous or can be differentiated.","#topic/m2-limits"],
+["Topic","Gradients, Directional Derivatives and Tangents","The direction of steepest change, and the plane that touches a surface.","#topic/m2-gradients"],
+["Topic","Critical Points and Optimisation","Finding critical points and telling a minimum from a saddle.","#topic/m2-hessians"]
+]

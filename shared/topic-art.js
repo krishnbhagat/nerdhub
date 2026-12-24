@@ -101,7 +101,8 @@
     learning: "paradigms", supervised: "fit", dimensionality: "flatten", spaces: "span", projections: "project", eigen: "eigen", "eigen-diagonalization": "eigen", "complex-matrices": "complex", "quadratic-forms": "bowl", svd: "svd", pca: "pca",
     optimization: "descent", multivariable: "descent", calculus: "tangent", convexity: "convex", probability: "chance", distributions: "joint", bounds: "tails",
     t1: "pca", t2: "lift", t3: "cluster", t4: "mixture", clustering: "cluster", estimation: "mixture", regression: "fit", "linear-regression": "fit", "ridge-lasso-map": "penalty", "kernel-regression": "smooth", knn: "neighbours", "decision-trees": "splits", "trees-knn": "splits",
-    "naive-bayes": "votes", "cross-validation": "folds", "linear-classifiers": "cut", svm: "margin", ensembles: "crowd", "neural-nets": "net"
+    "naive-bayes": "votes", "cross-validation": "folds", "linear-classifiers": "cut", svm: "margin", ensembles: "crowd", "neural-nets": "net",
+    "m2-systems": "m2Systems", "m2-matrices": "m2Matrices", "m2-spaces": "m2Spaces", "m2-transformations": "m2Transformations", "m2-affine": "m2Affine", "m2-orthogonality": "m2Orthogonality", "m2-limits": "m2Limits", "m2-gradients": "m2Gradients", "m2-hessians": "m2Hessians"
   };
   const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const kept = {};
