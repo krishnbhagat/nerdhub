@@ -7,5 +7,10 @@
 ["Topic","Inner Products, Orthogonality and Projections","Lengths and angles, right-angle bases, and the closest point in a subspace.","#topic/m2-orthogonality"],
 ["Topic","Limits, Continuity and Differentiability","When a function of two variables has a limit, is continuous or can be differentiated.","#topic/m2-limits"],
 ["Topic","Gradients, Directional Derivatives and Tangents","The direction of steepest change, and the plane that touches a surface.","#topic/m2-gradients"],
-["Topic","Critical Points and Optimisation","Finding critical points and telling a minimum from a saddle.","#topic/m2-hessians"]
+["Topic","Critical Points and Optimisation","Find the flat points, read how the surface bends there, and pick the largest and smallest values.","#topic/m2-hessians"],
+["Lesson","Find every flat point","Critical Points and Optimisation At a smooth top or bottom the ground is flat both ways. So solve f_x=0 and f_y=0 together, and keep every solution.","#topic/m2-hessians/lesson/flat-points"],
+["Lesson","The Hessian and its determinant","Critical Points and Optimisation Four second derivatives in a square. Keep the letters until both derivatives are done. Put the point in last.","#topic/m2-hessians/lesson/hessian"],
+["Lesson","Bowl, dome or saddle","Critical Points and Optimisation Near a flat point, f acts like a quadratic. D says whether the bends agree. f_xx says which way.","#topic/m2-hessians/lesson/second-test"],
+["Lesson","Fenced region: inside, edges, corners","Critical Points and Optimisation A continuous f on a closed, bounded region reaches a largest and a smallest value: at a critical point inside, or on the fence.","#topic/m2-hessians/lesson/closed-region"],
+["Lesson","No fence: distance, fixed sums, ranges","Critical Points and Optimisation With no fence, a largest value may not exist. Turn the words into one function, look far away, then use the flat points.","#topic/m2-hessians/lesson/open-optimise"]
 ]

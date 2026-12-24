@@ -248,7 +248,7 @@ APP.manifest = {
    "id": "m2-hessians",
    "name": "Critical Points and Optimisation",
    "short": "Critical points",
-   "why": "Finding critical points and telling a minimum from a saddle.",
+   "why": "Find the flat points, read how the surface bends there, and pick the largest and smallest values.",
    "status": "ready",
    "weeks": [],
    "subs": [
@@ -271,5 +271,11 @@ APP.manifest = {
    ],
    "packs": {}
   }
- ]
+ ],
+ "teacher": {
+  "file": "js/data/teacher.js",
+  "topics": [
+   "m2-hessians"
+  ]
+ }
 };
