@@ -1,0 +1,139 @@
+{
+  "out": "math1/et/js/data",
+  "manifest": {
+    "slug": "math1",
+    "subject": "Mathematics for Data Science I",
+    "short": "Maths 1",
+    "dataVersion": 1,
+    "defaultExam": "et",
+    "hubUrl": "../../",
+    "fullCourse": false,
+    "officialKeys": true,
+    "coming": [
+      "proof",
+      "cheat"
+    ]
+  },
+  "exams": {
+    "et": {
+      "label": "End term",
+      "status": "ready",
+      "weeks": [],
+      "examDate": "2027-01-10"
+    }
+  },
+  "topics": [
+    {
+      "bankTitle": "Topic 1: Sets and Relations",
+      "id": "m1-sets",
+      "name": "Sets and Relations",
+      "short": "Sets",
+      "why": "Count with overlaps and test a relation one property at a time.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 2: Functions, Composition and Inverses",
+      "id": "m1-functions",
+      "name": "Functions, Composition and Inverses",
+      "short": "Functions",
+      "why": "Domain, range, composition and when an inverse exists.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 3: Straight Lines and Least Squares",
+      "id": "m1-lines",
+      "name": "Straight Lines and Least Squares",
+      "short": "Straight lines",
+      "why": "Slopes, distances and the line that fits a set of points best.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 4: Quadratic Functions",
+      "id": "m1-quadratics",
+      "name": "Quadratic Functions",
+      "short": "Quadratics",
+      "why": "Roots, vertex and the largest or smallest value.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 5: Polynomials",
+      "id": "m1-polynomials",
+      "name": "Polynomials",
+      "short": "Polynomials",
+      "why": "Degree, roots, multiplicity and what the graph shows.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 6: Exponentials and Logarithms",
+      "id": "m1-logarithms",
+      "name": "Exponentials and Logarithms",
+      "short": "Logarithms",
+      "why": "Equations with exponentials and logarithms, and their domains.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 7: Sequences and Limits",
+      "id": "m1-sequences",
+      "name": "Sequences and Limits",
+      "short": "Sequences",
+      "why": "Limits of sequences and of functions.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 8: Continuity, Derivatives and Tangents",
+      "id": "m1-calculus",
+      "name": "Continuity, Derivatives and Tangents",
+      "short": "Derivatives",
+      "why": "Continuity, derivatives and tangent lines.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 9: Applications of the Derivative",
+      "id": "m1-optimisation",
+      "name": "Applications of the Derivative",
+      "short": "Maxima and minima",
+      "why": "Critical points, and turning a story into a maximum or minimum.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 10: Integration and Area",
+      "id": "m1-integration",
+      "name": "Integration and Area",
+      "short": "Integration",
+      "why": "Riemann sums, definite integrals and areas.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 11: Graph Theory and Graph Algorithms",
+      "id": "m1-graphs",
+      "name": "Graph Theory and Graph Algorithms",
+      "short": "Graphs",
+      "why": "Traversals, shortest paths and spanning trees, worked by hand.",
+      "sections": []
+    }
+  ],
+  "syllabus": {
+    "source": "https://study.iitm.ac.in/ds/course_pages/BSMA1001.html",
+    "checked": "2026-12-25",
+    "weeks": [
+      "Sets, number systems, relations and functions",
+      "Straight lines, slopes and line fitting",
+      "Quadratic functions and equations",
+      "Polynomials, their graphs and roots",
+      "Functions, inverses and composition",
+      "Logarithmic and exponential functions",
+      "Sequences, limits and continuity",
+      "Differentiability, tangents and critical points",
+      "Area under a curve and the definite integral",
+      "Graphs, breadth-first and depth-first search, topological order",
+      "Longest and shortest paths, spanning trees",
+      "Revision"
+    ]
+  },
+  "notation": {
+    "composition": "(f ∘ g)(x) = f(g(x))",
+    "logarithm": "log_b x",
+    "graph": "G = (V, E)"
+  },
+  "outOfScope": []
+}

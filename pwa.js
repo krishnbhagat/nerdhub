@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  var subject = (location.pathname.match(/* catalog:subjects */ /^\/(pdsa|mlt|mad1|mlf|java|math2|stats1)\// /* end catalog:subjects */) || [])[1];
+  var subject = (location.pathname.match(/* catalog:subjects */ /^\/(pdsa|mlt|mad1|mlf|java|math2|stats1|math1)\// /* end catalog:subjects */) || [])[1];
   /* These share their subject's sync document, but their hashes belong to a different entry page. */
   /* catalog:own-pages */ ["mlt/endterm"] /* end catalog:own-pages */.forEach(function (dir) { if (location.pathname.startsWith("/" + dir + "/")) subject = dir; });
   // A standalone exam must never overwrite the legacy Resume destination.

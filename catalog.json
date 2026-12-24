@@ -85,6 +85,14 @@
       "level": "foundation",
       "accent": "peridot",
       "exams": { "et": { "tier": "B" } }
+    },
+    {
+      "id": "math1",
+      "short": "Maths 1",
+      "title": "Mathematics for Data Science I",
+      "level": "foundation",
+      "accent": "amethyst",
+      "exams": { "et": { "tier": "A" } }
     }
   ]
 }
