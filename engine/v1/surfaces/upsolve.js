@@ -1,6 +1,6 @@
 /* Upsolve (#upsolve, #upsolve/<topic>): unseen problems, harder than the past papers, one at a time. A subject turns it on with
  * manifest.upsolve = {file, topics: {topicId: count}}. The file is loaded only when the page opens and sets
- * APP.upsolve = {problems: [{id, topic, twist, title, type, stem, options?, key, hints?, shortcut, sol}]}.
+ * APP.upsolve = {problems: [{id, topic, twist, title, type, stem, options?, key, hints?, shortcut, sol, source: {exam, term, q}}]}.
  *
  * What happens here stays here: a card records nothing in the answers, so it never moves a readiness number and is never synced. Only
  * whether each problem was solved is kept, in this device's preferences. */
@@ -29,6 +29,8 @@
   const select = (name, label, all, rows, value) => '<label class="nh-up-f"><span>' + label + '</span><select class="nh-input" data-up="' + name + '"><option value="">' + all + "</option>"
     + rows.map(r => '<option value="' + esc(r[0]) + '"' + (r[0] === value ? " selected" : "") + ">" + esc(r[1]) + "</option>").join("") + "</select></label>";
   const nameOf = m => (m && (m.short || m.name)) || "";
+  /** where a problem's twist came from; its number is its place in the whole set, whatever is filtered */
+  const provenance = (p, no) => p.source ? '<p class="nh-up-src">UP-' + String(no).padStart(2, "0") + " · Adapted from " + [p.source.exam, p.source.term, p.source.q].filter(Boolean).map(esc).join(" · ") + "</p>" : "";
 
   /** the numbered squares of the past-question strip (theme/surfaces.css .nh-qmap), with the same mark for solved and missed */
   function strip(shown, done, at) {
@@ -43,7 +45,7 @@
   let twist = "";
 
   return {
-    routes: ["upsolve", "upsolve.topic"], TWISTS, pick, prepared,
+    routes: ["upsolve", "upsolve.topic"], TWISTS, pick, prepared, provenance,
     need(ctx) {
       const u = info(ctx.app.manifest);
       if (!u) return null;
@@ -84,6 +86,7 @@
             const m = app.data.topicMeta(p.topic);
             body.innerHTML = strip(shown, done(), at)
               + '<section class="nh-up-one nh-in-topic ' + U.hueClass(app.manifest, p.topic) + '" aria-labelledby="nh-up-t">'
+              + provenance(p, pick(app.manifest, list, "", "").indexOf(p) + 1)
               + '<p class="nh-up-tag"><b>' + esc(TWISTS[p.twist] || "Twist") + '</b> <a href="' + esc(app.href("topic", { id: p.topic })) + '">' + esc(nameOf(m)) + "</a></p>"
               + '<h2 id="nh-up-t" tabindex="-1">' + inline(p.title) + "</h2>"
               + '<article class="nh-q" data-up-q></article></section>'

@@ -90,3 +90,10 @@ test("a topic's past questions end with a way in, only when it has unseen ones",
   assert.match(await render(withUpsolve().app), bridge);
   assert.ok(!/nh-bridge/.test(await render(makeApp())));
 });
+
+test("the line over a problem says its number and the exam it grew from, leaving out an unknown term", () => {
+  const s = surface("upsolve");
+  assert.equal(s.provenance({ source: { exam: "GATE DA", term: "2025", q: "Q38" } }, 7), '<p class="nh-up-src">UP-07 · Adapted from GATE DA · 2025 · Q38</p>');
+  assert.equal(s.provenance({ source: { exam: "Notes <b>", term: "", q: "1(c)" } }, 12), '<p class="nh-up-src">UP-12 · Adapted from Notes &lt;b&gt; · 1(c)</p>');
+  assert.equal(s.provenance({}, 1), "");
+});

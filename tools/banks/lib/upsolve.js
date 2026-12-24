@@ -2,7 +2,8 @@
 // A bank's Upsolve set: original problems in tools/banks/<bank>/upsolve.json, harder than the past papers. The page file is written
 // only when every problem can be shown, marked and explained: a wrong answer with no reason, or a choice with no note, is refused.
 const LETTERS = 'ABCDEF';
-const FIELDS = new Set(['id', 'topic', 'twist', 'title', 'type', 'stem', 'options', 'key', 'tolerance', 'hints', 'shortcut', 'sol']);
+const FIELDS = new Set(['id', 'topic', 'twist', 'title', 'type', 'stem', 'options', 'key', 'tolerance', 'hints', 'shortcut', 'sol', 'source']);
+const SOURCE = new Set(['exam', 'term', 'q', 'file', 'page']); // file and page only trace it here: the page is not told them
 const SOL = new Set(['idea', 'steps', 'trap', 'slips', 'optionNotes']);
 const isText = (v) => typeof v === 'string' && v.trim() !== '';
 const texts = (v) => Array.isArray(v) && v.length > 0 && v.every(isText);
@@ -18,18 +19,20 @@ function readUpsolve(problems, topicIds) {
     if (!p || !/^up-[a-z0-9-]+$/.test(p.id || '')) no('"id" is "up-" and lower-case words');
     if (seen.has(p.id)) no('the id is used twice');
     seen.add(p.id);
-    const extra = Object.keys(p).find((k) => !FIELDS.has(k)) || Object.keys(p.sol || {}).find((k) => !SOL.has(k));
+    const extra = Object.keys(p).find((k) => !FIELDS.has(k)) || Object.keys(p.sol || {}).find((k) => !SOL.has(k)) || Object.keys(p.source || {}).find((k) => !SOURCE.has(k));
     if (extra) no(`unknown field "${extra}"`);
     if (!topicIds.includes(p.topic)) no(`no topic "${p.topic}"`);
     if (!Object.prototype.hasOwnProperty.call(TWISTS, p.twist)) no(`"twist" is one of ${Object.keys(TWISTS).join(', ')}`);
     if (![p.title, p.stem, p.shortcut].every(isText)) no('needs "title", "stem" and "shortcut"');
     if (p.hints !== undefined && !texts(p.hints)) no('"hints" is a list of texts');
+    const from = p.source;
+    if (!from || !isText(from.exam) || !isText(from.q) || typeof from.term !== 'string') no('"source" says where the twist came from: "exam", "term" (may be empty) and "q"');
     const s = p.sol;
     if (!s || !isText(s.idea) || !isText(s.trap) || !texts(s.steps) || s.steps.length < 2) no('"sol" needs "idea", "trap" and two "steps" or more');
     const whole = JSON.stringify(p);
     if (/\b[Oo]ptions?\s+\*{0,2}\(?[A-F]\b(?!['’])/.test(whole)) no('names a choice by its letter, and the choices are shuffled on the page');
     const stepped = (n) => Number.isInteger(n) && n >= 1 && n <= s.steps.length;
-    if (p.type === 'SA') {
+    if (p.type === 'NAT') {
       if (p.options || s.optionNotes) no('a typed question has no choices');
       if (!texts(p.key) || !p.key.every((k) => Number.isFinite(Number(k)))) no('"key" is a list of numbers, as text');
       const used = new Set(p.key.map(Number)), slack = p.tolerance === undefined ? 0 : p.tolerance;
@@ -52,10 +55,12 @@ function readUpsolve(problems, topicIds) {
         if (right && n) no(`choice ${letter} is right, so it has no note`);
         if (!right && (!n || !isText(n.why) || !stepped(n.step))) no(`wrong choice ${letter} needs "why" and the "step" it missed`);
       }
-    } else no('"type" is MCQ, MSQ or SA');
+    } else no('"type" is MCQ, MSQ or NAT');
     topics[p.topic] = (topics[p.topic] || 0) + 1;
   }
-  return { problems, topics };
+  /* the page marks a typed number as NUM, and shows the exam it grew from but not our copy of it */
+  const shown = problems.map((p) => Object.assign({}, p, p.type === 'NAT' ? { type: 'NUM' } : {}, { source: { exam: p.source.exam, term: p.source.term, q: p.source.q } }));
+  return { problems: shown, topics };
 }
 
 module.exports = { readUpsolve };

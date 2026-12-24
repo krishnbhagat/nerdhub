@@ -2353,6 +2353,8 @@ html .nh-parts li { background: var(--nh-part); }
 .nh-up-pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; max-width: 460px; margin: 0 0 6px; }
 .nh-up-f { display: grid; gap: 3px; min-width: 0; color: var(--nh-ink-2); font-size: var(--nh-t1); }
 .nh-up-f select { width: 100%; min-width: 0; min-height: 44px; color: var(--nh-ink); font-size: var(--nh-t3); }
+.nh-up-src { margin: 14px 0 0; color: var(--nh-ink-2); font-size: var(--nh-t1); }
+.nh-up-src + .nh-up-tag { margin-top: 4px; }
 .nh-up-tag { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 14px 0 2px; font-size: var(--nh-t2); }
 .nh-up-tag b { color: var(--nh-pattern); font-weight: 650; }
 .nh-up-tag a { display: inline-block; padding: 3px 0; color: var(--nh-ink-2); }

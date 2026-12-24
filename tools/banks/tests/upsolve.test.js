@@ -3,9 +3,10 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { readUpsolve } = require('../lib/upsolve');
 
-const mcq = () => ({ id: 'up-kernel-rank', topic: 'svm', twist: 'rank', title: 'T', type: 'MCQ', stem: 'S', options: ['a', 'b', 'c', 'd'], key: 'B', hints: ['h'], shortcut: 'K',
+const from = () => ({ exam: 'Exam', term: '2025', q: 'Q1', file: 'x.pdf', page: 3 });
+const mcq = () => ({ source: from(), id: 'up-kernel-rank', topic: 'svm', twist: 'rank', title: 'T', type: 'MCQ', stem: 'S', options: ['a', 'b', 'c', 'd'], key: 'B', hints: ['h'], shortcut: 'K',
   sol: { idea: 'i', steps: ['one', 'two'], trap: 't', optionNotes: { A: { why: 'w', step: 1 }, C: { why: 'w', step: 2 }, D: { why: 'w', step: 2 } } } });
-const typed = () => ({ id: 'up-margin', topic: 'pca', twist: 'sign', title: 'T', type: 'SA', stem: 'S', key: ['2.5'], shortcut: 'K',
+const typed = () => ({ source: from(), id: 'up-margin', topic: 'pca', twist: 'sign', title: 'T', type: 'NAT', stem: 'S', key: ['2.5'], shortcut: 'K',
   sol: { idea: 'i', steps: ['one', 'two'], trap: 't', slips: [{ answer: '5', why: 'w', step: 2 }] } });
 const read = (p) => readUpsolve([p], ['svm', 'pca']);
 const refused = (make, change, why) => { const p = make(); change(p); assert.throws(() => read(p), why); };
@@ -49,4 +50,15 @@ test('a problem that cannot be shown or marked is refused', () => {
   refused(typed, (p) => { p.options = ['a', 'b', 'c']; }, /no choices/);
   refused(mcq, (p) => { p.sol.trap = 'Picking option C.'; }, /shuffled/);
   assert.throws(() => readUpsolve([mcq(), mcq()], ['svm']), /used twice/);
+});
+
+test('a problem says where it came from, and the page is told a typed number is NUM, without our file and page', () => {
+  refused(mcq, (p) => delete p.source, /"source" says/);
+  refused(mcq, (p) => { p.source.q = ''; }, /"source" says/);
+  refused(mcq, (p) => { delete p.source.term; }, /"source" says/);
+  refused(mcq, (p) => { p.source.url = 'x'; }, /unknown field "url"/);
+  refused(typed, (p) => { p.type = 'SA'; }, /MCQ, MSQ or NAT/);
+  const given = typed(), [shown] = read(given).problems;
+  assert.deepEqual([shown.type, shown.source], ['NUM', { exam: 'Exam', term: '2025', q: 'Q1' }]);
+  assert.equal(given.type, 'NAT', 'the bank is left as written');
 });

@@ -1308,13 +1308,14 @@ const MATHS = `(function(){var m=document.getElementById('nh-main'),raw='',n;
     ok((await ev(LOADED)).every(n => !/upsolve/.test(n)), "Upsolve is fetched before it is opened");
     await go("#upsolve");
     ok(await until(`!!document.querySelector('[data-up-q] [data-act=submit]')`, "the first problem draws"), "no problem");
-    const list = await ev(`${UP}.map(function(p){return {id:p.id,topic:p.topic,type:p.type,slip:p.type==='SA'?p.sol.slips[0].answer:null}})`);
+    const list = await ev(`${UP}.map(function(p){return {id:p.id,topic:p.topic,type:p.type,slip:p.type==='NUM'?p.sol.slips[0].answer:null}})`);
     ok(list.length >= 20 && await ev(`document.querySelectorAll('.nh-qmap button').length`) === list.length, "a square for every problem");
     const answers = await ev(`JSON.stringify(nhApp.store.get().ans)`);
     for (let i = 0; i < list.length; i++) {
       const at = "problem " + list[i].id;
       await press('.nh-qmap [data-at="' + i + '"]');
-      if (list[i].type === "SA") await ev(`(function(){var q=${ONE},f=q.querySelector('input[type=text]');f.value=${JSON.stringify(list[i].slip || "")};f.dispatchEvent(new Event('input',{bubbles:true}));return true})()`);
+      ok(await ev(`/^UP-\\d\\d · Adapted from .+ · /.test((document.querySelector('.nh-up-src')||{}).textContent||'')`), at + ": no line saying where it came from");
+      if (list[i].type === "NUM") await ev(`(function(){var q=${ONE},f=q.querySelector('input[type=text]');f.value=${JSON.stringify(list[i].slip || "")};f.dispatchEvent(new Event('input',{bubbles:true}));return true})()`);
       else await ev(`(${ONE}.querySelector('.nh-opt input').click(),true)`);
       await press("[data-up-q] [data-act=submit]");
       if (list[i].type === "MSQ") await press("[data-up-q] [data-act=submit]");   /* one box ticked: it asks once before it counts */
@@ -1324,7 +1325,7 @@ const MATHS = `(function(){var m=document.getElementById('nh-main'),raw='',n;
       ok(/Shortcut/.test(said), at + ": no shortcut after the answer");
       /* a multiple-select that only left a right choice out has no wrong pick to explain: it says the idea */
       ok(!wrong || /The step you missed|The idea/.test(said), at + ": a miss without the step");
-      if (list[i].type === "SA") ok(wrong && /Where .+ comes from/.test(said), at + ": the usual wrong number is not explained");
+      if (list[i].type === "NUM") ok(wrong && /Where .+ comes from/.test(said), at + ": the usual wrong number is not explained");
       const m = await ev(MATHS);
       ok(!m.errors.length && !m.raw, at + ": maths not drawn (" + (m.errors[0] || m.raw) + ")");
       ok(await ev(OVERFLOW) <= 0, at + " scrolls sideways at 360: " + (await ev(WIDE)).join(", "));
