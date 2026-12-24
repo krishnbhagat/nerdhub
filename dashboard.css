@@ -93,6 +93,7 @@ a.card__exam:hover { background: var(--nh-on); }
 /* a phone shows each course's drawing on a lower plate, without its caption, so the list stays a short scroll */
 @media (max-width: 639px) {
   .card__facts { text-wrap: balance; }
+  .hub-levels { margin-bottom: 12px; }
   .cards { gap: 12px; }
   #subjects .card__plate { height: 138px; }
   #subjects :is(.card__fig, .card__line) { display: none; }

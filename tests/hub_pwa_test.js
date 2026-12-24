@@ -10,8 +10,9 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/cs
 const catalog = require("../tools/lib/catalog");
 /* the page background as painted: tokens.css may state it in any notation */
 const BG = "(function(){var x=document.createElement('canvas').getContext('2d');x.fillStyle=getComputedStyle(document.body).backgroundColor;x.fillRect(0,0,1,1);return [].slice.call(x.getImageData(0,0,1,1).data,0,3).join()})()";
-/* the design's two pages: ivory by day, true black at night (DESIGN.md) */
-const PAPER = { light: "247,244,238", dark: "13,16,23" };
+/* the design's two pages, ivory by day and true black at night, as tokens.css sets them: its first block is light, the next dark */
+const [light, dark] = [...fs.readFileSync(path.join(__dirname, "../assets/css/tokens.css"), "utf8").matchAll(/--nh-canvas:\s*#([0-9a-f]{6})/g)].map(m => m[1].match(/../g).map(x => parseInt(x, 16)).join(","));
+const PAPER = { light, dark };
 const SUBJECTS = catalog.legacy.map(e => e.dir);
 const destinations = new Map(SUBJECTS.map(s => [s, "/" + s + "/"]));
 for (const e of catalog.exams) {
