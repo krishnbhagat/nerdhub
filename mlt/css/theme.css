@@ -147,7 +147,8 @@ mark{background:var(--hl);color:var(--ink)}
   #top{height:auto;min-height:56px;padding:8px 12px;flex-wrap:wrap}
   #top-actions{flex-wrap:wrap}
   #top-actions .util{margin-left:4px;padding-left:4px}
-  #side,#drawer,.filters{top:104px}
+  #side,#drawer{top:104px}
+  .filters{position:static}   /* on a phone a stuck filter bar took half the screen and floated over the questions */
 }
 @media (max-width:560px){
   #top-actions .chip.nav{font-size:13px;padding:5px 6px}
