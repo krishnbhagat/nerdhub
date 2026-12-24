@@ -102,7 +102,8 @@
     optimization: "descent", multivariable: "descent", calculus: "tangent", convexity: "convex", probability: "chance", distributions: "joint", bounds: "tails",
     t1: "pca", t2: "lift", t3: "cluster", t4: "mixture", clustering: "cluster", estimation: "mixture", regression: "fit", "linear-regression": "fit", "ridge-lasso-map": "penalty", "kernel-regression": "smooth", knn: "neighbours", "decision-trees": "splits", "trees-knn": "splits",
     "naive-bayes": "votes", "cross-validation": "folds", "linear-classifiers": "cut", svm: "margin", ensembles: "crowd", "neural-nets": "net",
-    "m2-systems": "m2Systems", "m2-matrices": "m2Matrices", "m2-spaces": "m2Spaces", "m2-transformations": "m2Transformations", "m2-affine": "m2Affine", "m2-orthogonality": "m2Orthogonality", "m2-limits": "m2Limits", "m2-gradients": "m2Gradients", "m2-hessians": "m2Hessians"
+    "m2-systems": "m2Systems", "m2-matrices": "m2Matrices", "m2-spaces": "m2Spaces", "m2-transformations": "m2Transformations", "m2-affine": "m2Affine", "m2-orthogonality": "m2Orthogonality", "m2-limits": "m2Limits", "m2-gradients": "m2Gradients", "m2-hessians": "m2Hessians",
+    "s1-scales": "s1Scales", "s1-descriptive": "s1Descriptive", "s1-graphs": "s1Graphs", "s1-association": "s1Association", "s1-counting": "s1Counting", "s1-probability": "s1Probability", "s1-distributions": "s1Distributions",
   };
   const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const kept = {};

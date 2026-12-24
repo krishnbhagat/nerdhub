@@ -77,6 +77,14 @@
       "level": "foundation",
       "accent": "sapphire",
       "exams": { "et": { "tier": "B" } }
+    },
+    {
+      "id": "stats1",
+      "short": "Stats 1",
+      "title": "Statistics for Data Science I",
+      "level": "foundation",
+      "accent": "peridot",
+      "exams": { "et": { "tier": "A" } }
     }
   ]
 }

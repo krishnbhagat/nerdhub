@@ -1,0 +1,107 @@
+{
+  "out": "stats1/et/js/data",
+  "manifest": {
+    "slug": "stats1",
+    "subject": "Statistics for Data Science I",
+    "short": "Stats 1",
+    "dataVersion": 1,
+    "defaultExam": "et",
+    "hubUrl": "../../",
+    "fullCourse": false,
+    "officialKeys": true,
+    "coming": [
+      "proof",
+      "cheat"
+    ]
+  },
+  "exams": {
+    "et": {
+      "label": "End term",
+      "status": "ready",
+      "weeks": [],
+      "examDate": "2027-01-10"
+    }
+  },
+  "topics": [
+    {
+      "bankTitle": "Topic 1: Data and Scales of Measurement",
+      "id": "s1-scales",
+      "name": "Data and Scales of Measurement",
+      "short": "Scales",
+      "why": "Name the data type and scale: the quickest marks on the paper.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 2: Centre and Spread",
+      "id": "s1-descriptive",
+      "name": "Centre and Spread",
+      "short": "Centre and spread",
+      "why": "Centre and spread, and what happens when every value shifts or scales.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 3: Charts and Frequency Tables",
+      "id": "s1-graphs",
+      "name": "Charts and Frequency Tables",
+      "short": "Charts",
+      "why": "Read tables, bar charts and stem-and-leaf plots without miscounting.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 4: Association and Correlation",
+      "id": "s1-association",
+      "name": "Association and Correlation",
+      "short": "Association",
+      "why": "Contingency tables, scatter plots, covariance and correlation.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 5: Counting, Permutations and Combinations",
+      "id": "s1-counting",
+      "name": "Counting, Permutations and Combinations",
+      "short": "Counting",
+      "why": "Decide whether order matters before counting anything.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 6: Probability and Bayes' Theorem",
+      "id": "s1-probability",
+      "name": "Probability and Bayes' Theorem",
+      "short": "Probability",
+      "why": "Events, conditioning and Bayes, set up from a table or a tree.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 7: Random Variables and Distributions",
+      "id": "s1-distributions",
+      "name": "Random Variables and Distributions",
+      "short": "Random variables",
+      "why": "Random variables and the named distributions: the largest share of the marks.",
+      "sections": []
+    }
+  ],
+  "syllabus": {
+    "source": "https://study.iitm.ac.in/ds/course_pages/BSMA1002.html",
+    "checked": "2026-12-25",
+    "weeks": [
+      "Types of data and scales of measurement",
+      "Describing categorical data: tables, charts, mode and median",
+      "Describing numerical data: centre, spread and five-number summary",
+      "Association between two variables: tables, scatter plots and correlation",
+      "Counting principles and factorials",
+      "Permutations and combinations",
+      "Probability and events",
+      "Conditional probability, independence and Bayes' theorem",
+      "Random variables, PMF and CDF",
+      "Expectation and variance of discrete random variables",
+      "Binomial and Poisson random variables",
+      "Continuous random variables, uniform and exponential distributions"
+    ]
+  },
+  "notation": {
+    "mean and variance": "E(X) and Var(X)",
+    "conditional probability": "P(A | B) = P(A ∩ B) / P(B)",
+    "combinations": "nCr = n! / (r! (n − r)!)"
+  },
+  "outOfScope": []
+}

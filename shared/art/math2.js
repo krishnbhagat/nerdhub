@@ -1,5 +1,5 @@
 /* Drawings for one subject: a figure for each topic and the scene of its front page. The pen and the rules are in shared/topic-art.js. */
-(self.NHArtWait = self.NHArtWait || []).push(["math2", ({ n, PI, P, pts, L, O, B, T, G, A, ball, curve, under, rot, stars }) => {
+(self.NHArtWait = self.NHArtWait || []).push(["math2", ({ n, PI, P, pts, L, O, T, G, A, ball, curve, under, rot, stars }) => {
   const poly = (list, c) => P(pts(list) + "z", c);
   /* points of the plane put on the page: origin o, the images u and v of the two unit arrows */
   const frame = (o, u, v) => (x, y) => [o[0] + u[0] * x + v[0] * y, o[1] + u[1] * x + v[1] * y];
