@@ -3,7 +3,7 @@
  * 300 ms late, as on the live site. At 1280 and 360 px: #home asks for no video file but links to #videos; every topic
  * shows the strip with its clip count (above the fold at 1280), one clip at first (all on a wide PDSA topic page); the strip is
  * there on every view of a topic and beside a lesson link; a quick change of page leaves no stale topic behind; #videos
- * lists every topic; no top bar button leaves a 1001 or 1280 px screen. Nothing leaves the machine: any outside request is a failure.
+ * lists every topic; no top bar button leaves a 1001 or 1280 px screen, also with counts and a scrollbar. Nothing leaves the machine: any outside request is a failure.
  * Called by each subject's video browser test. Alone: node tests/video_discovery.js <mad1|java|pdsa|mlt|mlf> [--shots DIR] */
 "use strict";
 const http = require("http"), fs = require("fs"), path = require("path"), os = require("os"), vm = require("vm"), { spawn } = require("child_process");
@@ -111,6 +111,15 @@ module.exports = async function discovery(name, shots) {
       await load("#home"); await until("!!document.querySelector('#main a[href=\"#videos\"]')", "home"); await sleep(600);
       const off = await ev(`[].filter.call(document.querySelectorAll('.topbar>*,.topbar .tb-nav>*,#top>*,#top .hnav>*,#top .hright>*'),function(e){var r=e.getBoundingClientRect();return r.width&&!e.matches('#modal')&&(r.right>innerWidth+1||r.left<-1)}).map(function(e){return e.id||e.className})`);
       ok(!off.length, "off screen: " + off.join(", "));
+      /* the fullest it gets: a topic's page, with Expand all, two-digit counts, and a scrollbar that takes 15px */
+      where = w + " full top bar";
+      await go(site.hash(topics[0])); await ready(topics[0]);   /* its videos are here before the next page counts what it asks for */
+      await until("document.body.classList.contains('nw-docked')&&[].some.call(document.querySelectorAll('.xpbtn'),function(e){return e.getClientRects().length})", "a topic's top bar");
+      const lost = await ev(`(function(){var s=document.createElement('style');s.textContent='.topbar,#top{box-sizing:border-box!important;width:'+(innerWidth-15)+'px!important;right:auto!important}';document.head.append(s);
+        document.querySelectorAll('.topbar .tb-nav em,#top .hnav em').forEach(function(e){e.hidden=false;e.textContent='88'});
+        var out=[].filter.call(document.querySelectorAll('.topbar>*,.topbar .tb-nav>*,#top>*,#top .hnav>*,#top .hright>*'),function(e){var r=e.getBoundingClientRect();return r.width&&!e.matches('#modal')&&(r.right>innerWidth-14||r.left<-1)}).map(function(e){return e.id||e.className});
+        s.remove();return out})()`);
+      ok(!lost.length, "off screen: " + lost.join(", "));
     }
     for (const [round, [w, h]] of [[1280, 800], [360, 740]].entries()) {
       await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: w < 500 });

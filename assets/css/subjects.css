@@ -199,6 +199,14 @@ html:root .nh-pen { display: grid; place-items: center; width: 40px; height: 40p
 html:root .nh-pen:hover { background: var(--nh-hover); color: var(--nh-ink); }
 html:root .nh-pen svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 html:root .nh-pen-line svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* a narrow laptop's bar has no 48px to spare for the pencil: everything in it moves closer, Videos and search are their icons and Start its
+   words, so More stays on the screen beside a scrollbar and with the counts of questions to revisit and pins showing. Large text has its own spacing */
+@media (min-width: 1001px) and (max-width: 1240px) {
+  html:root:not([data-large=on]) .topbar { gap: 5px; }
+  html:root:not([data-large=on]) .topbar .tb-nav :is(.tb-l, .tm-b) { padding-left: 5px; padding-right: 5px; }
+  html:root:not([data-large=on]) .topbar :is(.iconbtn, .nh-pen) { width: 36px; min-width: 36px; }
+  html:root :is(.topbar .tbv-t, .topbar .tb-cont svg, #top .tbv-t, #top .hcont svg, #top .hsearch :is(span, kbd)) { display: none; }
+}
 /* what drops down, and the box the map stands in, have the same corners everywhere */
 html:root :is(.tm-p, .hm-p) { padding: 6px; border: 0; border-radius: var(--nh-radius); background: var(--nh-card); box-shadow: var(--nh-lift); }
 html:root :is(.tm-p, .hm-p) a { border-radius: var(--nh-radius-sm); }

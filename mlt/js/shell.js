@@ -55,7 +55,7 @@
     const learn = mk('a', 'hl', 'Learn', { href: '#home', 'data-route': 'home' });
     nav.append(learn, mk('a', 'hl', 'Practice <span class="mcnt" id="mc2"></span>', { href: '#practice', 'data-route': 'practice' }), dropdown('revise', MENUS.revise), mk('a', 'hl', '24h Panic', { href: '#panic', 'data-route': 'panic', title: '24h Panic' }), mk('a', 'hl hstar ni-star', '<em data-pin-count></em>', { href: '#pinned', 'data-route': 'pinned', title: 'Pinned items', 'aria-label': 'Pinned items' }));
     /* outside the nav: it stays in the bar on a phone, where the nav is hidden */
-    const vids = mk('a', 'hl hvid', '<span class="ni-play" aria-hidden="true"></span> Videos', { href: '#videos', 'data-route': 'videos' });
+    const vids = mk('a', 'hl hvid', '<span class="ni-play" aria-hidden="true"></span> <span class="tbv-t">Videos</span>', { href: '#videos', 'data-route': 'videos', 'aria-label': 'Videos' });
     const sbtn = mk('button', 'hsearch', ICON.search + '<span>Search notes, PYQs, terms</span><kbd>' + (/Mac|iP/.test(navigator.platform) ? '⌘' : 'Ctrl') + ' K</kbd>', { type: 'button', 'aria-label': 'Search' });
     sbtn.addEventListener('click', openPalette);
     const right = mk('div', 'hright');
