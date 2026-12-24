@@ -64,5 +64,19 @@
     out.epoch = Math.max(num(a.epoch), num(b.epoch));
     return out;
   }
-  return { mergeStates, CAP_EVENTS };
+
+  /**
+   * What stays in the cloud after "Reset everything" on the Quiz 2 site. Its record also carries the End term page's answers
+   * (topics[t].q["et:<id>"], mlt/endterm/js/sync.js), which this reset is not about.
+   * @returns {object|null} the state to keep, or null when nothing has to stay and the record can be deleted
+   */
+  function afterReset(state, epoch) {
+    const topics = {};
+    Object.entries(obj(obj(state).topics)).forEach(([t, rec]) => {
+      const q = Object.fromEntries(Object.entries(obj(obj(rec).q)).filter(([id]) => id.indexOf('et:') === 0));
+      if (Object.keys(q).length) topics[t] = { read: {}, q, pyq: {}, check: {}, concept: {} };
+    });
+    return Object.keys(topics).length ? { theme: 'light', large: false, topics, mistakes: [], meta: {}, events: [], epoch } : null;
+  }
+  return { mergeStates, afterReset, CAP_EVENTS };
 });

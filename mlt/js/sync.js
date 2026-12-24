@@ -39,6 +39,7 @@
       async signOut() { await au.signOut(auth); },
       async load(uid) { const s = await fs.getDoc(fs.doc(db, 'users', uid)); return s.exists() ? s.data() : null; },
       async save(uid, data) { await fs.setDoc(fs.doc(db, 'users', uid), data); },
+      async remove(uid) { await fs.deleteDoc(fs.doc(db, 'users', uid)); },
       async report(r) { const u = auth.currentUser; if (!u) throw new Error('signed out'); const body = Object.assign({}, r); delete body.id; await countedReport(fs, db, u.uid, fs.doc(db, 'reports', r.id), body); }
     };
   }
@@ -136,13 +137,38 @@
       replaceLocal(next);
       if (redraw || /^(#home|)$/.test(location.hash)) M.route();
     }
+    /* "Reset everything" deletes the cloud copy (js/merge.js, afterReset, says what has to stay). A delete that cannot happen now, offline or with
+     * sign-in still loading, is remembered and done before this account's copy is next read. */
+    const WIPE_KEY = 'nerdhub:mlt:sync-wipe', stored = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const keep = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* blocked */ } };
+    async function wipeCloud(uid, email) {
+      const doc = await adapter.load(uid), rest = doc ? MERGE.afterReset(JSON.parse(doc.state), Store.s.epoch || Date.now()) : null;
+      if (rest) await adapter.save(uid, { state: JSON.stringify(rest), updatedAt: Date.now(), epoch: rest.epoch, email });
+      else if (doc) await adapter.remove(uid);
+      keep(WIPE_KEY, null);
+      return rest;
+    }
+    /** @returns {Promise<string>} "gone", "waiting" (it happens when this account is next online here) or "none" (nothing is synced from here) */
+    async function wipe() {
+      out.reset();   /* the empty state must not be written back over the deleted copy */
+      const uid = user ? user.uid : (await (window.MLTQ_SYNC_ADAPTER ? true : N.hasSession())) ? stored(OWNER_KEY) : null;
+      if (!uid) return 'none';
+      keep(WIPE_KEY, uid);
+      if (!user || !navigator.onLine) return 'waiting';
+      let gone = false;
+      await N.within(8000, wipeCloud(uid, user.email).then(rest => { gone = true; if (rest) replaceLocal(rest); out.synced(); lastOk = Date.now(); paint(); }));
+      return gone ? 'gone' : 'waiting';
+    }
+    window.MLTQ_SYNC = { wipe };
+
     async function pull(retry) {   // a retry behind the reader's back does not repeat the warning
       if (!user || busy) return; busy = true; paint('syncing');
       try {
+        if (stored(WIPE_KEY) === user.uid) await wipeCloud(user.uid, user.email);
         const remote = await adapter.load(user.uid), local = Store.s;
         const rs = remote ? JSON.parse(remote.state) : null;
         if (switched(rs || {})) out.synced();
-        else if (!rs) await out.now();
+        else if (!rs) { if (local.epoch && N.study(Object.assign({}, local, { epoch: 0 })) === N.study({})) out.synced(); else await out.now(); }   // reset and nothing studied since: the deleted record is not made again
         else {
           const re = rs.epoch || 0, le = local.epoch || 0;
           if (re > le) { take(rs, true); out.synced(); }       // another device reset or restored: that copy is authoritative

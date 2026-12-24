@@ -349,6 +349,7 @@
         if (shown >= hints.length) hint.disabled = true; else hint.textContent = 'Another hint';
       });
     }
+    if (window.NHWriting) row.insertBefore(window.NHWriting.pencil(), give.nextSibling);
     body.appendChild(hintBox);
     const out = el('div', { class: 'out' }); body.appendChild(out);
 
@@ -848,11 +849,12 @@
   /* ---------- modal reset ---------- */
   function openReset() {
     const md = $('#modal'); const tid = cur.topic;
-    md.innerHTML = '<div class="mbox"><h3 style="margin-top:0">Reset progress</h3><p>This clears sections read, quiz and PYQ results, checklist ticks and mistake logs. It cannot be undone.</p><div class="row" id="rs-row"></div></div>'; md.hidden = false;
+    md.innerHTML = '<div class="mbox"><h3 style="margin-top:0">Reset progress</h3><p>This clears sections read, quiz and PYQ results, checklist ticks and mistake logs. It cannot be undone.</p><p>If you are signed in, <b>Reset everything</b> also deletes your Quiz 2 progress from the cloud. End term answers saved with it are kept. Another device you studied on still has its own copy: reset it there too.</p><div class="row" id="rs-row"></div></div>'; md.hidden = false;
     const r = $('#rs-row', md);
     const mk = (t, cls, fn) => { const b = el('button', { class: 'btn ' + cls }, t); b.addEventListener('click', fn); r.appendChild(b); };
     if (tid) mk('Reset this topic', '', () => { Store.resetTopic(tid); md.hidden = true; updateMistakeBadge(); toast('Topic progress reset'); route(); });
-    mk('Reset everything', 'sec', () => { Store.resetAll(); md.hidden = true; applyPrefs(); updateMistakeBadge(); toast('All progress reset'); route(); });
+    mk('Reset everything', 'sec', () => { Store.resetAll(); md.hidden = true; applyPrefs(); updateMistakeBadge(); toast('All progress reset'); route();
+      if (window.MLTQ_SYNC) window.MLTQ_SYNC.wipe().then(r => { if (r === 'gone') { route(); toast('All progress reset, here and in the cloud'); } else if (r === 'waiting') toast('Reset here. The cloud copy is deleted when you are next online and signed in.'); }); });
     mk('Cancel', 'sec', () => { md.hidden = true; });
   }
 

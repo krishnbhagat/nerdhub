@@ -1,5 +1,5 @@
 "use strict";
-/* Q11 sync gate (docs/ENGINE_V1_SPEC.md section 7, ADR 0002). Runs the REAL legacy MLT code (see legacy_harness.js) on a
+/* Q11 sync gate (ADR 0002). Runs the REAL legacy MLT code (see legacy_harness.js) on a
  * full-size, real-shaped Quiz 2 store plus End term answers, and checks the three invariants:
  *   1. an End term entry survives a legacy merge round trip, untouched;
  *   2. it does not inflate or break any legacy Quiz 2 counter;
@@ -54,12 +54,13 @@ function aggregateSites(bucket) {
   return sites;
 }
 
-test("audit: the places that count topics[t].pyq are exactly the ones this gate runs; none count topics[t].q", () => {
+test("audit: the places that count topics[t].pyq are exactly the ones this gate runs; none count topics[t].q (a reset only sorts them)", () => {
   /* If this list changes, a counter was added or moved: audit it, add it to counters() below, then update the list. */
   assert.deepEqual(aggregateSites("pyq"), [
-    "mlt/js/engine.js:505", "mlt/js/home.js:46", "mlt/js/study.js:50", "dashboard.js:61"
+    "mlt/js/engine.js:506", "mlt/js/home.js:46", "mlt/js/study.js:50", "dashboard.js:61"
   ], "pyq aggregate sites changed");
-  assert.deepEqual(aggregateSites("q"), [], "something now counts the keys of topics[t].q");
+  /* not a counter: a Quiz 2 reset picks out the End term answers to keep (tests/mlt_reset.test.js) */
+  assert.deepEqual(aggregateSites("q"), ["mlt/js/merge.js:77"], "something now counts the keys of topics[t].q");
 });
 
 /* ---------- counters: each one is the real legacy code, run on a saved store ---------- */
