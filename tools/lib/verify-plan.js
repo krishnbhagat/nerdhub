@@ -96,6 +96,16 @@ function suitesFor(file) {
   return known ? found : null;
 }
 
+/* MAD 1 runs its answers on pinned packages in an environment of its own. It is made by hand, once in each checkout, so it may not be here */
+const MAD1_VENV = "mad1/tests/.venv", MAD1_SETUP = `python3.12 -m venv ${MAD1_VENV} && ${MAD1_VENV}/bin/pip install -r mad1/tests/requirements.txt`;
+/** the interpreter of a Python suite: {py}, or why there is none: {skip} where MAD 1's was never set up, {fail} where one should work and does not */
+function interpreter(s, { root, home, env }) {
+  const py = s.py === "mad1" ? path.join(root, MAD1_VENV, "bin/python") : env.NERDHUB_PY || path.join(home, "dev/.venvs/nerdhub-checks/bin/python");
+  if (fs.existsSync(py)) return { py };
+  if (s.py === "mad1" && !fs.existsSync(path.join(root, MAD1_VENV))) return { skip: `no ${MAD1_VENV} in this checkout. To set it up: ${MAD1_SETUP}` };
+  return { fail: "no interpreter at " + py };
+}
+
 const once = list => [...new Map(list.map(s => [s.name, s])).values()];
 /** the plan for a list of changed paths. A path that no rule knows gets the hub's suites: too much rather than nothing */
 function planFor(changed) {
@@ -107,4 +117,4 @@ function planFor(changed) {
 }
 const everything = () => once([...SUBJECTS, "hub", "engine"].flatMap(suitesOf)).filter(s => !/^hub-signin_visibility_browser_test-/.test(s.name));
 
-module.exports = { SCOPES, SUBJECTS, suitesOf, suitesFor, planFor, everything, once };
+module.exports = { SCOPES, SUBJECTS, suitesOf, suitesFor, planFor, everything, once, interpreter };

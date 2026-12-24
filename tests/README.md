@@ -23,7 +23,8 @@ node tests/mlf-et_smoke_browser_check.js # the MLF End term on the build the las
 
 Browser suites drive a real Google Chrome (`CHROME=/path` elsewhere) with a profile of their own and no npm packages. The script runs two or three at once, by the
 memory there is (`$VERIFY_LANES`), those that time an animation alone, and holds a lock against a second run. Python suites use `~/dev/.venvs/nerdhub-checks` (`$NERDHUB_PY`, packages in
-`tools/requirements-checks.txt`); MAD 1 has its own `.venv` with `mad1/tests/requirements.txt`, on Python 3.12.
+`tools/requirements-checks.txt`); MAD 1 has its own `.venv` with `mad1/tests/requirements.txt`, on Python 3.12. A checkout without it
+lists those suites as `NOT RUN`, with the command that makes it.
 
 ## The older subjects
 

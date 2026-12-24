@@ -8,7 +8,8 @@
 #   ... --list                                       only say what would run      ... --no-browser   Python only
 #
 # --fast and --scope try each screen size and each theme once; --full tries them in every combination (tests/pace.js).
-# Python: java mlf mlt pdsa use $NERDHUB_PY (default ~/dev/.venvs/nerdhub-checks, see tools/requirements-checks.txt); mad1 uses mad1/tests/.venv.
+# Python: java mlf mlt pdsa use $NERDHUB_PY (default ~/dev/.venvs/nerdhub-checks, see tools/requirements-checks.txt); mad1 uses mad1/tests/.venv,
+# and where that was never made its suites are listed as NOT RUN with the command that makes it.
 # Question banks: $NERDHUB_BANKS (default ~/dev/nerdhub-sources/banks), $JAVA_BANK. A bank that is not here is listed as NOT RUN.
 # $VERIFY_LANES suites at once (default 3, two with 8 GB of memory), $STEP_TIMEOUT seconds each, logs in $VERIFY_LOGS.
 # Not here: Firestore rules tests (cd tools/rules-test && npm test) and the live video checks (check_videos.py).

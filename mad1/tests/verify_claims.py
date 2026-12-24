@@ -4,14 +4,18 @@ existing, passing check in tests/assertions_<id>.py. Any "verified by code" / "C
 must carry an asserts[] or [assert:] reference on the same object, otherwise reword it to "checked by reasoning".
 Usage: python3 -I tests/verify_claims.py [--fixture]"""
 import glob, json, os, re, subprocess, sys
+from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 fixture = "--fixture" in sys.argv
 data = json.loads(subprocess.run(["node", os.path.join(HERE, "dump_data.js")] + (["--fixture"] if fixture else []), capture_output=True, text=True, check=True).stdout)
 
 results = {}
-for f in sorted(glob.glob(os.path.join(HERE, "assertions_*.py"))):
+files = sorted(glob.glob(os.path.join(HERE, "assertions_*.py")))
+# each check starts a Python of its own, 4 to 5 minutes one after another: three files at a time, results in the order of the names
+with ThreadPoolExecutor(3) as pool:
+    runs = list(pool.map(lambda f: subprocess.run([sys.executable, "-I", f, "--json"], capture_output=True, text=True), files))
+for f, p in zip(files, runs):
     tid = os.path.basename(f)[len("assertions_"):-3]
-    p = subprocess.run([sys.executable, "-I", f, "--json"], capture_output=True, text=True)
     try:
         res = json.loads(p.stdout.strip().splitlines()[-1])
     except Exception:  # noqa: BLE001

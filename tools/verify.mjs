@@ -107,11 +107,13 @@ const inWork = { NERDHUB_PACKS_DIR: "", PYTHONDONTWRITEBYTECODE: "1", JAVA_BANK:
 async function suite(s) {
   if (s.dist) return run(s.name, process.execPath, s.args, ROOT);
   const cwd = path.join(work, s.cwd);
-  if (s.bank && !fs.existsSync(BANK[s.cwd])) { notRun.push(s.name); return console.log("SKIP  " + s.name + ": the question bank is not on this computer: " + BANK[s.cwd]); }
+  const skip = why => { notRun.push({ name: s.name, why }); console.log("SKIP  " + s.name + ": " + why); };
+  if (s.bank && !fs.existsSync(BANK[s.cwd])) return skip("the question bank is not on this computer: " + BANK[s.cwd]);
   if (!s.py) return run(s.name, process.execPath, s.args, cwd, inWork);
-  const py = s.py === "mad1" ? path.join(ROOT, "mad1/tests/.venv/bin/python") : env.NERDHUB_PY || path.join(HOME, "dev/.venvs/nerdhub-checks/bin/python");
-  if (!fs.existsSync(py)) { failed.push(s.name); return console.log("FAIL  " + s.name + ": no interpreter at " + py); }
-  return run(s.name, py, [...(s.bank ? ["-I"] : []), "-B", ...s.args, ...(s.bank ? [BANK[s.py]] : [])], cwd, inWork, 300);
+  const at = plan.interpreter(s, { root: ROOT, home: HOME, env });
+  if (at.skip) return skip(at.skip);
+  if (at.fail) { failed.push(s.name); return console.log("FAIL  " + s.name + ": " + at.fail); }
+  return run(s.name, at.py, [...(s.bank ? ["-I"] : []), "-B", ...s.args, ...(s.bank ? [BANK[s.py]] : [])], cwd, inWork, 300);
 }
 async function lanes(list, width) {
   const queue = [...list];
@@ -129,7 +131,7 @@ try {
 } finally { cleanup(); }
 
 console.log(failed.length ? "\nVERIFY FAILED: " + failed.join(" ") + "  (logs in " + LOGS + ")" : `\nVERIFY PASS: ${suites.length - notRun.length} suites in ${seconds(started)}`);
-if (notRun.length) console.log("NOT RUN: " + notRun.join(" "));
+for (const why of new Set(notRun.map(s => s.why))) console.log("NOT RUN: " + notRun.filter(s => s.why === why).map(s => s.name).join(" ") + "\n  " + why);
 if (!opt.browser) console.log("The Chrome suites were left out (--no-browser).");
 if (opt.mode !== "full") console.log("The gate is a run of its own: npm run gate");
 process.exit(failed.length ? 1 : 0);

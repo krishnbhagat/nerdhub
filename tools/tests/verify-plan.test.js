@@ -40,3 +40,16 @@ test("--full holds every browser suite there is, and each names a file that exis
   const drives = tracked(root).filter(f => /(^|\/)tests\/.*(_test|_check)\.js$/.test(f) && /remote-debugging-port|chrome\.js"\)/.test(fs.readFileSync(path.join(root, f), "utf8")));
   assert.deepEqual(drives.filter(f => !listed.has(f)), []);
 });
+
+test("a Python suite with no interpreter: MAD 1's own environment may be missing, a broken one may not", t => {
+  const dir = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "nh-venv-")), venv = path.join(dir, "mad1/tests/.venv"), at = { root: dir, home: dir, env: {} };
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const of = s => plan.interpreter({ py: s }, at);
+  assert.match(of("mad1").skip, /no mad1\/tests\/\.venv in this checkout.*python3\.12 -m venv mad1\/tests\/\.venv && mad1\/tests\/\.venv\/bin\/pip install -r mad1\/tests\/requirements\.txt$/);
+  assert.ok(of("mlf").fail && !of("mlf").skip, "the shared environment is not optional");
+  fs.mkdirSync(path.join(venv, "bin"), { recursive: true });
+  assert.ok(of("mad1").fail && !of("mad1").skip, "a .venv without an interpreter is broken, not missing");
+  fs.writeFileSync(path.join(venv, "bin/python"), "");
+  assert.deepEqual(of("mad1"), { py: path.join(venv, "bin/python") });
+  assert.ok(fs.existsSync(path.join(root, "mad1/tests/requirements.txt")), "the command names a file that is there");
+});
