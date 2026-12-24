@@ -1,7 +1,8 @@
 'use strict';
 // dropped.json is the human record of everything the build leaves out, each with a reason.
-//   { schema: 1, items: [ { id, kind: "zero-mark" | "duplicate-parent-copy", reason, copiesDropped? } ] }
+//   { schema: 1, items: [ { id, kind: "zero-mark" | "duplicate-parent-copy" | "held-back", reason, copiesDropped? } ] }
 // The build finds what it dropped; this compares that with the file. Nothing may be dropped without a listed reason.
+// "held-back" is a question left out of the bank's source altogether, say for text that could not be read.
 const { issue } = require('./errors');
 
 function compareDropped(found, dropped) {
@@ -13,7 +14,7 @@ function compareDropped(found, dropped) {
     if (listed.has(key)) issues.push(issue('DUPLICATE_ID', `dropped.json lists ${key} twice`, { id: it.id }));
     listed.set(key, it);
     if (typeof it.reason !== 'string' || !it.reason.trim()) issues.push(issue('DROP_NO_REASON', `dropped.json: ${key} has no reason`, { id: it.id }));
-    if (!['zero-mark', 'duplicate-parent-copy'].includes(it.kind)) issues.push(issue('DROP_BAD_KIND', `dropped.json: ${key} has an unknown kind`, { id: it.id }));
+    if (!['zero-mark', 'duplicate-parent-copy', 'held-back'].includes(it.kind)) issues.push(issue('DROP_BAD_KIND', `dropped.json: ${key} has an unknown kind`, { id: it.id }));
   }
   for (const id of found.zeroMark) {
     if (!listed.has(`zero-mark:${id}`)) issues.push(issue('DROP_UNLISTED', `${id} has zero marks and is dropped, but dropped.json does not list it`, { id }));

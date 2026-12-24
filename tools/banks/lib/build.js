@@ -187,6 +187,9 @@ function buildBank({ bank, bankText, sidecarRows, decisions, dropped, sources })
 
   const found = { zeroMark, foldedParentCopies: foldedParents };
   issues.push(...compareDropped(found, dropped));
+  for (const it of (dropped && dropped.items) || []) {
+    if (it.kind === 'held-back' && groups.has(it.id)) issues.push(issue('DROP_STALE', `dropped.json holds back ${it.id}, which is in the bank`, { id: it.id }));
+  }
 
   // Assemble the manifest.
   const topics = [];
