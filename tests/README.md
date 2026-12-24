@@ -16,6 +16,7 @@ sh tools/verify-nerdhub.sh --fast        # every suite but the two that step thr
 sh tools/verify-nerdhub.sh               # those as well: before a release that touches a visualizer or motion.js
 sh tools/verify-nerdhub.sh --exam mlt-et # one exam
 sh tools/verify-nerdhub.sh java hub      # one older subject, and what all sites share
+node tests/mlf-et_smoke_browser_check.js # the MLF End term on the build the last gate left in dist/: lessons, pencil, disputed keys, maths; under a minute
 ```
 
 Browser suites drive a real Google Chrome (`CHROME=/path` elsewhere) with a profile of their own and no npm packages, one at a time: two at once

@@ -4,7 +4,7 @@
 # per-site tests/run_all.sh here, because some of those run browser tests in parallel.
 #
 #   sh tools/verify-nerdhub.sh --v1                npm run gate and every Engine v1 browser suite (engine changes)
-#   sh tools/verify-nerdhub.sh --exam mlt-et       npm run gate, that bank's check and its own v1 browser suite, if it has one
+#   sh tools/verify-nerdhub.sh --exam mlt-et       npm run gate, that bank's check, its smoke check and its own v1 browser suite, if it has them
 #   sh tools/verify-nerdhub.sh                     everything (the pre-release check; long)
 #   sh tools/verify-nerdhub.sh mlt pdsa            only these (java mad1 mlf mlt pdsa hub)
 # The quick gate is npm run gate; this adds the browser and Python suites, and needs the private packs.
@@ -122,8 +122,10 @@ elif [ -n "$EXAM" ]; then
   # the suite is named after the entry's folder: mlt/endterm -> mlt_endterm_browser_test.js
   suite=$(node -p 'require(process.argv[1]).out.split("/").slice(0,2).join("_")' "$REPO/tools/banks/$EXAM/site.json")
   f="$WORK/engine/v1/tests/subjects/${suite}_browser_test.js"
+  smoke="$REPO/tests/${EXAM}_smoke_browser_check.js"   # a short one, on the build the gate has just left in dist/
+  [ $BROWSER -eq 1 ] && [ -f "$smoke" ] && step "$(basename "$smoke" .js)" node "$smoke"
   if [ -f "$f" ]; then v1_suite "$f"
-  else echo "NOTE  $EXAM has no browser suite of its own: check its page by hand, or run --v1 for the engine"; fi
+  elif [ ! -f "$smoke" ]; then echo "NOTE  $EXAM has no browser suite of its own: check its page by hand, or run --v1 for the engine"; fi
 fi
 
 for site in $SITES; do
@@ -157,6 +159,8 @@ for site in $SITES; do
   if [ $BROWSER -eq 1 ]; then
     # first question, fixed bars, dark mode and page weight on the build the gate has just left in dist/
     [ "$site" = hub ] && step hub-design_browser_check node "$REPO/tests/design_browser_check.js"
+    # the exams' short checks on the same build
+    [ "$site" = hub ] && for f in "$REPO"/tests/*_smoke_browser_check.js; do step "hub-$(basename "$f" .js)" node "$f"; done
     for f in $(grep -l 'remote-debugging-port' tests/*.js); do
       n=$(basename "$f" .js)
       case $n in type_html|video_discovery|chrome) continue ;; esac   # helpers, not gates
