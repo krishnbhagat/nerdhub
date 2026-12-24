@@ -179,6 +179,10 @@ const HELPERS = `window.T = {
           const link = `[...document.querySelectorAll('a[href="${data[s].url}"]')]`;
           ok(await c.run(`${link}.some(a=>a.getClientRects().length)`), "no visible link to " + data[s].url);
         }
+        if (page === "/") for (const s of COURSES) {   /* the counts on a home card are typed into index.html: hold them to the build */
+          const k = data[s], want = `${k.topics.length} topics · ${k.counts.pyqs} past questions · ${k.counts.papers.length} papers · ${k.counts.marks} marks`;
+          ok(await c.run(`document.querySelector('.card[data-subject="${s}"] .card__facts')?.textContent === ${JSON.stringify(want)}`), s + ": the home card's counts are not " + want);
+        }
       }
       for (const s of COURSES) {   /* the link on the home page really leads there */
         where = "home to " + s + " " + size;

@@ -24,7 +24,7 @@ function hub(html, destinations, oppes) {
   const plain = [];
   for (const [subject, list] of bySubject) {
     list.sort((a, b) => order.indexOf(a.exam) - order.indexOf(b.exam));
-    const head = new RegExp('(<div class="card__head"><h2 id="w-' + subject + '"[^>]*><a href="/' + subject + '/">([^<]*)</a></h2>)(?:<(span|a) class="card__exam"[^>]*>[^<]*</\\3>)*');
+    const head = new RegExp('(<div class="card__head"><h2 id="w-' + subject + '"[^>]*><a href="/' + subject + '/(?:[a-z0-9]+/)?">([^<]*)</a></h2>)(?:<(span|a) class="card__exam"[^>]*>[^<]*</\\3>)*');
     const m = head.exec(html);
     if (m) {
       html = html.replace(head, (_, open) => open + chips(list));
