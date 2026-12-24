@@ -29,7 +29,10 @@
   }
   /* options that point at each other or at the picture cannot be reordered: "both A and B", "none of the above", "Option A" */
   const POINTS_ELSEWHERE = /\b(?:all|none|both|neither|any) of the (?:above|options?)\b|\b(?:both|and|or|neither|nor)\s+\(?[A-H]\)?\s+(?:and|or|nor)\s+\(?[A-H]\)?\b|^\s*option\s+[A-H]\s*$/i;
-  const isUnscored = q => !!q && q.tag === "[FLAG]" && (q.key == null || q.key === "" || (Array.isArray(q.key) && !q.key.length));
+  /** the official key is wrong, or leaves out an answer that is right too: `answer` is what the maths gives (choices by their place in the bank, or typed keys) */
+  const isDisputed = q => !!(q && q.sol && q.sol.keyNote && Array.isArray(q.sol.keyNote.answer) && q.sol.keyNote.answer.length);
+  /* shown, never counted: no key, or a key the maths does not support */
+  const isUnscored = q => isDisputed(q) || !!q && q.tag === "[FLAG]" && (q.key == null || q.key === "" || (Array.isArray(q.key) && !q.key.length));
 
   /* ---------- seeded shuffle ---------- */
   function hash32(s) {   /* FNV-1a */
@@ -166,7 +169,7 @@
    * @param {object} q @param {number[]|string|null} response
    * @param {{attempt?: number, secondTry?: boolean}} [opts] attempt counts from 1
    * @returns {{verdict: "correct"|"partial"|"incorrect"|"unanswered"|"unscored", ok: boolean|null, score: number, marks: number,
-   *   matched: "key"|"alt"|null, attempt: number, final: boolean, reveal: "key"|"why"|"hint"|"none", logMiss: boolean, keepInMistakes: boolean}}
+   *   agrees?: "both"|"maths"|"key"|"neither" (only where the key is disputed), matched: "key"|"alt"|null, attempt: number, final: boolean, reveal: "key"|"why"|"hint"|"none", logMiss: boolean, keepInMistakes: boolean}}
    */
   function grade(q, response, opts) {
     opts = opts || {};
@@ -177,6 +180,12 @@
     if (keyless) return Object.assign({}, none, { verdict: "unscored", final: true, reveal: "key" });   /* a flagged question with no valid key is never scored */
     const r = isTyped ? textVerdict(q, response) : choiceVerdict(q, response, type);
     if (!r) return none;
+    if (isDisputed(q)) {   /* no mark either way; the card says whose answer the student's is */
+      const own = q.sol.keyNote.answer, picked = [].concat(response);
+      const maths = isTyped ? own.some(k => matchesKey(k, String(response), q)) : type === "MSQ" ? sameSet(Array.from(new Set(picked)).sort((a, b) => a - b), own) : picked.length === 1 && own.includes(picked[0]);
+      const official = r.score >= 1;
+      return Object.assign({}, none, { verdict: "unscored", final: true, reveal: "key", agrees: maths && official ? "both" : maths ? "maths" : official ? "key" : "neither" });
+    }
     const verdict = r.score >= 1 ? "correct" : r.score > 0 ? "partial" : "incorrect";
     const marks = Math.round((+q.marks || 0) * r.score * 1e6) / 1e6;
     const full = verdict === "correct", retry = !!opts.secondTry;
@@ -193,5 +202,5 @@
   /** the label on a solution opened by choice: how many attempts the student made first */
   const shownLabel = attempts => (attempts > 0 ? SHOWN_AFTER_ONE_TRY : SHOWN_WITHOUT_ATTEMPT);
 
-  return { LETTERS, SHOWN_WITHOUT_ATTEMPT, SHOWN_AFTER_ONE_TRY, qType, isUnscored, present, grade, shownLabel, toNumber, shuffleOrder, keyIndices };
+  return { LETTERS, SHOWN_WITHOUT_ATTEMPT, SHOWN_AFTER_ONE_TRY, qType, isUnscored, isDisputed, present, grade, shownLabel, toNumber, shuffleOrder, keyIndices };
 });

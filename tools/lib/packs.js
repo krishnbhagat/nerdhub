@@ -65,7 +65,7 @@ function buildManifest(dir, prev = {}) {
     else if (at && at[2] === "backtest.js") out.backtestFiles.push(entry(rel));
     else if (at && at[2] === "counts.js") out.countsFiles.push(entry(rel));
     else if (at && at[2] === PACK_PARTS) out.manifestPacksFiles.push(entry(rel, at[1] + "/js/data/manifest.js"));
-    else if (rel.endsWith(".js")) out.extraPrivateJs.push(entry(rel));
+    else if (rel.endsWith(".js") || rel === "key-ledger/entries.json") out.extraPrivateJs.push(entry(rel));
     else throw new Error("packs/" + rel + ": no rule in tools/lib/packs.js says where this goes");
   }
   for (const old of ["mlfEtImages", "studyPyqPages", "studyIndexOriginals", "sitemapPyqEntries"]) delete out[old];   /* images has a new shape; study pages are not stored */

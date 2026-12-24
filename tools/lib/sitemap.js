@@ -1,11 +1,11 @@
 "use strict";
-/* sitemap.xml: the hub, every exam in catalog.json, the guide, OPPE, and every generated study page. */
+/* sitemap.xml: the hub, every exam in catalog.json, the guide, the Key Ledger, OPPE, and every generated study page. */
 const HOST = "https://nerdhub.tech/";
 
 /** the paths to list, in order. files: names of the generated study pages */
 function sitemapPaths(catalog, files) {
   const study = [...files].filter(f => /\/study\/.*index\.html$|\/study\/index\.html$/.test(f)).map(f => f.slice(0, -"index.html".length)).sort();
-  return ["", ...catalog.ready.map(e => e.dir + "/"), "guide/", "oppe/", ...catalog.oppes.map(e => e.dir + "/"), ...study];
+  return ["", ...catalog.ready.map(e => e.dir + "/"), "guide/", "key-ledger/", "oppe/", ...catalog.oppes.map(e => e.dir + "/"), ...study];
 }
 
 /** the sitemap for these paths. A date is kept from the old one; today is given to paths in `changed`; a page with neither has none */

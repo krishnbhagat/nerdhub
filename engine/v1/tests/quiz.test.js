@@ -145,6 +145,20 @@ test("one attempt (PYQs, tests, mocks): a wrong answer is final, logs a miss and
   const g = grade(mcq(), [1]);
   assert.deepEqual([g.final, g.logMiss, g.reveal], [true, true, "key"]);
 });
+test("a disputed key: shown, never counted, and the card is told whose answer it was", () => {
+  const note = answer => ({ sol: { keyNote: { official: "o", verified: "v", answer } } });
+  const g = (q, r) => { const x = grade(q, r, { secondTry: true }); assert.deepEqual([x.verdict, x.ok, x.marks, x.final, x.logMiss], ["unscored", null, 0, true, false]); return x.agrees; };
+  const one = mcq(note([1, 2]));   /* key 2; 1 is right too */
+  assert.deepEqual([g(one, [2]), g(one, [1]), g(one, [0])], ["both", "maths", "neither"]);
+  const wrong = mcq(note([1]));
+  assert.deepEqual([g(wrong, [2]), g(wrong, [1])], ["key", "maths"]);
+  const many = msq(note([1]));
+  assert.deepEqual([g(many, [1]), g(many, many.key), g(many, many.key.slice(0, 1).concat(many.key.length > 1 ? [] : [1]))].slice(0, 2), ["maths", "key"]);
+  const typed = num(Object.assign({ key: ["24"] }, note(["26", "0.5 to 0.6"])));
+  assert.deepEqual([g(typed, "24"), g(typed, "26.0"), g(typed, "0.55"), g(typed, "3")], ["key", "maths", "maths", "neither"]);
+  assert.equal(grade(typed, "").verdict, "unanswered");
+  assert.equal(grade(mcq({ sol: { keyNote: { official: "o", verified: "v" } } }), [2]).verdict, "correct", "a note on the wording alone still scores");
+});
 test("shownLabel: after an attempt vs without one", () => {
   assert.equal(quiz.shownLabel(0), "Shown without an attempt");
   assert.equal(quiz.shownLabel(1), "Shown after one try");

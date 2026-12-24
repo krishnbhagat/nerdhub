@@ -14,6 +14,7 @@ const fs = require("fs"), path = require("path"), vm = require("vm");
 const { openTree } = require("./lib/tree");
 const { fill } = require("./lib/generated");
 const { studyPages } = require("./lib/exam-study");
+const { ledgerPages } = require("./lib/key-ledger");
 const { esc, plain, clip, frame } = require("./lib/study-html");
 const { legacy, exams } = require("./lib/catalog");
 const num = x => Math.round(x * 10) / 10;
@@ -329,7 +330,7 @@ function buildStudy(tree, noPyqs) {
     return { e, data, site: { dir: e.dir, short: e.short, course: e.title, level: e.level, accent: e.accent, practice: "#practice", mock: "#mock" } };
   });
   for (const { site, data } of sites) for (const p of sitePages(site, data, noPyqs)) files.set(p.file, p.html);
-  for (const [file, html] of studyPages(exams, tree, noPyqs)) files.set(file, html);
+  for (const [file, html] of [...studyPages(exams, tree, noPyqs), ...ledgerPages(exams, tree)]) files.set(file, html);
   files.set("guide/index.html", guide(tree.read("guide/index.html"), sites, noPyqs));
   return { files, questions: sites.reduce((n, x) => n + x.data.topics.reduce((m, t) => m + t.pyqs.length, 0), 0) };
 }

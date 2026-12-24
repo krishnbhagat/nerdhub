@@ -48,7 +48,7 @@ function examPages(e, tree, noPyqs) {
   const lessons = topics.reduce((n, x) => n + x.sections.length, 0);
   add("", [], { kind: "Course guide", h1: name + " study guide", title: name + " notes, topic by topic · " + e.title + " (IITM BS)",
     description: clip("Free " + name + " study guide for IIT Madras BS " + e.title + ": " + (lessons ? count(lessons, "lesson") + " in " : "") + count(topics.length, "topic") + ", from " + topics.slice(0, 3).map(x => x.m.short || x.m.name).join(", ") + " onwards.", 158),
-    body: `<p>${esc(e.title)}. The newest paper is kept for the timed paper.</p>
+    body: `<p>${esc(e.title)}. The newest paper is kept for the timed paper. Questions whose official key is wrong are in the <a href="/key-ledger/">Key Ledger</a>.</p>
 <p>${btn("../", "Open practice")}${problems.length ? btn("upsolve/", count(problems.length, "unseen problem")) : ""}</p>
 ` + topics.map(x => {
       const items = x.sections.map(s => `<li><a href="../${x.at}/lesson/${esc(s.id)}">${L.inline(s.title)}</a> <span>${L.inline(s.plain || "")}</span></li>`);

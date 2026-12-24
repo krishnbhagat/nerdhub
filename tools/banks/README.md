@@ -196,6 +196,9 @@ shows the official key and says that its solution is not written yet.
 - `trap` and `rule` are also printed in the topic's public revision notes, without their question. Name the mistake itself ("Reporting the sample mean. The rate is one over it."), never the question's own numbers: the check refuses a trap with a decimal, a number of two digits or a point like (2, 1).
 - `keyNote` is for an official key that disagrees with the maths: `{ "official": "what the key says", "verified": "what the maths gives",
   "why": "optional" }`. The page shows both as a **Verified Math Note** after an answer and still marks by the official key.
+  Add `"answer"` only when the key itself is wrong or leaves out a right answer: a list of letters in the bank's order (`["B"]`, every right choice), or typed
+  answers (`["0.5"]`, `["6.9 to 7"]`). The question is then shown with both answers and never counted, and left out of timed papers and scores. A misprint
+  or loose wording under a key that still holds has no `answer`.
 - After any change: `node tools/banks/cli.js emit mlt-et` (add `--from-packs` where the sources are not to hand), then `node --test tools/banks/tests/*.test.js`. `check` fails if the sidecar and
   the packs are out of step.
 - Recompute every number in the private `solutions.test.js` or a script of its own before adding it.

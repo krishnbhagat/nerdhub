@@ -159,5 +159,12 @@ test("the Verified Math Note says both, only once the answer is out, and the key
   const shown = C.html(Q, Object.assign(C.newState(), { phase: "done", shown: true, res: { verdict: "shown" } }), {});
   assert.match(shown, /Verified Math Note[\s\S]*it is one[\s\S]*it is two[\s\S]*a sign slips[\s\S]*Marking here follows the official key/);
   assert.match(shown, /data-verdict="key">[\s\S]*?one/);
+  /* with `answer` the key itself is wrong: the maths marks the choices, the official one is named, and nothing is counted */
+  const D = Object.assign({}, Q, { sol: { steps: ["a step"], keyNote: Object.assign({ answer: [1] }, Q.sol.keyNote) } });
+  assert.match(C.html(D, C.newState(), { keyStatus: true }), /Key disputed/);
+  const picked = C.html(D, Object.assign(C.newState(), { phase: "done", tried: true, picked: [1], res: { verdict: "unscored", agrees: "maths" } }), {});
+  assert.match(picked, /Not counted\.<\/b> Your answer is what the maths gives/);
+  assert.match(picked, /In the official key/); assert.match(picked, /Right by the maths/); assert.match(picked, /not counted, for you or against you/);
+  assert.ok(!/Not correct, your answer|Why did I fall for this/.test(picked));
   assert.ok(!C.html(Object.assign({}, Q, { sol: { steps: ["a step"] } }), Object.assign(C.newState(), { phase: "done", shown: true }), {}).includes("Verified Math Note"));
 });

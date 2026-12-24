@@ -26,7 +26,7 @@
 (function (root) {
   "use strict";
   const NH = root.NHEngine = root.NHEngine || {};
-  const VERSION = "1.34.0";   /* bumped on every engine change (M-2.1 rule 4) */
+  const VERSION = "1.35.0";   /* bumped on every engine change (M-2.1 rule 4) */
   const SELF = typeof document !== "undefined" && document.currentScript ? document.currentScript.src : "";
   const CORE = ["adapt", "merge", "quiz", "router", "store", "bank", "render", "select", "data", "plugins", "theme", "exam", "momentum", "pacing", "session", "share", "reading", "report", "topicmap"];
   /* a route name -> the surface that draws it; the files each surface needs, in the order they must load */
@@ -245,7 +245,7 @@
       // Called after the relevant packs load. Never change the saved attempts or mock receipt.
       app.studyState = state => {
         const ans = { ...state.ans };
-        for (const q of bank.pyqs({ exam: "all" })) if (app.isReserved(q)) delete ans[q.uid];
+        for (const q of bank.pyqs({ exam: "all" })) if (app.isReserved(q) || NH.quiz.isUnscored(q)) delete ans[q.uid];   /* a wrong key is no mistake of the student's, also in answers from before it was found */
         return { ...state, ans };
       };
       app.discover = (topic, exam) => {

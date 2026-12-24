@@ -14,7 +14,7 @@
  *    official key and the student's pick only, and says that a worked solution is not written yet
  *  - after a wrong answer the slip behind the student's own pick comes first, right under the verdict, before the worked method
  *  - a solution that carries a figure shows it beside the steps where the card is wide enough, under them where it is not
- *  - a solution with a keyNote says, above the method, what the official key says and what the maths gives; grading is unchanged
+ *  - a solution with a keyNote says, above the method, what the official key says and what the maths gives; a note with an `answer` is a wrong key, and the question is shown but never counted
  *  - opts.calm (a lesson in steps): after a miss only three things show: why this answer is wrong, the one step that was missed, and "Try one
  *    like it"; the whole working, the notes on the other choices and the rest wait in one fold
  *  - without a figure, the trap and the rule are margin notes beside the steps on a wide card; the verdict and the slip sit beside the choices
@@ -198,14 +198,16 @@
   /* a choice that is a picture: the bank's own svg, filed by the choice's place in the bank. An imported exam pack never carries one */
   const pictureOf = (q, i) => { const svg = q.optionFigures && q.optionFigures[i]; return svg ? '<span class="nh-opt-fig">' + svg + "</span>" : ""; };
   function optionsHtml(q, p, st, o, id) {
-    const done = st.phase === "done", reveal = done || st.shown, keyPos = reveal ? p.keyLetters() : [];
+    const done = st.phase === "done", reveal = done || st.shown, disputed = Q.isDisputed(q), official = reveal ? p.keyLetters() : [];
+    const keyPos = reveal && disputed ? q.sol.keyNote.answer.map(p.letterOf) : official;   /* where the key is wrong the maths marks the choices, and the key's own are named */
     const anyNotes = reveal && !o.calm && p.options.some(opt => noteOf(q, opt.index)), inSlip = slips(q, p, st);
     return '<fieldset class="nh-opts"><legend class="' + (p.multi && !reveal ? "nh-opts-l" : "nh-sr") + '">' + esc(TYPE_NAME[p.type] || "Choose") + "</legend>" + p.options.map((opt, pos) => {
       const picked = st.picked.indexOf(pos) >= 0, isKey = keyPos.indexOf(opt.letter) >= 0;
       const verdict = reveal ? (isKey ? "key" : picked ? "wrong" : "") : "";
       const note = reveal && !o.calm ? noteOf(q, opt.index) : null;
       /* the status tag: always on the key and on a wrong pick; on every other option too once the data explains the options */
-      const tag = !reveal ? "" : isKey ? '<span class="nh-opt-flag">' + mark("ok") + "Correct</span>"
+      const tag = !reveal ? "" : isKey ? '<span class="nh-opt-flag">' + mark("ok") + (disputed && official.indexOf(opt.letter) < 0 ? "Right by the maths" : "Correct") + "</span>"
+        : disputed && official.indexOf(opt.letter) >= 0 ? '<span class="nh-opt-flag nh-opt-no">' + mark("no") + "In the official key" + (picked ? ", your answer" : "") + "</span>"
         : picked ? '<span class="nh-opt-flag">' + mark("no") + "Not correct, your answer</span>" : anyNotes ? '<span class="nh-opt-flag nh-opt-no">' + mark("no") + "Not correct</span>" : "";
       const outcome = note && note.outcome ? '<span class="nh-opt-outcome">' + esc(outcomeText(note.outcome)) + "</span>" : "";
       /* the cause of a pick that was wrong is said once, in the slip box above the method, not twice */
@@ -216,10 +218,17 @@
         + '<span class="nh-opt-l">' + opt.letter + '</span><span class="nh-opt-t"' + (R.isBlock(opt.text) ? ' data-block="1"' : "") + ">" + flow(opt.text, { bare: true }) + pictureOf(q, opt.index) + tag + outcome + noteHtml + "</span></label>";
     }).join("") + "</fieldset>";
   }
+  const AGREES = {
+    both: "Your answer is right. The official key misses another answer that is right too, so this question is not counted.",
+    maths: "Your answer is what the maths gives. The official key says something else.",
+    key: "Your answer is the official one, but the maths gives something else.",
+    neither: "The official key and the maths disagree here, and your answer is neither. Both are below."
+  };
   function verdictHtml(q, st, o) {
     const r = st.res;
     if (r && r.verdict === "shown") return "";
     if (!r || (st.phase === "answering" && !st.nudge)) return st.nudge ? '<p class="nh-verdict" data-v="retry" tabindex="-1" role="status">' + mark("again") + esc(st.nudge) + "</p>" : "";
+    if (Q.isDisputed(q)) return '<div class="nh-verdict" data-v="unscored" tabindex="-1" role="status"><b>' + mark("none") + "Not counted.</b> " + AGREES[r.agrees || "neither"] + "</div>";
     if (r.verdict === "unscored") return '<div class="nh-verdict" data-v="unscored" tabindex="-1" role="status"><b>' + mark("none") + 'Not scored.</b> The key for this question is disputed or missing, so it is shown but not counted.</div>';
     if (st.phase === "retry") {
       const p = Q.present(q, o.seed), chosen = (st.lastPick || []).map(i => p.options[i] && noteOf(q, p.options[i].index)).filter(Boolean);
@@ -243,21 +252,21 @@
   /* the answer said once more, in one place, after the working */
   function finalHtml(q, o) {
     if (q.key == null || q.key === "" || (Array.isArray(q.key) && !q.key.length)) return "";
-    const p = Q.present(q, o.seed);
+    const p = Q.present(q, o.seed), disputed = Q.isDisputed(q);
     let a;
-    if (p.isText) a = '<code class="nh-icode">' + esc(keyText(q)) + "</code>";
+    if (p.isText) a = '<code class="nh-icode">' + esc(disputed ? q.sol.keyNote.answer.map(k => keyText({ key: k })).join(" or ") : keyText(q)) + "</code>";
     else {
-      const keys = p.keyLetters();
+      const keys = disputed ? q.sol.keyNote.answer.map(p.letterOf) : p.keyLetters();
       /* a choice that is a block of code or a table is named by its letter: it is already on screen above */
       a = p.options.filter(x => keys.indexOf(x.letter) >= 0).map(x => '<span class="nh-final-a"><b>' + x.letter + "</b>" + (R.isBlock(x.text) ? "" : " " + inline(x.text)) + "</span>").join("");
     }
-    return a ? '<div class="nh-final"><span class="nh-micro">Final answer</span>' + a + "</div>" : "";
+    return a ? '<div class="nh-final"><span class="nh-micro">' + (disputed ? "What the maths gives" : "Final answer") + "</span>" + a + "</div>" : "";
   }
-  /* where the official key and the maths disagree: both are said, and the marking stays the official one */
+  /* where the official key and the maths disagree: both are said. A wrong key counts for nobody; under a note on wording or a misprint the key still marks */
   function keyNoteHtml(k) {
     if (!k || !k.official || !k.verified) return "";
     return '<aside class="nh-keynote" role="note"><span class="nh-keynote-pill">Verified Math Note</span><dl><div><dt>The official key says</dt><dd>' + inline(k.official) + "</dd></div><div><dt>The maths gives</dt><dd>" + inline(k.verified) + "</dd></div></dl>"
-      + (k.why ? '<div class="nh-prose">' + rich(k.why) + "</div>" : "") + '<p class="nh-small nh-muted">Marking here follows the official key.</p></aside>';
+      + (k.why ? '<div class="nh-prose">' + rich(k.why) + "</div>" : "") + '<p class="nh-small nh-muted">' + (k.answer ? "This question is not counted, for you or against you." : "Marking here follows the official key.") + "</p></aside>";
   }
   /* the Report panel. With opts.report it is the form (state in st.report, so a redraw keeps what was typed); without, the id to copy */
   function reportHtml(q, st, o) {
@@ -355,8 +364,9 @@
   }
   /* where a past question's answer comes from, said before it is answered: it names no option */
   function keyBadge(q) {
+    if (Q.isDisputed(q)) return '<span class="nh-badge nh-badge-flag" data-key="disputed" title="Our working differs from the official key. Shown with both answers, never counted.">Key disputed</span>';
     if (Q.isUnscored(q)) return '<span class="nh-badge nh-badge-flag" data-key="unscored">Not scored</span>';
-    if (q.sol && q.sol.keyNote) return '<span class="nh-badge nh-badge-flag" data-key="disputed" title="Our working differs from the official key. Marking follows the official key.">Key disputed</span>';
+    if (q.sol && q.sol.keyNote) return '<span class="nh-badge nh-badge-flag" data-key="noted" title="The wording or the print has a problem: see the note after you answer. Marking follows the official key.">Read the note</span>';
     return '<span class="nh-badge" data-key="official" title="Marked against the official answer key">Official key</span>';
   }
   /* "try a similar one": offered once the card is done; the box under it is where it opens */

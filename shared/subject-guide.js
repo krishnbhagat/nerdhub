@@ -141,7 +141,7 @@
     ]) + '<p>Nothing is locked: every lesson and past question stays open with or without a pass. Founding Pass and Share stand at the foot of every page.</p>'
       + (window.NH_FP ? '<button type="button" class="nh-guide-alt" data-fp>Open Founding Pass</button>' : "") + "</section>"
       + '<section class="nh-guide-card2"><h3>Progress and sync</h3><p>Everything works without an account and is saved in this browser. Sign in with Google (' + "<i>Sign in to sync</i>, under the topics" + ") to carry solved PYQs, pins and Mistakes between laptop and phone.</p></section>"
-      + '<section class="nh-guide-card2"><h3>More help</h3><p><a href="/guide/">Read the full nerdhub guide</a>. Found a bad answer key? Press <i>Report</i> on that question. Reports reach us when you are signed in; otherwise they wait on this device.</p></section>';
+      + '<section class="nh-guide-card2"><h3>More help</h3><p><a href="/guide/">Read the full nerdhub guide</a>. Found a bad answer key? Press <i>Report</i> on that question. The wrong keys we already know are in the <a href="/key-ledger/">Key Ledger</a>. Reports reach us when you are signed in; otherwise they wait on this device.</p></section>';
   }
 
   /* ---------- the window ---------- */

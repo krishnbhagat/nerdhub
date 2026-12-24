@@ -62,7 +62,7 @@
     const skip = new Set([q.uid].concat(seen || [])), ans = (state && state.ans) || {};
     const alike = x => (q.concept && x.concept === q.concept ? 2 : q.sub && x.sub === q.sub ? 1 : 0);
     const fresh = x => (!ans[x.uid] ? 2 : isWrong(ans[x.uid]) ? 1 : 0);
-    return (list || []).filter(x => x && x.uid && !skip.has(x.uid) && alike(x) > 0).sort((a, b) => alike(b) - alike(a) || fresh(b) - fresh(a))[0] || null;
+    return (list || []).filter(x => x && x.uid && !skip.has(x.uid) && alike(x) > 0 && !quiz.isUnscored(x)).sort((a, b) => alike(b) - alike(a) || fresh(b) - fresh(a))[0] || null;
   }
 
   /** @returns {{uid: string, rec: object}[]} answer records for one exam (or "all"), optionally one topic, newest first */

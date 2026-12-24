@@ -215,6 +215,7 @@ label.nh-row { min-height: 32px; }
 .nh-chip-soon, .nh-chip-soon:hover { border-style: dashed; background: none; color: var(--nh-muted); }
 .nh-badge { display: inline-block; padding: 0 .5em; border: 1px solid var(--nh-rule-2); border-radius: var(--r-sm); background: var(--nh-tint); color: var(--nh-muted); font: 600 var(--nh-t1)/1.6 var(--nh-font-ui); vertical-align: .1em; }
 .nh-badge-flag { border-color: var(--nh-warn); color: var(--nh-warn); }
+.nh-badge[data-key] { white-space: nowrap; }
 .nh-stats { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0 0 1.6em; padding: 0; list-style: none; font-family: var(--nh-font-ui); }
 .nh-stats li { display: flex; flex-direction: column; margin: 0; }
 .nh-stats b { font-size: var(--nh-t6); line-height: 1.2; white-space: nowrap; }
