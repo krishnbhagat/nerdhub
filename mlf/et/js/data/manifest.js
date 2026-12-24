@@ -220,6 +220,7 @@ APP.manifest = {
   "et": {
    "label": "End term",
    "status": "ready",
+   "examDate": "2027-01-10",
    "weeks": [],
    "papers": [
     "7 Aug 2022",

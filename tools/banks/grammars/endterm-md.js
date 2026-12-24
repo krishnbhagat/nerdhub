@@ -1,5 +1,5 @@
 'use strict';
-// Grammar adapter for the categorized End term Markdown bank (ENGINE_V1_SPEC section 5).
+// Grammar adapter for the categorized End term Markdown bank.
 // Turns the Markdown into blocks and reports anything it cannot place; it never skips a line silently.
 const { issue } = require('../lib/errors');
 

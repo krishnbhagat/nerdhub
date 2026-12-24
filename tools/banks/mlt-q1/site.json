@@ -93,6 +93,33 @@
       "weeks": []
     }
   },
+  "syllabus": {
+    "source": "https://study.iitm.ac.in/ds/course_pages/BSCS2007.html",
+    "checked": "2026-12-24",
+    "weeks": [
+      "Representation learning, PCA",
+      "Kernel PCA",
+      "Clustering: k-means and kernel k-means",
+      "Estimation: maximum likelihood and Bayesian, Gaussian mixtures, EM",
+      "Regression: least squares and the Bayesian view",
+      "Regression: ridge and LASSO",
+      "Classification: k-NN and decision trees",
+      "Generative models, naive Bayes",
+      "Perceptron, logistic regression",
+      "Support vector machines",
+      "Ensembles: bagging and boosting (AdaBoost)",
+      "Neural networks: multiclass classification"
+    ]
+  },
+  "notation": {
+    "data matrix": "X is d by n: one column per point",
+    "covariance": "C = (1/n) X Xᵀ of centred points",
+    "kernel matrix": "K = Xᵀ X, n by n",
+    "labels": "+1 and -1 for the perceptron, SVM and AdaBoost; 1 and 0 for logistic regression and naive Bayes",
+    "slack": "ξᵢ = max(0, 1 - yᵢ wᵀxᵢ)",
+    "logarithms": "base 2 for entropy, natural everywhere else"
+  },
+  "outOfScope": [],
   "refreshers": [
     {
       "id": "r-dot-length",

@@ -222,9 +222,35 @@
     "et": {
       "label": "End term",
       "status": "ready",
+      "examDate": "2027-01-10",
       "weeks": []
     }
   },
+  "syllabus": {
+    "source": "https://study.iitm.ac.in/ds/course_pages/BSCS2004.html",
+    "checked": "2026-12-24",
+    "weeks": [
+      "Introduction to machine learning",
+      "Calculus",
+      "Linear algebra: least squares regression",
+      "Linear algebra: eigenvalues and eigenvectors",
+      "Linear algebra: symmetric matrices",
+      "Singular value decomposition, PCA in image processing",
+      "Unconstrained optimisation",
+      "Convex sets, functions and problems",
+      "Constrained optimisation, Lagrange multipliers, logistic regression",
+      "Probabilistic models in machine learning",
+      "Exponential family of distributions",
+      "Parameter estimation, expectation maximisation"
+    ]
+  },
+  "notation": {
+    "covariance": "C = (1/n) Σ (xᵢ - μ)(xᵢ - μ)ᵀ",
+    "conjugate transpose": "A* ; Hermitian means A* = A, unitary means A*A = I",
+    "constraints": "minimise f with g ≤ 0; multipliers λ ≥ 0 in ∇f + Σ λᵢ∇gᵢ = 0",
+    "exponential": "Exp(λ) by its rate: mean 1/λ, variance 1/λ²"
+  },
+  "outOfScope": [],
   "topics": [
     {
       "bankTitle": "Topic 1: Introduction to Machine Learning & Learning Paradigms",

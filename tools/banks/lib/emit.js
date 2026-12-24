@@ -1,5 +1,5 @@
 'use strict';
-// Pack emitter (ENGINE_V1_SPEC section 5): turns a validated bank build into the files the v1 engine loads for a subject
+// Pack emitter: turns a validated bank build into the files the v1 engine loads for a subject
 // page: manifest.js, counts.js, toc.js, one topic file and one question pack per topic. Pure: text in, {path: text} out.
 // Nothing is dropped here: every graded question of the build lands in exactly one pack, or this throws.
 const { sha256 } = require('./hash');

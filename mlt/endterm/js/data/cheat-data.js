@@ -612,7 +612,7 @@
     lookup: [
       ["\"Compute the output of the network\"", "Weighted sum, add the bias, apply the activation, layer by layer.", "", "forward"],
       ["\"How many learnable parameters?\"", "For each layer: inputs times units, plus one bias per unit.", "", "count"],
-      ["\"Which activation at the output?\"", "Sigmoid for yes or no, softmax for one of many, none for a real number.", "", "activation"]
+      ["\"Which activation at the output?\"", "Sigmoid for yes or no, softmax for one of many (a Week 12 extra, not asked in past End terms), none for a real number.", "", "activation"]
     ],
     cards: [
       {
@@ -641,7 +641,7 @@
         formula: R`\htmlClass{nh-i1}{\sigma(z)} = \frac{1}{1 + e^{-\htmlClass{nh-i2}{z}}}`,
         parts: [[R`$\sigma(z)$`, "Squashes to a number between 0 and 1.", 1], [R`$z$`, "The weighted sum before the activation.", 2]],
         tiny: { ask: R`Negative inputs come out as 0 and positive ones unchanged. Which activation?`, answer: "ReLU." },
-        trick: "Sigmoid for yes or no, softmax for one of many classes, no activation for a real number.",
+        trick: "Sigmoid for yes or no, softmax for one of many classes (Week 12 extra), no activation for a real number.",
         trap: "A sigmoid output cannot predict a value above 1.",
         drill: ["640653902587", "640653902588"]
       }

@@ -3,7 +3,7 @@ const crypto = require('node:crypto');
 
 const sha256 = (data) => crypto.createHash('sha256').update(data).digest('hex');
 
-// fp: id + stem + option texts + marks + type (ENGINE_V1_SPEC section 5). 16 hex chars is plenty for ~200 items.
+// fp: id + stem + option texts + marks + type. 16 hex chars is plenty for ~200 items.
 function fingerprint({ id, stem, options, marks, type }) {
   return sha256(JSON.stringify([id, stem, options.map((o) => o.text), marks, type])).slice(0, 16);
 }

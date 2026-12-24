@@ -57,12 +57,12 @@ Two more files per bank:
 
 The emitter uses the official dates across the whole exam to set `counts.exams[exam].reservedPaper` when there are at least two sittings. `reservedPaper` in `catalog.json` names another paper to reserve instead. The full packs and `topics` totals serve mocks and progress. Use `studyTopics` and the public concept marks in `toc.js` for recommendations, even after personal reveal.
 
-Each `topic-<id>.js` carries the topic's revision notes, which Panic mode, the Revise tab, search and the last-night sheet read:
+Each `topic-<id>.js` carries the topic's revision notes, which Panic mode, the Revise tab and search read:
 
-- `remember.formulas`: copied from that topic in `site.json`, as `"remember": { "formulas": [{ "tex": "$...$", "means": "...", "breaksWhen": "optional" }] }`. `means` is plain words with no TeX. List the most important first: the last-night sheet prints only the first one.
+- `remember.formulas`: copied from that topic in `site.json`, as `"remember": { "formulas": [{ "tex": "$...$", "means": "...", "breaksWhen": "optional" }] }`. `means` is plain words with no TeX. List the most important first.
 - `remember.traps` and `methodCards`: collected from the `trap` and `rule` of each solved question outside the exam’s reserved newest paper (when there are at least two papers). A repeat is listed once; a method card is named after the question's pattern.
 
-The cheat sheet itself (`js/data/cheat-data.js`) is written by hand beside the generated files; `tests/cheat.test.js` checks that its cards cover each topic's concepts.
+The cheat sheet itself (`js/data/cheat-data.js`) is written by hand beside the generated files; the private `cheat.test.js` checks that its cards cover each topic's concepts.
 
 Not here yet: the Quiz 2 `kn01` crosswalk (deferred, Q10).
 
@@ -133,8 +133,8 @@ A solution takes `figure` (beside the method) and `visual` (a `player` with plot
 
 ## Upsolve
 
-`tools/banks/<bank>/upsolve.json` turns on the Upsolve page: original problems, harder than the past papers, for a student who has finished
-them. The file is public, so nothing in it may come from a past paper, the reserved one above all, or copy another course's question. A
+`tools/banks/<bank>/upsolve.json` turns on the Upsolve page: original problems, harder than the past papers, open to anyone from the
+first day and meant for after them. The file is public, so nothing in it may come from a past paper, the reserved one above all, or copy another course's question. A
 problem may grow from another course's exam: it is written afresh, in this course's notation and question types, and says which in `source`.
 
 ```json
@@ -198,4 +198,4 @@ shows the official key and says that its solution is not written yet.
   "why": "optional" }`. The page shows both as a **Verified Math Note** after an answer and still marks by the official key.
 - After any change: `node tools/banks/cli.js emit mlt-et` (add `--from-packs` where the sources are not to hand), then `node --test tools/banks/tests/*.test.js`. `check` fails if the sidecar and
   the packs are out of step.
-- Recompute every number in `tests/solutions.test.js` or a script of its own before adding it.
+- Recompute every number in the private `solutions.test.js` or a script of its own before adding it.

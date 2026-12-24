@@ -1,4 +1,4 @@
-/* Starts the shared engine (nerdhub/engine/v1) for the MLT End term page, then hands it the sync adapter. */
+/* Starts the shared engine (engine/v1) for the MLT End term page, then hands it the sync adapter. */
 (function () {
   "use strict";
   /* the page's own three faces are in assets/css/tokens.css; this one is the reading option in Settings, fetched only when chosen */

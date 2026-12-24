@@ -18,7 +18,7 @@ test('the committed MLT End term outputs pass the check with no issues', () => {
   assert.deepEqual(r.issues, []);
 });
 
-test('counts match the verified facts of ENGINE_V1_SPEC section 2', () => {
+test('counts match the verified facts of the bank', () => {
   const { counts, shippedPapers } = loadCommitted(bank).manifest;
   assert.deepEqual(counts, {
     headerBlocks: 241, questionBlocks: 151, parentBlocks: 45, childBlocks: 45,
