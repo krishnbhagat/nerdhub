@@ -34224,7 +34224,7 @@
               "t": "co",
               "kind": "warn",
               "title": "Trap: a learned boundary",
-              "text": "“It learns a boundary, then drops the data.” **No.** The border you could draw is only what the stored points and the vote imply."
+              "text": "“It learns a boundary, then drops the data.” **No.** The border is only what the stored points and votes imply."
             },
             {
               "t": "handTrace",
