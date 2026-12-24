@@ -8,10 +8,7 @@ APP.manifest = {
  "hubUrl": "../../",
  "fullCourse": false,
  "officialKeys": true,
- "coming": [
-  "proof",
-  "cheat"
- ],
+ "coming": [],
  "exams": {
   "et": {
    "label": "End term",
