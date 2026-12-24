@@ -26,7 +26,7 @@ test("the serialized index excludes entire latest papers and includes every olde
     const { rows, reserved } = load(dir);
     const all = rows.flatMap(r => r.qs);
     const latest = new Set(all.filter(q => reserved.has(String(q.id))).map(q => q.paper || q.exam));
-    assert.equal(latest.size, 1, dir);
+    assert.equal(new Set([...latest].map(p => String(p).replace(/ [AF]N$/, ""))).size, 1, dir + ": one exam day is held back, with both its sittings");
     const subject = index.filter(row => row[0] === courses[dir][0]);
     const paths = subject.filter(row => row[1] === "PYQ").map(row => row[4]);
     const expected = all.filter(q => !latest.has(q.paper || q.exam));

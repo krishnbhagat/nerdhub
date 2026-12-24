@@ -7,7 +7,7 @@
  *   node tools/banks/staging.js write <staging> <work> <subject-exam>  the bank, its keys, its worked solutions and the held-back list
  *
  * <work>/plan.json names the course: {"topics": [{"from": "<staged topic>", "id": "...", "title": "Topic 1: ..."}], "move": {"<id>": "<staged topic>"},
- * "hold": {"<id>": "why it is left out"}}.
+ * "hold": {"<id>": "why it is left out"}, "keyNotes": {"<id>": {a solutions.json keyNote, for a key the maths contradicts}}}.
  * <work>/out/<paper>.json answers the draft, one entry for every question: {"<id>": {"pattern": "...", "ok": true}}, or the corrected
  * "stem", "parent" and "options", with "stemFigure" (svg) or "optionFigures" ([{label, svg}]) for what is truly a drawing.
  * Keys come from the official key file, never from the solver: a numeric key is often a range, and the solver's answer is one value in it. */
@@ -146,6 +146,15 @@ function keyRow(q) {
   };
 }
 
+/* The page shuffles the choices, so no text may name one by its letter. A closing verdict ("Choose A,D.") says nothing the page does
+ * not show, and a note under a choice can say "it"; anything else that still names a letter is rewritten by hand in solutions.json. */
+const SOME = '[A-H](?:\\s*(?:,|and)\\s*[A-H])*';
+const unverdict = (text) => String(text)
+  .replace(new RegExp('(^|\\.\\s+)(?:Choose|Select)\\s+' + SOME + '\\s*\\.$'), '$1')
+  .replace(new RegExp(',\\s*(?:giving |so |which is |that is )?(?:option\\s+)?' + SOME + '\\s*\\.$'), '.')
+  .trim();
+const itself = (text, letter) => String(text)
+  .replace(new RegExp('\\b(gives|yields|produces|selects|admits|includes|adds?)\\s+' + letter + '\\b(?![\'(_^=])', 'g'), '$1 it');
 const CHECKED_BY = 'Solved in Python without sight of the key, then compared with the official key.';
 /** the staged working as a solutions.json entry: a first step that only repeats the rule is left out */
 function solutionOf(q) {
@@ -153,13 +162,14 @@ function solutionOf(q) {
   const shift = steps.length > 1 && steps[0] === s.rule ? 1 : 0;
   steps.splice(0, shift);
   const at = (n) => (Number.isInteger(n) ? Math.min(steps.length, Math.max(1, n - shift)) : undefined);
-  const out = { steps, ...(s.rule ? { rule: s.rule } : {}), ...(s.trap ? { trap: s.trap } : {}) };
+  const said = CHOICE.has(q.type) ? steps.map(unverdict).filter(Boolean) : steps;
+  const out = { steps: said.length ? said : [s.rule], ...(s.rule ? { rule: s.rule } : {}), ...(s.trap ? { trap: s.trap } : {}) };
   const hints = q.hints.filter((h) => !steps.includes(h));
   if (hints.length) out.hint = hints;
   if (CHOICE.has(q.type)) {
     const right = keyLetters(q), wrong = {};
     for (const [letter, note] of Object.entries(s.optionNotes || {})) {
-      if (!right.includes(letter) && !(s.steps || []).includes(note.why)) wrong[letter] = { why: note.why };
+      if (!right.includes(letter) && !(s.steps || []).includes(note.why)) wrong[letter] = { why: itself(note.why, letter) };
     }
     if (Object.keys(wrong).length) out.whyWrong = wrong;
   } else {
@@ -209,6 +219,13 @@ function write(dir, work, id) {
     if (q.stemFigure) s.stemFigure = { svg: q.stemFigure };
     if (q.optionFigures) s.optionFigures = q.optionFigures;
   }
+  /* an official key the maths contradicts: both answers are shown and the question is not counted (plan.json "keyNotes") */
+  for (const [qid, note] of Object.entries(plan.keyNotes || {})) {
+    if (!data.solutions[qid]) throw Error('plan.json has a key note for ' + qid + ', which is not there');
+    data.solutions[qid].keyNote = note;
+  }
+  const unnoted = questions.filter((q) => q.dispute && !data.solutions[q.id].keyNote).map((q) => q.id);
+  if (unnoted.length) throw Error('plan.json needs "keyNotes" for the disputed ' + unnoted.join(', '));
   save(file, data);
   const droppedFile = path.join(sidecar, 'dropped.json'), dropped = readOr(droppedFile, { schema: 1, items: [] });
   dropped.items = dropped.items.filter((x) => x.kind !== 'held-back')
