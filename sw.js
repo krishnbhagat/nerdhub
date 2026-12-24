@@ -10,7 +10,7 @@
  *
  * Bump VERSION when a vendor file, font or icon changes, or when PRECACHE changes. */
 "use strict";
-var VERSION = "nerdhub-v40";
+var VERSION = "nerdhub-v41";
 var PREFIX = "nerdhub-";
 var NAV_WAIT = 3500;   /* a page that has not started arriving by then is answered from the saved copy, if there is one (slow data, a bad signal) */
 /* the hub and what every page shares, and nothing that grows with the number of subjects: a subject is saved as it is visited, or whole
@@ -109,6 +109,47 @@ function carryOver(cache) {
   });
 }
 
+/* The bundles in assets/app/ are named by their contents, so after a release the old names answer 404 and carryOver() can only drop them. The
+ * saved pages, fetched again, name the new ones: those are fetched too, or an updated course would be saved without the code that opens it.
+ * A chunk the engine loads later (topic, more, upsolve) is named inside the engine's own bundle, and is fetched when the old copy had it. */
+var BUNDLE = /[\w-]+\.[0-9a-f]{12}\.(?:js|css)/g, APP = "/assets/app/";
+function family(name) { return name.replace(/\.[0-9a-f]{12}\./, "."); }
+function freshBundles(cache) {
+  function text(req) { return cache.match(req, { ignoreVary: true }).then(function (r) { return r ? r.text() : ""; }).catch(function () { return ""; }); }
+  function get(names) {
+    return names.reduce(function (p, name) {
+      var url = self.location.origin + APP + name;
+      return p.then(function () { return cache.match(url, { ignoreVary: true }); }).then(function (have) {
+        if (have) return;
+        return fetch(url).then(function (res) { if (keepable(res) && fits(url, res)) return cache.put(url, res); });
+      }).catch(function () {});
+    }, Promise.resolve());
+  }
+  return caches.keys().then(function (names) {
+    return Promise.all(names.filter(function (n) { return n.indexOf(PREFIX) === 0 && n !== VERSION; }).map(function (n) {
+      return caches.open(n).then(function (c) { return c.keys(); });
+    }));
+  }).then(function (lists) {
+    var had = {};
+    lists.forEach(function (reqs) { reqs.forEach(function (r) { var p = new URL(r.url).pathname; if (p.indexOf(APP) === 0) had[family(p.slice(APP.length))] = 1; }); });
+    if (!Object.keys(had).length) return;
+    return cache.keys().then(function (reqs) {
+      return Promise.all(reqs.filter(function (r) { return /\/$/.test(new URL(r.url).pathname); }).map(text));
+    }).then(function (pages) {
+      var named = {};
+      pages.forEach(function (html) { (html.match(/assets\/app\/[\w-]+\.[0-9a-f]{12}\.(?:js|css)/g) || []).forEach(function (u) { named[u.slice(11)] = 1; }); });
+      named = Object.keys(named);
+      return get(named).then(function () {
+        return Promise.all(named.filter(function (n) { return family(n) === "engine.js"; }).map(function (n) { return text(self.location.origin + APP + n); }));
+      }).then(function (engines) {
+        var later = {};
+        engines.forEach(function (js) { (js.slice(0, 20000).match(BUNDLE) || []).forEach(function (n) { if (had[family(n)]) later[n] = 1; }); });
+        return get(Object.keys(later));
+      });
+    });
+  }).catch(function () {});   /* an update without them still works with signal */
+}
+
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) {
     /* like addAll, but a reply of the wrong type fails the install too */
@@ -117,7 +158,7 @@ self.addEventListener("install", function (e) {
         if (!res.ok || !fits(u, res)) throw new Error("precache: bad reply for " + u);
         return c.put(u, res);
       });
-    })).then(function () { return carryOver(c); });
+    })).then(function () { return carryOver(c); }).then(function () { return freshBundles(c); });
   }).then(function () { return self.skipWaiting(); }));
 });
 

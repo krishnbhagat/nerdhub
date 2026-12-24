@@ -143,3 +143,34 @@ test("an HTML reply is never saved or served as a script, style, data file, font
     assert.equal(failed[failed.length - 1].failed, 1);
   }
 });
+
+test("an update fetches the new engine bundles that the saved pages now name, and the later chunks a student already had", async () => {
+  const APP = ORIGIN + "/assets/app/", old = "0".repeat(12), now = "a".repeat(12), handlers = {}, stores = new Map();
+  const name = (n, h, x) => APP + n + "." + h + "." + (x || "js");
+  const html = h => ["engine", "mlt-endterm"].map(n => '<script src="../../assets/app/' + n + "." + h + '.js"></script>').join("") + '<link rel="stylesheet" href="../../assets/app/engine.' + h + '.css">';
+  const file = (body, type) => reply(body, { headers: { get: () => type }, text: () => Promise.resolve(body) });
+  const js = b => file(b, "text/javascript");
+  const live = {
+    [PAGE]: file(html(now), "text/html"), [name("engine", now)]: js('f={"a":"topic.' + now + '.js","b":"more.' + now + '.js"}'), [name("engine", now, "css")]: file("css", "text/css"),
+    [name("mlt-endterm", now)]: js("entry"), [name("topic", now)]: js("topic"), [name("more", now)]: js("more")
+  };
+  const open = n => {
+    if (!stores.has(n)) stores.set(n, new Map());
+    const m = stores.get(n);
+    return Promise.resolve({ put: (k, r) => { m.set(new URL(String(k), ORIGIN).href, r); return Promise.resolve(); }, match: k => Promise.resolve(m.get(new URL(typeof k === "string" ? k : k.url, ORIGIN).href)), keys: () => Promise.resolve([...m.keys()].map(url => ({ url }))) });
+  };
+  const before = await open("nerdhub-v1");
+  for (const [k, r] of [[PAGE, file(html(old), "text/html")], [name("engine", old), js("old")], [name("engine", old, "css"), file("old", "text/css")], [name("mlt-endterm", old), js("old")], [name("topic", old), js("old")]]) await before.put(k, r);
+  const box = {
+    self: { addEventListener: (t, f) => { handlers[t] = f; }, location: { origin: ORIGIN }, skipWaiting() {}, clients: { claim() {} } },
+    caches: { open, keys: () => Promise.resolve([...stores.keys()]), delete: n => Promise.resolve(stores.delete(n)) },
+    fetch: async req => { const url = new URL(typeof req === "string" ? req : req.url, ORIGIN).href; return live[url] || (url.startsWith(APP) ? file("no", "text/html") && reply("no", { status: 404, ok: false }) : Object.assign(file("x", ""), { ok: true })); },
+    Request: class { constructor(u) { this.url = u; } }, Response: class {}, URL, Promise, setTimeout, clearTimeout, console
+  };
+  vm.runInNewContext(SOURCE + "\nPRECACHE = [];", box);
+  const pending = [];
+  handlers.install({ waitUntil: p => pending.push(p) });
+  await Promise.all(pending);
+  const kept = [...stores.get(box.VERSION).keys()].filter(k => k.startsWith(APP)).map(k => k.slice(APP.length)).sort();
+  assert.deepEqual(kept, ["engine." + now + ".css", "engine." + now + ".js", "mlt-endterm." + now + ".js", "topic." + now + ".js"], "more.js was never opened here, so it is not fetched");
+});

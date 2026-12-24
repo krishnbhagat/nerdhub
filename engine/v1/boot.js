@@ -26,7 +26,7 @@
 (function (root) {
   "use strict";
   const NH = root.NHEngine = root.NHEngine || {};
-  const VERSION = "1.33.0";   /* bumped on every engine change (M-2.1 rule 4) */
+  const VERSION = "1.34.0";   /* bumped on every engine change (M-2.1 rule 4) */
   const SELF = typeof document !== "undefined" && document.currentScript ? document.currentScript.src : "";
   const CORE = ["adapt", "merge", "quiz", "router", "store", "bank", "render", "select", "data", "plugins", "theme", "exam", "momentum", "pacing", "session", "share", "reading", "report", "topicmap"];
   /* a route name -> the surface that draws it; the files each surface needs, in the order they must load */
@@ -732,29 +732,73 @@
     app.offlineUrls = offlineUrls;
     /** can this page ask a service worker to keep files? (not in a private tab, an old browser, or a page outside /) */
     app.canSaveOffline = () => !!(win.navigator && win.navigator.serviceWorker && win.MessageChannel);
+    /* sw.js takes 300 addresses a message and works through each message in order: long lists go as several, a few at a time */
+    const SAVE_PART = 250, SAVE_LANES = 4, SAVE_QUIET = 60000;
+    /**
+     * the pictures inside this course's questions, which "Save for offline" leaves out unless asked: there can be hundreds
+     * @returns {Promise<{urls: string[], questions: number}>} questions: how many show at least one
+     */
+    app.offlinePictures = async () => {
+      const urls = new Set();
+      let questions = 0;
+      for (const m of manifest.topics || []) {
+        for (const e of Object.keys(m.packs || {})) {
+          let list = [];
+          try { await bank.ensure(m.id, e); list = bank.pyqs({ exam: e, scope: "topic", topic: m.id }) || []; } catch { /* a pack that cannot load has no pictures to save */ }
+          for (const q of list) {
+            const found = JSON.stringify(q).match(/\]\(img\/[\w-]+\.(?:png|jpe?g|webp)\)/g);
+            if (!found) continue;
+            questions++;
+            found.forEach(x => urls.add(new win.URL(siteBase + x.slice(2, -1), win.location.href).href));
+          }
+        }
+      }
+      return { urls: Array.from(urls), questions };
+    };
     /**
      * "Save for offline": the service worker fetches and keeps the files, and says how far it is. Also asks the browser not to clear them
      * when space runs low (navigator.storage.persist), which it may refuse.
      * @param {function({done: number, total: number, failed: number}): void} [onProgress]
+     * @param {string[]} [urls] what to keep; the whole course without its question pictures when left out
      * @returns {Promise<{ok: boolean, reason?: string, done?: number, total?: number, failed?: number, persisted?: boolean|null}>}
      */
-    app.saveOffline = async onProgress => {
+    app.saveOffline = async (onProgress, urls) => {
       if (!app.canSaveOffline()) return { ok: false, reason: "unsupported" };
       const reg = await Promise.race([win.navigator.serviceWorker.ready, new Promise(r => win.setTimeout(() => r(null), 4000))]).catch(() => null);
       if (!reg || !reg.active) return { ok: false, reason: "no-worker" };
       let persisted = null;
       try { if (win.navigator.storage && win.navigator.storage.persist) persisted = await win.navigator.storage.persist(); } catch { persisted = null; }
-      return new Promise(resolve => {
+      const list = urls || offlineUrls(), parts = [];
+      for (let i = 0; i < list.length; i += SAVE_PART) parts.push({ urls: list.slice(i, i + SAVE_PART), done: 0, failed: 0, total: Math.min(SAVE_PART, list.length - i) });
+      const sum = k => parts.reduce((a, p) => a + p[k], 0);
+      const keep = part => new Promise((resolve, reject) => {
         const ch = new win.MessageChannel();
-        const quit = win.setTimeout(() => resolve({ ok: false, reason: "timeout", persisted }), 120000);
+        let quit = null;
+        const wait = () => { win.clearTimeout(quit); quit = win.setTimeout(reject, SAVE_QUIET); };   /* no word for a minute, however long the whole save takes */
+        wait();
         ch.port1.onmessage = ev => {
           const m = ev.data || {};
-          if (m.type === "progress" && onProgress) { try { onProgress(m); } catch { /* a watcher must not stop the save */ } }
-          if (m.type === "done") { win.clearTimeout(quit); resolve({ ok: m.failed === 0, reason: m.failed ? "some-failed" : undefined, done: m.done, total: m.total, failed: m.failed, persisted }); }
+          wait();
+          part.done = m.done || 0; part.failed = m.failed || 0; part.total = m.total || 0;
+          if (onProgress) { try { onProgress({ done: sum("done"), total: sum("total"), failed: sum("failed") }); } catch { /* a watcher must not stop the save */ } }
+          if (m.type === "done") { win.clearTimeout(quit); resolve(); }
         };
-        reg.active.postMessage({ type: "save", urls: offlineUrls() }, [ch.port2]);
+        reg.active.postMessage({ type: "save", urls: part.urls }, [ch.port2]);
       });
+      const queue = parts.slice();
+      const lane = async () => { while (queue.length) await keep(queue.shift()); };
+      try { await Promise.all(Array.from({ length: SAVE_LANES }, lane)); } catch { return { ok: false, reason: "timeout", persisted }; }
+      const failed = sum("failed");
+      return { ok: failed === 0, reason: failed ? "some-failed" : undefined, done: sum("done"), total: sum("total"), failed, persisted };
     };
+    /* a new release has new bundle names: a course that was saved for offline is topped up the first time it is opened with signal */
+    app.offlineBuild = () => (NH.bundle ? NH.bundle.own : "files");
+    async function topUpOffline() {
+      const was = store.get().prefs.offline;
+      if (!was || was.own === app.offlineBuild() || !app.canSaveOffline() || win.navigator.onLine === false) return;
+      const r = await app.saveOffline();
+      if (r.ok) app.setPref("offline", { ...was, own: app.offlineBuild() });
+    }
 
     /* ---------- plug-ins ---------- */
     for (const p of o.plugins || []) {
@@ -768,6 +812,7 @@
     const handle = router.attach(win, r => { route(r, false).then(() => { if (!inited) { inited = true; first(app); } }); });
     app.stop = () => { handle.stop(); unwatch(); win.removeEventListener("online", paintOnline); win.removeEventListener("offline", paintOnline); };
     await app.ready;
+    win.setTimeout(() => { topUpOffline().catch(() => {}); }, 8000);   /* after the page has what it needs itself */
     /* ?guide=1 opens the guide, then leaves the address, so a link shared from here does not force it on the next person */
     if (/[?&]guide=1(?![0-9])/.test((win.location && win.location.search) || "")) {
       try { const u = new win.URL(win.location.href); u.searchParams.delete("guide"); win.history.replaceState(win.history.state, "", u); } catch { /* the address stays */ }
