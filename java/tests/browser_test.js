@@ -51,6 +51,7 @@ class CDP {
   send(method, params, sessionId) { const id = ++this.id; this.ws.send(JSON.stringify({ id, method, params: params || {}, sessionId })); return new Promise((r, j) => { this.wait[id] = { r, j }; }); }
   on(h) { this.handlers.push(h); }
 }
+const { turn } = require("../../tests/pace");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /* helpers that run inside the page; options and verdict are always scoped to one card (transfer cards nest) */
@@ -169,11 +170,13 @@ const PAGE = `window.T={
       return r})()`);
   }
   const readyExams = () => ev(`Object.keys(APP.manifest.exams).filter(function(k){return /^(ready|in-progress)$/.test(APP.manifest.exams[k].status)}).concat(["all"])`);
-  async function everyRoute() {
+  /* a fast run opens each page once in each round, half of them under each exam */
+  async function everyRoute(round = 0) {
     let n = 0;
-    for (const ex of await readyExams()) {
+    const exams = await readyExams();
+    for (const [i, ex] of exams.entries()) {
       await visit("#exam/" + ex);
-      for (const r of (await routes()).filter(pick)) {
+      for (const r of turn(await routes(), i + round, exams.length).filter(pick)) {
         await visit(r); n++;
         const m = r.match(/^#topic\/([^/]+)\/lesson\/(.+)$/);
         if (m) await expect(r + " section", `var s=document.getElementById("s-${m[2]}");if(!s)return "lesson section was not built";if(s.innerText.length<200||!s.querySelector(".qcard"))return "lesson section is half built";return "ok"`);
@@ -253,7 +256,7 @@ const PAGE = `window.T={
   await send("Emulation.setDeviceMetricsOverride", { width: 360, height: 760, deviceScaleFactor: 2, mobile: true });
   await load(qs);
   await ev(`(APP.setTheme(true),APP.setLarge(true),true)`);
-  nRoutes += await everyRoute();
+  nRoutes += await everyRoute(1);
   await expect("dark mode", `return document.documentElement.getAttribute("data-theme")==="dark"&&(function(){var x=document.createElement("canvas").getContext("2d");x.fillStyle=getComputedStyle(document.body).backgroundColor;x.fillRect(0,0,1,1);return Math.max.apply(null,[].slice.call(x.getImageData(0,0,1,1).data,0,3))<60})()?"ok":"dark theme not applied"`);
   await expect("phone chrome", `var b=document.querySelector(".mbar");if(getComputedStyle(b).display==="none")return "no phone bar";if(b.textContent.replace(/\\s/g,"")!=="LearnVideosPracticeReviseMore")return "phone bar reads "+b.textContent;return "ok"`);
   for (const u of uids.slice(0, 40)) { await visit("#pyq/" + u); await ev(`(T.card().reveal(),true)`); (await ev(CHECK)).forEach(x => fail(u + " solution at 360px", x)); }

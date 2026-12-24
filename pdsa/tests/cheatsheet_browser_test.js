@@ -10,6 +10,7 @@ const HUB = path.resolve(__dirname, "..", "..");
 const SHOTS = process.env.SHOTS || "";
 const CHROME = process.env.CHROME || ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser"].find(p => fs.existsSync(p));
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf", ".json": "application/json", ".png": "image/png" };
+const { sweep } = require("../../tests/pace");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const problems = [];
 let checks = 0, where = "start";
@@ -124,7 +125,7 @@ function audit() {
   };
   const base = `http://127.0.0.1:${srv.address().port}/pdsa/index.html`;
 
-  for (const [w, h] of [[1280, 800], [360, 800]]) for (const theme of ["light", "dark"]) {
+  for (const [[w, h], theme] of sweep([[1280, 800], [360, 800]], ["light", "dark"])) {
     where = `${w}x${h} ${theme}`;
     await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: w < 700 });
     await send("Page.navigate", { url: "about:blank" }); await sleep(100);

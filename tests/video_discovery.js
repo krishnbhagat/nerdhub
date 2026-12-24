@@ -20,6 +20,7 @@ const SITES = {
   mlf: Object.assign({ hash: t => "#topic/" + t, views: VIEWS, grid: true }, C),
   mlt: Object.assign({ hash: t => "#t-" + t, views: [], sections: true, grid: true }, C)
 };
+const { turn } = require("./pace.js");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 function clips(root) {
@@ -111,7 +112,7 @@ module.exports = async function discovery(name, shots) {
       const off = await ev(`[].filter.call(document.querySelectorAll('.topbar>*,.topbar .tb-nav>*,#top>*,#top .hnav>*,#top .hright>*'),function(e){var r=e.getBoundingClientRect();return r.width&&!e.matches('#modal')&&(r.right>innerWidth+1||r.left<-1)}).map(function(e){return e.id||e.className})`);
       ok(!off.length, "off screen: " + off.join(", "));
     }
-    for (const [w, h] of [[1280, 800], [360, 740]]) {
+    for (const [round, [w, h]] of [[1280, 800], [360, 740]].entries()) {
       await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: w < 500 });
       where = w + " home";
       requests.length = 0; await load("#home"); await until("!!document.querySelector('#main a[href=\"#videos\"]')", "home link to #videos"); await sleep(1200);
@@ -119,7 +120,7 @@ module.exports = async function discovery(name, shots) {
       ok(await linkSeen(), "no Videos link visible without scrolling");
       await shot(w + "-home");
 
-      for (const t of topics) {
+      for (const t of turn(topics, round, 2)) {
         where = w + " " + t;
         await load(site.hash(t));
         /* the frame is on screen before the late files are */

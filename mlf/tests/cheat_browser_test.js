@@ -8,6 +8,7 @@ const ROOT = path.resolve(__dirname, "..", "..");   /* nerdhub/, so ../shared re
 const SHOTS = process.argv.includes("--shots") ? path.resolve(process.argv[process.argv.indexOf("--shots") + 1]) : "";
 const CHROME = process.env.CHROME || ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium"].find(p => fs.existsSync(p));
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf", ".json": "application/json" };
+const { sweep } = require("../../tests/pace");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let checks = 0; const problems = [], errors = [];
 const ok = (name, cond, extra) => { checks++; if (!cond) problems.push(name + (extra !== undefined ? " " + JSON.stringify(extra) : "")); };
@@ -78,7 +79,7 @@ setTimeout(() => { console.error("cheat_browser_test: timed out"); process.exit(
     return {over:document.documentElement.scrollWidth-innerWidth,dollar:(text.textContent.match(/\\$/g)||[]).length,katex:M.querySelectorAll('.katex-error').length,small:small,svgSmall:svgSmall,clash:clash,wide:wide,cards:c.querySelectorAll('.cs-card').length,svgs:c.querySelectorAll('.cs-fig svg').length,tables:c.querySelectorAll('table').length}})()`);
 
   let counts = null;
-  for (const [w, theme] of [[1280, "light"], [1280, "dark"], [360, "light"], [360, "dark"]]) {
+  for (const [w, theme] of sweep([1280, 360], ["light", "dark"])) {
     const tag = w + "-" + theme;
     await size(w); await open("#cheatsheet", theme);
     await shot("page-" + tag);

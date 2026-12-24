@@ -17,6 +17,7 @@ const TOPICS = [...new Set(DATA.map(c => c.topicId))];
 const problems = [], requests = [], external = [], failing = {};
 let checks = 0, where = "start", expecting = false, syncAsked = 0;
 const ok = (c, m) => { checks++; if (!c) problems.push(where + ": " + m); };
+const { sweep } = require("../../tests/pace");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const serve = () => new Promise(res => {
@@ -197,7 +198,7 @@ function inspect(sel) {
   }
 
   /* ---------- layout ---------- */
-  for (const w of [1280, 360]) for (const dark of [false, true]) {
+  for (const [w, dark] of sweep([1280, 360], [false, true])) {
     where = (dark ? "dark " : "light ") + w; await size(w); await load("#home"); await theme(dark);
     for (const t of TOPICS) {
       await load(topicHash(t)); await stripUp(t); await click("#main .nhv-all[aria-expanded=false]:not([hidden])");

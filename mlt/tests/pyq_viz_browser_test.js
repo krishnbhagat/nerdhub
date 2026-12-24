@@ -18,6 +18,7 @@ const DATA = box.window.PYQ_VIZ, TOPICS = box.window.MANIFEST.topics;
 const problems = []; let checks = 0, where = "start";
 const fail = m => problems.push(where + ": " + m);
 const ok = (c, m) => { checks++; if (!c) fail(m); };
+const { FAST, turn } = require("../../tests/pace");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const serve = () => new Promise(res => {
@@ -114,10 +115,11 @@ function inspect(id) {
 
   const tally = [];
   let lg14Seen = 0;
-  for (const mode of [{ name: "light-1280", w: 1280, dark: false }, { name: "dark-1280", w: 1280, dark: true }, { name: "light-360", w: 360, dark: false }, { name: "dark-360", w: 360, dark: true }]) {
+  const MODES = [{ name: "light-1280", w: 1280, dark: false }, { name: "dark-1280", w: 1280, dark: true }, { name: "light-360", w: 360, dark: false }, { name: "dark-360", w: 360, dark: true }];
+  for (const [round, mode] of MODES.entries()) {
     await send("Emulation.setDeviceMetricsOverride", { width: mode.w, height: 900, deviceScaleFactor: 1, mobile: mode.w < 700 });
     let stages = 0, steps = 0, hidden = 0, bySubmit = 0, byGiveUp = 0; const before = problems.length;
-    for (const t of TOPICS) {
+    for (const t of turn(TOPICS, round, MODES.length)) {
       where = mode.name + " " + t.id;
       const load = async tag => {
         await send("Page.navigate", { url: ORIGIN + "/index.html?" + tag + "-" + mode.name + "-" + t.id + "#home" });
@@ -142,6 +144,8 @@ function inspect(id) {
       for (const [n, pid] of ids.entries()) {
         where = mode.name + " " + pid;
         const card = `document.getElementById("pyq-${pid}")`, spec = DATA[pid], submit = n % 2 === 0;
+        /* one card on screen at a time: with all of them open, every step below lays out a page of fifty screens again */
+        await ev(`(function(){var me=${card};document.querySelectorAll("#main .pyq").forEach(function(c){c.style.display=c===me?"":"none"});return true})()`);
         ok(await ev(`!${card}.querySelector('.vz, [data-viz], .sol')`), "visible before reveal");
         if (pid === "lg14") {
           /* picture options: lettered A to D in paper order, and nothing on the unopened card names the answer */
@@ -207,6 +211,7 @@ function inspect(id) {
         ok(await ev(`[...${sel}.querySelectorAll(".vz-ctl button")].every(b=>b.getBoundingClientRect().height>=40)`), "buttons at least 40 px tall");
       }
       where = mode.name + " " + t.id + " (whole page)";
+      await ev(`(document.querySelectorAll("#main .pyq").forEach(function(c){c.style.display=""}),true)`);
       ok(await ev("document.documentElement.scrollWidth<=innerWidth+1"), "page scrolls sideways: " + await ev("document.documentElement.scrollWidth"));
       ok(!await ev(`!!document.querySelector("#main .katex-error")`), "KaTeX error on page");
       const mine = ids.filter(i => DATA[i]).length;
@@ -232,7 +237,7 @@ function inspect(id) {
   ch.proc.kill(); srv.close(); try { fs.rmSync(ch.dir, { recursive: true, force: true }); } catch (e) { /* Chrome may still be closing */ }
   console.log(tally.join("\n"));
   console.log(`pyq_viz_browser_test: ${checks} checks`);
-  where = "lg14"; ok(lg14Seen === 4, "picture-option card checked " + lg14Seen + " of 4 times");
+  where = "lg14"; ok(lg14Seen === (FAST ? 1 : 4), "picture-option card checked " + lg14Seen + " times");
   if (problems.length) { const u = [...new Set(problems)]; console.log(u.length + " problem(s):"); u.slice(0, 400).forEach(p => console.log("  - " + p)); process.exit(1); }
   console.log("PASS"); process.exit(0);
 })().catch(e => { console.error(e); process.exit(2); });

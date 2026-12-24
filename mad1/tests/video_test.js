@@ -11,6 +11,7 @@ const CHROME = process.env.CHROME || ["/Applications/Google Chrome.app/Contents/
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf" };
 const SYNC_HOSTS = /^https:\/\/(www\.gstatic\.com\/firebasejs\/|[\w-]+\.googleapis\.com\/|[\w-]+\.firebaseapp\.com\/)/;
 const FILES = ["/js/videos.js", "/js/data/videos.js"];
+const { sweep, turn } = require("../../tests/pace");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const problems = [], requests = [], external = [], failing = {};
 let checks = 0, where = "start", expecting = false;
@@ -181,9 +182,9 @@ class CDP {
   expecting = false;
 
   /* ---------- every past-question group with a clip has a button that opens the strip at that clip, and plays nothing ---------- */
-  for (const [w, h, mobile] of [[1280, 900, false], [1001, 800, false], [360, 760, true]]) {
+  for (const [i, [w, h, mobile]] of [[1280, 900, false], [1001, 800, false], [360, 760, true]].entries()) {
     await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile });
-    for (const t of topics) {
+    for (const t of turn(topics, i, 3)) {
       await ev(`(localStorage.setItem("nerdhub:videoLang","hinglish"),true)`); await load("#topic/" + t + "/pyqs"); await cardsIn(); await sleep(80); where = `Watch clip ${w} ${t}`;
       const groups = await ev(`[].map.call(document.querySelectorAll("#main .pgroup"),function(g){return {sub:g.dataset.sub,button:!!g.querySelector("summary .vwatch"),open:g.open}})`);
       ok(groups.length > 0, "no past-question groups");
@@ -208,9 +209,9 @@ class CDP {
   ok(!external.length, "outside requests before any further Play: " + external);
 
   /* ---------- layout: three widths, both themes ---------- */
-  for (const [w, h, mobile] of [[1280, 900, false], [1001, 800, false], [360, 760, true]]) {
+  for (const [i, [w, h, mobile]] of [[1280, 900, false], [1001, 800, false], [360, 760, true]].entries()) {
     await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile });
-    for (const dark of [false, true]) {
+    for (const dark of turn([false, true], i, 2)) {
       for (const t of topics) for (const lang of ["hinglish", "english"]) {
         await ev(`(APP.setTheme(${dark}),true)`); await strip(t); await open(); await click(`.vstrip [data-lang="${lang}"]`); await sleep(40);
         where = `${w} ${dark ? "dark" : "light"} ${t} ${lang}`;

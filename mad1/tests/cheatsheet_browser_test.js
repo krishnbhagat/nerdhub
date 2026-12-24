@@ -14,6 +14,7 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/cs
 const problems = [];
 let checks = 0, where = "start";
 const ok = (c, m) => { checks++; if (!c) problems.push(where + ": " + m); };
+const { sweep } = require("../../tests/pace");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /* runs in the page with every topic opened */
@@ -114,7 +115,7 @@ function inspect(print) {
   let counts = null, ran = 0;
 
   try {
-    for (const [w, h] of [[1280, 800], [360, 800]]) for (const theme of ["light", "dark"]) {
+    for (const [[w, h], theme] of sweep([[1280, 800], [360, 800]], ["light", "dark"])) {
       where = w + " " + theme;
       const { targetId } = await send("Target.createTarget", { url: "about:blank" });
       const { sessionId: S } = await send("Target.attachToTarget", { targetId, flatten: true });

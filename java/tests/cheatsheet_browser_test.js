@@ -16,6 +16,7 @@ const CARDS = BUILT.reduce((n, t) => n + DATA.cheat[t].cards.length, 0), ROWS = 
 const problems = [];
 let checks = 0, where = "start";
 const ok = (cond, what) => { checks++; if (!cond) problems.push(where + ": " + what); };
+const { themesAt } = require("../../tests/pace");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 function serve() {
@@ -123,7 +124,7 @@ const AUDIT = `(function(){
     await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: w < 500 });
     await media("screen");
     await load("#cheatsheet");
-    for (const theme of ["light", "dark"]) {
+    for (const theme of themesAt(w, [1280, 360], ["light", "dark"])) {
       where = w + " " + theme;
       await ev(`APP.setTheme(${theme === "dark"});document.querySelector("[data-all]").getAttribute("aria-pressed")==="true"||document.querySelector("[data-all]").click();window.scrollTo(0,0);true`);
       await sleep(200);
@@ -158,6 +159,8 @@ const AUDIT = `(function(){
     ok(await ev(`document.querySelectorAll(".cs-topic.open").length`) === 1, "one topic open at the start");
     /* every jump lands its card just under the sticky bar */
     for (let i = 0; i < ROWS; i++) {
+      /* the page scrolls smoothly, over a second a jump: seen for the first three, then each lands at once */
+      if (i === 3) await ev("(function(){var f=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=function(o){return f.call(this,Object.assign({},o,{behavior:'instant'}))};return true})()");
       if (i % 10 === 0) console.log(w + "px lookup " + (i + 1) + "/" + ROWS);
       await ev(`window.scrollTo(0,0);document.querySelectorAll(".cs-jump")[${i}].click();true`);
       /* the scroll is smooth: wait until it stops */

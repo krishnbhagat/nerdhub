@@ -10,6 +10,7 @@ const { loadData, ROOT } = require("./load_data");
 const SHOTS = process.argv.includes("--shots") ? process.argv[process.argv.indexOf("--shots") + 1] : null;
 const CHROME = process.env.CHROME || ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser"].find(p => fs.existsSync(p));
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf" };
+const { sweep, turn } = require("../../tests/pace");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 /* the site's optional sign-in sync (js/sync.js) asks for Firebase at boot; it is blocked here and counted apart */
 const SYNC_HOSTS = /^https:\/\/(www\.gstatic\.com\/firebasejs\/|[\w-]+\.googleapis\.com\/|[\w-]+\.firebaseapp\.com\/)/;
@@ -157,7 +158,7 @@ function leftovers(id) {
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 
   /* every frame of every stage, four ways */
-  for (const width of [1280, 360]) for (const dark of [false, true]) {
+  for (const [width, dark] of sweep([1280, 360], [false, true])) {
     await viewport(width); await ev(`(APP.setTheme(${dark}),location.hash="#home",true)`); await sleep(100);
     for (const s of STAGES) {
       where = s.b.id + " " + width + (dark ? " dark" : " light"); await open(s);
@@ -180,9 +181,9 @@ function leftovers(id) {
   }
 
   /* motion */
-  for (const width of [1280, 360]) for (const dark of [false, true]) {
+  for (const [i, [width, dark]] of sweep([1280, 360], [false, true]).entries()) {
     await viewport(width); await ev(`(APP.setTheme(${dark}),location.hash="#home",true)`); await sleep(100);
-    for (const s of STAGES) {
+    for (const s of turn(STAGES, i, 2)) {
       const id = s.b.id, n = s.b.frames.length; where = "motion " + id + " " + width + (dark ? " dark" : " light");
       const expect = (ok, m) => { counts.motion++; if (!ok) fail(m) };
       const clean = async m => { const l = await call(leftovers, id); expect(!l.length, m + ": " + l.slice(0, 3).join("; ")) };

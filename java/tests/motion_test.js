@@ -14,6 +14,7 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/cs
 const problems = [], external = [], requests = [];
 let checks = 0;
 const fail = (where, msg) => problems.push(where + ": " + msg);
+const { sweep } = require("../../tests/pace");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 function serve() {
@@ -129,7 +130,7 @@ async function run(ws, ORIGIN) {
   };
 
   /* ---------- fixture players in four configurations ---------- */
-  for (const [width, height, mobile] of [[1280, 900, false], [360, 760, true]]) for (const dark of [false, true]) {
+  for (const [[width, height, mobile], dark] of sweep([[1280, 900, false], [360, 760, true]], [false, true])) {
     const tag = width + (dark ? " dark" : " light");
     await motion("no-preference");
     await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: mobile ? 2 : 1, mobile });

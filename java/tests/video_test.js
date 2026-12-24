@@ -17,6 +17,7 @@ const problems = [], requests = [], external = [];
 let checks = 0, where = "start";
 const fail = msg => { problems.push(where + ": " + msg) };
 const check = (cond, msg) => { checks++; if (!cond) fail(msg) };
+const { sweep, turn } = require("../../tests/pace");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function serve() {
   return new Promise(res => {
@@ -124,7 +125,7 @@ class CDP {
     check(await run("var c=document.querySelector('#main .vid');return !c.querySelector('iframe') && /offline/.test(c.querySelector('[role=status]').textContent)"), "no calm offline message");
     check(external.length === 0, "offline Play made a request: " + external.join(" "));
 
-    for (const w of [1280, 360]) for (const theme of ["light", "dark"]) {
+    for (const [w, theme] of sweep([1280, 360], ["light", "dark"])) {
       where = w + "px " + theme; await size(w); await run(`sessionStorage.removeItem("test-online")`);
       for (const t of TOPICS) {
         where = t + " " + w + "px " + theme; await go(t);
@@ -140,9 +141,9 @@ class CDP {
     }
 
     /* every past-question group with a clip has a button that opens the strip at that clip, and plays nothing */
-    for (const w of [1280, 1001, 360]) {
+    for (const [i, w] of [1280, 1001, 360].entries()) {
       await size(w);
-      for (const t of TOPICS) {
+      for (const t of turn(TOPICS, i, 3)) {
         where = t + " Watch clip " + w; const before = external.length;
         await load("#home"); await run(`localStorage.setItem("nerdhub:videoLang","hinglish")`); await load(SITE.hash(t) + "/pyqs"); await until(strip(t), "strip on the PYQ view");
         const groups = await run("return [].map.call(document.querySelectorAll('#main .pgroup'),function(g){return {secs:g.dataset.secs.split(' '),button:!!g.querySelector('summary .vids-jump'),open:g.open}})");

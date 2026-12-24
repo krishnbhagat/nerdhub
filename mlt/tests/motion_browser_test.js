@@ -24,6 +24,7 @@ let chrome = null;
 const problems = []; let checks = 0, where = "start", external = 0, blockedSync = 0;
 const fail = m => problems.push(where + ": " + m);
 const ok = (c, m) => { checks++; if (!c) fail(m); };
+const { FAST, turn } = require("../../tests/pace");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const serve = root => new Promise(res => {
@@ -96,7 +97,7 @@ async function drive(site, reduced) {
 
 /* every pass of every site, a few at a time: what each one said comes out whole, and one that fails or crashes fails the run */
 async function everyPass() {
-  const todo = SITES.flatMap(site => Array.from({ length: PASSES }, (_, i) => [site, i])), failed = [], running = new Set();
+  const todo = SITES.flatMap(site => Array.from({ length: PASSES }, (_, i) => [site, i])).filter(([site, i]) => !FAST || site === "mlt" || ![1, 2].includes(i)), failed = [], running = new Set();
   const stop = () => { for (const p of running) p.kill("SIGTERM"); };
   process.on("exit", stop);
   for (const sig of ["SIGINT", "SIGTERM"]) process.on(sig, () => process.exit(130));
@@ -113,7 +114,7 @@ async function everyPass() {
       if (code !== 0) failed.push(site + " pass " + i);
     }
   }));
-  console.log(failed.length ? "motion_browser_test: FAILED: " + failed.join(", ") : `motion_browser_test: all ${SITES.length * PASSES} passes PASS`);
+  console.log(failed.length ? "motion_browser_test: FAILED: " + failed.join(", ") : `motion_browser_test: all ${todo.length} passes PASS`);
   process.exit(failed.length ? 1 : 0);
 }
 
@@ -159,7 +160,7 @@ if (PASS === null) everyPass(); else (async () => {
       await send("Emulation.setDeviceMetricsOverride", { width: w, height: 900, deviceScaleFactor: 1, mobile: w < 700 });
       await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: reduced ? "reduce" : "no-preference" }] });
       const total = { stages: 0, steps: 0, moved: 0 }, before = problems.length;
-      for (const t of topics) {
+      for (const t of topics.length > 1 ? turn(topics, PASS, reduced ? 2 : 4) : topics) {
         where = [site, label, reduced ? "reduced" : "motion", t].join(" ");
         console.log("  " + where + " ...");   /* progress: a hang shows which topic it stuck on */
         await send("Page.navigate", { url: ORIGIN + "/index.html?" + label + reduced + t + "#home" });

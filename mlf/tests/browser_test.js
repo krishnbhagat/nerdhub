@@ -50,6 +50,7 @@ class CDP {
   send(method, params, sessionId) { const id = ++this.id; this.ws.send(JSON.stringify({ id, method, params: params || {}, sessionId })); return new Promise((r, j) => { this.wait[id] = { r, j }; }); }
   on(h) { this.handlers.push(h); }
 }
+const { FAST, frames, turn } = require("../../tests/pace");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 (async () => {
@@ -103,10 +104,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     [].slice.call(m.querySelectorAll("h1,h2,h3,summary,.opt .ot,.stem,.prose")).forEach(function(e){if(e.querySelector(".katex"))return;if(/\\\\(frac|begin|mathbb|lambda|lVert|dfrac|tfrac)/.test(e.innerText||""))out.push("unrendered TeX: "+(e.innerText||"").slice(0,80))});
     if(/Wrong\.\s*Wrong:/.test(t))out.push("doubled verdict word");
     return out})()`;
+  const drawn = frames(ev);
   async function visit(hash) {
     where = hash;
-    await ev(`location.hash=${JSON.stringify(hash)}`); await sleep(60); await idle();
-    await ev(`(function(){document.querySelectorAll("#main details").forEach(function(d){d.open=true});})()`); await sleep(60);
+    await ev(`location.hash=${JSON.stringify(hash)}`); await drawn(); await idle();
+    await ev(`(function(){document.querySelectorAll("#main details").forEach(function(d){d.open=true});})()`); await drawn();
     (await ev(CHECK)).forEach(x => fail(hash, x));
   }
   async function routes() {
@@ -257,10 +259,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await ev(`(APP.resetState(),APP.setTheme(false),location.hash="#home",true)`);
   const exams = await readyExams();
   let nRoutes = 0, nPyq = 0, nUn = 0;
-  for (const ex of exams) {
+  /* a fast run opens each page once at each width, half of them under each exam */
+  for (const [i, ex] of exams.entries()) {
     await visit("#exam/" + ex);
     const rs = await routes();
-    for (const r of (QUICK ? rs.slice(0, 20) : rs).filter(pick)) { await visit(r); nRoutes++; }
+    for (const r of turn(QUICK ? rs.slice(0, 20) : rs, i, exams.length).filter(pick)) { await visit(r); nRoutes++; }
   }
   /* every PYQ answered with its stored key, marked correct, review highlights the primary key only */
   await visit("#exam/all"); await ev(`APP.ensureExam("all").then(function(){return true})`);
@@ -327,12 +330,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await send("Emulation.setDeviceMetricsOverride", { width: 360, height: 760, deviceScaleFactor: 2, mobile: true });
   await load(qs);
   await ev(`(APP.setTheme(true),true)`);
-  for (const ex of exams) { await visit("#exam/" + ex); const rs = await routes(); for (const r of (QUICK ? rs.slice(0, 20) : rs).filter(pick)) { await visit(r); nRoutes++; } }
+  for (const [i, ex] of exams.entries()) { await visit("#exam/" + ex); const rs = await routes(); for (const r of turn(QUICK ? rs.slice(0, 20) : rs, i + 1, exams.length).filter(pick)) { await visit(r); nRoutes++; } }
   const dark = await ev(`document.documentElement.getAttribute("data-theme")`);
   if (dark !== "dark") fail("dark mode", "theme is " + dark);
   await send("Emulation.setDeviceMetricsOverride", { width: 375, height: 812, deviceScaleFactor: 2, mobile: true });
   await load(qs);
-  for (const r of (await routes())) { await visit(r); nRoutes++; }
+  if (!FAST) for (const r of (await routes())) { await visit(r); nRoutes++; }
   for (const u of uids) { await visit("#pyq/" + u); await ev(`(function(){var c=document.querySelector("#main .qcard");if(c&&c.peek)c.peek();document.querySelectorAll("#main details").forEach(function(d){d.open=true});var s=c&&c.querySelector(".sr-steps");if(s&&s.showAll)s.showAll();return true})()`); await sleep(40); (await ev(CHECK)).forEach(x => fail("#pyq/" + u + " solved view at 375px", x)); }
   await send("Emulation.clearDeviceMetricsOverride");
   await load(qs);

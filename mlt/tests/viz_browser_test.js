@@ -17,6 +17,7 @@ const DATA = box.window.VIZ_DATA, TOPICS = box.window.MANIFEST.topics;
 const problems = []; let checks = 0, where = "start";
 const fail = m => problems.push(where + ": " + m);
 const ok = (c, m) => { checks++; if (!c) fail(m); };
+const { turn } = require("../../tests/pace");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const serve = () => new Promise(res => {
@@ -112,10 +113,12 @@ function inspect(id) {
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 
   const tally = [];
-  for (const mode of [{ name: "light-1280", w: 1280, dark: false }, { name: "dark-1280", w: 1280, dark: true }, { name: "light-360", w: 360, dark: false }, { name: "dark-360", w: 360, dark: true }]) {
+  const MODES = [{ name: "light-1280", w: 1280, dark: false }, { name: "dark-1280", w: 1280, dark: true }, { name: "light-360", w: 360, dark: false }, { name: "dark-360", w: 360, dark: true }];
+  for (const [round, mode] of MODES.entries()) {
     await send("Emulation.setDeviceMetricsOverride", { width: mode.w, height: 900, deviceScaleFactor: SHOTS ? 2 : 1, mobile: mode.w < 700 });
     let stages = 0, steps = 0; const before = problems.length;
-    for (const t of TOPICS) {
+    const topics = turn(TOPICS, round, MODES.length);
+    for (const t of topics) {
       where = mode.name + " " + t.id;
       await send("Page.navigate", { url: ORIGIN + "/index.html#home" });
       await until("!!(window.VIZ && document.querySelector('#main h1'))", "site boot");
@@ -181,7 +184,7 @@ function inspect(id) {
       await until(`document.querySelectorAll("#main .vz svg").length===${mine.length}`, "visualizers after revisit");
       ok(await ev(`document.querySelectorAll("#main .vz").length`) === mine.length, "stage count after revisit");
     }
-    tally.push(`${mode.name}: ${TOPICS.length} topics, ${stages} stages, ${steps} steps, ${problems.length - before} problems`);
+    tally.push(`${mode.name}: ${topics.length} topics, ${stages} stages, ${steps} steps, ${problems.length - before} problems`);
   }
   ch.proc.kill(); srv.close(); try { fs.rmSync(ch.dir, { recursive: true, force: true }); } catch (e) { /* Chrome may still be closing */ }
   console.log(tally.join("\n"));

@@ -21,6 +21,7 @@ const PAGES = [...new Set(VIZ.map(v => v.topic + "/lesson/" + v.sec))].map(r => 
 const problems = []; let checks = 0, where = "start", external = 0, blockedSync = 0;
 const fail = m => problems.push(where + ": " + m);
 const ok = (c, m) => { checks++; if (!c) fail(m); };
+const { turn } = require("../../tests/pace");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const serve = root => new Promise(res => {
@@ -153,11 +154,11 @@ async function drive(reduced, wide) {
   const modes = [["light-1280", 1280, false], ["dark-1280", 1280, true], ["light-360", 360, false], ["dark-360", 360, true]].map(m => [...m, false])
     .concat([["light-1280", 1280, false, true], ["dark-360", 360, true, true]]);
   const seen = new Set();
-  for (const [label, w, dark, reduced] of modes) {
+  for (const [i, [label, w, dark, reduced]] of modes.entries()) {
     await send("Emulation.setDeviceMetricsOverride", { width: w, height: 900, deviceScaleFactor: 1, mobile: w < 700 });
     await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: reduced ? "reduce" : "no-preference" }] });
     const total = { stages: 0, steps: 0, moved: 0, labels: 0, contrast: 0 }, before = problems.length;
-    for (const { route: t, n } of PAGES) {
+    for (const { route: t, n } of reduced ? turn(PAGES, i, 2) : turn(PAGES, i, 4)) {
       where = [label, reduced ? "reduced" : "motion", t].join(" ");
       await send("Page.navigate", { url: "about:blank" });
       await send("Page.navigate", { url: ORIGIN + "/index.html?" + label + reduced + t + "#topic/" + t });
