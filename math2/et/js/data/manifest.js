@@ -275,6 +275,7 @@ APP.manifest = {
  "teacher": {
   "file": "js/data/teacher.js",
   "topics": [
+   "m2-gradients",
    "m2-hessians"
   ]
  }

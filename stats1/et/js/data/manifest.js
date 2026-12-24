@@ -186,5 +186,12 @@ APP.manifest = {
    ],
    "packs": {}
   }
- ]
+ ],
+ "teacher": {
+  "file": "js/data/teacher.js",
+  "topics": [
+   "s1-probability",
+   "s1-distributions"
+  ]
+ }
 };

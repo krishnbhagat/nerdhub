@@ -5,5 +5,15 @@
 ["Topic","Association and Correlation","Contingency tables, scatter plots, covariance and correlation.","#topic/s1-association"],
 ["Topic","Counting, Permutations and Combinations","Decide whether order matters before counting anything.","#topic/s1-counting"],
 ["Topic","Probability and Bayes' Theorem","Events, conditioning and Bayes, set up from a table or a tree.","#topic/s1-probability"],
-["Topic","Random Variables and Distributions","Random variables and the named distributions: the largest share of the marks.","#topic/s1-distributions"]
+["Lesson","Events, \"or\", and the overlap","Probability and Bayes' Theorem List what can happen. An event is a set of those outcomes. When you add two sets, take the shared part off once.","#topic/s1-probability/lesson/events-overlap"],
+["Lesson","Exclusive is not independent","Probability and Bayes' Theorem Exclusive: they cannot happen together. Independent: news of one does not change the chance of the other. These are very different.","#topic/s1-probability/lesson/exclusive-independent"],
+["Lesson","\"Given that\" and draws without replacement","Probability and Bayes' Theorem News shrinks the list of outcomes. Count again inside the smaller list. A ball not put back shrinks the bag too.","#topic/s1-probability/lesson/given-that"],
+["Lesson","Total probability and Bayes","Probability and Bayes' Theorem Split the world into cases. Add the ways to get the result. Then Bayes asks: of all those ways, what share came through one case?","#topic/s1-probability/lesson/total-bayes"],
+["Topic","Random Variables and Distributions","Random variables and the named distributions: the largest share of the marks.","#topic/s1-distributions"],
+["Lesson","PMF and CDF: blocks and the running pile","Random Variables and Distributions A random variable is a number decided by chance. The PMF says how much chance sits on each value. The CDF says how much sits at or below a point.","#topic/s1-distributions/lesson/pmf-cdf"],
+["Lesson","Expectation and variance","Random Variables and Distributions Expectation is where the weights balance. Variance is the average squared distance from that point.","#topic/s1-distributions/lesson/expectation"],
+["Lesson","Binomial, hypergeometric, geometric","Random Variables and Distributions Count successes in repeated picks. First ask: does the chance of success stay the same from pick to pick?","#topic/s1-distributions/lesson/binomial"],
+["Lesson","Poisson: counts in a window","Random Variables and Distributions Events arrive independently at a steady average rate. X counts them in your window. So first convert the rate to that window.","#topic/s1-distributions/lesson/poisson"],
+["Lesson","Densities and the uniform","Random Variables and Distributions For a continuous variable, probability is area under the density curve. A single point has no width, so no area.","#topic/s1-distributions/lesson/uniform"],
+["Lesson","Exponential waits, and the normal","Random Variables and Distributions Exponential measures the wait for the next event. Its one job: the chance of waiting longer than t is e^-lambda t.","#topic/s1-distributions/lesson/exponential"]
 ]

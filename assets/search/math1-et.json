@@ -1,6 +1,11 @@
 [
 ["Topic","Sets and Relations","Count with overlaps and test a relation one property at a time.","#topic/m1-sets"],
 ["Topic","Functions, Composition and Inverses","Domain, range, composition and when an inverse exists.","#topic/m1-functions"],
+["Lesson","Domain: who is allowed in?","Functions, Composition and Inverses The domain is every input for which the formula makes sense. Collect each ban, then keep only the inputs that pass all of them.","#topic/m1-functions/lesson/domain"],
+["Lesson","Range: what actually comes out?","Functions, Composition and Inverses The range is the set of outputs that really happen. Ask of each number y: is there an input that produces it?","#topic/m1-functions/lesson/range"],
+["Lesson","Composition: one machine feeds another","Functions, Composition and Inverses (fcirc g)(x)=f(g(x)). Do g first. Its output must be something f accepts.","#topic/m1-functions/lesson/composition"],
+["Lesson","One-one and onto","Functions, Composition and Inverses One-one: no output is used twice. Onto: no target is left unused. Both depend on the domain and codomain, not only on the formula.","#topic/m1-functions/lesson/one-one-onto"],
+["Lesson","Inverses: running the machine backwards","Functions, Composition and Inverses f^-1 exists only when every target has exactly one input. Solve y=f(x) for x. The domain of f^-1 is the range of f.","#topic/m1-functions/lesson/inverse"],
 ["Topic","Straight Lines and Least Squares","Slopes, distances and the line that fits a set of points best.","#topic/m1-lines"],
 ["Topic","Quadratic Functions","Roots, vertex and the largest or smallest value.","#topic/m1-quadratics"],
 ["Topic","Polynomials","Degree, roots, multiplicity and what the graph shows.","#topic/m1-polynomials"],
@@ -9,5 +14,11 @@
 ["Topic","Continuity, Derivatives and Tangents","Continuity, derivatives and tangent lines.","#topic/m1-calculus"],
 ["Topic","Applications of the Derivative","Critical points, and turning a story into a maximum or minimum.","#topic/m1-optimisation"],
 ["Topic","Integration and Area","Riemann sums, definite integrals and areas.","#topic/m1-integration"],
-["Topic","Graph Theory and Graph Algorithms","Traversals, shortest paths and spanning trees, worked by hand.","#topic/m1-graphs"]
+["Topic","Graph Theory and Graph Algorithms","Traversals, shortest paths and spanning trees, worked by hand.","#topic/m1-graphs"],
+["Lesson","Degrees and the adjacency matrix","Graph Theory and Graph Algorithms A graph is dots and lines. Every line has two ends. Almost every counting fact comes from that.","#topic/m1-graphs/lesson/degrees-matrix"],
+["Lesson","BFS and DFS: walk it step by step","Graph Theory and Graph Algorithms Both visit every reachable vertex once. BFS finishes all near vertices first. DFS goes as deep as it can, then backs up.","#topic/m1-graphs/lesson/bfs-dfs"],
+["Lesson","Cover, independent set, colouring, matching","Graph Theory and Graph Algorithms Four ways to pick from a graph. For a minimum or maximum you need two things: an example, and a reason nothing better exists.","#topic/m1-graphs/lesson/cover-colour"],
+["Lesson","Topological order and longest path","Graph Theory and Graph Algorithms Arrows mean must come before. A topological order lists every vertex so that all arrows point forwards.","#topic/m1-graphs/lesson/dag-order"],
+["Lesson","Shortest paths: which algorithm, and why","Graph Theory and Graph Algorithms Keep a best-known distance for every vertex. Improve it through an edge. The three algorithms differ only in the order they try.","#topic/m1-graphs/lesson/shortest-paths"],
+["Lesson","Cheapest spanning tree: Kruskal and Prim","Graph Theory and Graph Algorithms Connect every vertex as cheaply as you can. A spanning tree on n vertices has exactly n − 1 edges and no cycle.","#topic/m1-graphs/lesson/spanning-trees"]
 ]

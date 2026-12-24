@@ -276,5 +276,12 @@ APP.manifest = {
    ],
    "packs": {}
   }
- ]
+ ],
+ "teacher": {
+  "file": "js/data/teacher.js",
+  "topics": [
+   "m1-functions",
+   "m1-graphs"
+  ]
+ }
 };
