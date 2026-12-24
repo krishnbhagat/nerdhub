@@ -3,10 +3,12 @@
  *   <exam>/study/                  every lesson with its way into the app, and the older papers' questions by topic
  *   <exam>/study/<topic>/          one topic to read: its lessons, formulas, usual mistakes and the papers that asked it ("topicPages" in catalog.json)
  *   <exam>/study/upsolve/<name>/   one original Upsolve problem, with its hint and worked solution under a fold
+ *   <exam>/study/forecast/         a sealed forecast of the next paper, where the packs hold one (tools/lib/forecast.js)
  * The public half has no past question. The newest paper is reserved for the timed paper and is on no page. */
 const vm = require("node:vm");
 const { esc, plain, clip, frame } = require("./study-html");
 const L = require("./static-lesson");
+const { forecastPage } = require("./forecast");
 const { TWISTS } = require("../../engine/v1/surfaces/upsolve.js");
 
 const count = (n, word) => n + " " + word + (n === 1 ? "" : "s");
@@ -37,19 +39,22 @@ function examPages(e, tree, noPyqs) {
   const topics = rows.map(({ m, t, qs }) => ({ m, t, sections: t.sections || [], slug: topicSlug(m.id), at: "#topic/" + m.id, qs: qs.filter(q => !reserved.has(String(q.id))) }));
   const pageFor = x => e.topicPages && x.sections.length > 0;
   const readable = topics.filter(pageFor), slugs = new Set(readable.map(x => x.slug));
-  if (slugs.size !== readable.length || slugs.has("upsolve")) throw Error(e.dir + ": two study pages have one address");
+  if (slugs.size !== readable.length || slugs.has("upsolve") || slugs.has("forecast")) throw Error(e.dir + ": two study pages have one address");
   const add = (slug, crumbs, o) => {
     const rel = e.dir + "/study/" + (slug ? slug + "/" : "");
     pages.push([rel + "index.html", frame({ ...o, rel, site: e, about: e.title, foot: e.label, katex: "../".repeat(rel.split("/").length - 1) + "mlt/vendor/katex/",
       crumbs: [["nerdhub", "/"], [name + " notes", base], ...crumbs.map(([label, s]) => [label, base + s + "/"])] })]);
   };
 
+  const forecast = forecastPage(e, tree);
+  if (forecast) add("forecast", [["Forecast", "forecast"]], { kind: "Forecast", ...forecast });
+
   /* ---------- the list ---------- */
   const lessons = topics.reduce((n, x) => n + x.sections.length, 0);
   add("", [], { kind: "Course guide", h1: name + " study guide", title: name + " notes, topic by topic · " + e.title + " (IITM BS)",
     description: clip("Free " + name + " study guide for IIT Madras BS " + e.title + ": " + (lessons ? count(lessons, "lesson") + " in " : "") + count(topics.length, "topic") + ", from " + topics.slice(0, 3).map(x => x.m.short || x.m.name).join(", ") + " onwards.", 158),
     body: `<p>${esc(e.title)}. The newest paper is kept for the timed paper. Questions whose official key is wrong are in the <a href="/key-ledger/">Key Ledger</a>.</p>
-<p>${btn("../", "Open practice")}${problems.length ? btn("upsolve/", count(problems.length, "unseen problem")) : ""}</p>
+<p>${btn("../", "Open practice")}${problems.length ? btn("upsolve/", count(problems.length, "unseen problem")) : ""}${forecast ? btn("forecast/", "Sealed forecast") : ""}</p>
 ` + topics.map(x => {
       const items = x.sections.map(s => `<li><a href="../${x.at}/lesson/${esc(s.id)}">${L.inline(s.title)}</a> <span>${L.inline(s.plain || "")}</span></li>`);
       const asked = x.qs.map(q => `<li><span><b>${esc(q.paper)} · Q${esc(q.qno)}</b>${q.marks ? " · " + count(+q.marks, "mark") : ""} · ${L.inline(q.pattern)}</span> <a class="check" href="../#pyq/${esc(q.uid)}">Check answer</a></li>`);
