@@ -492,6 +492,13 @@ html[data-focus="on"] .nh-focus-exit { display: inline-flex; align-items: center
 .nh-pill[data-low="true"] { border-style: dashed; border-color: var(--nh-warn); color: var(--nh-warn); }
 .nh-mock-pos { flex: 1 1 auto; min-width: 0; text-align: center; white-space: nowrap; font-size: var(--nh-t2); }
 .nh-mock-top .nh-btn { flex: none; }
+.nh-mock-top .nh-drawb { width: 40px; min-width: 40px; }
+:is(.nh-q-actions, .nh-qa, .qa) .nh-drawb { margin-left: auto; }
+/* on a phone it takes the empty end of the "How sure are you?" row instead of a line of its own */
+@media (max-width: 699px) {
+  .nh-q-form:not(:has(.nh-veil[data-covered="true"])) > .nh-conf + .nh-q-actions { position: relative; }
+  .nh-q-form:not(:has(.nh-veil[data-covered="true"])) > .nh-conf + .nh-q-actions .nh-drawb { position: absolute; right: 0; bottom: calc(100% + 8px); }
+}
 .nh-only-phone { display: none; }
 .nh-mock-grid { display: block; }
 .nh-mock-main { display: flex; flex-direction: column; min-width: 0; min-height: calc(100vh - var(--nh-mt)); min-height: calc(100dvh - var(--nh-mt)); }

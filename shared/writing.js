@@ -163,9 +163,14 @@
     #nw svg { width:21px; height:21px; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; fill:none }
     html.nw-focus :is(main,.ns-page) :is(p,li,.nh-stem,.stem) { -webkit-text-stroke:.018em }
     body:has(.nh-mock[data-phase=run]) #nw div { bottom:calc(138px + env(safe-area-inset-bottom)) }
-    /* Nothing floats over the text: a pencil in the bar and the More menu, and the keys D and F, open these. Only a page with no such
-       bar keeps one small tab at the edge. */
-    body:is(:has(.nh-app:not([data-chrome=mock])),.nw-docked) > #nw div:first-of-type:not(:has([aria-pressed=true])) { display:none }
+    /* Nothing floats over the text: the pencil beside a question's own buttons, a lesson's, or a timed paper's, the one in the top bar, and
+       the keys D and F open these. Only a page with no such bar keeps one small tab at the edge. */
+    .nh-drawb { display:inline-grid; place-items:center; flex:none; width:44px; min-width:44px; height:44px; min-height:44px; margin:0; padding:0; border:0;
+      border-radius:var(--nh-radius-sm,8px); background:none; color:var(--nh-ink-2,var(--ink)); cursor:pointer }
+    .nh-drawb:hover { background:var(--nh-hover,var(--wash)); color:var(--nh-ink,var(--ink)) }
+    .nh-drawb:focus-visible { outline:2px solid var(--nh-focus,currentColor) }
+    .nh-drawb svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round }
+    body:is(:has(.nh-app),.nw-docked) > #nw div:first-of-type:not(:has([aria-pressed=true])) { display:none }
     body:not(:has(.nh-app)) > #nw div:first-of-type:not(:has([aria-pressed=true])) { right:0; bottom:calc(96px + env(safe-area-inset-bottom)); flex-direction:column; border-radius:10px 0 0 10px; padding:3px }
     body:not(:has(.nh-app)) > #nw div:first-of-type:not(:has([aria-pressed=true])) button { width:34px; height:36px }
     /* while drawing on a phone, the tools take the place of the bottom bar */
@@ -176,7 +181,7 @@
       #nw div:last-of-type:not([hidden]) { inset:auto 0 0; justify-content:center; gap:12px; border-radius:0; padding:8px 0 calc(8px + env(safe-area-inset-bottom)) }
     }
     body:has(.nh-modal,.nh-palette.is-open,[data-drawer-open]) #nw { display:none }
-    @media print { #nw { display:none } }
+    @media print { #nw, .nh-drawb { display:none } }
   `;
   document.head.append(style);
   function attach(host) { host.append(layer); }
@@ -206,5 +211,16 @@
     document.body.classList.toggle("nw-docked", slots.length > 0);
   }
   if (document.readyState === "complete") setTimeout(dock, 60); else window.addEventListener("load", () => setTimeout(dock, 60));
-  window.NHWriting = { attach, focus: () => act("focus"), draw: () => act("draw") };
+  /* the pencil in a row of buttons. The engine writes the same button into its own bars (surfaces/_qcard.js, drawButton) */
+  const label = "Draw on the page";
+  document.addEventListener("click", e => {
+    const b = e.target.closest?.(".nh-drawb");
+    if (b) { e.preventDefault(); act("draw"); }
+  });
+  function pencil() {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "nh-drawb"; b.title = label + " (D)"; b.setAttribute("aria-label", label); b.innerHTML = drawn(PEN);
+    return b;
+  }
+  window.NHWriting = { attach, focus: () => act("focus"), draw: () => act("draw"), pencil };
 })();

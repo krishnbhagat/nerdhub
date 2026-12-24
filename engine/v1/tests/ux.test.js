@@ -259,6 +259,17 @@ test("a card with a link offers Copy link; a mock and a read-only card do not", 
   assert.ok(!h.includes(link.url), "the address is not printed on the card");
   for (const o of [{ mode: "mock" }, { mode: "pyq", readonly: true }, { mode: "pyq", link: null }]) assert.ok(!Q.html(q, Q.newState(), Object.assign({ seed: 7, link }, o)).includes('data-act="link"'));
 });
+test("the pencil sits in a question's own row of buttons, only where the page can draw, and never in a lesson step's card", () => {
+  const card = (o) => Q.html(mcq(null), Q.newState(), Object.assign({ mode: "pyq", seed: 7 }, o));
+  assert.ok(!card().includes("nh-drawb"), "a page without shared/writing.js has no dead button");
+  global.window = { NHWriting: {} };
+  try {
+    const row = card().split('class="nh-q-actions"')[1] || "";
+    assert.equal((row.match(/nh-drawb/g) || []).length, 1);
+    assert.ok(/<button type="button" class="nh-drawb[^>]*aria-label="Draw on the page"/.test(row), "it cannot submit the answer, and it says what it does");
+    assert.ok(!card({ calm: true }).includes("nh-drawb"), "a lesson step has its own, in its bar");
+  } finally { delete global.window; }
+});
 test("only a past question is given a link, in any mode it is shown in", () => {
   const U = surface("_ui"), app = makeApp(), real = Q.mount, got = [];
   app.win = { location: { origin: "https://example.test", pathname: "/course/" } };

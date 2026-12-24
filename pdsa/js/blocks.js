@@ -371,6 +371,7 @@ P.qcard=function(q,opt){
     var gv=el("button","btn ghost","I give up, show me");gv.type="button";
     gv.onclick=function(){card.reveal()};qa.appendChild(gv);
   }
+  if(window.NHWriting)qa.appendChild(NHWriting.pencil());
   var prev=S.ans[q.id];
   if(prev&&opt.showPrev!==false&&q.id){var st=card.querySelector(".status");st.innerHTML=prev.ok?'<span class="pill ok">solved before'+(prev.conf&&prev.conf!=="Sure"&&prev.conf!=="none"?", not yet secure":"")+"</span>":'<span class="pill bad">missed before</span>'}
   P.math(card);

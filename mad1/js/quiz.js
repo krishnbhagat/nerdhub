@@ -254,6 +254,7 @@ A.qcard=function(q,opt){
     qa.appendChild(hb);
   }
   var gv=el("button","btn ghost","Show solution");gv.type="button";gv.title="Counts as a miss";gv.onclick=function(){card.reveal()};qa.appendChild(gv);
+  if(window.NHWriting)qa.appendChild(NHWriting.pencil());
   var prev=S.ans[A.uidOf(q)];
   if(prev&&opt.showPrev!==false){var st=card.querySelector(".status");st.innerHTML=prev.ok?'<span class="pill ok">solved before'+(prev.conf==="Unsure"||prev.conf==="Guess"?", not yet secure":"")+"</span>":'<span class="pill bad">missed before</span>'}
   A.math(card);

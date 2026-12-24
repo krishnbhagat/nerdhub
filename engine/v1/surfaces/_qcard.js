@@ -41,6 +41,9 @@
   "use strict";
   const R = dep("render"), Q = dep("quiz");
   const { esc, inline, rich, flow } = R;
+  /** the pencil that opens the drawing layer, for a bar of buttons; shared/writing.js listens for it and styles it. "" where that file is not loaded */
+  const drawButton = () => (typeof window !== "undefined" && window.NHWriting ? '<button type="button" class="nh-drawb nh-no-print" aria-label="Draw on the page" title="Draw on the page (D)">'
+    + '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg></button>' : "");
   const CONF = ["Sure", "Unsure", "Guess"];
   /**
    * A picture that is only black ink on white (a formula, a graph drawn in lines) is printed on the card itself: data-ink, see surfaces.css;
@@ -413,7 +416,7 @@
       h += '<div class="nh-q-actions"><button type="submit" class="nh-btn nh-btn-primary" data-act="submit">' + (st.phase === "retry" ? "Try again" : "Submit") + "</button>"
         + (st.hints < hints.length ? '<button type="button" class="nh-btn" data-act="hint">Show a hint</button>' : "")
         + (!st.shown && (st.hints > 0 || !hints.length || st.attempt > 1) ? '<button type="button" class="nh-btn nh-btn-quiet" data-act="show">Show solution</button>' : "")
-        + (o.park && !o.calm && st.phase === "answering" && !o.cover?.forced ? '<button type="button" class="nh-btn nh-btn-quiet" data-act="park" aria-pressed="' + o.park.on() + '">' + (o.park.on() ? "Parked for the morning" : "Park for the morning") + "</button>" : "") + "</div>";
+        + (o.park && !o.calm && st.phase === "answering" && !o.cover?.forced ? '<button type="button" class="nh-btn nh-btn-quiet" data-act="park" aria-pressed="' + o.park.on() + '">' + (o.park.on() ? "Parked for the morning" : "Park for the morning") + "</button>" : "") + (o.calm ? "" : drawButton()) + "</div>";
     } else if (!done && o.mode === "mock" && o.confidence && !o.readonly) h += confHtml(st, id, "How sure are you? Optional.");
     h += "</form>";
     if (shown.length) h += '<details class="nh-q-hints" open aria-live="polite"><summary>Hints (' + shown.length + " of " + hints.length + ")</summary>" + shown.map((t, i) => '<p class="nh-hint"><b>Hint ' + (i + 1) + ".</b> " + inline(t) + "</p>").join("") + "</details>";
@@ -697,5 +700,5 @@
     };
   }
 
-  return { html, mount, newState, answered, hintsOf, keyText, outcomeText, causesOf, typedSlip, visualsOf, withFigure, keyNoteHtml, CONF, NUDGE_ONE };
+  return { html, mount, newState, drawButton, answered, hintsOf, keyText, outcomeText, causesOf, typedSlip, visualsOf, withFigure, keyNoteHtml, CONF, NUDGE_ONE };
 });
