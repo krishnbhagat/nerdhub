@@ -1,7 +1,7 @@
 /* Teacher mode (#topic/<id>/teacher): the topic as a short class, one exam idea per screen. Each screen asks a question, says it in plain
  * words, walks the chain of steps, sets the two things students mix up side by side, then gives the exact rule, the exam cue and the number
- * one trap. A slide that asks something shows only the question first: the answer, and then the trap, stay covered until the student asks
- * for them. Nothing waits for a guess: Next always works, and a switch shows every answer at once. Each screen ends on up to three past questions for that idea.
+ * one trap, all in sight at once. A switch, off to begin with, shows only the question first: the answer, and then the trap, stay covered
+ * until the student asks for them. Nothing waits for a guess: Next always works. Each screen ends on up to three past questions for that idea.
  * Swipe, the arrow keys, the numbered strip and the Back / Next bar all move between ideas.
  *
  * A subject turns it on with  manifest.teacher = "js/data/teacher.js"  (or {file, lang} to name the language of its code). That file is

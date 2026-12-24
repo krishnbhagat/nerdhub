@@ -13,7 +13,7 @@ Everything also has to work for the calmer student who has three weeks and a lap
 
 1. **Say what to do next.** One obvious next step on every screen. A choice of six equal cards is a page that did not decide.
 2. **Ask before it tells.** A guess, even a wrong one, makes the answer stay. So the question comes first, and the answer is covered until it is asked for.
-   This never blocks: the student can always go on, and can turn the asking off.
+   This never blocks: the student can always go on, and can turn the asking off. It is a rule for questions and lessons. A Teacher board is a revision sheet: it shows everything at once.
 3. **Show it moving when the idea moves.** A pointer that jumps, a boundary that tilts, a stack that grows: words alone make the student run the machine in their head. Let them step it, forwards and back.
    An idea that does not move, a definition or a list of facts, needs no picture. Decoration is not a picture.
 4. **Work the whole thing.** Every step a tired reader needs, in words they already know, with real numbers. The usual mistake is named, and so is the one thing to remember.

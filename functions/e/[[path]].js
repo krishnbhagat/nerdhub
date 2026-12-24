@@ -4,7 +4,7 @@
  *   /e/static/*, /e/array/*   PostHog's asset host (the SDK and its remote config)
  *   /e/*                      PostHog's ingest host (events, replays, flags)
  *
- * REGION must match REGION in nerdhub/shared/analytics.js (nerdhub/tests/analytics_test.js checks it).
+ * REGION must match REGION in shared/analytics.js (tests/analytics_test.js checks it).
  * Every /e/* request counts towards the Pages Functions daily limit, including ones answered from the edge cache. */
 
 export const REGION = "eu";   /* "eu" or "us" */

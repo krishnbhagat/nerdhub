@@ -1,5 +1,5 @@
 "use strict";
-/* The engine lint rule (M-2.1 rule 3, spec section 1): no subject names anywhere in nerdhub/engine/v1/. The names are not written
+/* The engine lint rule (M-2.1 rule 3, spec section 1): no subject names anywhere in engine/v1/. The names are not written
  * here: they are the folders of nerdhub/ that hold a site (an index.html and a js/ folder). Whole words, any case, and a name
  * glued to a following "q" and digits (a storage key such as "<name>q2") counts too; "<name>script" does not.
  * Exempt: tests/subjects/, the shared gates that run against a named subject (spec section 3); they are never deployed. */

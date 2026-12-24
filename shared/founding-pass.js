@@ -4,7 +4,7 @@
  *  - Anonymous visitors cost one small file: no Firebase, no network. Firebase loads only when someone opens the pill,
  *    or when an account is signed in on this browser (so a code can be minted for someone who signed in via a subject's sync chip).
  *  - Rules: /firestore.rules ("Founding Pass"). SUBJECTS below must match subjects() there.
- *  - The pure helpers near the top are also exported for nerdhub/tests/founding_rules_test.js (Node). */
+ *  - The pure helpers near the top are also exported for tests/founding_rules_test.js (Node). */
 (function () {
   "use strict";
 

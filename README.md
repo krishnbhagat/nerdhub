@@ -26,7 +26,7 @@ Students study **100% free, offline-capable, and signed out by default**, with o
 | Subject | Quiz 1 | Quiz 2 | End term | OPPE | Engine |
 |---|---|---|---|---|---|
 | **MLT** (Machine Learning Techniques) | Built | Built | Built | — | v1 (Q1, ET) + Legacy (Q2) |
-| **MLF** (Machine Learning Foundations) | Built | Built | In progress | — | v1 (Q1, ET) + Legacy (Q2) |
+| **MLF** (Machine Learning Foundations) | Built | Built | Built | — | v1 (Q1, ET) + Legacy (Q2) |
 | **PDSA** (Data Structures & Algorithms) | Planned | Built | Planned | Starter (3 original) | Legacy + Pyodide |
 | **MAD 1** (Modern App Dev I) | Planned | Built | Planned | Planned | Legacy |
 | **Java** (Programming Concepts in Java) | Planned | Built | Planned | Planned | Legacy |

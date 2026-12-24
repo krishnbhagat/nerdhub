@@ -1,5 +1,5 @@
 "use strict";
-/* The End term page's sync adapter (nerdhub/mlt/endterm/js/sync.js) against ADR 0002, with a full-size Quiz 2 state and
+/* The End term page's sync adapter (mlt/endterm/js/sync.js) against ADR 0002, with a full-size Quiz 2 state and
  * the real legacy merge. The browser half (sign-in, transactions) is in mlt_endterm_browser_test.js. */
 const test = require("node:test");
 const assert = require("node:assert/strict");

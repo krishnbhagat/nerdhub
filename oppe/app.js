@@ -171,7 +171,7 @@ function home(mode, arg) {
       .map((x) => `<option>${esc(x)}</option>`)
       .join("")}</select>`;
   body.innerHTML = `<h2>${{ home: "Question bank", plus: "One level up", retry: "Try again", saved: "Saved questions" }[mode]}</h2>
-  <p class="muted">${{ home: "Choose any question. These are expected sets, not verified previous papers.", plus: "Original challenges with one rule changed. Each links back to its base question.", retry: "Failed checks appear here until all three cases pass.", saved: "Use the star in the editor to keep a question here." }[mode]}</p>
+  <p class="muted">${{ home: "Choose any question. These are original practice sets, not previous papers.", plus: "Original challenges with one rule changed. Each links back to its base question.", retry: "Failed checks appear here until all three cases pass.", saved: "Use the star in the editor to keep a question here." }[mode]}</p>
   <div class="filters"><input type="search" id="query" aria-label="Search questions" placeholder="Search questions or techniques…">${pick("topic", "All topics")}${pick("pattern", "All patterns")}
   <select id="state" aria-label="Progress"><option value="">All progress</option><option>Unstarted</option><option>Draft</option><option>Retry</option><option>Passed</option></select><button id="clear">Reset</button></div>
   <div id="results"></div>`;

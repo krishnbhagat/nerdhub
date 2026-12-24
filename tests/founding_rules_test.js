@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Founding Pass rules (the "Founding Pass" part of /firestore.rules) against the Firestore emulator: every allowed path and every denial.
- * The payloads come from nerdhub/shared/founding-pass.js (newUserDoc, allocatePlan, genCode), so the page and the rules are tested together.
+ * The payloads come from shared/founding-pass.js (newUserDoc, allocatePlan, genCode), so the page and the rules are tested together.
  *
  * Needs Java 21+. The npm packages are pinned in tools/rules-test/. Both rules suites run with:
  *   cd tools/rules-test && npm ci && npm test

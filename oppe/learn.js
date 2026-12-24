@@ -236,7 +236,7 @@ export function study(body, mode, arg, { bank, plus, solved, status, esc, rows, 
     const unfinished = groupsShown.find(([, items]) => solved(items) < items.length);
     const next = unfinished?.[1].find((item) => status(item) !== "Passed");
     body.innerHTML = `<h2>PYQ analysis</h2>
-      <p class="muted">No dated PDSA OPPE papers have been verified yet. These counts cover the ${sets(bank)} expected sets only. They show practice coverage, not exam probabilities.</p>
+      <p class="muted">No dated PDSA OPPE papers have been verified yet. These counts cover the ${sets(bank)} practice sets only. They show practice coverage, not exam probabilities.</p>
       <div class="insights"><article><div class="label">Most questions</div><h3>${esc(topicName(name))}</h3><p>${top.length} of ${bank.length} questions · ${sets(top)} sets</p></article>
       <article><div class="label">Your coverage</div><h3>${groupsShown.filter(([, list]) => solved(list) > 0).length} / ${groupsShown.length} ${byPattern ? "patterns" : "topics"}</h3><p>At least one question passed</p></article>
       <article><div class="label">Next to practise</div>${next ? `<h3><a href="${lesson(next)}">${esc(next.pattern)} →</a></h3><p>${esc(next.title)} · ${meta(next)}</p>` : "<h3>All checks passed</h3><a href='#plus'>Try one level up →</a>"}</article></div>

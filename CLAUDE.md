@@ -22,7 +22,8 @@ CI also runs that way. `NERDHUB_BANKS` moves the sources folder (default `~/dev/
 3. Run `npm run gate`. Fix the cause of every FAIL and run it again until it says `GATE PASS`. Never weaken a check, skip a test or edit a generated file to get there.
 4. Commit each finished piece on its own, in each repository it touches, as `Krishn Bhagat`:
    `git -c user.name="Krishn Bhagat" -c user.email=krishnbhagat01@gmail.com commit`. No co-author trailers, no "generated with" lines, no mention of an AI tool.
-5. **Never push to a remote** unless the current request says to. When both repositories changed, this one goes first, then the packs.
+5. **Never push to a remote** unless the current request says to. When both repositories changed: commit the packs, run `node tools/packs-lock.mjs`, commit
+   `packs.lock.json` here. The packs are pushed first, then this one: a push here starts the deploy, which takes the packs commit named in that file.
 6. Report briefly: commits, the gate table, anything surprising. Say what was not checked.
 
 Keep commands short: run independent ones side by side, and give anything that may hang a time limit.
@@ -34,10 +35,11 @@ Keep commands short: run independent ones side by side, and give anything that m
 | `npm run gate` | syntax, lint, tests, bank and entry checks, figure rules, full and public builds, links, sitemap, 404 and worker guards, reserved-question search. About a minute. Leaves the full build in `dist/` |
 | `node tools/ship.mjs <exam>` | one exam: validate, emit, tier check, study pages, search, sitemap, gate. Safe to repeat; never commits |
 | `node tools/bundle.mjs <build>` | packs the engine into `assets/app/` with hashed names; every build runs it, and the repository works without it. The files come from `CORE` and `FILES` in `engine/v1/boot.js` |
+| `node tools/packs-lock.mjs` | names the packs commit the production build must use, in `packs.lock.json`; run it after a commit in the packs. The gate notes when it is behind |
 | `node tools/entries.js write` | rewrite everything generated here from `catalog.json` and the site data (`check` only compares) |
 | `node tools/banks/cli.js build` / `emit` / `check` `<exam>` | one step of the bank pipeline; `build --update` re-pins a reviewed source change |
 | `node tools/banks/cli.js init SUBJECT EXAM [SHORT "Title" LEVEL]` | start an exam from `<subject>-<exam>.md` and `<subject>-<exam>.keys.json`; also registers it |
-| `sh tools/verify-nerdhub.sh [--exam <id>]`, or a subject, or `hub` | the slow suites the gate leaves out: real Chrome and Python. Run the matching one after changing pages or the engine |
+| `sh tools/verify-nerdhub.sh [--exam <id>]`, or a subject, or `hub` | the slow suites the gate leaves out: real Chrome and Python. Run the matching one after changing pages or the engine. `--fast` leaves out the two that step through every visualizer stage (16 minutes) |
 
 ## `catalog.json`
 
@@ -47,15 +49,16 @@ which fills the `catalog:` blocks in `dashboard.js`, `pwa.js`, `sw.js`, `index.h
 - Subject: `id`, `short`, `title`, `level` (`foundation`, `programming`, `data-science`, `degree`), `exams` (`q1`, `q2`, `et`).
 - `accent` (optional, default `sapphire`): the subject's own colour, seen only on its front-page plate and `Open` button and on the logo tile, one of `ACCENTS` in `tools/lib/catalog.js`. A hand-written page carries it as `data-accent` on `<html>`.
 - Exam: `tier` is required. `route` defaults to `<subject>/<exam>`. `"status": "planned"` declares it with no page and no links.
-- The reserved paper is the newest by date. `"reservedPaper": "<paper label>"` names another one.
+- The reserved paper is the newest by date. `"reservedPaper": "<paper label>"` names another one (engine exams only; an older site names it in its own `backtest.js`).
 - Progress sync needs nothing per exam: `shared/exam-sync.js` keeps each exam page's progress in `progress/{uid}/exams/<subject>-<exam>`, and the rules accept any such name.
+  MLT is the exception: its Quiz 2 page and its End term page share the older document `users/{uid}/...`, so a reset of Quiz 2 keeps the End term answers.
 - `firestore.rules` changes only take effect after a separate rules deploy, which is the owner's to do.
 
 | Tier | Has |
 |---|---|
 | A | past questions, keys, pattern statistics |
 | B | A + a checked solution for every question students see + a compact cheat sheet |
-| C | B + lessons and interactive figures in every topic |
+| C | B + lessons in every topic (a figure where the idea moves; never as a requirement) |
 
 The tier is the aim. A gap is reported and does not block. A tab with nothing in it fails the gate unless `manifest.coming` in `site.json` lists it
 (`"cheat"`, `"proof"`), which makes the page say "coming". Take the name out when the content is in.

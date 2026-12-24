@@ -5,7 +5,7 @@
 const fs = require("fs"), path = require("path"), os = require("os"), { spawnSync } = require("child_process");
 const { loadData, ROOT } = require("./load_data");
 const V = require("./validate");
-const BANK = process.argv[2] || process.env.JAVA_BANK || path.join(ROOT, "../../docs/java_quiz_2_pyqs_topic_wise.md");
+const BANK = process.argv[2] || process.env.JAVA_BANK || path.join(require("os").homedir(), "dev/nerdhub-sources/banks/java_quiz_2_pyqs_topic_wise.md");
 let fails = 0, n = 0; const seen = [];
 function expect(code, out, what) {
   n++; const hit = out.some(e => e.includes("[" + code + "]"));
@@ -79,7 +79,7 @@ bad("release", "all built, still in progress", x => { x.A.manifest.topics.forEac
 const base = fs.mkdtempSync(path.join(os.tmpdir(), "site-lint-"));
 function site(damage) {
   const d = fs.mkdtempSync(path.join(base, "s-"));
-  ["index.html", "favicon.svg", "design-concept.md", "theme", "js"].forEach(f => fs.cpSync(path.join(ROOT, f), path.join(d, f), { recursive: true, filter: s => !/\.DS_Store$/.test(s) }));
+  ["index.html", "favicon.svg", "theme", "js"].forEach(f => fs.cpSync(path.join(ROOT, f), path.join(d, f), { recursive: true, filter: s => !/\.DS_Store$/.test(s) }));
   spawnSync("git", ["init", "-q"], { cwd: d });
   const edit = (f, a, b) => { const s = fs.readFileSync(path.join(d, f), "utf8"); if (!s.includes(a)) throw new Error("selftest: no " + a + " in " + f); fs.writeFileSync(path.join(d, f), s.replace(a, b)) };
   damage({ d, edit, add: (f, s) => { fs.mkdirSync(path.dirname(path.join(d, f)), { recursive: true }); fs.writeFileSync(path.join(d, f), s || ""); }, rm: f => fs.rmSync(path.join(d, f)) });
@@ -93,7 +93,7 @@ css("external", "script from a CDN", x => x.edit("index.html", "</body>", '<scri
 css("colour", "colour literal in logic", x => x.edit("js/app.js", "var routeNo=0;", 'var routeNo=0,c="#ff0000";'));
 css("subject-word", "subject wording in logic", x => x.edit("js/app.js", "var routeNo=0;", 'var routeNo=0,w="Learn Java";'));
 css("missing-theme", "no favicon", x => x.rm("favicon.svg"));
-css("missing-theme", "no design concept", x => x.rm("design-concept.md"));
+css("missing-theme", "no favicon", x => x.rm("favicon.svg"));
 css("fonts", "a font file of its own", x => x.add("vendor/fonts/extra-latin-400-normal.woff2"));
 css("litter", "class file", x => x.add("js/Main.class"));
 css("litter", ".DS_Store not ignored", x => x.add(".DS_Store"));

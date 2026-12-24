@@ -5,7 +5,7 @@
  *  - Opens by itself once: a first visit to any subject, with no #deep-link, in a browser that is not automated.
  *  - Otherwise it waits behind the "? Guide" button in the top bar. ?guide=1 always opens it.
  *  - It documents only what the site has. Words that differ between subjects come from "guide" in catalog.json;
- *    nerdhub/tests/subject_guide_test.js checks them against each site's real screen.
+ *    tests/subject_guide_test.js checks them against each site's real screen.
  *  - Founding Pass rules are summarised from founding-pass.js: change both together. */
 (function () {
   "use strict";

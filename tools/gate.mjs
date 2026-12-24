@@ -10,7 +10,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import vm from "node:vm";
-import { spawn, execFileSync } from "node:child_process";
+import { spawn, spawnSync, execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
@@ -150,6 +150,33 @@ function tiers() {
   return { ...problems(bad, catalog.exams.length + " exams, no empty tabs" + (gaps.length ? ", " + gaps.length + " with gaps" : "") + "; own pictures: " + seen.join(", ")), notes: gaps };
 }
 
+/** a phone on hostel wi-fi pays for every kilobyte: one shared script, one stylesheet, one page and one exam's largest pack each have a ceiling */
+const LIMITS = [[/^assets\/app\/.*\.js$/, 400], [/^assets\/app\/.*\.css$/, 260], [/\/study\/.*\.html$/, 220], [/\.html$/, 160], [/\/js\/data\/.*\.js$/, 600]];
+function weight() {
+  const bad = [], top = LIMITS.map(() => [0, ""]);
+  for (const f of walk(DIST)) {
+    const i = LIMITS.findIndex(([re]) => re.test(f));
+    if (i < 0) continue;
+    const kb = Math.round(fs.statSync(path.join(DIST, f)).size / 1024);
+    if (kb > top[i][0]) top[i] = [kb, f];
+    if (kb > LIMITS[i][1]) bad.push(f + " is " + kb + " KB; the ceiling for its kind is " + LIMITS[i][1] + " KB");
+  }
+  return problems(bad, "largest: " + top.filter(t => t[1]).map(t => t[1].split("/").pop() + " " + t[0] + " KB").join(", "));
+}
+/** worked solutions whose question no private test names: their numbers rest on one reading. A count to bring down, not a failure. */
+function unproved() {
+  const text = walk(path.join(packs, "private-tests")).map(f => fs.readFileSync(path.join(packs, "private-tests", f), "utf8")).join("\n"), notes = [];
+  let all = 0;
+  for (const e of catalog.exams) {
+    const file = path.join(packs, "bank-sidecars", e.id, "solutions.json");
+    if (!fs.existsSync(file)) continue;
+    const ids = Object.keys(JSON.parse(fs.readFileSync(file, "utf8")).solutions || {}), left = ids.filter(id => !text.includes(id)).length;
+    all += ids.length;
+    if (left) notes.push(e.id + ": " + left + " of " + ids.length + " solutions have no test that recomputes them");
+  }
+  return { ok: true, detail: all + " solutions looked up in the private tests", notes };
+}
+
 /* the older subjects' own checks, run in one merged copy of the site. Tests that drive a browser are in tools/verify-nerdhub.sh. */
 const NO_ARGS = ["validate", "adapt_sim", "verify_backtest", "nat_keys_test", "picture_options_test", "tex_scan_test"];
 async function subjects() {
@@ -201,7 +228,8 @@ row("lint", async () => {
 row("catalog and entries", async () => { const r = await sh(["tools/entries.js", "check"], { env }); return { ...r, detail: r.ok ? catalog.ready.length + " exams, generated files current" : "run node tools/entries.js write" }; });
 row("banks check", async () => { const r = await sh(["tools/banks/cli.js", "check"], { env }); return !packs && r.ok ? skip(PRIVATE) : { ...r, detail: r.ok ? catalog.exams.length + " banks" : "failed" }; });
 row("figures", () => { const r = require("./lib/svg-lint.js").checkFigures(packs); return problems(r.errors, r.checked + " follow the SVG rules, " + r.legacy + " older ones unchanged"); });
-row("service worker version", async () => { const r = await sh(["tools/guards/check-sw-version.js", "HEAD"]); return { ...r, detail: r.ok ? "ok" : "failed" }; });
+/* against what is published, not the last commit: several commits may wait for one push */
+row("service worker version", async () => { const published = spawnSync("git", ["rev-parse", "--verify", "-q", "origin/main"], { cwd: ROOT }).status === 0; const r = await sh(["tools/guards/check-sw-version.js", published ? "origin/main" : "HEAD"]); return { ...r, detail: r.ok ? "ok" : "failed" }; });
 row("tests: tools", () => all(inDir("tools/tests", ".test.js").concat(inDir("tools/tests", ".test.mjs")).map(f => tests([f], { env })), passed));
 row("tests: banks", () => all([tests(inDir("tools/banks/tests", ".test.js"), { env })], passed));
 row("tests: shared, oppe", () => all([tests(inDir("tests", ".test.js").concat(inDir("shared/ai/tests", ".test.js")).concat(inDir("oppe/tests", ".test.mjs")))], passed));
@@ -209,6 +237,9 @@ row("tests: private", () => (packs ? all([tests(walk(path.join(packs, "private-t
 row("tests: engine", () => (packs ? engine() : skip(PRIVATE)));
 row("tests: older subjects", () => (packs ? subjects() : skip(PRIVATE)));
 row("java examples", () => (packs ? javaExamples() : skip(PRIVATE)));
+row("packs pin", async () => { if (!packs) return skip(PRIVATE); const s = (await import("./packs-lock.mjs")).lockState(packs); return { ok: true, detail: s.say, notes: s.ok ? [] : ["packs pin: " + s.say] }; });
+row("docs", () => { const r = require("./lib/docs-check.js").checkDocs(ROOT); return problems(r.errors, r.checked + " paths named in the docs exist"); });
+row("solutions recomputed", () => (packs ? unproved() : skip(PRIVATE)));
 row("tiers", () => (packs ? tiers() : skip(PRIVATE)));
 const distRow = row("build: dist", async () => built(await build(DIST, env)));
 const ossRow = row("build: public", async () => built(await build(OSS, { NERDHUB_PACKS_DIR: "" })));
@@ -217,6 +248,7 @@ row("public build is public", need(both, publicOnly));
 const site = both.then(x => (x.ok ? siteChecks() : null));
 const none = { ok: false, detail: "no build to check", out: "" };
 row("links and sitemap", async () => (await site)?.links || none);
+row("page weight", need(distRow, () => weight()));
 row("404 and content types", async () => (await site)?.guards || none);
 row("reserved: study pages", async () => (packs ? (await site)?.study || none : skip(PRIVATE)));
 row("reserved: whole build", need(both, () => (packs ? reservedLeaks() : skip(PRIVATE))));

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* The MLT End term page (nerdhub/mlt/endterm/) in headless Chrome, over its real generated data.
+/* The MLT End term page (mlt/endterm/) in headless Chrome, over its real generated data.
  *
  *   every route at 360 px and 1280 px, light and dark: one h1, no "undefined"/"NaN", no dead link, no sideways scroll,
  *     text at least 4.5:1, controls at least 24px, no console error, no failed or outside request (so signed out loads no Firebase)
@@ -34,7 +34,7 @@ let checks = 0, where = "start";
 const fail = m => { if (!problems.includes(where + ": " + m)) problems.push(where + ": " + m); };
 const ok = (c, m) => { checks++; if (!c) fail(m); };
 
-/* a stand-in service worker for the Save for offline button: it answers the "save" message the way nerdhub/sw.js does (progress, then done) */
+/* a stand-in service worker for the Save for offline button: it answers the "save" message the way sw.js does (progress, then done) */
 const STUB_SW = "self.addEventListener('install',function(){self.skipWaiting()});self.addEventListener('activate',function(e){e.waitUntil(self.clients.claim())});"
   + "self.addEventListener('message',function(e){var d=e.data,p=e.ports&&e.ports[0];if(!d||d.type!=='save'||!p)return;var n=d.urls.length;d.urls.forEach(function(u,i){p.postMessage({type:'progress',done:i+1,total:n,failed:0})});p.postMessage({type:'done',done:n,total:n,failed:0})})";
 /* what the server has sent, file by file, as a host that compresses would send it: text gzipped, fonts and pictures as they are */

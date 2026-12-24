@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check every PDSA "frames" stepper against the real algorithm.
 
-    python3 nerdhub/pdsa/tools/verify_traces.py
+    python3 pdsa/tools/verify_traces.py
 
 Loads the topic files the way the page does (needs Node), re-runs each algorithm here in Python,
 and asserts that every intermediate frame (figure, highlights, telemetry, synced strip) agrees.

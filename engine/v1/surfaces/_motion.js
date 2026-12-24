@@ -1,4 +1,4 @@
-/* Gliding between two steps of a plot, on Anime.js v4 (nerdhub/shared/vendor/anime). Ported from the legacy visualizers.
+/* Gliding between two steps of a plot, on Anime.js v4 (shared/vendor/anime). Ported from the legacy visualizers.
  * The new picture is drawn first, with its exact final numbers. A transition only overrides attributes for a moment, starting
  * where the old picture was, and puts the drawn markup back when it ends or is cut short. So nothing is ever left half way, and
  * with no library, reduced motion or a hidden tab the step simply changes.

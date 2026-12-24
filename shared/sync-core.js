@@ -2,7 +2,7 @@
  * signed-in students write only when their study data changes.
  *  - hasSession(): is an account signed in on this device? Reads local storage only; creates nothing.
  *  - writer(): collects rapid saves into few writes and drops the ones that change nothing.
- * Tested by nerdhub/tests/sync_core_test.js (Node) and nerdhub/tests/sync_writes_browser_test.js. */
+ * Tested by tests/sync_core_test.js (Node) and tests/sync_writes_browser_test.js. */
 (function (root) {
   "use strict";
 

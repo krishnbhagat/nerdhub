@@ -7,7 +7,7 @@
 cd "$(dirname "$0")/.." || exit 2
 export PYTHONDONTWRITEBYTECODE=1
 FAST=0; [ "$1" = "--fast" ] && { FAST=1; shift; }
-BANK="${1:-${JAVA_BANK:-../../docs/java_quiz_2_pyqs_topic_wise.md}}"; ROUTES="$2"
+BANK="${1:-${JAVA_BANK:-$HOME/dev/nerdhub-sources/banks/java_quiz_2_pyqs_topic_wise.md}}"; ROUTES="$2"
 T=$(mktemp -d); fail=0
 step() { name="$1"; shift; ( s=$(date +%s); "$@" >"$T/$name.log" 2>&1; rc=$?; e=$(( $(date +%s) - s )); echo "$rc $e" >"$T/$name.rc" ) & }
 # 1. independent gates, in parallel

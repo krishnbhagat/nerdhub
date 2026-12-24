@@ -1,5 +1,5 @@
 "use strict";
-/* The End term page's account flows (nerdhub/mlt/endterm/js/sync.js) with a made-up Firebase and scripted dialogs:
+/* The End term page's account flows (mlt/endterm/js/sync.js) with a made-up Firebase and scripted dialogs:
  *   - sign-in, sign-out and "whose progress is this" are the engine's dialogs, never window.confirm (which throws here)
  *   - an in-app browser (Telegram, Instagram) is told to open Chrome or Safari before Google refuses it
  *   - this device's progress is never erased unless the student chose that and was offered a backup file first

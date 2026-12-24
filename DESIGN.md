@@ -79,9 +79,9 @@ Every subject has the same pages under the same names, so a student learns the s
 
 - **Top bar**: Learn, Practice, Revise, 24h Panic, Pinned, Videos. **Phone bar**: Learn, Videos, Practice, Revise, More, with write, guide, Start and search above.
 - **Practice** is one page: the next question, my mistakes, a timed paper.
-- **Revise** in the top bar has three pages: Cheatsheet & Traps, PYQ Proof, Study Plan. A page with more than one part shows the parts as tabs under its title. There is no print button: the site is read on a screen. A subject with an Upsolve set has it as a fourth page.
+- **Revise** in the top bar has three pages: Cheatsheet & Traps, PYQ Proof, Study Plan. A page with more than one part shows the parts as tabs under its title. There is no print button: the site is read on a screen (a page printed from the browser still comes out light and whole). A subject with an Upsolve set has it as a fourth page.
 - **Every line of a menu** has an icon, its name and, where the name is not enough, what is behind it.
-- **A topic** has six tabs: Overview, Lessons, Teacher mode, PYQs, Test, Revise (a topic with Upsolve problems has that tab right after PYQs). Each has its icon, except on a phone. Teacher mode is a board: one idea to a screen with everything on it at once, Back and Next above it (under the thumb on a phone); holding the answer back is a switch the student may turn on. No tabs inside a tab. The clips start folded on every tab where the student works.
+- **A topic** has six tabs, seven with Upsolve: Overview, Lessons, Teacher mode, PYQs, Test, Revise (a topic with Upsolve problems has that tab right after PYQs). Each has its icon, except on a phone. Teacher mode is a board: one idea to a screen with everything on it at once, Back and Next above it (under the thumb on a phone); holding the answer back is a switch the student may turn on. No tabs inside a tab. The clips start folded on every tab where the student works.
 - **A lesson in steps** (a section with a `flow`; the first one is in support vector machines) shows one idea to a screen: the lesson's name in one small line, a cell for each step, the step's title, its words, one picture or one question, and one button. "Read all" lays every step on one page for the student who skims, and is remembered. Everything else, from the word list to the clips, waits under one quiet "More". On a phone the bar at the bottom holds Back and Continue, and Submit while a question waits.
 - **A wrong answer in a lesson in steps** says three things: why this answer is wrong, the one step that was missed, and "Try one like it". The full working is one tap below. Only the trap and the final answer wear a coloured box there; a choice keeps its mark, its words and a thin edge.
 - **Upsolve** sits beside the past questions: a topic with problems has an Upsolve tab right after PYQs, and Revise holds the whole set. One quiet line at the end of a topic's PYQs leads there too. It shows one unseen problem at a time, with the exam it grew from and its twist named above it, a numbered strip that marks solved and missed, and two filters (topic, twist). A miss reads as in a lesson in steps, with one more line: the shortcut. What happens there moves no readiness number and is kept on this device only.
@@ -121,7 +121,7 @@ Hover: a solid button rises 1px. Press: 1px down, 120 ms. State: 120 to 200 ms, 
 
 ## Phones
 
-360 × 740 is a real size, not a fallback. Every tab of a page is in sight: on one line, or on two for the six tabs of a topic, the exam bar is 56px, main targets are 44px, and nothing scrolls sideways except a wide
+360 × 740 is a real size, not a fallback. Every tab of a page is in sight: on one line, or on two for the tabs of a topic, the exam bar is 56px, main targets are 44px, and nothing scrolls sideways except a wide
 formula, table or number strip inside its own box.
 
 ## Do

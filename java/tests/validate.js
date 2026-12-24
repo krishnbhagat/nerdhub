@@ -418,7 +418,7 @@ function themeTokens(extra) {
 function hygiene(root) {
   const errs = [], E = (code, w, m) => errs.push("[" + code + "] " + w + ": " + m);
   const read = f => fs.readFileSync(path.join(root, f), "utf8"), has = f => fs.existsSync(path.join(root, f));
-  ["favicon.svg", "design-concept.md", "index.html", "theme/tokens.css", "theme/components.css"].forEach(f => { if (!has(f)) E("missing-theme", f, "missing") });
+  ["favicon.svg", "index.html", "theme/tokens.css", "theme/components.css"].forEach(f => { if (!has(f)) E("missing-theme", f, "missing") });
   if (has("index.html")) {
     const html = read("index.html");
     (html.match(/<link[^>]+rel="stylesheet"[^>]*>/g) || []).forEach(l => { const h = (l.match(/href="([^"]*)"/) || [])[1] || ""; if (!/^(\.\.\/assets\/css\/(tokens|subjects|topic)\.css|theme\/(tokens|components)\.css|css\/cheat\.css|vendor\/katex\/katex\.min\.css)$/.test(h)) E("override-css", "index.html", "linked stylesheet outside this site's theme: " + h) });
