@@ -54,3 +54,13 @@ test("PYQ Proof fetches no question pack before the reveal", async () => {
   await s.need(ctxFor(app, "#proof"));
   assert.equal(packs, 1);
 });
+
+test("Timed paper: no question of a kept paper is ever in its pool, opened or not", () => {
+  const app = makeApp(), qs = app.pyqsFor(null, "e1"), only = () => s.render(ctxFor(app, "#mock")).html;
+  const s = surface("mock"), empty = "There are no past questions for a timed paper";
+  assert.ok(!only().includes(empty));
+  app.reservedPapers = () => [qs[0].paper];
+  app.isReserved = () => true;
+  app.protectedPapers = () => [];   /* opened by the student: the Timed paper still leaves it out */
+  assert.ok(only().includes(empty));
+});

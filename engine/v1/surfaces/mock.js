@@ -89,11 +89,13 @@
       return Promise.all(jobs);
     },
     render(ctx) {
-      const app = ctx.app, pool = app.pyqsFor(null, ctx.exam).filter(q => !Q.isUnscored(q));
+      const app = ctx.app, kept = app.reservedPapers ? app.reservedPapers(ctx.exam) : [];
+      /* the newest papers never come up here, not even after the student has opened them elsewhere */
+      const pool = app.pyqsFor(null, ctx.exam).filter(q => !Q.isUnscored(q) && !(app.isReserved && app.isReserved(q)));
       const topics = S.examTopics(app.manifest, ctx.exam).filter(S.isReady).filter(m => pool.some(q => q.topic === m.id)).map(m => ({ id: m.id, name: m.short || m.name }));
       const saved = X.restore(app.pref("mockRun", null), { known: u => !!app.findQuestion(u) });
       if (!pool.length && !saved) return { title: "Timed paper", html: U.practiceHead(app, "mock", "A paper against the clock, with nothing shown until you finish.", S.mistakeCount(ctx.state, { exam: "all" })) + U.scopePill(app, ctx.exam) + U.notice("There are no past questions for a timed paper of this exam yet."), mount: root => U.bindScope(root, app) };
-      let h = U.practiceHead(app, "mock", "A paper from the exam's past questions against the clock, one question at a time, more from the topics that carry more marks. One attempt at each, and nothing is shown until you finish.", S.mistakeCount(ctx.state, { exam: "all" })) + U.scopePill(app, ctx.exam);
+      let h = U.practiceHead(app, "mock", "A paper from the exam's past questions against the clock, one question at a time, more from the topics that carry more marks. One attempt at each, and nothing is shown until you finish." + (kept.length ? " The newest " + (kept.length > 1 ? "papers are" : "paper is") + " never used here." : ""), S.mistakeCount(ctx.state, { exam: "all" })) + U.scopePill(app, ctx.exam);
       if (!app.store.persistent) h += U.notice("This browser is not saving anything for this site, so a refresh would lose a running paper. Keep this tab open until you finish.", "alert");
       h += '<div data-r="resume"></div><div data-r="setup"></div><div data-r="last">' + lastHtml(app) + '</div><div data-r="run" hidden></div>';
       return {
