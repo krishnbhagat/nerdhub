@@ -3,6 +3,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const X = require("../core/session.js");
+const M = require("../surfaces/mock.js");
 
 const T0 = 1_000_000;
 const make = () => X.create({ exam: "e1", seed: "s", uids: ["e1:1", "e1:2", "e1:3", "e1:4"], now: T0, limitSec: 600 });
@@ -88,4 +89,17 @@ test("filterPool: topics, unsolved only, mistakes only; a record from the legacy
   assert.deepEqual(ids({ topics: [] }), ["e1:1", "e1:2", "e1:3", "e1:4"], "no topic chosen means every topic");
   assert.deepEqual(X.filterPool(POOL, { ans: { "e1:1": { last: 0 } } }, { which: "mistakes" }).map(q => q.uid), ["e1:1"]);
   assert.deepEqual(X.filterPool(POOL, undefined, { which: "mistakes" }), []);
+});
+
+test("a sitting never asks for more time than its clock gives, and never holds more than a real paper", () => {
+  const list = (...marks) => marks.map((m, i) => ({ uid: "e1:" + i, marks: m }));
+  /* four marks and three in turn, 90 seconds a mark: 45 minutes are 30 marks, 8.57 questions */
+  assert.equal(M.sizeFor(list(...Array(40).fill([4, 3]).flat()), 45, 0), 8, "8.57 is eight questions, not nine");
+  assert.equal(M.sizeFor(list(...Array(30).fill(3)), 45, 0), 10, "ten that fit to the second are ten");
+  for (const marks of [[1], [2], [3], [1, 2, 6], [3, 3, 4, 6]]) for (const mins of M.MINUTES) {
+    const pool = list(...Array(200).fill(marks).flat()), n = M.sizeFor(pool, mins, 0), each = M.minutesFor(pool) / pool.length;
+    assert.ok(n * each <= mins + 1e-9 && (n + 1) * each > mins, n + " questions of " + marks + " marks in " + mins + " minutes");
+  }
+  assert.equal(M.sizeFor(list(...Array(90).fill(2)), 120, 50), 25, "a 50-mark paper has no more than 25 of them");
+  assert.equal(M.sizeFor(list(6, 6), 45, 0), 2); assert.equal(M.sizeFor(list(20), 15, 0), 1, "one question at least"); assert.equal(M.sizeFor([], 45, 0), 0);
 });

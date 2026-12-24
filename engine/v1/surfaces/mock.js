@@ -34,9 +34,9 @@
   /** how many questions fill a sitting of `mins` minutes: as many as their time budgets allow, and never more than a real paper holds */
   function sizeFor(list, mins, paperMarks) {
     if (!list.length) return 0;
-    const avg = f => list.reduce((a, q) => a + f(q), 0) / list.length;
-    let n = Math.round(mins * 60 / avg(secondsFor));
-    if (paperMarks > 0) n = Math.min(n, Math.round(paperMarks / avg(q => +q.marks || 1)));
+    const total = f => list.reduce((a, q) => a + f(q), 0);
+    let n = Math.floor(mins * 60 * list.length / total(secondsFor));   /* never up: an average paper would ask for more time than the clock gives */
+    if (paperMarks > 0) n = Math.min(n, Math.round(paperMarks * list.length / total(q => +q.marks || 1)));
     return Math.max(1, Math.min(list.length, n));
   }
   /** the marks of a middling past paper of this exam; 0 when the counts do not say */
