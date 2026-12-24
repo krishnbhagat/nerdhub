@@ -162,7 +162,8 @@ function siteLoaders(tree) {
     const M = s.c.MANIFEST;
     s.run("mlt/js/guide-data.js"); s.run("mlt/js/guide-data2.js");
     const points = (tid, sid) => (((s.c.GUIDE[tid] || {}).secs || {})[sid] || {}).remember;
-    const clean = h => String(h || "").replace(/<script[\s\S]*?<\/script>/g, "").replace(/<div class="explore">[\s\S]*?<div data-widget="[^"]*"\s*>\s*<\/div>\s*<\/div>\s*<\/div>/g, "").replace(/href="#[^"]*"/g, 'href="../../"');
+    const clean = h => String(h || "").replace(/<script[\s\S]*?<\/script>/g, "").replace(/<div class="explore">[\s\S]*?<div data-widget="[^"]*"\s*>\s*<\/div>\s*<\/div>\s*<\/div>/g, "").replace(/href="#[^"]*"/g, 'href="../../"')
+      .replace(/<table[\s\S]*?<\/table>/g, '<div class="tw">$&</div>');   /* a wide table scrolls in its own box, not the page */
     const weekOf = (tid, sub) => tid === "linear-regression" ? (/Probabilistic/.test(sub || "") ? 6 : 5) : ({ "kernel-regression": 5, "ridge-lasso-map": 6, "cross-validation": 6, knn: 7, "decision-trees": 7, "naive-bayes": 8 })[tid];
     const raw = [];
     const topics = M.topics.filter(m => m.status === "ready").map(m => { s.run("mlt/" + m.file); const t = s.c.TOPICS[m.id]; raw.push({ m, t }); return {

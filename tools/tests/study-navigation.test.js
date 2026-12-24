@@ -57,6 +57,15 @@ test("public PDSA questions retain diagrams, tree options and local marker refer
   assert.ok(figures > 30 && choices > 5);
 });
 
+test("every table on a study page sits in the box that scrolls, so none widens a phone page", needs, () => {
+  let tables = 0;
+  for (const [file, html] of pages) if (file.endsWith(".html")) for (const m of html.matchAll(/<table/g)) {
+    tables++;
+    assert.ok(html.slice(0, m.index).endsWith('<div class="tw">'), file + ": " + html.slice(m.index, m.index + 80));
+  }
+  assert.ok(tables > 100, tables + " tables");
+});
+
 test("no page shows a reserved question, and a topic with nothing else says so", needs, () => {
   for (const site of ["mlf", "mad1", "java", "pdsa", "mlt"]) {
     const { reserved } = require("../build-search").load(site, undefined, false);
