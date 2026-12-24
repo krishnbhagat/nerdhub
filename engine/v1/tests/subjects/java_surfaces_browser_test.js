@@ -550,7 +550,9 @@ const VISIBLE_MQ = `[].filter.call(document.querySelectorAll('.nh-mq'),function(
     ok(await ev(`document.querySelector('.nh-slide').getBoundingClientRect().top<320`), "the first idea starts in the top 320px of the screen");
     await shot("teacher-" + width + "-light");
     await fullShot("teacher-" + width + "-light-full", width);
-    ok(await ev(seen('.nh-slide-q')) && !await ev(seen('.nh-slide-main')) && !await ev(seen('.nh-slide-strip')), "only the question shows at first");
+    ok(await ev(seen('.nh-slide-q')) && await ev(seen('.nh-slide-main')) && await ev(seen('.nh-slide-strip')) && await ev(seen('.nh-trapcard [data-r="trap"]')), "the whole board shows at once");
+    await tap('.nh-deck [data-a="cover"]');
+    ok(await ev(seen('.nh-slide-q')) && !await ev(seen('.nh-slide-main')) && !await ev(seen('.nh-slide-strip')), "asked to hold back, only the question shows");
     await key("ArrowRight");
     ok(await ev(COUNT) === "2 / " + n, "an unanswered idea never holds the student");
     await key("ArrowLeft");

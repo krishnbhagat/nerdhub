@@ -1334,14 +1334,17 @@ const MATHS = `(function(){var m=document.getElementById('nh-main'),raw='',n;
     ok(await ev(`JSON.stringify(nhApp.store.get().ans)`) === answers, "an Upsolve answer is counted with the past questions");
     ok(await ev(`Object.keys(nhApp.pref('upsolve',{})).length`) === list.length, "solved and missed are kept on the device");
 
-    /* one topic, then one twist of it */
+    /* one topic is a tab of the topic itself; one twist is picked on the page of the whole set */
     await go("#upsolve/et-svm");
     const svm = list.filter(p => p.topic === "et-svm").length;
     ok(svm > 0 && await until(`document.querySelectorAll('.nh-qmap button').length===${svm}`, "one topic"), "the topic filter");
+    ok(await ev(`!!document.querySelector('.nh-tabs [data-tab=upsolve][aria-current=page]')&&!document.querySelector('[data-up=twist]')`), "a topic's problems are its Upsolve tab, with nothing to filter");
+    await go("#upsolve");
+    await until(`!!document.querySelector('[data-up=twist]')`, "the whole set");
     const twist = await ev(`document.querySelector('[data-up=twist] option:nth-child(2)').value`);
     await ev(`(function(){var s=document.querySelector('[data-up=twist]');s.value=${JSON.stringify(twist)};s.dispatchEvent(new Event('change',{bubbles:true}));return true})()`);
     await sleep(150);
-    ok(await ev(`(function(){var n=${UP}.filter(function(p){return p.topic==='et-svm'&&p.twist===${JSON.stringify(twist)}}).length;return n?document.querySelectorAll('.nh-qmap button').length===n:/No problem has this twist/.test(document.querySelector('[data-up=body]').textContent)})()`), "the twist filter");
+    ok(await ev(`(function(){var n=${UP}.filter(function(p){return p.twist===${JSON.stringify(twist)}}).length;return n?document.querySelectorAll('.nh-qmap button').length===n:/No problem has this twist/.test(document.querySelector('[data-up=body]').textContent)})()`), "the twist filter");
     await ev(`(function(){var s=document.querySelector('[data-up=twist]');s.value='';s.dispatchEvent(new Event('change',{bubbles:true}));return true})()`);
 
     /* the way in from a topic's past questions */

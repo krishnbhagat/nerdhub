@@ -1487,55 +1487,6 @@
    }
   },
   {
-   "id": "up-nn-softmax-moves",
-   "topic": "et-neural-nets",
-   "twist": "algebra",
-   "title": "What moves the softmax?",
-   "type": "MSQ",
-   "stem": "A softmax layer receives logits $(2,1,-1)$. Which statements are true?",
-   "options": [
-    "Adding $5$ to every logit leaves the probabilities unchanged",
-    "Doubling every logit leaves the probabilities unchanged",
-    "Doubling every logit leaves the predicted class unchanged",
-    "Applying ReLU to the logits first leaves the probabilities unchanged"
-   ],
-   "key": [
-    "A",
-    "C"
-   ],
-   "hints": [
-    "Softmax depends on differences between logits."
-   ],
-   "shortcut": "Shifts cancel; scaling sharpens; order is kept.",
-   "sol": {
-    "idea": "Only the differences of the logits matter, and their size sets how sharp the result is.",
-    "steps": [
-     "A shift multiplies top and bottom by $e^5$, which cancels.",
-     "Doubling doubles the differences: the top probability rises from about $0.71$ to $0.88$.",
-     "The order of the logits is kept, so the same class wins.",
-     "ReLU turns $-1$ into $0$, which changes a difference."
-    ],
-    "trap": "Thinking softmax only depends on the order, or on the ratios, of the logits.",
-    "optionNotes": {
-     "B": {
-      "why": "Doubling widens the gaps, so the largest probability grows. Only adding a constant cancels.",
-      "step": 2
-     },
-     "D": {
-      "why": "ReLU lifts the negative logit to zero, so that class gets more probability.",
-      "step": 4
-     }
-    }
-   },
-   "source": {
-    "exam": "10-601 Machine Learning Practice Problems",
-    "term": "Fall 2025",
-    "q": "Q2.1",
-    "file": "cmu_exam2_sol.pdf",
-    "page": 7
-   }
-  },
-  {
    "id": "up-nn-half-band",
    "topic": "et-neural-nets",
    "twist": "degenerate",

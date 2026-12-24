@@ -26,7 +26,7 @@
 (function (root) {
   "use strict";
   const NH = root.NHEngine = root.NHEngine || {};
-  const VERSION = "1.32.0";   /* bumped on every engine change (M-2.1 rule 4) */
+  const VERSION = "1.33.0";   /* bumped on every engine change (M-2.1 rule 4) */
   const SELF = typeof document !== "undefined" && document.currentScript ? document.currentScript.src : "";
   const CORE = ["adapt", "merge", "quiz", "router", "store", "bank", "render", "select", "data", "plugins", "theme", "exam", "momentum", "pacing", "session", "share", "reading", "report", "topicmap"];
   /* a route name -> the surface that draws it; the files each surface needs, in the order they must load */
@@ -34,7 +34,7 @@
     home: "home", exam: "home",
     classroom: "topic", topic: "topic", "topic.sub": "topic", "topic.lesson": "topic", "topic.teacher": "topic", "topic.pyqs": "topic", "topic.test": "topic", "topic.revise": "topic", pyq: "topic", week: "topic",
     practice: "practice", mock: "mock", mistakes: "mistakes", panic: "panic", proof: "proof", pinned: "pinned", cheat: "cheat", glossary: "glossary", search: "search", settings: "settings",
-    upsolve: "upsolve", "upsolve.topic": "upsolve",
+    upsolve: "upsolve", "upsolve.topic": "topic",
     today: "today", share: "share", pack: "share", paper: "run", "paper.topic": "run", sprint: "run", tonight: "run"
   };
   /* pages that became part of another one: an old link or bookmark lands where the content is now */
@@ -469,7 +469,7 @@
     function paintRail(r) {
       const rail = mount.querySelector(".nh-rail-body"), U = NH.ui;
       if (!rail || !r || !U) return;
-      const st = store.get(), exam = app.exam(), isTopic = r.name.indexOf("topic") === 0, open = isTopic ? r.params.id : null;
+      const st = store.get(), exam = app.exam(), isTopic = r.name.indexOf("topic") === 0 || r.name === "upsolve.topic", open = isTopic ? r.params.id : null;
       const topics = S.examTopics(manifest, exam).filter(S.isReady), info = (manifest.exams || {})[exam];
       let h = U.examSeg(app, exam) + '<h2 class="nh-micro">' + esc(info ? info.label + " topics" : "All topics") + '</h2><ul class="nh-toprows">' + topics.map((m, i) => {
         const p = S.topicProgress(st, m.id, { toc: data.toc, counts: data.counts, exam }), cur = m.id === open ? (r.name === "topic" || !data.sectionsOf(m.id).length ? ' aria-current="page"' : ' aria-current="true"') : "";
@@ -486,7 +486,7 @@
       if (rail.dataset.h !== h) { rail.innerHTML = h; rail.dataset.h = h; }
     }
     function paintNav(r) {
-      const key = r.name === "exam" || r.name === "week" || r.name.indexOf("topic") === 0 || r.name === "pyq" ? "home" : r.name === "mistakes" || r.name === "mock" ? "practice" : r.name === "glossary" ? "cheat" : r.name === "upsolve.topic" ? "upsolve" : r.name;
+      const key = r.name === "exam" || r.name === "week" || r.name.indexOf("topic") === 0 || r.name === "pyq" || r.name === "upsolve.topic" ? "home" : r.name === "mistakes" || r.name === "mock" ? "practice" : r.name === "glossary" ? "cheat" : r.name;
       mount.querySelectorAll("[data-nav]").forEach(a => { if (a.dataset.nav === key) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
       mount.querySelectorAll(".nh-dd").forEach(d => { if (d.dataset.group.split(" ").indexOf(key) >= 0) d.setAttribute("data-current", "true"); else d.removeAttribute("data-current"); });
     }
@@ -687,7 +687,7 @@
         ctx.state = store.get(); ctx.now = now();
         const out = surface.render(ctx), y = win.scrollY;
         /* a page about one topic is drawn in that topic's colour (tokens.css, .nh-in-topic) */
-        const about = r.name.indexOf("topic") === 0 && NH.ui && data.topicMeta(r.params.id);
+        const about = (r.name.indexOf("topic") === 0 || r.name === "upsolve.topic") && NH.ui && data.topicMeta(r.params.id);
         main.innerHTML = '<div class="nh-page' + (about ? " nh-in-topic " + NH.ui.hueClass(manifest, about.id) : "") + '">' + out.html + "</div>";
         doc.title = out.title + " · " + (manifest.short || manifest.subject || manifest.slug);
         const page = main.firstChild;

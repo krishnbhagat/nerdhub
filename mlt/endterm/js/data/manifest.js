@@ -537,6 +537,9 @@ APP.manifest = {
  "teacher": {
   "file": "js/data/teacher.js",
   "topics": [
+   "et-pca",
+   "et-clustering",
+   "et-estimation",
    "et-regression",
    "et-naive-bayes",
    "et-linear-classifiers",
@@ -558,7 +561,7 @@ APP.manifest = {
    "et-svm": 4,
    "et-trees-knn": 3,
    "et-ensembles": 3,
-   "et-neural-nets": 3
+   "et-neural-nets": 2
   }
  }
 };

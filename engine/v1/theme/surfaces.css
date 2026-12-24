@@ -996,8 +996,8 @@ mark { padding: .06em .3em; border-radius: .6em .2em .5em .25em; background: lin
 .nh-qwrap { scroll-margin-top: 40px; }
 @media (max-width: 720px) {
   /* on a phone the topic's description makes way: the student came for the questions */
-  .nh-thead[data-tab="pyqs"] .nh-sub, .nh-thead[data-tab="pyqs"] .nh-rdy { display: none; }
-  .nh-thead[data-tab="pyqs"] .nh-tabs { margin-bottom: .8em; }
+  .nh-thead[data-tab="pyqs"] .nh-sub, .nh-thead[data-tab="pyqs"] .nh-rdy, .nh-thead[data-tab="upsolve"] .nh-sub, .nh-thead[data-tab="upsolve"] .nh-rdy { display: none; }
+  .nh-thead[data-tab="pyqs"] .nh-tabs, .nh-thead[data-tab="upsolve"] .nh-tabs { margin-bottom: .8em; }
 }
 @media print { .nh-onward { display: none; } .nh-qmap { flex-wrap: wrap; } }
 
@@ -1017,7 +1017,7 @@ mark { padding: .06em .3em; border-radius: .6em .2em .5em .25em; background: lin
 
 .nh-slide { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin: 0 0 14px; }
 .nh-slide > * { margin: 0; }
-.nh-slide-ask { padding: 18px 20px; border-radius: var(--r-lg); background: var(--nh-card); box-shadow: var(--nh-shadow); }
+.nh-slide-ask { padding: 16px 20px; border-left: 4px solid var(--hue, var(--nh-accent)); border-radius: var(--r-sm); background: var(--nh-card); box-shadow: var(--nh-shadow); }
 /* the question alone first; paper has every answer */
 @media screen { .nh-covered [data-cover] { display: none; } }
 .nh-slide-guess { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 16px 0 0; }
@@ -1030,24 +1030,25 @@ mark { padding: .06em .3em; border-radius: .6em .2em .5em .25em; background: lin
 .nh-slide-ask h2 { margin: 0 0 6px; }
 .nh-slide-ask h2:focus { outline: none; }
 .nh-slide-q { margin: 0; font-family: var(--nh-font-read); font-size: var(--nh-t4); line-height: 1.5; }
-.nh-slide-plain { margin: 12px 0 0; font-family: var(--nh-font-read); line-height: 1.7; }
-.nh-slide-plain .nh-micro { display: block; }
-.nh-slide-say { padding: .06em .16em; border-radius: .3em; background: var(--nh-mk, var(--nh-highlight)); color: var(--nh-hl-ink, var(--nh-ink)); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.nh-slide-plain { margin: 8px 0 0; line-height: 1.6; }
 
 .nh-slide-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
-.nh-chain { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; counter-reset: nhc; }
-.nh-chain li { position: relative; min-height: 42px; margin: 0; padding: 3px 0 12px 40px; line-height: 1.55; counter-increment: nhc; }
-.nh-chain li:last-child { min-height: 30px; padding-bottom: 0; }
-.nh-chain li::before { content: counter(nhc); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 30px; height: 30px; border: 2px solid var(--hue, var(--nh-accent-2)); border-radius: 50%; background: var(--nh-card); font: 700 var(--nh-t2) var(--nh-font-ui); }
-.nh-chain li::after { content: ""; position: absolute; left: 14px; top: 30px; bottom: 0; width: 2px; background: var(--nh-rule); }
-.nh-chain li:last-child::after { display: none; }
+/* the steps as they would go up on a board: one box each, an arrow down to the next */
+.nh-chain { display: grid; gap: 20px; margin: 0; padding: 0; list-style: none; }
+.nh-chain li { position: relative; margin: 0; padding: 10px 14px; border: 1px solid var(--nh-rule); border-radius: var(--r-sm); background: var(--nh-card); line-height: 1.55; }
+.nh-chain li + li::before { content: ""; position: absolute; top: -15px; left: 18px; width: 7px; height: 7px; border: solid var(--hue, var(--nh-accent)); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 
-.nh-vs { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 4px; margin: -4px; font-size: var(--nh-t2); line-height: 1.45; }
-.nh-vs th, .nh-vs td { padding: 8px 10px; border-radius: 8px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
-.nh-vs thead th { border: 1px solid var(--nh-rule); border-bottom: 3px solid var(--tone); background: color-mix(in srgb, var(--tone) 16%, var(--nh-card)); font-size: var(--nh-t3); }
-.nh-vs tbody th { color: var(--nh-muted); font-weight: 600; }
-.nh-vs td { border: 1px solid var(--nh-rule); background: color-mix(in srgb, var(--tone) 6%, var(--nh-card)); }
-.nh-vs .nh-vs-corner { width: 26%; padding: 0; border: 0; background: none; }
+/* two things side by side: a column each, and every value under the name of what it answers */
+.nh-vs { position: relative; display: block; width: 100%; font-size: var(--nh-t2); line-height: 1.45; }
+.nh-vs thead, .nh-vs tbody { display: block; }
+.nh-vs tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 8px; }
+.nh-vs[data-n="3"] tr { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.nh-vs .nh-vs-corner { display: none; }
+.nh-vs tbody th { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.nh-vs thead th, .nh-vs td { padding: 7px 12px; border: solid var(--nh-rule); border-width: 0 1px; background: var(--nh-card); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.nh-vs thead th { border-width: 3px 1px 1px; border-top-color: var(--tone); border-radius: var(--r-sm) var(--r-sm) 0 0; font-size: var(--nh-t3); }
+.nh-vs tbody tr:last-child td { border-bottom-width: 1px; border-radius: 0 0 var(--r-sm) var(--r-sm); padding-bottom: 10px; }
+.nh-vs-k { display: block; color: var(--nh-muted); font-size: var(--nh-t1); font-weight: 600; }
 .nh-vs [data-tone="a"] { --tone: var(--nh-passage, var(--nh-accent-2)); }
 .nh-vs [data-tone="b"] { --tone: var(--nh-cue, var(--nh-warn)); }
 .nh-vs [data-tone="ok"] { --tone: var(--nh-good); }
@@ -1069,20 +1070,21 @@ mark { padding: .06em .3em; border-radius: .6em .2em .5em .25em; background: lin
 
 @media (min-width: 900px) {
   .nh-slide-main:not(.nh-solo) { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 22px; }
-  .nh-slide-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .nh-slide-strip > .nh-slide-exact { grid-column: 1 / -1; }
-  .nh-slide-strip > :only-child { grid-column: 1 / -1; }
+  /* rule, cue and trap in one row; a rule that is code keeps a line to itself */
+  .nh-slide-strip { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; }
+  .nh-slide-strip:has(.nh-codebox) { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nh-slide-strip:has(.nh-codebox) > .nh-slide-exact, .nh-slide-strip:has(.nh-codebox) > :only-child { grid-column: 1 / -1; }
+  .nh-deck-nav { position: static; margin-bottom: 4px; padding-top: 0; border-top: 0; background: none; }
 }
-@media (max-width: 900px) { .nh-deck-nav { bottom: var(--nh-bar); } }
+/* on a phone the way on stays under the thumb, and the numbers sit above the board */
+@media (max-width: 899.98px) {
+  .nh-deck { display: flex; flex-direction: column; }
+  .nh-deck-open, .nh-deck-strip { order: -1; }
+  .nh-deck-nav { order: 9; bottom: var(--nh-bar); }
+}
 html[data-focus="on"] .nh-deck-nav { bottom: 0; }
 @media (max-width: 620px) {
   .nh-slide-ask { padding: 14px; }
-  .nh-vs, .nh-vs thead, .nh-vs tbody { display: block; }
-  .nh-vs { width: auto; }
-  .nh-vs tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin: 4px; }
-  .nh-vs[data-n="3"] tr { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .nh-vs .nh-vs-corner { display: none; }
-  .nh-vs tbody th { grid-column: 1 / -1; padding: 6px 2px 0; }
   /* a rule is read, not scrolled: on a phone a long line of code wraps */
   .nh-slide-exact .nh-code code { white-space: pre-wrap; overflow-wrap: anywhere; }
   .nh-slide-exact .nh-code[data-ln="1"] .nh-l { padding-left: calc(14px + 3.1em); text-indent: -3.1em; }

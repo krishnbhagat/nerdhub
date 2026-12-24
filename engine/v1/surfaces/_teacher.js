@@ -83,7 +83,7 @@
     const n = v.head.length, tone = k => (TONES.indexOf(v.tone[k]) >= 0 ? v.tone[k] : k ? "b" : "a");
     return '<table class="nh-vs" data-n="' + n + '" role="table"><thead role="rowgroup"><tr role="row"><td class="nh-vs-corner" role="cell"></td>'
       + v.head.map((h, k) => '<th scope="col" role="columnheader" data-tone="' + tone(k) + '">' + inline(String(h)) + "</th>").join("") + '</tr></thead><tbody role="rowgroup">'
-      + v.rows.map(r => '<tr role="row"><th scope="row" role="rowheader">' + inline(String(r[0])) + "</th>" + v.head.map((_, k) => '<td role="cell" data-tone="' + tone(k) + '">' + inline(String(r[k + 1] == null ? "" : r[k + 1])) + "</td>").join("") + "</tr>").join("")
+      + v.rows.map(r => '<tr role="row"><th scope="row" role="rowheader">' + inline(String(r[0])) + "</th>" + v.head.map((_, k) => '<td role="cell" data-tone="' + tone(k) + '"><span class="nh-vs-k" aria-hidden="true">' + inline(String(r[0])) + "</span>" + inline(String(r[k + 1] == null ? "" : r[k + 1])) + "</td>").join("") + "</tr>").join("")
       + "</tbody></table>";
   }
   const co = (kind, title, inner, cls) => '<div class="nh-co nh-co-' + kind + (cls ? " " + cls : "") + '"><div class="nh-co-title">' + title + "</div>" + inner + "</div>";
@@ -92,10 +92,10 @@
   function slideHtml(o) {
     const s = normalise(o.raw), d = detailOf(o.topic, o.entry, o.raw, o.i), t = o.tries, seen = o.seen || {};
     const cover = !!o.cover && !!s.ask && !!(s.plain || s.chain.length || s.versus || s.rule || s.code);
-    let h = '<article class="nh-slide ' + o.hue + (cover ? " nh-covered" : "") + '" aria-labelledby="nh-slide-h"><div class="nh-slide-ask"><p class="nh-micro">Idea ' + (o.i + 1) + " of " + o.n + '</p><h2 id="nh-slide-h" tabindex="-1">' + inline(s.title) + "</h2>"
+    let h = '<article class="nh-slide ' + o.hue + (cover ? " nh-covered" : "") + '" aria-labelledby="nh-slide-h"><div class="nh-slide-ask"><p class="nh-micro">The question</p><h2 id="nh-slide-h" tabindex="-1">' + inline(s.title) + "</h2>"
       + (s.ask ? '<p class="nh-slide-q">' + inline(s.ask) + "</p>" : "")
       + (cover ? '<div class="nh-slide-guess nh-no-print"><button type="button" class="nh-btn" data-a="answer">Show the answer</button><span class="nh-small nh-muted">Say your guess first, even a rough one.</span></div>' : "")
-      + (s.plain ? '<p class="nh-slide-plain" data-cover tabindex="-1"><span class="nh-micro">In plain words</span> <span class="nh-slide-say">' + inline(s.plain) + "</span></p>" : "") + "</div>";
+      + (s.plain ? '<p class="nh-slide-plain" data-cover tabindex="-1"><b>In plain words:</b> <span class="nh-slide-say">' + inline(s.plain) + "</span></p>" : "") + "</div>";
     if (s.chain.length || s.versus) h += '<div data-cover class="nh-slide-main' + (s.chain.length && s.versus ? "" : " nh-solo") + '">'
       + (s.chain.length ? '<ol class="nh-chain">' + s.chain.map(x => "<li>" + inline(String(x)) + "</li>").join("") + "</ol>" : "")
       + (s.versus ? versusHtml(s.versus) : "") + "</div>";
@@ -110,18 +110,19 @@
     return h + "</article>";
   }
 
-  const guessing = app => (app.pref ? app.pref("teachGuess", true) : true) !== false;
+  const guessing = app => !!app.pref && app.pref("teachGuess", false) === true;
   /** the page under the topic's heading and tabs: the numbered strip, the slide, and the bar that moves between them */
   function page(app, m, entry, board) {
     return '<section class="nh-deck" aria-label="Teacher mode">'
       + (entry && entry.opening ? '<p class="nh-sub nh-deck-open">' + inline(entry.opening) + "</p>" : "")
-      + '<div class="nh-deck-strip" role="group" aria-label="Jump to an idea">' + board.map((s, i) => '<button type="button" data-go="' + i + '" aria-label="Idea ' + (i + 1) + ": " + esc(R.plain(normalise(s).title)) + '">' + (i + 1) + "</button>").join("") + "</div>"
-      + '<div data-r="slide"></div>'
-      + (app.setPref ? '<button type="button" class="nh-switch nh-no-print" role="switch" data-a="cover" aria-checked="' + guessing(app) + '">Ask me before showing the answer</button>' : "")
       + '<div class="nh-deck-nav"><button type="button" class="nh-btn" data-a="prev"><span aria-hidden="true">←</span> Back</button>'
       + '<span class="nh-deck-where"><b data-r="count" aria-live="polite"></b><span class="nh-small nh-muted"><span class="nh-wide-only">Arrow keys work too</span><span class="nh-narrow-only">or swipe</span></span></span>'
       + '<button type="button" class="nh-btn nh-btn-primary" data-a="next">Next <span aria-hidden="true">→</span></button>'
-      + '<a class="nh-btn nh-btn-primary" data-r="end" href="' + esc(app.href("topic.pyqs", { id: m.id })) + '" hidden>All questions <span aria-hidden="true">→</span></a></div></section>';
+      + '<a class="nh-btn nh-btn-primary" data-r="end" href="' + esc(app.href("topic.pyqs", { id: m.id })) + '" hidden>All questions <span aria-hidden="true">→</span></a></div>'
+      + '<div data-r="slide"></div>'
+      + '<div class="nh-deck-strip" role="group" aria-label="Jump to an idea">' + board.map((s, i) => '<button type="button" data-go="' + i + '" aria-label="Idea ' + (i + 1) + ": " + esc(R.plain(normalise(s).title)) + '">' + (i + 1) + "</button>").join("") + "</div>"
+      + (app.setPref ? '<button type="button" class="nh-switch nh-no-print" role="switch" data-a="cover" aria-checked="' + guessing(app) + '">Ask me before showing the answer</button>' : "")
+      + '</section>';
   }
 
   /* what a student has uncovered and answered, for this visit only */
@@ -159,7 +160,7 @@
       /* the three questions are chosen once a visit, so they do not reshuffle the moment one is answered */
       if (!visit.picks.has(i)) visit.picks.set(i, tryFor(topic, raw, i, pyqs, {}));
       tries = visit.picks.get(i);
-      slot.innerHTML = slideHtml({ raw, i, n, topic, entry, tries, lang: langOf(app.manifest), hue: U.hueClass(app.manifest, m.id), seen: { trap: visit.traps.has(i) }, cover: guessing(app) && !visit.answers.has(i) });
+      slot.innerHTML = slideHtml({ raw, i, n, topic, entry, tries, lang: langOf(app.manifest), hue: U.hueClass(app.manifest, m.id), seen: { trap: !guessing(app) || visit.traps.has(i) }, cover: guessing(app) && !visit.answers.has(i) });
       const detail = slot.querySelector('[data-r="detail"]'), tryBox = slot.querySelector('[data-r="try"]');
       if (detail) detail.addEventListener("toggle", () => {
         const body = detail.querySelector('[data-r="detail-body"]');

@@ -61,10 +61,10 @@ test("a slide asks before it answers, only when there is something to ask and so
   for (const cls of ["nh-slide-plain", "nh-slide-main", "nh-slide-strip"]) assert.match(html, new RegExp("<(p|div)[^>]*(data-cover[^>]*" + cls + "|" + cls + "[^>]*data-cover)"), cls);
   assert.ok(!/nh-slide-q"[^>]*data-cover/.test(html));
   assert.deepEqual(hostile(html), []);
-  /* on for a new student, off once they say so */
+  /* the whole board is shown to a new student; holding the answers back is a choice */
   const page = pref => { app.pref = (k, d) => (k === "teachGuess" && pref !== undefined ? pref : d); return T.page(app, { id: "t1" }, null, [slide()]); };
-  assert.match(page(), /role="switch" data-a="cover" aria-checked="true"/);
-  assert.match(page(false), /data-a="cover" aria-checked="false"/);
+  assert.match(page(), /role="switch" data-a="cover" aria-checked="false"/);
+  assert.match(page(true), /data-a="cover" aria-checked="true"/);
 });
 
 test("the other ways a file may write a slide read the same", () => {

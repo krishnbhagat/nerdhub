@@ -3353,6 +3353,134 @@
           "goal": "6406531250791"
         }
       ],
+      "teacher": {
+        "opening": "Three ideas, one per screen: which direction to keep, how a kernel replaces the coordinates, and how to predict with it.",
+        "board": [
+          {
+            "sec": "spread",
+            "title": "Keep the direction that spreads most",
+            "ask": "Points (4, 2), (−4, −2), (−1, 2), (1, −2). Which line keeps more of them, y = x/2 or y = −2x?",
+            "plain": "y = x/2. Shadows on it have variance 10, on y = −2x only 2.5. So one direction keeps 80%.",
+            "chain": [
+              "Centre first: the mean is already 0.",
+              "$C=\\tfrac1n XX^\\top$: 8.5 and 4 on the diagonal, 3 off it.",
+              "Eigenvalues: 10 along (2, 1), 2.5 along (1, −2).",
+              "Kept by one component: $10/12.5=80\\%$."
+            ],
+            "contrast": {
+              "head": [
+                "Kept",
+                "Dropped"
+              ],
+              "rows": [
+                [
+                  "Direction",
+                  "$(2,1)/\\sqrt5$",
+                  "$(1,-2)/\\sqrt5$"
+                ],
+                [
+                  "Variance",
+                  "$\\lambda=10$",
+                  "$\\lambda=2.5$"
+                ],
+                [
+                  "Becomes",
+                  "the new coordinate",
+                  "the reconstruction error"
+                ]
+              ]
+            },
+            "rule": "The variance along a component is its eigenvalue. The error after keeping k is the sum of the eigenvalues you dropped.",
+            "cue": [
+              "“variance captured” or “reconstruction error”",
+              "add the kept or the dropped eigenvalues"
+            ],
+            "trap": "Forgetting to subtract the mean. On uncentred data the first direction can point at the mean, not along the spread."
+          },
+          {
+            "sec": "similar",
+            "title": "A table of similarities is enough",
+            "ask": "With $k(x,y)=(x^\\top y+1)^2$, what is k between (1, 2) and (3, 0), and must you build φ first?",
+            "plain": "16, from one dot product. The six-number φ is never written down.",
+            "chain": [
+              "Dot product: $1\\cdot3+2\\cdot0=3$.",
+              "Add 1 and square: 16.",
+              "Do this for every pair: the $n\\times n$ table $K$.",
+              "Centre $K$, then take its eigenvectors."
+            ],
+            "contrast": {
+              "head": [
+                "Plain PCA",
+                "Kernel PCA"
+              ],
+              "rows": [
+                [
+                  "Decompose",
+                  "$C$, size $d\\times d$",
+                  "centred $K$, size $n\\times n$"
+                ],
+                [
+                  "Finds",
+                  "straight directions",
+                  "curved ones too"
+                ],
+                [
+                  "Work grows with",
+                  "the features",
+                  "the data points"
+                ]
+              ]
+            },
+            "rule": "A kernel matrix is symmetric and has no negative eigenvalue. A table that fails either test is not a kernel.",
+            "cue": [
+              "“which is a valid kernel”",
+              "symmetry first, then eigenvalues ≥ 0"
+            ],
+            "trap": "Running PCA on $K$ without centring it. The features $\\phi(x)$ need not average to zero even when the inputs do."
+          },
+          {
+            "sec": "extras",
+            "title": "Predict with a kernel",
+            "ask": "Weights 1 and −0.5 sit on the points (1, 0) and (0, 2), with kernel $(x^\\top y+1)^2$. What is predicted at (1, 1)?",
+            "plain": "−0.5: compare with each training point, weigh, add.",
+            "chain": [
+              "Compare: $k_1=(1+1)^2=4$ and $k_2=(2+1)^2=9$.",
+              "Weigh: $1\\cdot4$ and $-0.5\\cdot9$.",
+              "Add: $4-4.5=-0.5$.",
+              "No $w$ is ever built."
+            ],
+            "contrast": {
+              "head": [
+                "Degree too low",
+                "Degree enough"
+              ],
+              "rows": [
+                [
+                  "Labels $y=x_1x_2$",
+                  "$p=1$: planes only",
+                  "$p=2$: has $x_1x_2$"
+                ],
+                [
+                  "Training error",
+                  "stays above 0",
+                  "can reach 0"
+                ],
+                [
+                  "Price of more",
+                  "cannot bend",
+                  "may fit the noise"
+                ]
+              ]
+            },
+            "rule": "$\\hat y(x)=\\sum_i\\alpha_i\\,k(x_i,x)$. A degree-p polynomial kernel can express any polynomial up to degree p.",
+            "cue": [
+              "“smallest degree with zero error”",
+              "the highest total degree in the labels' formula"
+            ],
+            "trap": "Reading the degree off one variable. $x_1x_2$ has degree 2, although each letter appears once."
+          }
+        ]
+      },
       "remember": {
         "formulas": [
           {
@@ -8054,6 +8182,134 @@
           ]
         }
       ],
+      "teacher": {
+        "opening": "Three ideas, one per screen: how one round of K-means goes, how a mixture shares a point, and where the border runs.",
+        "board": [
+          {
+            "sec": "rounds",
+            "title": "Join the nearest, then move to the middle",
+            "ask": "Points 1, 2, 6, 9 on a line, centres at 1 and 2. Where are the centres when nothing moves any more?",
+            "plain": "At 1.5 and 7.5. It takes two rounds: 2 starts with the far centre and then changes sides.",
+            "chain": [
+              "Assign: 1 to the first centre; 2, 6, 9 to the second.",
+              "Move: the means are 1 and $17/3$.",
+              "Assign again: 2 is now nearer to 1.",
+              "Means 1.5 and 7.5. Nobody moves."
+            ],
+            "contrast": {
+              "head": [
+                "Assign step",
+                "Move step"
+              ],
+              "rows": [
+                [
+                  "Held fixed",
+                  "the centres",
+                  "the groups"
+                ],
+                [
+                  "Changes",
+                  "who joins whom",
+                  "where each centre is"
+                ],
+                [
+                  "Objective $J$",
+                  "never rises",
+                  "never rises"
+                ]
+              ]
+            },
+            "rule": "Neither step can raise $J=\\sum_i\\|x_i-\\mu_{c_i}\\|^2$, so K-means stops, though perhaps only at a local minimum.",
+            "cue": [
+              "“after one iteration”",
+              "assign with the old centres, then take the means"
+            ],
+            "trap": "Moving a centre after each point. Every point is assigned first, then all the centres move."
+          },
+          {
+            "sec": "soft",
+            "title": "A point can belong to both",
+            "ask": "Two bells of equal width stand at 0 and 4, with weights 0.25 and 0.75. Who gets how much of the point 2?",
+            "plain": "A quarter and three quarters. It is equally far from both, so only the weights decide.",
+            "chain": [
+              "Each claim is weight × density at the point.",
+              "At 2 the two densities are equal.",
+              "Divide each claim by the total.",
+              "Responsibilities: 0.25 and 0.75."
+            ],
+            "contrast": {
+              "head": [
+                "K-means",
+                "Mixture (EM)"
+              ],
+              "rows": [
+                [
+                  "Membership",
+                  "all to one",
+                  "shared, adding to 1"
+                ],
+                [
+                  "New centre",
+                  "plain mean",
+                  "mean weighted by $r$"
+                ],
+                [
+                  "The point 2",
+                  "a tie, broken by rule",
+                  "split by the weights"
+                ]
+              ]
+            },
+            "rule": "$r_{ij}=\\dfrac{\\pi_j p_j(x_i)}{\\sum_k\\pi_k p_k(x_i)}$, and each new weight is the average responsibility.",
+            "cue": [
+              "“responsibility” or “E-step”",
+              "weight × density for each, then divide by the sum"
+            ],
+            "trap": "Using the densities alone. The mixing weight is part of each claim."
+          },
+          {
+            "sec": "extras",
+            "title": "The border is a straight line, halfway",
+            "ask": "Centres at (0, 0) and (6, 0). Which of them is nearer to (3, 4)?",
+            "plain": "Neither: both are 5 away. Every point with $x_1=3$ ties, so that line is the border.",
+            "chain": [
+              "Set the two squared distances equal.",
+              "$x_1^2+x_2^2=(x_1-6)^2+x_2^2$.",
+              "The squares cancel: $12x_1=36$.",
+              "The border is the line $x_1=3$."
+            ],
+            "contrast": {
+              "head": [
+                "Random start",
+                "Farthest-first"
+              ],
+              "rows": [
+                [
+                  "First centre",
+                  "any point",
+                  "any point"
+                ],
+                [
+                  "Next centres",
+                  "any points",
+                  "farthest from those chosen"
+                ],
+                [
+                  "Risk",
+                  "two in one cluster",
+                  "drawn to outliers"
+                ]
+              ]
+            },
+            "rule": "Two centres split space along the perpendicular bisector of the segment that joins them.",
+            "cue": [
+              "“which cluster does a new point join”",
+              "compare squared distances to the two centres"
+            ],
+            "trap": "Expecting K-means to follow a ring or a crescent. The border between two centres is always straight."
+          }
+        ]
+      },
       "remember": {
         "formulas": [
           {
@@ -13897,6 +14153,134 @@
           ]
         }
       ],
+      "teacher": {
+        "opening": "Three ideas, one per screen: what makes data likely, how a prior adds to them, and what a flat prior does.",
+        "board": [
+          {
+            "sec": "likely",
+            "title": "Keep the value that makes the data likely",
+            "ask": "A coin shows H, H, T, H, H. Which chance of heads makes this less surprising, 0.5 or 0.8?",
+            "plain": "0.8. Under it this run has chance 0.082, under 0.5 only 0.031.",
+            "chain": [
+              "Multiply: $L(p)=p^4(1-p)$.",
+              "Take logs: $4\\log p+\\log(1-p)$.",
+              "Slope zero: $4/p=1/(1-p)$.",
+              "$\\hat p=4/5$, the share of heads."
+            ],
+            "contrast": {
+              "head": [
+                "Probability",
+                "Likelihood"
+              ],
+              "rows": [
+                [
+                  "Held fixed",
+                  "$p$",
+                  "the data"
+                ],
+                [
+                  "Varies",
+                  "the outcome",
+                  "$p$"
+                ],
+                [
+                  "Sums to 1",
+                  "over outcomes",
+                  "not over $p$"
+                ]
+              ]
+            },
+            "rule": "Bernoulli: $\\hat p=s/n$. Gaussian: $\\hat\\mu=\\bar x$ and $\\hat\\sigma^2=\\tfrac1n\\sum(x_i-\\bar x)^2$.",
+            "cue": [
+              "“maximum likelihood estimate”",
+              "write $L$, take the log, set the slope to zero"
+            ],
+            "trap": "Dividing by $n-1$ for the variance. Maximum likelihood divides by $n$."
+          },
+          {
+            "sec": "belief",
+            "title": "Old counts plus new counts",
+            "ask": "Your prior is Beta(2, 2). The coin then gives 3 heads in 3 throws. Is your MAP estimate of p now 1?",
+            "plain": "No, it is 0.8. The prior counts like one head and one tail already seen.",
+            "chain": [
+              "Start from Beta(2, 2).",
+              "Add heads to $a$, tails to $b$: Beta(5, 2).",
+              "Peak: $(5-1)/(5+2-2)=0.8$.",
+              "The mean is $5/7\\approx0.71$, another number."
+            ],
+            "contrast": {
+              "head": [
+                "MAP",
+                "Posterior mean"
+              ],
+              "rows": [
+                [
+                  "Takes",
+                  "the peak",
+                  "the average"
+                ],
+                [
+                  "Formula",
+                  "$\\frac{a-1}{a+b-2}$",
+                  "$\\frac{a}{a+b}$"
+                ],
+                [
+                  "Here",
+                  "0.8",
+                  "0.71"
+                ]
+              ]
+            },
+            "rule": "Posterior ∝ likelihood × prior. A Beta(a, b) prior becomes Beta(a + heads, b + tails).",
+            "cue": [
+              "“MAP” or “posterior mode”",
+              "take 1 from each parameter before dividing"
+            ],
+            "trap": "Answering with the mean $a/(a+b)$ when the question asks for the MAP."
+          },
+          {
+            "sec": "extras",
+            "title": "A flat prior only fences the answer in",
+            "ask": "A coin gives 9 heads in 10 throws. You were sure beforehand that p is at most 0.7. What is the MAP estimate?",
+            "plain": "0.7. Above it the prior is zero, and up to it the likelihood is still rising.",
+            "chain": [
+              "Flat prior on $[0,\\,0.7]$.",
+              "Posterior: the likelihood inside, 0 outside.",
+              "The likelihood peaks at 0.9, outside.",
+              "Best allowed value: the nearer edge, 0.7."
+            ],
+            "contrast": {
+              "head": [
+                "Peak inside",
+                "Peak outside"
+              ],
+              "rows": [
+                [
+                  "Heads in 10",
+                  "4",
+                  "9"
+                ],
+                [
+                  "MLE",
+                  "0.4",
+                  "0.9"
+                ],
+                [
+                  "MAP",
+                  "0.4",
+                  "0.7"
+                ]
+              ]
+            },
+            "rule": "With a flat prior on an interval, the MAP is the MLE if it lies inside, else the nearer end.",
+            "cue": [
+              "“uniform prior on [a, b]”",
+              "find the MLE, then clip it to the interval"
+            ],
+            "trap": "Reporting the MLE although the prior gives it no chance at all."
+          }
+        ]
+      },
       "remember": {
         "formulas": [
           {
@@ -14167,7 +14551,7 @@
         ]
       ],
       "teacher": {
-        "opening": "Four decisions, one per screen: what counts as best, which way to step, what a fee does, and whom to believe. Predict before you read.",
+        "opening": "Four decisions, one per screen: what counts as best, which way to step, what a fee does, and whom to believe.",
         "board": [
           {
             "sec": "fit",
@@ -19382,7 +19766,7 @@
         ]
       ],
       "teacher": {
-        "opening": "Two decisions, one per screen: when multiplying is allowed, and what to divide by. Predict before you read.",
+        "opening": "Two decisions, one per screen: when multiplying is allowed, and what to divide by.",
         "board": [
           {
             "sec": "assume",
@@ -21725,7 +22109,7 @@
         ]
       ],
       "teacher": {
-        "opening": "One straight line, six questions about it: which side, how to learn it, how long that takes, how sure it is, how it improves, and what a mistake costs. Predict before you read.",
+        "opening": "One straight line, six questions about it: which side, how to learn it, how long that takes, how sure it is, how it improves, and what a mistake costs.",
         "board": [
           {
             "sec": "score",
@@ -26107,7 +26491,7 @@
         ]
       ],
       "teacher": {
-        "opening": "Five questions about one street: how wide it is, how rules get prices, who holds it up, who is fined, and what a price says about a point. Predict before you read.",
+        "opening": "Five questions about one street: how wide it is, how rules get prices, who holds it up, who is fined, and what a price says about a point.",
         "board": [
           {
             "sec": "width",
@@ -30191,7 +30575,7 @@
         ]
       ],
       "teacher": {
-        "opening": "Three decisions, one per screen: which question first, where the cut goes, and who may vote. Predict before you read.",
+        "opening": "Three decisions, one per screen: which question first, where the cut goes, and who may vote.",
         "board": [
           {
             "sec": "entropy",
@@ -34392,7 +34776,7 @@
         ]
       ],
       "teacher": {
-        "opening": "Four decisions, one per screen: what averaging can fix, how to make trees differ, whom to believe in a vote, and what the next stump should care about. Predict before you read.",
+        "opening": "Four decisions, one per screen: what averaging can fix, how to make trees differ, whom to believe in a vote, and what the next stump should care about.",
         "board": [
           {
             "sec": "average",

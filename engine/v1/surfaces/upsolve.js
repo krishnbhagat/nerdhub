@@ -51,17 +51,20 @@
       if (!u) return null;
       return ctx.app.loadData(u.file).then(ok => { if (!ok) throw new Error("could not load " + u.file); });
     },
-    render(ctx) {
+    /* `within`: drawn as a tab of one topic, under that topic's own heading, so there is nothing to filter */
+    render(ctx, within) {
       const app = ctx.app, u = info(app.manifest), list = (app.data.upsolve && app.data.upsolve.problems) || [];
-      const head = U.head("Upsolve", "Unseen problems, harder than the past papers. Nothing here changes your readiness.");
+      const say = "Unseen problems, harder than the past papers. Nothing here changes your readiness.";
+      const head = U.head("Upsolve", say);
       if (!u || !list.length) return { title: "Upsolve", html: head + U.notice("There are no Upsolve problems for this course yet.") };
       const wanted = ctx.route.params.id || "", topic = wanted && (u.topics || {})[wanted] ? wanted : "";
       const topics = (app.manifest.topics || []).filter(m => (u.topics || {})[m.id]).map(m => [m.id, nameOf(m)]);
       const twists = Object.keys(TWISTS).filter(k => list.some(p => p.twist === k)).map(k => [k, TWISTS[k]]);
-      const html = head + '<div class="nh-up-pick">' + select("topic", "Topic", "All topics", topics, topic) + select("twist", "Twist", "All twists", twists, twist) + "</div>"
+      const html = (within ? within.head + '<p class="nh-sub">' + say + ' <a href="' + esc(app.href("upsolve")) + '">All topics</a></p>'
+        : head + '<div class="nh-up-pick">' + select("topic", "Topic", "All topics", topics, topic) + select("twist", "Twist", "All twists", twists, twist) + "</div>")
         + '<div data-up="body"></div>';
       return {
-        title: "Upsolve", html,
+        title: within ? within.title : "Upsolve", html,
         mount(root) {
           const body = root.querySelector('[data-up="body"]'), win = app.win;
           let shown = [], at = 0, card = null, timer = 0;
@@ -87,7 +90,7 @@
             body.innerHTML = strip(shown, done(), at)
               + '<section class="nh-up-one nh-in-topic ' + U.hueClass(app.manifest, p.topic) + '" aria-labelledby="nh-up-t">'
               + provenance(p, pick(app.manifest, list, "", "").indexOf(p) + 1)
-              + '<p class="nh-up-tag"><b>' + esc(TWISTS[p.twist] || "Twist") + '</b> <a href="' + esc(app.href("topic", { id: p.topic })) + '">' + esc(nameOf(m)) + "</a></p>"
+              + '<p class="nh-up-tag"><b>' + esc(TWISTS[p.twist] || "Twist") + "</b>" + (within ? "" : ' <a href="' + esc(app.href("topic", { id: p.topic })) + '">' + esc(nameOf(m)) + "</a>") + "</p>"
               + '<h2 id="nh-up-t" tabindex="-1">' + inline(p.title) + "</h2>"
               + '<article class="nh-q" data-up-q></article></section>'
               + '<nav class="nh-up-go nh-no-print" aria-label="Previous and next problem"><button type="button" class="nh-btn" data-up-by="-1"' + (at > 0 ? "" : " disabled") + '>Previous</button><button type="button" class="nh-btn" data-up-by="1"' + (at < shown.length - 1 ? "" : " disabled") + ">Next</button></nav>";
@@ -102,12 +105,13 @@
             at = i;
             draw();
             const h = body.querySelector("#nh-up-t");
-            win.scrollTo(0, 0);
+            if (!within) win.scrollTo(0, 0);
+            else if (body.getBoundingClientRect().top < 0) body.scrollIntoView({ block: "start" });
             if (h) h.focus({ preventScroll: true });
           }
           /* open on the first problem not yet answered */
           function filter() {
-            shown = pick(app.manifest, list, topic, twist);
+            shown = pick(app.manifest, list, topic, within ? "" : twist);
             const d = done(), first = shown.findIndex(p => !d[uidOf(p)]);
             at = first < 0 ? 0 : first;
             draw();

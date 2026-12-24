@@ -11,12 +11,12 @@
  * the past-questions tab opens with "Patterns and your first move" (from the pack, else the topic's cues, else its method cards). */
 (function (root, factory) {
   "use strict";
-  if (typeof module === "object" && module.exports) module.exports = factory(n => require("../core/" + n + ".js"), n => require("./" + (n === "cheat" ? "" : "_") + n + ".js"));
-  else { root.NHEngine = root.NHEngine || {}; root.NHEngine.surfaces = root.NHEngine.surfaces || {}; root.NHEngine.surfaces.topic = factory(n => root.NHEngine[n], n => (n === "cheat" ? root.NHEngine.surfaces.cheat : root.NHEngine[n])); }
+  if (typeof module === "object" && module.exports) module.exports = factory(n => require("../core/" + n + ".js"), n => require("./" + (n === "cheat" || n === "upsolve" ? "" : "_") + n + ".js"));
+  else { root.NHEngine = root.NHEngine || {}; root.NHEngine.surfaces = root.NHEngine.surfaces || {}; root.NHEngine.surfaces.topic = factory(n => root.NHEngine[n], n => (n === "cheat" || n === "upsolve" ? root.NHEngine.surfaces[n] : root.NHEngine[n])); }
 })(typeof self !== "undefined" ? self : this, function (core, surf) {
   "use strict";
   const R = core("render"), S = core("select"), Q = core("quiz"), M = core("momentum");
-  const U = surf("ui"), B = surf("blocks"), C = surf("charts"), T = surf("teacher"), O = surf("overview"), V = surf("videos"), L = surf("lesson"), RC = surf("recall"), CH = () => surf("cheat");   /* fetched for the Revise tab only */
+  const U = surf("ui"), B = surf("blocks"), C = surf("charts"), T = surf("teacher"), O = surf("overview"), V = surf("videos"), L = surf("lesson"), RC = surf("recall"), CH = () => surf("cheat"), UP = () => surf("upsolve");   /* fetched for the Revise tab only */
   const { esc, inline, rich } = R;
   const num = x => parseFloat(String(x).replace(/[^\d.]/g, "")) || 0;
 
@@ -29,6 +29,8 @@
   /* true when the topic's own page should be its past questions */
   const questionsOnly = (app, m, t, exam) => !O.has(t) && !t.prereqs?.length && studyQuestions(app, m.id, exam).length > 0;
 
+  /* how many unseen problems the course has for a topic: they are a tab beside its past questions */
+  const upsolveN = (app, id) => (((app.manifest.upsolve || {}).topics) || {})[id] || 0;
   /* first: the topic's own front page, where a phone gets a tighter heading so the content starts higher */
   function header(ctx, m, t, tab, first) {
     const app = ctx.app, p = S.topicProgress(ctx.state, m.id, { toc: app.data.toc, counts: app.data.counts, exam: ctx.exam });
@@ -37,6 +39,7 @@
     const tabs = (only ? [] : [{ href: app.href("topic", { id: m.id }), key: "learn", label: "Lessons", current: tab === "lessons" }])
       .concat(T.file(app.manifest, m.id) ? [{ href: app.href("topic.teacher", { id: m.id }), key: "teacher", label: "Teacher", more: " mode", current: tab === "teacher" }] : [])
       .concat([{ href: app.href("topic.pyqs", { id: m.id }), key: "pyqs", label: "PYQs", more: " " + pyqN, current: tab === "pyqs" }])
+      .concat(upsolveN(app, m.id) ? [{ href: app.href("upsolve.topic", { id: m.id }), key: "upsolve", label: "Upsolve", more: " " + upsolveN(app, m.id), current: tab === "upsolve" }] : [])
       .concat(hasTest ? [{ href: app.href("topic.test", { id: m.id }), key: "test", label: "Test", current: tab === "test" }] : [])
       .concat(only && !hasRevise(t) ? [] : [{ href: app.href("topic.revise", { id: m.id }), key: "revise", label: "Revise", current: tab === "revise" }]);
     const at = S.examTopics(app.manifest, ctx.exam).findIndex(x => x.id === m.id);
@@ -97,7 +100,7 @@
     return { html: wrap(h), checks, bctx, section: s, goal };
   }
   /* at the foot of a topic's past questions, where the course has unseen problems for it: one quiet line, never in the way of the first question */
-  const upsolveBridge = (app, id) => ((((app.manifest.upsolve || {}).topics) || {})[id]
+  const upsolveBridge = (app, id) => (upsolveN(app, id)
     ? '<p class="nh-bridge nh-no-print">Finished the PYQs? <a href="' + esc(app.href("upsolve.topic", { id })) + '">Try an unseen twist →</a></p>' : "");
   const nextLink = (app, m, secs, i) => (i < secs.length - 1 ? '<a class="nh-btn nh-btn-primary" href="' + esc(lessonHref(app, m.id, secs[i + 1].id)) + '">Next: ' + esc(R.plain(secs[i + 1].title)) + "</a>" : '<a class="nh-btn nh-btn-primary" href="' + esc(app.href("topic.pyqs", { id: m.id })) + '">Past questions for this topic</a>');
   /** the same lesson one idea to a screen: the teaching first, and everything beside it under More */
@@ -459,7 +462,7 @@
 
   return {
     patternItems,
-    routes: ["classroom", "topic", "topic.sub", "topic.lesson", "topic.teacher", "topic.pyqs", "topic.test", "topic.revise", "pyq", "week"],
+    routes: ["classroom", "topic", "topic.sub", "topic.lesson", "topic.teacher", "topic.pyqs", "topic.test", "topic.revise", "upsolve.topic", "pyq", "week"],
     /** load the lesson file and the exam's packs for the topic; a past question needs the whole exam */
     async need(ctx) {
       const n = ctx.route.name, id = ctx.route.params.id;
@@ -468,6 +471,12 @@
         return surf("classroom").need(ctx);
       }
       if (n === "week") return ctx.app.art ? ctx.app.art() : null;
+      /* a topic's Upsolve tab: its code and its problems are fetched only now */
+      if (n === "upsolve.topic") {
+        if (ctx.app.files) await ctx.app.files(["upsolve"]);
+        const tab = !upsolveN(ctx.app, id) ? [] : [ctx.app.ensureTopic(id), ctx.app.ensurePyqs(id, ctx.exam)];
+        return Promise.all(tab.concat([UP().need(ctx)]));
+      }
       if (n === "pyq") { const prefix = String(id).split(":")[0], exams = ctx.app.manifest.exams || {}; return ctx.app.ensureExam(Object.prototype.hasOwnProperty.call(exams, prefix) ? prefix : ctx.exam); }
       /* the Teacher mode file is fetched only when Teacher mode is opened */
       const file = n === "topic.teacher" ? T.file(ctx.app.manifest, id) : "";
@@ -486,6 +495,8 @@
       if (n === "classroom") return surf("classroom").render(ctx, { printQuestion, publicBlocks });
       if (n === "week") return { title: "Week " + params.n, html: week(ctx), mount: root => U.bindScope(root, app) };
       if (n === "pyq") { const r = onePyq(ctx); return { title: "Past question", html: r.html, mount: root => { const ctls = U.mountAll(app, root, r.qs, { mode: "pyq" }); return U.questionBar(app, root, () => ctls); } }; }
+      /* an address for a topic with no problems shows the whole set */
+      if (n === "upsolve.topic" && !upsolveN(app, params.id)) return UP().render(ctx);
       const m = app.data.topicMeta(params.id);
       if (!m) return { title: "Topic not found", html: U.head("Topic not found") + U.notice("There is no topic called " + esc(params.id) + ".", "alert") + '<p><a class="nh-btn" href="' + esc(app.href("home")) + '">Back to the course</a></p>' };
       const t = app.data.topics[m.id];
@@ -543,6 +554,7 @@
           }
         };
       }
+      if (n === "upsolve.topic") return UP().render(ctx, { title: "Upsolve · " + m.name, head: header(ctx, m, t, "upsolve") });
       if (n === "topic.teacher") {
         const r = teacherTab(ctx, m, t);
         return {
