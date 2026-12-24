@@ -17,9 +17,9 @@ CI also runs that way. `NERDHUB_BANKS` moves the sources folder (default `~/dev/
 
 ## How to work
 
-1. Inspect: `git status` in both repositories, then the code and tests around the change.
+1. Inspect: `git status` in both repositories, then the code and tests around the change. Start a branch (see Pull requests).
 2. Implement the whole thing. No TODOs, no half-finished parts, no questions between steps. Stop only for a destructive choice the task does not settle, or a blocker outside your reach.
-3. Run `npm run gate`. Fix the cause of every FAIL and run it again until it says `GATE PASS`. Never weaken a check, skip a test or edit a generated file to get there.
+3. While working, run only the test file of what changed. Once at the end, run `npm run gate`, and `sh tools/verify-nerdhub.sh` if a page or the engine changed. Fix the cause of every FAIL and run it again until they pass. Never weaken a check, skip a test or edit a generated file to get there.
 4. Commit each finished piece on its own, in each repository it touches, as `Krishn Bhagat`:
    `git -c user.name="Krishn Bhagat" -c user.email=krishnbhagat01@gmail.com commit`. No co-author trailers, no "generated with" lines, no mention of an AI tool.
 5. **Never push to a remote** unless the current request says to. When both repositories changed: commit the packs, run `node tools/packs-lock.mjs`, commit
@@ -27,6 +27,22 @@ CI also runs that way. `NERDHUB_BANKS` moves the sources folder (default `~/dev/
 6. Report briefly: commits, the gate table, anything surprising. Say what was not checked.
 
 Keep commands short: run independent ones side by side, and give anything that may hang a time limit.
+
+## Pull requests
+
+- **Never commit to `main`.** Each task gets its own branch: `feat/`, `fix/` or `chore/`. Work that needs an unmerged branch starts from that branch.
+- **One purpose, small enough to review**: aim for 300 to 400 changed lines of code in at most 10 code files. Split before it grows past that.
+- **Bulk stays apart**: moved, generated or typed-out content never shares a pull request with engine, build or page logic. Generated files go with the change that made them.
+- **No extras**: finish what was asked. Name a follow-up in the report; do not add it to the branch.
+
+## Test time
+
+- Never run another subject's suites (`java-*` for an `mlf` change), and never `--full` unless the request asks for a pre-release check.
+- `--fast` must stay under 2 minutes for a pull request in one subject, and about 3 for the engine. A suite that makes it slower has to earn it, or gets faster.
+- In a browser test: wait for a condition or `settle` (`tests/pace.js`), never for a guessed time; one Chrome for the whole file; cover each screen size and
+  theme once, and leave every combination to `--full`. No loop over all pages where a few of each kind find the same fault.
+- `tools/verify.mjs` alone decides how many Chromes run at once. Do not start suites side by side yourself.
+- A new page folder or shared script needs its rule in `tools/lib/verify-plan.js`; a gate test fails without one.
 
 ## Commands
 
@@ -39,7 +55,7 @@ Keep commands short: run independent ones side by side, and give anything that m
 | `node tools/entries.js write` | rewrite everything generated here from `catalog.json` and the site data (`check` only compares) |
 | `node tools/banks/cli.js build` / `emit` / `check` `<exam>` | one step of the bank pipeline; `build --update` re-pins a reviewed source change |
 | `node tools/banks/cli.js init SUBJECT EXAM [SHORT "Title" LEVEL]` | start an exam from `<subject>-<exam>.md` and `<subject>-<exam>.keys.json`; also registers it |
-| `sh tools/verify-nerdhub.sh [--exam <id>]`, or a subject, or `hub` | the slow suites the gate leaves out: real Chrome and Python. Run the matching one after changing pages or the engine. `--fast` leaves out the two that step through every visualizer stage (16 minutes) |
+| `sh tools/verify-nerdhub.sh` | the Chrome and Python suites that the change since `origin/main` needs (`--fast`, the default). `--base <branch>` compares with the parent of a stacked branch, `--scope=mlf-et,hub` names the suites, `--list` only says what would run, `--full` runs everything |
 
 ## `catalog.json`
 

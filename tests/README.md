@@ -12,15 +12,17 @@
 | `java/tests`, `mad1/tests`, `mlf/tests`, `mlt/tests`, `pdsa/tests` | the five older Quiz 2 sites: data, counts and adaptive model (gate); Python and Chrome suites (verify) | both |
 
 ```sh
-sh tools/verify-nerdhub.sh --fast        # every suite but the two that step through all visualizer stages (about 16 minutes)
-sh tools/verify-nerdhub.sh               # those as well: before a release that touches a visualizer or motion.js
-sh tools/verify-nerdhub.sh --exam mlt-et # one exam
-sh tools/verify-nerdhub.sh java hub      # one older subject, and what all sites share
+sh tools/verify-nerdhub.sh                    # what the change since origin/main needs, in both repositories
+sh tools/verify-nerdhub.sh --base feat/parent # the same against the parent branch, in a stack
+sh tools/verify-nerdhub.sh --scope=mlt-et,hub # these, changed or not: a subject, an exam, hub, engine or study
+sh tools/verify-nerdhub.sh --full             # the gate and every suite: before a release
 node tests/mlf-et_smoke_browser_check.js # the MLF End term on the build the last gate left in dist/: lessons, pencil, disputed keys, maths; under a minute
 ```
 
-Browser suites drive a real Google Chrome (`CHROME=/path` elsewhere) with a profile of their own and no npm packages, one at a time: two at once
-time each other out, so the script holds a lock. Python suites use `~/dev/.venvs/nerdhub-checks` (`$NERDHUB_PY`, packages in
+`tools/lib/verify-plan.js` says which path needs which suite; `--list` prints the choice without running it.
+
+Browser suites drive a real Google Chrome (`CHROME=/path` elsewhere) with a profile of their own and no npm packages. The script runs two or three at once, by the
+memory there is (`$VERIFY_LANES`), those that time an animation alone, and holds a lock against a second run. Python suites use `~/dev/.venvs/nerdhub-checks` (`$NERDHUB_PY`, packages in
 `tools/requirements-checks.txt`); MAD 1 has its own `.venv` with `mad1/tests/requirements.txt`, on Python 3.12.
 
 ## The older subjects
