@@ -14,6 +14,10 @@
   var KEY = "phc_BN4so5twehKdfVxGS7acZmouUnbt99stmdeQZRojtvba";   /* PostHog project token: public and write-only; nothing loads without one */
   var REGION = "eu";            /* "eu" or "us" */
 
+  /* Session replay is by far the heaviest thing sent, and a phone on slow data pays for it: about one visit in twenty is recorded. Every event
+   * above and below is still sent from every visit. This wins over the sampling set in the PostHog project. */
+  var REPLAY = 0.05;
+
   var OFF = "nh:analytics:off", UID = "nh:analytics:uid";
   var IITM = /^[^@]+@(ds\.|es\.)?study\.iitm\.ac\.in$/;
   var EMAIL = /[A-Za-z0-9._+-]+(?:@|%40)[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/gi;
@@ -161,7 +165,7 @@
       /* the project settings offer these; the privacy page does not cover them, so they stay off here */
       enable_recording_console_log: false,
       capture_performance: false,
-      session_recording: { blockSelector: ".nw-private", maskAllInputs: true, maskTextSelector: "#sync-chip,#btn-sync,.fp-card,.ph-no-capture" },
+      session_recording: { sampleRate: REPLAY, blockSelector: ".nw-private", maskAllInputs: true, maskTextSelector: "#sync-chip,#btn-sync,.fp-card,.ph-no-capture" },
       before_send: beforeSend,
       loaded: function (p) {
         ph = p;

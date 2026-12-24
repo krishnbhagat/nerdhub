@@ -148,6 +148,7 @@ async function browser() {
     where = s;
     await go(`${SITE}/${s}/`); await until("!!window.__cfg", "SDK configured");
     ok(await ev('__cfg.session_recording.blockSelector === ".nw-private"'), "private writing tools excluded from replay");
+    ok(await ev("__cfg.session_recording.sampleRate <= 0.1"), "replay is sampled");
     const cfg = await ev("({h:__cfg.api_host,u:__cfg.ui_host,p:__cfg.person_profiles,m:__cfg.session_recording.maskAllInputs,s:__cfg.persistence,a:__cfg.autocapture,l:__cfg.capture_pageleave,c:__cfg.enable_recording_console_log,f:__cfg.capture_performance})");
     ok(cfg.h === "/e" && /^https:\/\/(eu|us)\.posthog\.com$/.test(cfg.u) && cfg.p === "identified_only" && cfg.m === true && cfg.s === "localStorage+cookie" && cfg.a && cfg.l && cfg.c === false && cfg.f === false, "config " + JSON.stringify(cfg));
     await until("JSON.parse(sessionStorage.getItem('__ph')||'[]').some(function(x){return x[1].event==='subject_opened'})", "subject_opened");
