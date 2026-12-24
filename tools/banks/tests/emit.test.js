@@ -281,9 +281,10 @@ test('course fields reach the engine with a lazy board only for the authored top
   assert.deepEqual(clone(api.topics.t1), { id: 't1', sections: [] });
   assert.deepEqual(clone(api.refreshers), refreshers);
   const T = require('../../../engine/v1/surfaces/_teacher.js');
-  assert.equal(T.file(api.manifest, 't1'), '');
+  const { teacherFile } = require('../../../engine/v1/surfaces/_ui.js');
+  assert.equal(teacherFile(api.manifest, 't1'), '');
   assert.equal(T.boardOf(api, 't0').length, 0);
-  vm.runInNewContext(files[T.file(api.manifest, 't0').slice('js/data/'.length)], { APP: api });
+  vm.runInNewContext(files[teacherFile(api.manifest, 't0').slice('js/data/'.length)], { APP: api });
   assert.deepEqual(clone(T.boardOf(api, 't0')), [slide]);
   assert.equal(emitMini({ raw: true })['teacher.js'], undefined);
 });

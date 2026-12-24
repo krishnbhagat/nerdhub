@@ -16,7 +16,10 @@
 })(typeof self !== "undefined" ? self : this, function (core, surf) {
   "use strict";
   const R = core("render"), S = core("select"), Q = core("quiz"), M = core("momentum");
-  const U = surf("ui"), B = surf("blocks"), C = surf("charts"), T = surf("teacher"), O = surf("overview"), V = surf("videos"), L = surf("lesson"), RC = surf("recall"), CH = () => surf("cheat"), UP = () => surf("upsolve");   /* fetched for the Revise tab only */
+  const U = surf("ui"), C = surf("charts"), O = surf("overview"), V = surf("videos");
+  /* what a page of questions has no use for is fetched for the page that has (need, below): these are looked up when they are used */
+  const B = () => surf("blocks"), T = () => surf("teacher"), L = () => surf("lesson"), RC = () => surf("recall"), CH = () => surf("cheat"), UP = () => surf("upsolve");
+  const QUESTIONS = /^(topic\.pyqs|topic\.sub|pyq|week|upsolve\.topic)$/;
   const { esc, inline, rich } = R;
   const num = x => parseFloat(String(x).replace(/[^\d.]/g, "")) || 0;
 
@@ -37,7 +40,7 @@
     const pyqN = studyQuestions(app, m.id, ctx.exam).length, hasTest = !!(t && t.test && t.test.length);
     const only = questionsOnly(app, m, t || {}, ctx.exam);
     const tabs = (only ? [] : [{ href: app.href("topic", { id: m.id }), key: "learn", label: "Lessons", current: tab === "lessons" }])
-      .concat(T.file(app.manifest, m.id) ? [{ href: app.href("topic.teacher", { id: m.id }), key: "teacher", label: "Teacher", more: " mode", current: tab === "teacher" }] : [])
+      .concat(U.teacherFile(app.manifest, m.id) ? [{ href: app.href("topic.teacher", { id: m.id }), key: "teacher", label: "Teacher", more: " mode", current: tab === "teacher" }] : [])
       .concat([{ href: app.href("topic.pyqs", { id: m.id }), key: "pyqs", label: "PYQs", more: " " + pyqN, current: tab === "pyqs" }])
       .concat(upsolveN(app, m.id) ? [{ href: app.href("upsolve.topic", { id: m.id }), key: "upsolve", label: "Upsolve", more: " " + upsolveN(app, m.id), current: tab === "upsolve" }] : [])
       .concat(hasTest ? [{ href: app.href("topic.test", { id: m.id }), key: "test", label: "Test", current: tab === "test" }] : [])
@@ -74,26 +77,26 @@
   function lesson(ctx, m, t, secId) {
     const app = ctx.app, secs = t.sections || [], i = secs.findIndex(s => s.id === secId), s = secs[i];
     if (!s) return header(ctx, m, t, "lessons") + U.notice("There is no lesson called " + esc(secId) + " in this topic.", "alert") + '<p><a class="nh-btn" href="' + esc(app.href("topic", { id: m.id })) + '">All lessons</a></p>';
-    const bctx = app.blockCtx(m.id), pyqs = studyQuestions(app, m.id, ctx.exam), found = L.goalOf(t, s, ordered(pyqs)), goal = found ? U.prep(found, m.id) : null;
+    const bctx = app.blockCtx(m.id), pyqs = studyQuestions(app, m.id, ctx.exam), found = L().goalOf(t, s, ordered(pyqs)), goal = found ? U.prep(found, m.id) : null;
     const checks = [].concat(s.diagnostic ? [s.diagnostic] : [], s.quiz || []).map(q => U.prep(q, m.id));
-    const list = L.rail({ app, topicId: m.id, secs, current: i, state: ctx.state, readKey: S.readKey, pyqs: pyqs.length }), steps = L.flowOf(app, m.id, s);
-    const wrap = body => header(ctx, m, t, "lessons", true) + '<div class="nh-lwrap"' + (steps ? " data-flow" : "") + ' data-closed="' + L.closedIn(ctx.state) + '">' + list + '<div class="nh-lbody">' + body + "</div></div>";
+    const list = L().rail({ app, topicId: m.id, secs, current: i, state: ctx.state, readKey: S.readKey, pyqs: pyqs.length }), steps = L().flowOf(app, m.id, s);
+    const wrap = body => header(ctx, m, t, "lessons", true) + '<div class="nh-lwrap"' + (steps ? " data-flow" : "") + ' data-closed="' + L().closedIn(ctx.state) + '">' + list + '<div class="nh-lbody">' + body + "</div></div>";
     if (steps) return { html: wrap(inSteps(ctx, m, t, { s, i, secs, steps, checks, goal, bctx, pyqs })), checks, bctx, section: s, goal, flow: true, next: i < secs.length - 1 ? lessonHref(app, m.id, secs[i + 1].id) : app.href("topic.pyqs", { id: m.id }) };
-    let h = '<p class="nh-micro nh-lesson-no">Lesson ' + (i + 1) + " of " + secs.length + '</p><h2 class="nh-first">' + inline(s.title) + "</h2>" + L.plain(s, bctx);
-    if (goal) h += L.goalStart();
+    let h = '<p class="nh-micro nh-lesson-no">Lesson ' + (i + 1) + " of " + secs.length + '</p><h2 class="nh-first">' + inline(s.title) + "</h2>" + L().plain(s, bctx);
+    if (goal) h += L().goalStart();
     h += '<div class="nh-lesson-tools"><button type="button" class="nh-btn nh-btn-sm" data-tool="quick" aria-pressed="' + !!app.quick() + '">Quick read</button><span class="nh-small nh-muted">Essentials only: deeper dives and extras fold away.</span></div>';
     if (s.studying) h += '<p class="nh-sub">Studying: ' + inline(s.studying) + (s.why ? ". Why it matters: " + inline(s.why) : "") + "</p>";
     h += shareClass(app, m.id);
     h += V.drawer({ app, topicId: m.id, clips: V.forLesson(app, m.id, t, s), pyqs, state: ctx.state, lesson: s.id });
-    if (i === 0) h += L.order(app, m);
-    h += L.words(s, bctx);
+    if (i === 0) h += L().order(app, m);
+    h += L().words(s, bctx);
     if (s.invariant) h += '<aside class="nh-co nh-co-formula"><div class="nh-co-title">What stays true</div><div class="nh-prose">' + rich(s.invariant, bctx) + "</div></aside>";
     if (s.levers && s.levers.length) h += '<aside class="nh-co nh-co-cue"><div class="nh-co-title">What an examiner can change</div><ul>' + s.levers.map(x => "<li>" + inline(x, bctx) + "</li>").join("") + "</ul></aside>";
-    h += B.list(L.coreOf(app, m.id, s), bctx);
-    if (s.deep && s.deep.length) h += '<details class="nh-fold nh-deep"><summary>Go deeper</summary>' + B.list(s.deep, bctx) + "</details>";
+    h += B().list(L().coreOf(app, m.id, s), bctx);
+    if (s.deep && s.deep.length) h += '<details class="nh-fold nh-deep"><summary>Go deeper</summary>' + B().list(s.deep, bctx) + "</details>";
     if (s.remember && s.remember.length) h += '<aside class="nh-co nh-co-remember"><div class="nh-co-title">Remember</div><ul>' + s.remember.map(x => "<li>" + inline(x, bctx) + "</li>").join("") + "</ul></aside>";
     if (checks.length) h += "<h3>Check yourself</h3>" + checks.map((_, k) => U.slot(k)).join("");
-    if (goal) h += L.goalEnd();
+    if (goal) h += L().goalEnd();
     h += '<div class="nh-sentinel" data-end="1"></div><nav class="nh-lesson-nav" aria-label="Previous and next lesson">'
       + (i > 0 ? '<a class="nh-btn" href="' + esc(lessonHref(app, m.id, secs[i - 1].id)) + '">Previous: ' + esc(R.plain(secs[i - 1].title)) + "</a>" : "<span></span>")
       + nextLink(app, m, secs, i) + "</nav>";
@@ -113,16 +116,16 @@
     bctx.calm = true;   /* the lesson's own button is the only solid one on the screen */
     const steps = x.steps.steps.filter(f => !f.goal || x.goal).map((f, k) => ({
       title: f.title,
-      html: (s.plain && (says < 0 ? k === 0 : f.plain) ? '<p class="nh-lead">' + inline(s.plain, bctx) + "</p>" : "") + B.list(f.blocks, bctx) + (f.check ? slotOf(f.check) : "")
+      html: (s.plain && (says < 0 ? k === 0 : f.plain) ? '<p class="nh-lead">' + inline(s.plain, bctx) + "</p>" : "") + B().list(f.blocks, bctx) + (f.check ? slotOf(f.check) : "")
         + (f.remember && (s.remember || []).length ? '<div class="nh-flow-keep"><h4>Keep ' + (s.remember.length === 1 ? "this" : "these") + "</h4><ul>" + s.remember.map(r => "<li>" + inline(r, bctx) + "</li>").join("") + "</ul></div>" : "")
         + (f.goal ? '<section data-goal="end"><p class="nh-small nh-muted">A real past question. One try, like in the exam.</p><article class="nh-q" data-goalq="end"></article><p class="nh-goal-said" role="status"></p></section>' : "")
     }));
-    const extras = B.list(x.steps.rest, bctx) + (s.deep && s.deep.length ? B.list(s.deep, bctx) : "");
-    const more = '<p class="nh-flow-links">' + [link(app.href("topic", { id: m.id }), "All " + secs.length + " lessons"), T.file(app.manifest, m.id) ? link(app.href("topic.teacher", { id: m.id }), "Teacher mode") : "", link(app.href("topic.pyqs", { id: m.id }), "Past questions"), link(app.href("topic.revise", { id: m.id }), "Revise"), link(app.href("classroom", { token: m.id }), "Share a class")].filter(Boolean).join("") + "</p>"
-      + (left ? "<h3>Know this already? Try one</h3>" + left : "") + L.words(s, bctx)
+    const extras = B().list(x.steps.rest, bctx) + (s.deep && s.deep.length ? B().list(s.deep, bctx) : "");
+    const more = '<p class="nh-flow-links">' + [link(app.href("topic", { id: m.id }), "All " + secs.length + " lessons"), U.teacherFile(app.manifest, m.id) ? link(app.href("topic.teacher", { id: m.id }), "Teacher mode") : "", link(app.href("topic.pyqs", { id: m.id }), "Past questions"), link(app.href("topic.revise", { id: m.id }), "Revise"), link(app.href("classroom", { token: m.id }), "Share a class")].filter(Boolean).join("") + "</p>"
+      + (left ? "<h3>Know this already? Try one</h3>" + left : "") + L().words(s, bctx)
       + V.drawer({ app, topicId: m.id, clips: V.forLesson(app, m.id, t, s), pyqs: x.pyqs, state: ctx.state, lesson: s.id })
-      + (extras ? "<h3>More practice</h3>" + extras : "") + (i === 0 ? L.order(app, m) : "");
-    return L.flowHtml({ no: i + 1, of: secs.length, title: s.title, steps, all: !!app.pref("readAll", false), more, nav: '<nav class="nh-lesson-nav" aria-label="Previous and next lesson">'
+      + (extras ? "<h3>More practice</h3>" + extras : "") + (i === 0 ? L().order(app, m) : "");
+    return L().flowHtml({ no: i + 1, of: secs.length, title: s.title, steps, all: !!app.pref("readAll", false), more, nav: '<nav class="nh-lesson-nav" aria-label="Previous and next lesson">'
       + (i > 0 ? '<a class="nh-btn" href="' + esc(lessonHref(app, m.id, secs[i - 1].id)) + '">Previous: ' + esc(R.plain(secs[i - 1].title)) + "</a>" : "<span></span>") + nextLink(app, m, secs, i) + "</nav>" });
   }
 
@@ -294,8 +297,8 @@
   function publicBlocks(app, blocks) {
     if (!blocks.length) return null;
     const el = app.win.document.createElement("div"), ctx = { registry: [], plugins: app.plugins };
-    el.innerHTML = B.list(blocks, ctx);
-    B.mount(el, ctx, app.math);
+    el.innerHTML = B().list(blocks, ctx);
+    B().mount(el, ctx, app.math);
     return el;
   }
   function printQuestion(app, q) {
@@ -432,17 +435,17 @@
       h += part("Rules and when they break", rem.formulas && rem.formulas.length ? [R.table(["Rule", "What it means", "When it breaks"], rem.formulas.map(f => [f.tex || "", f.means || "", f.breaksWhen || ""]))] : []);
       h += part("Method cards", t.methodCards && t.methodCards.length ? [R.table(["Question type", "Recipe"], t.methodCards.map(c => [c.qType, c.recipe]))] : []);
     }
-    h += RC.html(app, m.id) + list("I can", t.checklist);
+    h += RC().html(app, m.id) + list("I can", t.checklist);
     if (!cards && !rows && !rem.facts && !rem.traps && !rem.formulas && !t.methodCards && !t.checklist) h += U.empty("Nothing to revise for this topic yet.");
     return h;
   }
 
   /* ---------- teacher mode ---------- */
   function teacherTab(ctx, m, t) {
-    const app = ctx.app, board = T.boardOf(app.data, m.id), head = header(ctx, m, t, "teacher");
+    const app = ctx.app, board = T().boardOf(app.data, m.id), head = header(ctx, m, t, "teacher");
     if (!board.length) return { html: head + U.notice("There is no Teacher mode for this topic yet.") + '<p><a class="nh-btn" href="' + esc(U.topicHref(app, m.id)) + '">Back to the topic</a></p>', mount: null };
     const pyqs = ordered(studyQuestions(app, m.id, ctx.exam)).map(q => U.prep(q, m.id));
-    return { html: head + T.page(app, m, T.entryOf(app.data, m.id), board), mount: root => T.mount(root, app, m, t, pyqs) };
+    return { html: head + T().page(app, m, T().entryOf(app.data, m.id), board), mount: root => T().mount(root, app, m, t, pyqs) };
   }
 
   /* ---------- week ---------- */
@@ -466,6 +469,8 @@
     /** load the lesson file and the exam's packs for the topic; a past question needs the whole exam */
     async need(ctx) {
       const n = ctx.route.name, id = ctx.route.params.id;
+      /* a card that has a picture to show asks for the lesson blocks itself (_ui.js) */
+      if (ctx.app.files && !QUESTIONS.test(n)) await ctx.app.files("lesson");
       if (n === "classroom") {
         await ctx.app.files(["_classroom"]);
         return surf("classroom").need(ctx);
@@ -479,12 +484,12 @@
       }
       if (n === "pyq") { const prefix = String(id).split(":")[0], exams = ctx.app.manifest.exams || {}; return ctx.app.ensureExam(Object.prototype.hasOwnProperty.call(exams, prefix) ? prefix : ctx.exam); }
       /* the Teacher mode file is fetched only when Teacher mode is opened */
-      const file = n === "topic.teacher" ? T.file(ctx.app.manifest, id) : "";
+      const file = n === "topic.teacher" ? U.teacherFile(ctx.app.manifest, id) : "";
       const slides = file ? ctx.app.loadData(file).then(ok => { if (!ok) throw new Error("could not load " + file); }) : null;
       /* the video list is fetched for the pages that show it; a page without it still opens, and says so */
       const clips = (n === "topic" || n === "topic.lesson") && V.file(ctx.app.manifest) ? ctx.app.loadData(V.file(ctx.app.manifest)) : null;
       /* and a subject's interactive pictures, for lessons: without them the lesson still reads */
-      const visuals = n === "topic.lesson" && L.file(ctx.app.manifest) ? ctx.app.loadData(L.file(ctx.app.manifest)) : null;
+      const visuals = n === "topic.lesson" && L().file(ctx.app.manifest) ? ctx.app.loadData(L().file(ctx.app.manifest)) : null;
       /* a topic's cheat sheet is read on its Revise tab; without the file the lessons' own rules and traps are shown */
       const cheat = n === "topic.revise" && !(ctx.app.manifest.coming || []).includes("cheat") ? ctx.app.loadData("js/data/cheat-data.js") : null;
       return Promise.all([n === "topic.revise" && ctx.app.files ? ctx.app.files(["cheat"]) : null, ctx.app.ensureTopic(id), ctx.app.ensurePyqs(id, ctx.exam), slides, clips, visuals, cheat]);
@@ -512,21 +517,21 @@
           mount(root) {
             mountScope(root);
             V.mount(root, app);
-            L.mountRail(root, app);
+            L().mountRail(root, app);
             if (r.flow) {
-              B.mount(root, r.bctx, el => app.math(el));
-              const cards = U.mountAll(app, root, r.checks, { mode: "practice", pyq: false, calm: true, lend: false }), end = L.mountGoal(root, app, r.goal, U.mountQuestion, { calm: true });
+              B().mount(root, r.bctx, el => app.math(el));
+              const cards = U.mountAll(app, root, r.checks, { mode: "practice", pyq: false, calm: true, lend: false }), end = L().mountGoal(root, app, r.goal, U.mountQuestion, { calm: true });
               app.rememberPlace(app.href("topic.lesson", { id: m.id, section: r.section.id }), R.plain(r.section.title));
-              return L.mountFlow(root, app, { key: m.id + "/" + r.section.id, next: r.next, cards: () => cards.concat(end || []), done: () => app.markRead(m.id, r.section.id) });
+              return L().mountFlow(root, app, { key: m.id + "/" + r.section.id, next: r.next, cards: () => cards.concat(end || []), done: () => app.markRead(m.id, r.section.id) });
             }
-            L.mountGoal(root, app, r.goal, U.mountQuestion);
+            L().mountGoal(root, app, r.goal, U.mountQuestion);
             if (r.goal && app.win.NHSolve) {
               const end = root.querySelector('[data-goal="end"]');
               app.win.NHSolve.mount(end, () => [{
                 card: () => end.querySelector("[data-goalq]")
               }], "nh-btn nh-btn-sm");
             }
-            B.mount(root, r.bctx, el => app.math(el));
+            B().mount(root, r.bctx, el => app.math(el));
             U.mountAll(app, root, r.checks, { mode: "practice", secondTry: true, pyq: false, onRecord: () => app.markRead(m.id, r.section.id) });
             app.rememberPlace(app.href("topic.lesson", { id: m.id, section: r.section.id }), R.plain(r.section.title));
             const end = root.querySelector('[data-end="1"]');
@@ -582,7 +587,7 @@
           }
         };
       }
-      return { title: "Revise · " + m.name, html: revise(ctx, m, t), mount(root) { mountScope(root); CH().wire(root, app, ctx.exam); RC.mount(root, app, m.id); app.math(root); } };
+      return { title: "Revise · " + m.name, html: revise(ctx, m, t), mount(root) { mountScope(root); CH().wire(root, app, ctx.exam); RC().mount(root, app, m.id); app.math(root); } };
     }
   };
 });

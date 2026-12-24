@@ -1,11 +1,16 @@
 "use strict";
-/* Takes comments, indentation and blank lines out of our own scripts and styles for the published bundle, and idle spaces out of the
- * styles. It renames nothing and joins no lines, so an error still names the right function and automatic semicolons cannot change.
+/* Takes comments, indentation, blank lines and idle spaces out of our own scripts and styles for the published bundle.
+ * It renames nothing and joins no lines, so an error still names the right function and automatic semicolons cannot change.
  * Strings, template text and regular expressions are copied exactly. */
 const vm = require("node:vm");
 
 /* after one of these words a slash starts a regular expression; after any other word, number or closing bracket it divides */
 const BEFORE_RX = new Set("return typeof instanceof in of new delete void throw case do else yield await".split(" "));
+
+/* a space beside one of these marks separates nothing. It stays beside a slash (a comment could begin), between two of the same + or -,
+ * and where it keeps <!-- or --> apart, which old browsers read as comments */
+const MARK = /[{}()[\];,:?=&|<>*!~%^+"'`-]/;
+const idle = (a, b) => (MARK.test(a) || MARK.test(b)) && a !== "/" && b !== "/" && !(a === b && /[+-]/.test(a)) && a + b !== "<!" && a + b !== "->";
 
 /** @param {string} src @param {string} [name] for errors @returns {string} */
 function stripJs(src, name) {
@@ -33,19 +38,26 @@ function stripJs(src, name) {
     }
     out += src.slice(i, j + 1); i = j + 1; last = "/x/";
   };
+  /* spaces, and what a comment in the middle of a line leaves behind: one space, or none where it separates nothing */
+  const gap = () => {
+    while (src[i] === " " || src[i] === "\t") i++;
+    if (src[i] === "/" && (src[i + 1] === "/" || src[i + 1] === "*")) return void (/^\s?$/.test(out.slice(-1)) || (out += " "));
+    if (out.endsWith(" ")) out = out.slice(0, -1);
+    const before = out.slice(-1), after = src[i] || "";
+    if (!/^\s?$/.test(before) && !idle(before, after)) out += " ";
+  };
   while (i < src.length) {
     const c = src[i], n = src[i + 1];
     if (c === "/" && n === "/") { while (i < src.length && src[i] !== "\n") i++; }
     else if (c === "/" && n === "*") {
       const end = src.indexOf("*/", i + 2);
       if (end < 0) fail("a comment does not end");
-      const gap = src.slice(i, end).includes("\n") ? "\n" : " ";
-      if (gap === "\n") out = out.replace(/ +$/, "");
-      if (!/\s$/.test(out)) out += gap;
+      const lines = src.slice(i, end).includes("\n");
       i = end + 2;
+      if (lines) { out = out.replace(/ +$/, ""); if (!out.endsWith("\n")) out += "\n"; } else gap();
     }
     else if (c === "\n" || c === "\r") { out = out.replace(/[ \t]+$/, ""); if (out && !out.endsWith("\n")) out += "\n"; i++; while (src[i] === " " || src[i] === "\t") i++; }
-    else if (c === " " || c === "\t") { out += out.endsWith(" ") || out.endsWith("\n") ? "" : " "; i++; }
+    else if (c === " " || c === "\t") gap();
     else if (c === '"' || c === "'") quoted(c);
     else if (c === "`") { out += c; i++; template(); }
     else if (c === "/" && (last === "" || BEFORE_RX.has(last) || /^[^\w$)\]}"'`/]$/.test(last))) regex();

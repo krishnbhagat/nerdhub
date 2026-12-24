@@ -819,7 +819,7 @@ const VISIBLE_MQ = `[].filter.call(document.querySelectorAll('.nh-mq'),function(
   /* the predict-first block and the multiple-select nudge, mounted on the live page */
   where = "ux practice";
   await go("#home");
-  await ev(`(function(){var h=document.createElement('div');h.id='ux-host';document.getElementById('nh-main').appendChild(h);
+  await ev(`(async function(){await app.files('lesson');var h=document.createElement('div');h.id='ux-host';document.getElementById('nh-main').appendChild(h);
     var ctx={seen:{},registry:[],plugins:app.plugins};h.innerHTML=NHEngine.blocks.html({t:'predict',title:'T',prompt:'Guess',choices:['one','two'],key:1,answer:'two',why:'Because'},ctx);NHEngine.blocks.mount(h,ctx);return true})()`);
   ok(await ev(`document.querySelector('#ux-host [data-r=a]').hidden===true`), "Predict first: the answer starts hidden");
   await ev(`document.querySelector('#ux-host input[value="0"]').click(),document.querySelector('#ux-host [data-a=predict]').click(),true`);

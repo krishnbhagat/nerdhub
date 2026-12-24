@@ -6,6 +6,7 @@
  *   assets/app/topic.<hash>.js    the topic page's own parts, fetched the first time one opens
  *   assets/app/more.<hash>.js     every other page: practice, mock, mistakes, search, settings ...
  *   assets/app/upsolve.<hash>.js  the Upsolve page alone
+ *   assets/app/lesson.<hash>.js   lesson blocks, movable figures, Teacher mode: for a lesson, or a card with a picture to show
  *   assets/app/engine.<hash>.css  the design tokens and the engine's styles
  *   assets/app/<entry>.<hash>.js  one per entry page: its manifest, counts, contents, sync and start
  *
@@ -39,8 +40,10 @@ export function plan(bootSource) {
   const topic = FILES.topic.filter(f => !first.has(f)), second = new Set(topic);
   /* the harder set is its own file: a student who never opens it never fetches it */
   const upsolve = FILES.upsolve.filter(f => !first.has(f) && !second.has(f)), own = new Set(upsolve);
-  const more = [...new Set(Object.values(FILES).flat())].filter(f => !first.has(f) && !second.has(f) && !own.has(f));
-  return { core: ["data", ...CORE.filter(n => n !== "data")].map(n => ENGINE + "core/" + n + ".js"), engine, topic, more, upsolve, at };
+  /* so is what only a lesson needs: a page of questions opens without it */
+  const lesson = FILES.lesson.filter(f => !first.has(f) && !second.has(f));
+  const more = [...new Set(Object.values(FILES).flat())].filter(f => !first.has(f) && !second.has(f) && !own.has(f) && !lesson.includes(f));
+  return { core: ["data", ...CORE.filter(n => n !== "data")].map(n => ENGINE + "core/" + n + ".js"), engine, topic, more, upsolve, lesson, at };
 }
 
 /** @param {string} out a finished build @returns {{entries: string[], files: Object<string, number>}} */
@@ -57,7 +60,7 @@ export function bundle(out) {
   };
   const p = plan(read(ENGINE + "boot.js"));
   const chunks = {};
-  for (const name of ["topic", "more", "upsolve"]) {
+  for (const name of ["topic", "more", "upsolve", "lesson"]) {
     const file = write(name, "js", join(p[name].map(p.at)));
     for (const f of p[name]) chunks[f] = file;
   }
@@ -108,6 +111,8 @@ export function bundle(out) {
     fs.writeFileSync(path.join(out, page), next);
     entries.push(page);
   }
+  /* the shared scripts a page loads on its own (Founding Pass, analytics, drawings) lose their comments too */
+  for (const f of ["pwa.js", ...["shared", "shared/art"].flatMap(d => (fs.existsSync(path.join(out, d)) ? fs.readdirSync(path.join(out, d)).filter(f => f.endsWith(".js")).map(f => d + "/" + f) : []))]) if (fs.existsSync(path.join(out, f)) && !/^\s*(?:import|export)\b/m.test(read(f))) fs.writeFileSync(path.join(out, f), stripJs(read(f), f));
   if (!entries.length) throw new Error("no page loads " + ENGINE + "boot.js");
   return { entries, files };
 }

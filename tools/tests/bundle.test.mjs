@@ -30,6 +30,12 @@ test("stripping leaves strings, templates and regular expressions alone", () => 
   assert.equal(stripCss('a :hover, a > b { width: calc(1px + 2px); content: " ; } "; background: url(x; y), none; }'), 'a :hover,a > b{width:calc(1px + 2px);content:" ; } ";background:url(x; y),none}\n');
 });
 
+test("a space goes only where it separates nothing", () => {
+  const cases = { "a = b + c ;": "a=b+c;", "a + +b;": "a+ +b;", "a - --b;": "a- --b;", "a + -b;": "a+-b;", "a / /x y/.lastIndex;": "a / /x y/.lastIndex;", "x = a ? \"p q\" : `r ${ s + 1 } t`;": "x=a?\"p q\":`r ${s+1} t`;",
+    "try { f(); } catch { /* none */ }": "try{f();}catch{}", "a < !b;": "a< !b;", "a-- > b;": "a-- >b;", "typeof a in b;": "typeof a in b;", "a = 1 /* one */ + /* two */ +b;": "a=1+ +b;", "1 .toFixed();": "1 .toFixed();" };
+  for (const [from, to] of Object.entries(cases)) assert.equal(stripJs(from), to + "\n", from);
+});
+
 test("every engine script strips once and for all, and stays a script", () => {
   for (const f of [...scripts("engine/v1/core"), ...scripts("engine/v1/surfaces"), ...scripts("engine/v1/ai"), "engine/v1/boot.js", ...["present", "writing", "solve", "sync-core"].map(n => "shared/" + n + ".js")]) {
     const once = stripJs(read(f), f);
@@ -38,7 +44,7 @@ test("every engine script strips once and for all, and stays a script", () => {
 });
 
 test("every file a page can ask for is in exactly one bundle", () => {
-  const p = plan(read("engine/v1/boot.js")), all = [...p.engine, ...p.topic, ...p.more, ...p.upsolve];
+  const p = plan(read("engine/v1/boot.js")), all = [...p.engine, ...p.topic, ...p.more, ...p.upsolve, ...p.lesson];
   assert.equal(new Set(all).size, all.length);
   const box = vm.createContext({});
   vm.runInContext(read("engine/v1/boot.js"), box);

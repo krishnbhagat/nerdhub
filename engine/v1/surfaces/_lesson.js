@@ -14,7 +14,6 @@
 })(typeof self !== "undefined" ? self : this, function (core, surf) {
   "use strict";
   const R = core("render"), Q = core("quiz");
-  const O = surf("overview");
   const { esc, inline } = R;
 
   /* ---------- the lesson list ---------- */
@@ -190,7 +189,7 @@
     /* a question with no key cannot tell the student whether they can solve it */
     const usable = q => Q.grade(q, "").verdict !== "unscored";
     if (s.goal) { const named = pyqs.find(q => q.uid === s.goal || q.id === s.goal); if (named && usable(named)) return named; }
-    const row = O.unlocked(t, pyqs).rows.find(r => r.sec.id === s.id);
+    const row = surf("overview").unlocked(t, pyqs).rows.find(r => r.sec.id === s.id);
     if (!row) return null;
     const score = q => (q.sol ? 1000 : 0) + (q.parent ? 0 : 100) + (q.figureNote ? 0 : 50) + (+q.marks || 0);
     return row.qs.filter(usable).map((q, i) => ({ q, i })).sort((a, b) => score(b.q) - score(a.q) || a.i - b.i).map(x => x.q)[0] || null;

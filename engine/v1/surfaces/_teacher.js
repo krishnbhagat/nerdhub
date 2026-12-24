@@ -26,11 +26,6 @@
   /* the lesson blocks that explain something; the interactive ones stay on the lesson page */
   const DETAIL = ["p", "co", "table", "code", "compare"];
 
-  function file(man, id) {
-    const t = man && man.teacher;
-    if (id && Array.isArray(t?.topics) && !t.topics.includes(id)) return "";
-    return String((t && (typeof t === "string" ? t : t.file)) || "");
-  }
   const langOf = man => String((man && man.teacher && man.teacher.lang) || "");
   const entryOf = (data, id) => (own(data.teacher, id) && data.teacher[id]) || null;
   const boardOf = (data, id) => list((entryOf(data, id) || {}).board).filter(x => x && typeof x === "object");
@@ -242,5 +237,5 @@
     return () => doc.removeEventListener("keydown", onKey);
   }
 
-  return { file, boardOf, entryOf, normalise, detailOf, tryFor, slideHtml, page, mount };
+  return { boardOf, entryOf, normalise, detailOf, tryFor, slideHtml, page, mount };
 });

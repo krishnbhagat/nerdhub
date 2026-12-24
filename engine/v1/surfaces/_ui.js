@@ -173,7 +173,7 @@
       visuals: (el, blocks, memo, stage) => {
         const draw = () => { const B = surf("blocks"), bctx = app.blockCtx(); bctx.memo = memo; bctx.stage = stage; el.innerHTML = B.list(blocks, bctx); B.mount(el, bctx, x => app.math(x)); app.math(el); };
         if (!app.files) draw();
-        else app.files(["_interactive", "_motion", "_blocks"]).then(() => { if (el.isConnected) draw(); }, () => { el.innerHTML = notice("The picture could not be loaded. Reload the page to try again.", "status"); });
+        else app.files((blocks.some(b => b && b.interactive) ? ["_interactive"] : []).concat("_motion", "_blocks")).then(() => { if (el.isConnected) draw(); }, () => { el.innerHTML = notice("The picture could not be loaded. Reload the page to try again.", "status"); });
       },
       record: o.record === false ? null : r => {
         const was = app.store.get().ans[q.uid], wasWrong = S.isWrong(was), wasRight = S.isRight(was);   /* read before the record is changed in place */
@@ -286,6 +286,12 @@
     });
   }
   const fmtClock = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s % 60).padStart(2, "0"); };
+  /** where a course keeps its Teacher mode slides; "" when it has none, or none for this topic */
+  function teacherFile(man, id) {
+    const t = man && man.teacher;
+    if (id && Array.isArray(t?.topics) && !t.topics.includes(id)) return "";
+    return String((t && (typeof t === "string" ? t : t.file)) || "");
+  }
 
-  return { questionBar, submitLabel, notice, empty, link, head, tabs, practiceHead, examChips, examSeg, examHead, icon, hueClass, ring, scopePill, bindScope, meter, stats, learnFirst, topicHref, topicCard, lessonFor, prep, mountQuestion, mountAll, slot, dialog, trap, setInert, fmtClock };
+  return { questionBar, submitLabel, notice, empty, link, head, tabs, practiceHead, examChips, examSeg, examHead, icon, hueClass, ring, scopePill, bindScope, meter, stats, learnFirst, topicHref, topicCard, lessonFor, prep, mountQuestion, mountAll, slot, teacherFile, dialog, trap, setInert, fmtClock };
 });

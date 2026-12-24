@@ -347,7 +347,7 @@ class CDP {
     if (width === 360) ok(await ev('clickWS(".vids summary");$ws(".vids").open'), "mobile clips can be opened");
     await visit("mlt/endterm/#topic/et-svm/lesson/width",".nh-lbody");
     await overlay("lesson-"+width);
-    if (width === 360) ok(await ev(`Math.round($ws(".nh-bottom").getBoundingClientRect().bottom)===innerHeight && ![...document.querySelectorAll("#nw div")].some(d=>d.getClientRects().length) &&
+    if (width === 360) ok(await ev(`(l=>l.length===1 && Math.round(l[0].getBoundingClientRect().bottom)===innerHeight)([...document.querySelectorAll(".nh-bottom,.nh-qnav")].filter(b=>b.getClientRects().length)) && ![...document.querySelectorAll("#nw div")].some(d=>d.getClientRects().length) &&
       ["draw","focus"].every(w=>!!$ws('.nh-menu [data-write='+w+']'))`), "one bar on a phone: drawing and focus are in its menu");
     await visit(engine,start);
     const year = await ev(`(() => {
@@ -389,6 +389,7 @@ class CDP {
       await ev('solve("exit");true');
       // Exercise the real teacher mount even when this pack has no teacher manifest.
       ok(await ev(`(async()=>{
+        await nhApp.files("lesson");
         const T=NHEngine.teacher, m=nhApp.manifest.topics.find(t=>t.id==="et-pca");
         const entry={board:[{title:"Class",ask:"Try it"}]};
         const app={...nhApp,data:{...nhApp.data,teacher:{[m.id]:entry}}};

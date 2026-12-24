@@ -26,7 +26,7 @@
 (function (root) {
   "use strict";
   const NH = root.NHEngine = root.NHEngine || {};
-  const VERSION = "1.36.0";   /* bumped on every engine change (M-2.1 rule 4) */
+  const VERSION = "1.36.1";   /* bumped on every engine change (M-2.1 rule 4) */
   const SELF = typeof document !== "undefined" && document.currentScript ? document.currentScript.src : "";
   const CORE = ["adapt", "merge", "quiz", "router", "store", "bank", "render", "select", "data", "plugins", "theme", "exam", "momentum", "pacing", "session", "share", "reading", "report", "topicmap"];
   /* a route name -> the surface that draws it; the files each surface needs, in the order they must load */
@@ -40,10 +40,11 @@
   /* pages that became part of another one: an old link or bookmark lands where the content is now */
   const MOVED = { cards: "practice", board: "cheat", sheet: "cheat" };
   const FILES = {
-    home: ["_ui", "_charts", "_qcard", "_nudge", "home"], topic: ["_ui", "_charts", "_qcard", "_interactive", "_motion", "_blocks", "_teacher", "_overview", "_videos", "_lesson", "_recall", "topic"], practice: ["_ui", "_qcard", "practice"], run: ["_ui", "_qcard", "_nudge", "run"], mock: ["_ui", "_qcard", "mock"], mistakes: ["_ui", "_qcard", "mistakes"],
+    home: ["_ui", "_charts", "_qcard", "_nudge", "home"], topic: ["_ui", "_charts", "_qcard", "_overview", "_videos", "topic"], practice: ["_ui", "_qcard", "practice"], run: ["_ui", "_qcard", "_nudge", "run"], mock: ["_ui", "_qcard", "mock"], mistakes: ["_ui", "_qcard", "mistakes"],
     panic: ["_ui", "_qcard", "panic"], proof: ["_ui", "_qcard", "proof"], pinned: ["_ui", "_qcard", "_interactive", "_blocks", "cheat", "pinned"], cheat: ["_ui", "_qcard", "_interactive", "_blocks", "cheat"], glossary: ["_ui", "glossary"], guide: ["_ui", "guide"], search: ["_ui", "search"], settings: ["_ui", "settings"], stub: ["_ui", "stub"],
     upsolve: ["_ui", "_qcard", "upsolve"],
     today: ["_ui", "_qcard", "_nudge", "today"], palette: ["_ui", "_palette"], share: ["_ui", "_qcard", "share"],
+    lesson: ["_interactive", "_motion", "_blocks", "_teacher", "_lesson", "_recall"],   /* not a page: what the topic page adds for a lesson, Teacher mode and Revise */
     doubt: ["_ui", "ai/tutorPrompt", "ai/doubtDrawer"]   /* not a page: the AI follow-up, fetched when its button is pressed */
   };
   /* the top bar: a link, or a group that opens ([name, items]). The phone gets the bottom bar and the menu instead. */
@@ -655,7 +656,7 @@
         await loader.load(engineBase + (f.indexOf("/") < 0 ? "surfaces/" : "") + f + ".js");
       }
     }
-    app.files = files => loadFiles(files);
+    app.files = files => loadFiles(typeof files === "string" ? FILES[files] : files);   /* a list, or the name of one in FILES */
     /* the site's drawings: only the pages that show a cover or topic cards wait for them, and without them those pages still open */
     const artUrls = mount.dataset && mount.dataset.art ? ["topic-art", "art/" + mount.dataset.art].map(f => engineBase + "../../shared/" + f + ".js") : [];
     let art = null;
