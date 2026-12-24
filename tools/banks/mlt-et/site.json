@@ -7904,80 +7904,6 @@
               }
             },
             {
-              "id": "clu-x-in",
-              "type": "MSQ",
-              "stem": "K-means has finished. $(0,0)$, $(6,0)$ and $(0,6)$ are in cluster A. Which points are **certainly** in A? (Select all.)",
-              "options": [
-                "$(5,5)$",
-                "$(1,1)$",
-                "$(7,0)$",
-                "$(3,2)$"
-              ],
-              "key": [
-                "B",
-                "D"
-              ],
-              "hints": [
-                "Draw the triangle of the three members."
-              ],
-              "sol": {
-                "idea": "A cluster region is convex.",
-                "steps": [
-                  "A region has no dents, so the whole triangle of the three members is in A.",
-                  "Inside means $x_1\\ge0$, $x_2\\ge0$ and $x_1+x_2\\le6$.",
-                  "So **$(1,1)$ and $(3,2)$** are certain."
-                ],
-                "trap": "Adding a point because it is close to a member. Only points inside the shape are certain.",
-                "optionNotes": {
-                  "A": {
-                    "why": "Here $x_1+x_2=10$, past the slanted side. It may be in A, but nothing forces it.",
-                    "step": 2
-                  },
-                  "C": {
-                    "why": "It is just beyond $(6,0)$. Being near a member promises nothing.",
-                    "step": 2
-                  }
-                }
-              },
-              "again": {
-                "id": "clu-x-in2",
-                "type": "MSQ",
-                "stem": "K-means has finished. $(1,1)$, $(7,1)$ and $(7,7)$ are in cluster A. Which points are **certainly** in A? (Select all.)",
-                "options": [
-                  "$(6,3)$",
-                  "$(2,5)$",
-                  "$(5,4)$",
-                  "$(8,4)$"
-                ],
-                "key": [
-                  "A",
-                  "C"
-                ],
-                "hints": [
-                  "Draw the triangle of the three members."
-                ],
-                "sol": {
-                  "idea": "A cluster region is convex.",
-                  "steps": [
-                    "A region has no dents, so the whole triangle of the three members is in A.",
-                    "Inside means $1\\le x_2\\le x_1\\le7$.",
-                    "So **$(6,3)$ and $(5,4)$** are certain."
-                  ],
-                  "trap": "Adding a point because it is close to a member. Only points inside the shape are certain.",
-                  "optionNotes": {
-                    "B": {
-                      "why": "It is above the slanted side, where $x_2>x_1$. Nothing forces it into A.",
-                      "step": 2
-                    },
-                    "D": {
-                      "why": "It is past the right side of the triangle. Being near a member promises nothing.",
-                      "step": 2
-                    }
-                  }
-                }
-              }
-            },
-            {
               "id": "clu-x-far",
               "type": "SA",
               "stem": "Data $0,\\,5,\\,6,\\,11$ and $K=2$. The first centre is $0$; the second is the point farthest from it. Run K-means until it stops. What is the total squared distance?",
@@ -8101,10 +8027,6 @@
                 6,
                 7
               ]
-            },
-            {
-              "title": "Your turn: who is certain?",
-              "check": "clu-x-in"
             },
             {
               "title": "Data on a line",
