@@ -184,7 +184,10 @@ function emitSite({ bank, built, sidecarRows, site, solutions, typed, recordOf }
   const papers = [...new Set(ordered.map((q) => q.paper))];
   // Match the runtime's exam-wide reservation, even for topics missing the newest sitting. catalog.json may name another paper.
   if (bank.reservedPaper && (papers.length < 2 || !papers.includes(bank.reservedPaper))) throw new Error(`catalog.json reserves "${bank.reservedPaper}" for ${bank.id}, which is not one of its papers`);
-  const reserved = bank.reservedPaper || (papers.length > 1 ? papers[papers.length - 1] : null);
+  /* kept unseen: every sitting of the day of the chosen paper, or of the newest one, since two sittings of one day share their ideas */
+  const dayOf = new Map(ordered.map((q) => [q.paper, q.paperDate]));
+  const chosen = bank.reservedPaper || (papers.length > 1 ? papers[papers.length - 1] : null);
+  const reserved = chosen ? papers.filter((p) => dayOf.get(p) === dayOf.get(chosen)) : [];
   const files = {};
   const toc = {};
   const countTopics = {};
@@ -221,7 +224,7 @@ function emitSite({ bank, built, sidecarRows, site, solutions, typed, recordOf }
         conceptIds.set(q.pattern, cid);
         concepts[cid] = { name: plainName(q.pattern), sub, marks: { [exam]: 0 } };
       }
-      if (q.paper !== reserved) concepts[cid].marks[exam] += q.marks;
+      if (!reserved.includes(q.paper)) concepts[cid].marks[exam] += q.marks;
       cs.marks += q.marks;
       cs.papers[q.paper] = (cs.papers[q.paper] || 0) + 1;
       bump(cs.subs, sub, q.marks);
@@ -237,7 +240,7 @@ function emitSite({ bank, built, sidecarRows, site, solutions, typed, recordOf }
     });
     cs.share = Number((cs.marks / totalMarks).toFixed(6));
     countTopics[t.id] = cs;
-    const study = records.filter(r => r.paper !== reserved);
+    const study = records.filter(r => !reserved.includes(r.paper));
     studyTopics[t.id] = { pyqs: study.length, marks: study.reduce((sum, q) => sum + q.marks, 0) };
     const sections = (t.sections || []).map(({ id, title, plain, concepts: tags }) => {
       if (!id || !title || !tags.length || tags.some(tag => !concepts[tag])) throw new Error('Invalid lesson in ' + t.id);
@@ -282,7 +285,7 @@ function emitSite({ bank, built, sidecarRows, site, solutions, typed, recordOf }
   }
   files['manifest.js'] = `${head}APP.manifest = ${JSON.stringify(manifest, null, 1)};\n`;
   if (refreshers.size) files['manifest.js'] += 'APP.refreshers = ' + js(site.refreshers) + ';\n';
-  files['counts.js'] = `${head}APP.counts = ${js({ exams: { [exam]: { pyqs: emitted, marks: totalMarks, papers, paperMarks, topics: countTopics, studyTopics, reservedPaper: reserved } } })};\n`;
+  files['counts.js'] = `${head}APP.counts = ${js({ exams: { [exam]: { pyqs: emitted, marks: totalMarks, papers, paperMarks, topics: countTopics, studyTopics, reservedPaper: chosen, ...(reserved.length > 1 ? { reservedPapers: reserved } : {}) } } })};\n`;
   files['toc.js'] = `${head}APP.toc = ${js(toc)};\n`;
   return files;
 }

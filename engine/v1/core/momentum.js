@@ -63,7 +63,7 @@
   /** the paper to talk about first: the newest one already started and not finished, else the newest unfinished one. `keep` names a paper
    * the student is saving for a mock, which is only featured when there is nothing else. */
   function featuredPaper(scores, keep) {
-    const open = scores.filter(p => p.next.length), free = open.filter(p => p.paper !== keep);
+    const kept = [].concat(keep || []), open = scores.filter(p => p.next.length), free = open.filter(p => !kept.includes(p.paper));
     return free.find(p => p.started) || free[0] || open[0] || null;
   }
 

@@ -38,7 +38,7 @@ function checkTier(entry, tree) {
   const { APP, topics, packs } = readExam(entry, tree);
   const m = APP.manifest, coming = new Set(m.coming || []), errors = [], gaps = [];
   const all = Object.values(packs).flat();
-  const reserved = APP.counts?.exams?.[entry.exam]?.reservedPaper, shown = all.filter(q => q.paper !== reserved);
+  const counts = APP.counts?.exams?.[entry.exam] || {}, reserved = counts.reservedPapers || [counts.reservedPaper], shown = all.filter(q => !reserved.includes(q.paper));
 
   if (!all.length) errors.push("no past questions");
   const bare = m.topics.filter(t => !(packs[t.id] || []).length).map(t => t.id);

@@ -543,9 +543,9 @@
       }
       if (asPyqs || n === "topic.pyqs" || n === "topic.sub") {
         const list = ordered(studyQuestions(app, m.id, ctx.exam)).map(q => U.prep(q, m.id));
-        const kept = app.reservedPaper ? app.reservedPaper(ctx.exam) : app.protectedPaper && app.protectedPaper(ctx.exam);
-        const notice = kept && app.pyqsFor(m.id, ctx.exam).length > list.length
-          ? '<p class="nh-small"><a href="' + esc(app.href("paper", { paper: kept })) + '">' + esc(kept) + '</a> is kept as a full unseen paper.</p>' : "";
+        const kept = app.reservedPapers ? app.reservedPapers(ctx.exam) : [];
+        const notice = kept.length && app.pyqsFor(m.id, ctx.exam).length > list.length
+          ? '<p class="nh-small">' + kept.map(name => '<a href="' + esc(app.href("paper", { paper: name })) + '">' + esc(name) + "</a>").join(" and ") + (kept.length > 1 ? " are kept as full unseen papers." : " is kept as a full unseen paper.") + "</p>" : "";
         const patterns = patternsHtml(app, m, t, ctx.exam);
         return {
           /* a topic whose front page is its questions has nowhere else for its clips: folded, above them */

@@ -167,6 +167,22 @@ test('the newest paper is reserved by its date, unless catalog.json names anothe
   assert.throws(() => reserved({ reservedPaper: '1 Jan 1999' }), /reserves "1 Jan 1999" .* not one of its papers/);
 });
 
+test('two sittings on the newest day are both reserved', () => {
+  const input = fixture();
+  const built = buildMini(input);
+  const days = [...new Set(built.manifest.questions.map((q) => q.paperDate))].sort(), newest = days[days.length - 1];
+  const second = built.manifest.questions.filter((q) => q.paperDate !== newest)[0];
+  Object.assign(second, { paperDate: newest, paper: '13 Sep 2026 FN' });
+  const site = { manifest: { slug: 'mini' }, exams: { et: { label: 'End term' } }, topics: built.manifest.topics.map((t, i) => ({ bankTitle: t.title, id: `t${i}`, name: t.title, short: t.title, why: 'w' })) };
+  const APP = {};
+  vm.runInNewContext(emitSite({ bank: BANK, built, sidecarRows: input.sidecarRows, site, solutions: null })['counts.js'], { APP });
+  const counts = APP.counts.exams.et, pair = built.manifest.questions.filter((q) => q.paperDate === newest);
+  assert.deepEqual([...counts.reservedPapers].sort(), [...new Set(pair.map((q) => q.paper))].sort());
+  assert.equal(counts.reservedPapers.length, 2);
+  const shown = Object.values(counts.studyTopics).reduce((a, t) => a + t.pyqs, 0);
+  assert.equal(shown, built.manifest.questions.length - pair.length);
+});
+
 test('a topic with no formulas and no solved question carries sections only', () => {
   for (const t of emitMini()) assert.deepEqual(Object.keys(t).sort(), ['id', 'sections'], t.id);
 });

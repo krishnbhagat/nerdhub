@@ -19,7 +19,7 @@
       if (key.indexOf("q:") === 0) {
         const q = app.findQuestion(key.slice(2));
         if (!q) return;
-        const hidden = !!(app.protectedPaper && q.paper && q.paper === app.protectedPaper(q.exam));
+        const hidden = !!(app.protectedPapers && q.paper && app.protectedPapers(q.exam).includes(q.paper));
         const words = R.plain(q.stem);
         out.questions.push({ key, href: app.href("pyq", { id: q.uid }), topic: app.data.topicMeta(q.topic),
           html: "<h3>" + esc(q.paper || "") + (q.qno ? " · Question " + esc(q.qno) : "") + "</h3><p>" + (hidden ? "From the paper kept unseen." : esc(words.length > 140 ? words.slice(0, 140) + "…" : words)) + "</p>" });

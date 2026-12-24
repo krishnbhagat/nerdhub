@@ -98,18 +98,20 @@
 
   /* ---------- the paper scoreboard ---------- */
   const paperHref = (app, paper) => app.href("paper", { paper });
-  /** the newest paper, while the student is still keeping it unseen for a timed paper; "" once they have opened it */
-  function keptPaper(app, exam, scores) {
-    if (app.protectedPaper) return app.protectedPaper(exam);
+  /** the newest papers (both sittings when a day had two), while the student is still keeping them unseen; empty once opened */
+  function keptPapers(app, exam, scores) {
+    if (app.protectedPapers) return app.protectedPapers(exam);
     const st = app.store.get(), open = st.prefs && st.prefs.latestOpen && st.prefs.latestOpen[exam];
-    return !open && scores[0] && !scores[0].started ? scores[0].paper : "";
+    if (open || !scores[0]) return [];
+    const newest = scores.filter(p => p === scores[0] || p.time === scores[0].time);
+    return newest.some(p => p.started) ? [] : newest.map(p => p.paper);
   }
   /** the past questions a prompt or a sprint may hand out: all of them, minus the paper being kept unseen (unless that leaves nothing) */
   function openPyqs(app, exam) {
     if (app.searchable) return app.searchable(null, exam);
     if (app.discover) return app.discover(null, exam);
-    const all = app.pyqsFor(null, exam), kept = keptPaper(app, exam, M.paperScores(all, app.store.get()));
-    const rest = kept ? all.filter(q => q.paper !== kept) : all;
+    const all = app.pyqsFor(null, exam), kept = keptPapers(app, exam, M.paperScores(all, app.store.get()));
+    const rest = all.filter(q => !kept.includes(q.paper));
     return rest.length ? rest : all;
   }
   function progressLine(p) {
@@ -118,20 +120,20 @@
   function scoreboard(app, exam) {
     const scores = M.paperScores(app.pyqsFor(null, exam), app.store.get());
     if (scores.length < 2) return "";
-    const keep = keptPaper(app, exam, scores), f = M.featuredPaper(scores, keep), n = f ? f.next.length : 0;
+    const keep = keptPapers(app, exam, scores), f = M.featuredPaper(scores, keep), n = f ? f.next.length : 0;
     let h = '<section class="nh-score" aria-labelledby="nh-score-h"><h2 id="nh-score-h">Paper scoreboard</h2><p class="nh-sub">Questions attempted per paper. Demonstrated marks count your latest correct answers.</p>';
-    if (f && f.paper !== keep) {
+    if (f && !keep.includes(f.paper)) {
       h += '<div class="nh-score-lead"><p><b>' + esc(f.paper) + "</b> · " + progressLine(f) + "</p>"
         + '<a class="nh-btn nh-btn-primary" href="' + esc(paperHref(app, f.paper)) + '">Solve ' + R.plural(n, "question") + "</a></div>";
     } else h += U.notice("All available papers complete.");
     h += '<ol class="nh-score-list">' + scores.map(p => {
       const had = p.qs.length ? 100 * p.attempted / p.qs.length : 0;
-      const label = p.paper + ": " + progressLine(p) + (p.paper === keep ? ". Newest paper, kept for a timed paper" : "");
-      return '<li><a href="' + esc(paperHref(app, p.paper)) + '" aria-label="' + esc(label) + '"><span class="nh-score-name">' + esc(p.paper) + (p.paper === keep ? ' <small class="nh-muted">newest, kept for a timed paper</small>' : "") + "</span>"
+      const label = p.paper + ": " + progressLine(p) + (keep.includes(p.paper) ? ". Newest paper, kept for a timed paper" : "");
+      return '<li><a href="' + esc(paperHref(app, p.paper)) + '" aria-label="' + esc(label) + '"><span class="nh-score-name">' + esc(p.paper) + (keep.includes(p.paper) ? ' <small class="nh-muted">newest, kept for a timed paper</small>' : "") + "</span>"
         + '<span class="nh-score-v"><b>' + p.attempted + "</b> of " + p.qs.length + '</span><span class="nh-score-bar" aria-hidden="true"><i style="width:' + had.toFixed(1) + '%"></i></span></a></li>';
     }).join("") + "</ol></section>";
     return h;
   }
 
-  return { wanted, prompts, mountPrompts, progressLine, scoreboard, keptPaper, openPyqs };
+  return { wanted, prompts, mountPrompts, progressLine, scoreboard, keptPapers, openPyqs };
 });

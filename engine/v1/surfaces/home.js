@@ -54,7 +54,7 @@
       const name = man.short || man.subject || "Course", label = info ? info.label : exam === "all" ? "full course" : "";
 
       let h = '<div data-r="prompts"></div><section class="nh-hero">', top = "";
-      const holds = built.length ? R.plural(built.length, "topic") + (asked ? ", " + R.plural(asked, app.reservedPaper?.(exam) ? "public past question" : "past question") + " (" + R.fmt(marks) + " marks)" : "") + (info && info.status !== "ready" ? ", still being written" : "") + "." : "";
+      const holds = built.length ? R.plural(built.length, "topic") + (asked ? ", " + R.plural(asked, app.reservedPapers?.(exam).length ? "public past question" : "past question") + " (" + R.fmt(marks) + " marks)" : "") + (info && info.status !== "ready" ? ", still being written" : "") + "." : "";
       top += '<p class="nh-sub nh-meta">' + [esc(holds), countdown(app, exam, st)].filter(Boolean).join(" ") + "</p>";
       top += U.scopePill(app, exam);
       if (stats.answered) top += '<p class="nh-sofar">Covered <b>' + stats.answered + "</b> · Demonstrated <b>" + stats.correct + '</b> correct · <a href="' + esc(app.href("mistakes")) + '"><b>' + stats.mistakes + "</b> need revision</a></p>";

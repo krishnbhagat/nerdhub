@@ -65,20 +65,20 @@ function load(dir, tree = siteTree(), noPyqs = publicOnly) {
   const questions = rows.flatMap(r => r.qs);
   let hidden;
   if (v1.has(dir)) {
-    const papers = new Map();
+    const papers = new Map();   /* label -> the day it was sat; one day may have two sittings */
     for (const q of questions) {
       const date = paperTime(q.date);
-      if (!Number.isFinite(date) || date !== paperTime(q.paper) ||
-          (papers.has(date) && papers.get(date) !== q.paper)) {
+      if (!Number.isFinite(date) || date !== paperTime(q.paper) || (papers.has(q.paper) && papers.get(q.paper) !== date)) {
         throw Error(dir + " " + q.uid + ": ambiguous paper date or label");
       }
-      papers.set(date, q.paper);
+      papers.set(q.paper, date);
     }
-    if (papers.size < 2) throw Error(dir + ": need two papers for unseen protection");
+    const days = new Set(papers.values());
+    if (days.size < 2) throw Error(dir + ": need two exam days for unseen protection");
     const chosen = findExam(dir).reservedPaper;
-    if (chosen && ![...papers.values()].includes(chosen)) throw Error(dir + ": catalog.json reserves " + chosen + ", which is not one of its papers");
-    const newest = chosen ? paperTime(chosen) : Math.max(...papers.keys());
-    hidden = questions.filter(q => paperTime(q.date) === newest).map(q => q.id);
+    if (chosen && !papers.has(chosen)) throw Error(dir + ": catalog.json reserves " + chosen + ", which is not one of its papers");
+    const day = chosen ? papers.get(chosen) : Math.max(...days);
+    hidden = questions.filter(q => paperTime(q.date) === day).map(q => q.id);
   } else {
     run(data + "backtest.js");
     hidden = (box.BACKTEST || api.backtest).items.map(q => q.latestId);

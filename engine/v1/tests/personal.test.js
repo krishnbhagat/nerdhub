@@ -28,7 +28,7 @@ test("Pinned: pins are grouped, unknown ones are left out and the unseen paper s
   assert.equal(got.questions.length, 1);
   assert.equal(got.notes.length, 1);
   assert.ok(!got.notes[0].html.includes("<img"));
-  app.protectedPaper = () => "2025 Aug 03";
+  app.protectedPapers = () => ["2025 Aug 03"];
   const html = surface("pinned").render(ctxFor(app, "#pinned")).html;
   assert.ok(html.includes("From the paper kept unseen.") && !html.includes("PYQ &lt;img"));
 });

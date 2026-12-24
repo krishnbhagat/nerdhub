@@ -158,8 +158,8 @@
       const W = { rows: st.list.map(r => Object.assign(r, { history: st.history })), total: P.total, cut: 0, run: 0 };
       while (W.cut < W.rows.length && W.run < 0.8 * W.total) { W.run += W.rows[W.cut].marks; W.cut++; }
       const core80 = W.rows.slice(0, W.cut), rest = W.rows.slice(W.cut), held = W.rows.reduce((a, r) => a + r.held, 0);
-      const reserved = app.reservedPaper?.(exam);
-      const papers = S.papersOf((app.searchable || app.pyqsFor)(null, exam)), latest = !reserved && papers[0] && papers[0].paper;
+      const reserved = app.reservedPapers?.(exam) || [];
+      const papers = S.papersOf((app.searchable || app.pyqsFor)(null, exam)), latest = !reserved.length && papers[0] && papers[0].paper;
       let h = U.examHead(app, exam, "24h Panic", "panic", info.label + " in a day: where the marks have been, what goes wrong, the methods, and the newest papers. Past weight is no promise about the next paper, and these ranks describe our question bank, not official exam weight.") + U.scopePill(app, exam);
       if (!W.rows.length) return { title: "24h Panic", html: h + U.notice("Nothing is ready for this exam yet."), mount: root => U.bindScope(root, app) };
       const doneSet = (app.pref("panicDone", {})[exam] || []), days = app.examClock(exam).days;
@@ -184,7 +184,7 @@
       else h += "<h2>Traps and where rules break</h2>" + W.rows.map((r, i) => { const d = trapData(app.data.topics[r.id]); return fold(r.m.name, d.traps.length + " traps · " + d.twists.length + " twists · " + d.contrasts.length + " look-alikes", '<div data-fill="trap" data-topic="' + esc(r.id) + '"></div>', i === 0); }).join("");
       if (notes) h += "<h2>Quick method strip</h2>" + W.rows.map((r, i) => { const t = app.data.topics[r.id]; return fold(r.m.short || r.m.name, (t.methodCards || []).length + " methods · " + ((t.remember || {}).formulas || []).length + " rules", '<div data-fill="cheat" data-topic="' + esc(r.id) + '"></div>', i === 0); }).join("");
       h += '<div data-new="1"><h2>The latest ' + PAPERS + " papers</h2>";
-      if (reserved) h += '<p><a href="' + esc(app.href("paper", { paper: reserved })) + '">Open the reserved paper separately</a></p>';
+      if (reserved.length) h += "<p>" + reserved.map(name => '<a href="' + esc(app.href("paper", { paper: name })) + '">' + (reserved.length > 1 ? "Open the reserved " + esc(name) + " paper separately" : "Open the reserved paper separately") + "</a>").join("<br>") + "</p>";
       if (!papers.length) h += U.empty("No papers are listed for this exam yet.");
       else h += '<div class="nh-paper-bar" role="group" aria-label="Choose a paper">' + papers.slice(0, PAPERS).map(p => '<button type="button" class="nh-chip" data-paper="' + esc(p.paper) + '" aria-pressed="false">' + esc(p.paper) + " · " + (p.paper === latest ? (isOpen(ctx.state, exam) ? "latest, unlocked" : "latest, locked") : R.plural(p.n, "question") + ", " + R.plural(p.marks, "mark")) + "</button>").join("") + '</div><div data-r="sprint"><p class="nh-muted">Pick a paper to work through it here, question by question.</p></div>';
       h += "</div></div>";

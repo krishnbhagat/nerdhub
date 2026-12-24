@@ -229,19 +229,22 @@
         return index.studyTopics || index.topics || {};
       };
       const reservations = new Map();
-      app.reservedPaper = exam => {
+      /* the papers kept unseen: every sitting of the newest exam day, since two sittings of one day share their ideas */
+      app.reservedPapers = exam => {
         if (reservations.has(exam)) return reservations.get(exam);
         const index = data.counts.exams?.[exam] || {};
-        if (index.reservedPaper) return index.reservedPaper;
+        if (index.reservedPapers) return index.reservedPapers;
+        if (index.reservedPaper) return [index.reservedPaper];
         const papers = index.papers || [];
-        if (papers.length < 2) return "";
-        const latest = S.papersOf(papers.map(paper => ({ paper })))[0].paper;
-        reservations.set(exam, latest);
-        return latest;
+        if (papers.length < 2) return [];
+        const sorted = S.papersOf(papers.map(paper => ({ paper })));
+        const kept = sorted.filter(p => p === sorted[0] || p.time === sorted[0].time).map(p => p.paper);
+        reservations.set(exam, kept);
+        return kept;
       };
-      app.protectedPaper = exam => (prefs().latestOpen || {})[exam] ? "" : app.reservedPaper(exam);
+      app.protectedPapers = exam => (prefs().latestOpen || {})[exam] ? [] : app.reservedPapers(exam);
       // Reveal only affects personal paper access. Teaching and sharing always use public material.
-      app.isReserved = q => !!q.paper && q.paper === app.reservedPaper(q.exam);
+      app.isReserved = q => !!q.paper && app.reservedPapers(q.exam).includes(q.paper);
       app.searchable = (topic, exam) => app.pyqsFor(topic, exam).filter(q => !app.isReserved(q));
       // Called after the relevant packs load. Never change the saved attempts or mock receipt.
       app.studyState = state => {
@@ -250,8 +253,8 @@
         return { ...state, ans };
       };
       app.discover = (topic, exam) => {
-        const kept = app.protectedPaper(exam);
-        return app.pyqsFor(topic, exam).filter(q => !kept || q.paper !== kept);
+        const kept = app.protectedPapers(exam);
+        return app.pyqsFor(topic, exam).filter(q => !kept.includes(q.paper));
       };
     }
     app.loadData = rel => (data.__tried || (data.__tried = {}))[rel] || (data.__tried[rel] = loader.load(siteBase + rel).then(() => true, () => { delete data.__tried[rel]; return false; }));

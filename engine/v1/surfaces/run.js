@@ -29,9 +29,12 @@
     if (!p) return missing(app, "Paper not found", "There is no paper called " + esc(name) + " in this exam.");
     const title = "The " + p.paper + " paper";
     /* the newest paper is worth sitting unseen: ask once before showing it */
-    if (N.keptPaper(app, ctx.exam, scores) === p.paper) {
+    const kept = N.keptPapers(app, ctx.exam, scores);
+    if (kept.includes(p.paper)) {
+      const why = kept.length > 1 ? "This is one of the " + kept.length + " newest papers. Keep them unseen if you want to sit one as a real paper: showing this one opens them all."
+        : "This is the newest paper. Keep it unseen if you want to sit it as a real paper.";
       return {
-        title, html: crumbs(app, p.paper) + U.head(title) + U.notice("This is the newest paper. Keep it unseen if you want to sit it as a real paper.")
+        title, html: crumbs(app, p.paper) + U.head(title) + U.notice(why)
           + '<p class="nh-row"><button type="button" class="nh-btn nh-btn-primary" data-a="show">Show its questions</button><a class="nh-btn" href="' + esc(app.href("home")) + '">Keep it for later</a></p>',
         mount: root => root.querySelector('[data-a="show"]').addEventListener("click", () => { app.openLatest(ctx.exam); app.refresh(); })
       };
@@ -64,7 +67,7 @@
   /* ---------- one square of the topics x paper table ---------- */
   function paperTopic(ctx) {
     const app = ctx.app, name = ctx.route.params.paper, id = ctx.route.params.id;
-    if (app.protectedPaper && name === app.protectedPaper(ctx.exam)) return paper(ctx);
+    if (app.protectedPapers && app.protectedPapers(ctx.exam).includes(name)) return paper(ctx);
     const qs = app.pyqsFor(id, ctx.exam).filter(q => q.paper === name).sort((a, b) => (parseFloat(a.qno) || 0) - (parseFloat(b.qno) || 0)).map(prep);
     if (!qs.length) return missing(app, "No questions here", "The " + esc(name) + " paper has no question on that topic in this exam.");
     const title = nameOf(app, id) + " on the " + name + " paper";

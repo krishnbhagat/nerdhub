@@ -50,20 +50,20 @@
       if (!b) return { title: "PYQ Proof", html: h + U.notice("PYQ Proof for " + label + " is coming. It needs the latest paper to be matched against the earlier ones, and that is not done yet."), mount: root => U.bindScope(root, app) };
       const items = b.items, total = items.reduce((a, i) => a + (+i.marks || 0), 0), by = {};
       items.forEach(i => { const k = CATS[i.cat] ? i.cat : "new"; (by[k] = by[k] || { n: 0, marks: 0 }); by[k].n++; by[k].marks += +i.marks || 0; });
-      const open = isOpen(ctx.state, exam);
-      h += U.stats([[String(items.length), "questions in the latest paper"], [R.fmt(total), "marks"], [String(items.length - (by.new ? by.new.n : 0)), "had an earlier match"]]);
+      const open = isOpen(ctx.state, exam), sittings = (app.reservedPapers ? app.reservedPapers(exam).length : 0) > 1;
+      h += U.stats([[String(items.length), sittings ? "questions in the latest day's papers" : "questions in the latest paper"], [R.fmt(total), "marks"], [String(items.length - (by.new ? by.new.n : 0)), "had an earlier match"]]);
       /* one bar for the whole paper, cut by how each mark relates to earlier papers; the list under it says the same in words */
       h += "<h2>How the latest paper relates to earlier ones</h2>"
         + (total > 0 ? '<div class="nh-proofbar" aria-hidden="true">' + ORDER.filter(k => by[k] && by[k].marks > 0).map(k => '<i data-cat="' + k + '" style="flex-grow:' + (+by[k].marks) + '"></i>').join("") + "</div>" : "")
         + '<ul class="nh-proofkey">' + ORDER.filter(k => by[k]).map(k => '<li data-cat="' + k + '"><b>' + esc(CATS[k]) + ":</b> " + R.plural(by[k].n, "question") + ", " + R.plural(R.fmt(by[k].marks), "mark") + " (" + S.pct(by[k].marks, total) + "%)</li>").join("") + "</ul>";
       h += byTopic(app, items) + forecast(app, S.proofEstimate(b, ctx.state), items.length);
       if (!open) {
-        h += '<div class="nh-notice"><b>The latest paper (' + esc(b.latest || "newest") + ') is hidden.</b> Reveal it only when you are ready: it is the best unseen paper you have.</div><p><button type="button" class="nh-btn nh-btn-primary" data-a="reveal">Reveal the latest paper</button></p>';
+        h += '<div class="nh-notice"><b>' + (sittings ? "The latest papers (" : "The latest paper (") + esc(b.latest || "newest") + (sittings ? ") are hidden.</b> Reveal them only when you are ready: they are the best unseen papers you have." : ") is hidden.</b> Reveal it only when you are ready: it is the best unseen paper you have.") + '</div><p><button type="button" class="nh-btn nh-btn-primary" data-a="reveal">' + (sittings ? "Reveal the latest papers" : "Reveal the latest paper") + "</button></p>";
       } else {
-        const at = it => +((app.findQuestion(it.latestId) || {}).qno) || 0;
-        h += "<h2>The latest paper, question by question</h2>" + items.slice().sort((a, b) => at(a) - at(b)).map(it => {
+        const at = it => +((app.findQuestion(it.latestId) || {}).qno) || 0, on = it => (app.findQuestion(it.latestId) || {}).paper || "";
+        h += "<h2>" + (sittings ? "The latest papers" : "The latest paper") + ", question by question</h2>" + items.slice().sort((a, b) => on(a).localeCompare(on(b)) || at(a) - at(b)).map(it => {
           const q = app.findQuestion(it.latestId), qno = it.qno || (q && q.qno) || "", priors = (it.priorIds || []).map(p => (typeof p === "object" ? p.id : p));
-          return '<section class="nh-card" data-cat="' + esc(it.cat) + '"><h3>Question ' + esc(qno) + " · " + R.plural(+it.marks || 0, "mark") + '</h3><p class="nh-small nh-muted">' + esc(CATS[it.cat] || CATS.new) + "</p>"
+          return '<section class="nh-card" data-cat="' + esc(it.cat) + '"><h3>' + (sittings && q ? esc(q.paper) + " · " : "") + "Question " + esc(qno) + " · " + R.plural(+it.marks || 0, "mark") + '</h3><p class="nh-small nh-muted">' + esc(CATS[it.cat] || CATS.new) + "</p>"
             + (q ? (q.parent && q.parent.text ? '<div class="nh-prose">' + R.rich(q.parent.text) + "</div>" : "") + '<div class="nh-prose">' + R.rich(q.stem) + "</div>" : "")
             + (q ? '<p class="nh-small"><a href="' + esc(app.href("pyq", { id: q.uid })) + '">Answer this question</a></p>' : "") + (it.why ? "<p>" + inline(it.why) + "</p>" : "")
             + (priors.length ? '<p class="nh-small">Earlier: ' + priors.map(id => { const pq = app.findQuestion(id); return pq ? '<a href="' + esc(app.href("pyq", { id: pq.uid })) + '">' + esc(pq.paper || id) + "</a>" : esc(id); }).join(", ") + "</p>" : "") + "</section>";

@@ -9,7 +9,7 @@
   const need = ctx => Promise.all(topics(ctx).flatMap(m => [ctx.app.ensureTopic(m.id), ctx.app.ensurePyqs(m.id, ctx.exam)]));
 
   function catalogue(ctx, views) {
-    const { app, exam } = ctx, reserved = app.reservedPaper?.(exam);
+    const { app, exam } = ctx, reserved = app.reservedPapers?.(exam) || [];
     const items = new Map();
     for (const m of topics(ctx)) {
       const t = app.data.topics[m.id];
@@ -19,7 +19,7 @@
         items.set(id, { id, m, t, s, title: plain(s.title), url });
       }
       for (const raw of app.pyqsFor(m.id, exam)) {
-        if (raw.paper === reserved || raw.exam !== exam) continue;
+        if (reserved.includes(raw.paper) || raw.exam !== exam) continue;
         const q = E.ui.prep(raw, m.id), id = q.uid;
         items.set(id, { id, m, t, q, title: q.paper + " · Q" + q.qno + " · " + plain(q.pattern || q.stem).slice(0, 80),
           url: app.href("pyq", { id }), print: () => views.printQuestion(app, q) });

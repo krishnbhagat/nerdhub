@@ -242,7 +242,7 @@ const MATHS = `(function(){var m=document.getElementById('nh-main'),raw='',n;
         if (reveal) {
           await go(paper);
           ok(await click("[data-a=show]"), "paper requires consent");
-          await until("!nhApp.protectedPaper(nhApp.exam()) && !!document.querySelector('#nh-main .nh-q')", "paper opens");
+          await until("!nhApp.protectedPapers(nhApp.exam()).length && !!document.querySelector('#nh-main .nh-q')", "paper opens");
         }
         for (const width of [360, 1280]) {
           where = exam + " " + width + "px reveal=" + reveal;
@@ -252,7 +252,7 @@ const MATHS = `(function(){var m=document.getElementById('nh-main'),raw='',n;
           await go("#home");
           await ev(`document.querySelector('[data-r="heat"]').scrollIntoView()`);
           await until('!!document.querySelector(".nh-heat td a")', "overview heatmap");
-          ok(await ev(`Array.from(document.querySelectorAll(".nh-heat td a"), a => decodeURIComponent(a.hash)).every(h => !h.includes(nhApp.reservedPaper(nhApp.exam())))`), "heatmap excludes newest");
+          ok(await ev(`Array.from(document.querySelectorAll(".nh-heat td a"), a => decodeURIComponent(a.hash)).every(h => nhApp.reservedPapers(nhApp.exam()).every(p => !h.includes(p)))`), "heatmap excludes newest");
           await go("#today");
           ok(await ev(`(() => {
             const a = nhApp, exam = a.exam();
@@ -274,7 +274,7 @@ const MATHS = `(function(){var m=document.getElementById('nh-main'),raw='',n;
           ok(shown.length && !shown.some(id => info.ids.includes(id)), "topic practice stays public");
           for (const hash of ["#topic/" + info.topic + "/revise", "#cheat", "#panic"]) {
             await go(hash);
-            if (hash === "#panic") ok(await ev(`Array.from(document.querySelectorAll("[data-paper]")).every(b => b.dataset.paper !== nhApp.reservedPaper(nhApp.exam()))`), "Panic keeps the mock separate");
+            if (hash === "#panic") ok(await ev(`Array.from(document.querySelectorAll("[data-paper]")).every(b => !nhApp.reservedPapers(nhApp.exam()).includes(b.dataset.paper))`), "Panic keeps the mock separate");
             ok(!/This page did not load/.test(await text()) && await ev(OVERFLOW) <= 0, hash + " loads and fits");
           }
           await go("#sheet", "#cheat");
@@ -311,7 +311,7 @@ const MATHS = `(function(){var m=document.getElementById('nh-main'),raw='',n;
   const topics = await ev(`nhApp.manifest.topics.map(function(t){return t.id})`);
   ok(topics.length === 10, "10 topics, got " + topics.length);
   const protectedSet = await ev(`nhApp.pyqsFor(null,"et").filter(q=>q.paper==="13 Sep 2026").map(q=>q.uid)`);
-  ok(protectedSet.length > 0 && await ev('nhApp.protectedPaper("et")') === "13 Sep 2026", "newest paper stays available to mocks");
+  ok(protectedSet.length > 0 && await ev('nhApp.protectedPapers("et").join()') === "13 Sep 2026", "newest paper stays available to mocks");
   await go("#practice");
   ok(await ev(`NHEngine.surfaces.practice.pool(nhApp,"et").every(q=>q.paper!=="13 Sep 2026")`), "practice never draws a reserved question");
   for (const topic of topics) {
@@ -818,7 +818,7 @@ const MATHS = `(function(){var m=document.getElementById('nh-main'),raw='',n;
     await ev(`(document.querySelector('[data-r=heat]').scrollIntoView(),true)`);
     ok(await has(".nh-heat td a", "squares that open"), "the squares of the table are links");
     const squares = await ev(`Array.from(document.querySelectorAll('.nh-heat td a'),a=>a.getAttribute('href'))`);
-    const reserved = await ev('nhApp.reservedPaper(nhApp.exam())');
+    const reserved = await ev('nhApp.reservedPapers(nhApp.exam())[0]');
     ok(!squares.some(h => decodeURIComponent(h).includes(reserved)), "the heatmap excludes the reserved paper");
     await checkPage("#paper/" + encodeURIComponent(reserved) + "/" + topics[0], here, width);
     ok(await ev("!!document.querySelector('[data-a=show]')&&!document.querySelector('#nh-main .nh-q')"), "a reserved square asks before revealing");
