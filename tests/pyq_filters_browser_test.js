@@ -14,6 +14,7 @@ const arg = n => process.argv.includes(n) ? process.argv[process.argv.indexOf(n)
 const SHOTS = arg("--shots"), ONLY = arg("--only");
 const CHROME = process.env.CHROME || ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser"].find(p => fs.existsSync(p));
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf", ".json": "application/json" };
+const { pacer, themesAt } = require("./pace.js");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const problems = [];
 let checks = 0, where = "start";
@@ -108,6 +109,7 @@ class CDP {
     return r.result.value;
   }
   async function until(expr, what) { for (let i = 0; i < 120; i++) { try { if (await ev(expr)) return true; } catch (e) {} await sleep(50); } fail("timed out: " + what); return false; }
+  const settle = pacer(ev);
   async function view(width) {
     await send("Emulation.setDeviceMetricsOverride", { width, height: 800, deviceScaleFactor: 1, mobile: width < 700 });
     await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
@@ -139,7 +141,7 @@ class CDP {
     where = name;
     await view(1280);
     await send("Page.navigate", { url: ORIGIN + "/" + name + "/index.html" });
-    await sleep(300);
+    await settle(300);
     if (!await until(site.ready, "site ready")) continue;
     await ev("localStorage.clear(),true");
     const topics = await ev(site.topics);
@@ -147,11 +149,11 @@ class CDP {
     let clips = 0, sets = 0;
 
     async function go(t, q) {
-      await ev(`(location.hash='#home',true)`); await sleep(60);
+      await ev(`(location.hash='#home',true)`); await settle(60);
       await ev(`(location.hash=${JSON.stringify(site.hash(t, q))},true)`);
       if (!await until("!!document.querySelector('#main .pyqbar')", "filter bar of " + t)) return false;
       if (site.open) await ev(site.open + ",true");
-      await sleep(250);
+      await settle(250);
       return true;
     }
 
@@ -173,7 +175,7 @@ class CDP {
       const types = (await ev(options("f-type"))).slice(1);
       ok(types.length > 0 && types.every(x => /^(MCQ|MSQ|NAT|NUM|SA)$/.test(x)), "types: " + types);
 
-      await ev(openAll); await sleep(200);
+      await ev(openAll); await settle(200);
       s = await ev(STATE(site));
       const listed = [].concat(...s.groups.map(g => g.ids));
       ok(listed.length === total && new Set(listed).size === total && items.every(q => listed.includes(q.id)), "every question listed once: " + listed.length + "/" + total);
@@ -197,32 +199,32 @@ class CDP {
       /* one sub-topic */
       const last = s.groups.length - 1, wanted = await ev(`document.getElementById('f-sub').options[${last + 1}].value`);
       await go(t);
-      await ev(set("f-sub", wanted)); await sleep(150);
+      await ev(set("f-sub", wanted)); await settle(150);
       s = await ev(STATE(site));
       ok(s.groups.every((g, k) => k === last ? !g.hidden && g.open && g.ids.length === count(g) : g.hidden), "a chosen sub-topic shows alone and open");
       ok(s.status.startsWith(count(s.groups[last]) + " shown · "), "readout after Subtopic: " + s.status);
-      await ev(set("f-sub", "")); await sleep(100);
+      await ev(set("f-sub", "")); await settle(100);
       s = await ev(STATE(site));
       ok(s.groups.every((g, k) => !g.hidden && g.open === (k === 0)), "clearing the filter restores what was open");
 
       /* year and type: matching groups open, counts follow, others hide */
       for (const [id, value, test] of [["f-year", years[0], m => m.includes(years[0].slice(2))], ["f-type", types[types.length - 1], m => m.includes(types[types.length - 1])]]) {
-        await ev(set(id, value)); await sleep(200);
+        await ev(set(id, value)); await settle(200);
         s = await ev(STATE(site));
         const live = s.groups.filter(g => !g.hidden);
         ok(live.length > 0 && live.every(g => g.open && g.ids.length === count(g) && g.ids.length > 0), id + " " + value + ": matching groups open with their counts");
         ok(live.every(g => g.meta.every(test)), id + " " + value + ": a card that does not match is listed");
         ok(s.groups.filter(g => g.hidden).every(g => !g.ids.length), id + ": a hidden group still holds questions");
         ok(s.status.startsWith(live.reduce((n, g) => n + count(g), 0) + " shown · "), id + " readout: " + s.status);
-        await ev(set(id, "")); await sleep(100);
+        await ev(set(id, "")); await settle(100);
       }
 
       /* nothing pinned: the empty state, and its reset */
-      await ev(set("f-pin", true)); await sleep(150);
+      await ev(set("f-pin", true)); await settle(150);
       s = await ev(STATE(site));
       ok(s.empty && s.groups.every(g => g.hidden) && s.status.startsWith("0 shown"), "empty state when nothing matches: " + s.status);
       ok(await ev("document.querySelector('#main .pyq-empty p').textContent==='No PYQs match these filters'"), "empty state wording");
-      await ev("(document.querySelector('#main .pyq-reset').click(),true)"); await sleep(150);
+      await ev("(document.querySelector('#main .pyq-reset').click(),true)"); await settle(150);
       s = await ev(STATE(site));
       ok(!s.empty && s.groups.every(g => !g.hidden) && s.status.startsWith(total + " shown") && await ev("!document.getElementById('f-pin').checked"), "Reset filters brings everything back");
     }
@@ -236,21 +238,21 @@ class CDP {
     await go(t);
     const items = await ev(site.items(t));
     await until("!!document.querySelector('#main .pgroup[open] " + (site.pin || "[data-pin]") + "')", "a star on a question");
-    await ev(`(document.querySelector('#main .pgroup[open] ${site.pin}').click(),true)`); await sleep(150);
-    await ev(set("f-pin", true)); await sleep(200);
+    await ev(`(document.querySelector('#main .pgroup[open] ${site.pin}').click(),true)`); await settle(150);
+    await ev(set("f-pin", true)); await settle(200);
     let s = await ev(STATE(site));
     ok([].concat(...s.groups.map(g => g.ids)).length === 1 && s.status.startsWith("1 shown"), "Pinned only lists the pinned question: " + s.status);
-    await ev(`(document.querySelector('#main .pgroup:not([hidden]) ${site.pin}').click(),true)`); await sleep(200);
+    await ev(`(document.querySelector('#main .pgroup:not([hidden]) ${site.pin}').click(),true)`); await settle(200);
     s = await ev(STATE(site));
     ok(s.empty, "unpinning under Pinned only takes the question away");
-    await ev(set("f-pin", false)); await sleep(100);
+    await ev(set("f-pin", false)); await settle(100);
 
     where = name + " solved " + t;
     s = await ev(STATE(site));
     const solved = s.groups[0].ids[0];
     await ev(site.solve(t, solved));
     await go(t);
-    await ev(set("f-hide", true)); await sleep(200);
+    await ev(set("f-hide", true)); await settle(200);
     s = await ev(STATE(site));
     ok(![].concat(...s.groups.map(g => g.ids)).includes(solved), "Hide solved still shows the solved question");
     ok(s.status === `${items.length - 1} shown · 1 of ${items.length} solved`, "readout with one solved: " + s.status);
@@ -260,10 +262,10 @@ class CDP {
     if (site.hash(t, "x") !== site.hash(t)) {
       where = name + " link " + t;
       await go(t);
-      await ev(openAll); await sleep(200);
+      await ev(openAll); await settle(200);
       s = await ev(STATE(site));
       const target = s.groups[s.groups.length - 1].ids[0];
-      await go(t, target); await sleep(500);
+      await go(t, target); await settle(500);
       ok(await ev(`(function(){var c=document.getElementById('q-${target}');return !!c&&c.closest('.pgroup').open&&c.getClientRects().length>0})()`), "linked question is not visible");
     } else {
       where = name + " jump " + t;
@@ -271,7 +273,7 @@ class CDP {
       await ev(set("f-type", "MCQ"));
       s = await ev(STATE(site));
       const target = await ev(`TOPICS[${JSON.stringify(t)}].pyqs.filter(function(q){return q.type!=='MCQ'})[0].id`);
-      await ev(`(MLTQ.api.scrollToId('pyq-${target}'),true)`); await sleep(500);
+      await ev(`(MLTQ.api.scrollToId('pyq-${target}'),true)`); await settle(500);
       ok(await ev(`(function(){var c=document.getElementById('pyq-${target}');return !!c&&c.closest('.pgroup').open&&c.getClientRects().length>0})()`), "a jump to a filtered-out question does not show it");
     }
 
@@ -280,19 +282,19 @@ class CDP {
     ok(clips > 0, "no Watch clip button on any group");
     await go(t);
     if (await until("!!document.querySelector('#main .pgroup>summary>button')", "a Watch clip button")) {
-      await ev("(document.querySelector('#main .pgroup>summary>button').click(),true)"); await sleep(300);
+      await ev("(document.querySelector('#main .pgroup>summary>button').click(),true)"); await settle(300);
       ok(await ev("[].some.call(document.querySelectorAll('#main .hit'),function(c){return c.getClientRects().length>0})"), "Watch clip shows no clip");
     }
 
     if (site.expandAll) {
       where = name + " expand all";
       await go(t);
-      await ev("(APP.setExpand(true),true)"); await sleep(600);
+      await ev("(APP.setExpand(true),true)"); await settle(600);
       ok(await ev("[].every.call(document.querySelectorAll('#main .pyq-groups>.pgroup'),function(d){return d.open})"), "Expand all leaves a group shut");
-      await ev(set("f-type", "MCQ")); await sleep(300);
-      await ev(set("f-type", "")); await sleep(300);
+      await ev(set("f-type", "MCQ")); await settle(300);
+      await ev(set("f-type", "")); await settle(300);
       ok(await ev("[].every.call(document.querySelectorAll('#main .pyq-groups>.pgroup'),function(d){return d.open})"), "filtering under Expand all shuts a group");
-      await ev("(APP.setExpand(false),true)"); await sleep(600);
+      await ev("(APP.setExpand(false),true)"); await settle(600);
       ok(await ev("[].filter.call(document.querySelectorAll('#main .pyq-groups>.pgroup'),function(d){return d.open}).length<=1"), "Collapse all leaves groups open");
     }
     if (name === "mlt") {
@@ -307,9 +309,9 @@ class CDP {
       await until(`!!document.querySelector('#sec-${section}.on')?.getClientRects().length`, "exact lesson appears");
       where = name + " expand all";
       await go(t);
-      await ev("([].find.call(document.querySelectorAll('button'),function(b){return /^Expand all/.test(b.textContent.trim())}).click(),true)"); await sleep(600);
+      await ev("([].find.call(document.querySelectorAll('button'),function(b){return /^Expand all/.test(b.textContent.trim())}).click(),true)"); await settle(600);
       ok(await ev("[].every.call(document.querySelectorAll('#main .pyq-groups>.pgroup'),function(d){return d.open})"), "Expand all leaves a group shut");
-      await ev("([].find.call(document.querySelectorAll('button'),function(b){return /^Collapse all/.test(b.textContent.trim())}).click(),true)"); await sleep(600);
+      await ev("([].find.call(document.querySelectorAll('button'),function(b){return /^Collapse all/.test(b.textContent.trim())}).click(),true)"); await settle(600);
       ok(await ev("[].filter.call(document.querySelectorAll('#main .pyq-groups>.pgroup'),function(d){return d.open}).length<=1"), "Collapse all leaves groups open");
     }
 
@@ -321,9 +323,9 @@ class CDP {
         const over = await ev("document.documentElement.scrollWidth-document.documentElement.clientWidth");
         if (width === 360) ok(over <= 0, id + ": page scrolls sideways by " + over);
         if (id === topics[0]) {
-          await ev("(document.querySelector('#main .pyqbar').scrollIntoView({block:'start',behavior:'instant'}),window.scrollBy(0,-110),true)"); await sleep(200);
+          await ev("(document.querySelector('#main .pyqbar').scrollIntoView({block:'start',behavior:'instant'}),window.scrollBy(0,-110),true)"); await settle(200);
           await shot(name + "-" + width);
-          for (const theme of ["light", "dark"]) {
+          for (const theme of themesAt(width, [360, 1280], ["light", "dark"])) {
             await ev(`(document.documentElement.dataset.theme='${theme}',true)`);
             await solveJourney(ev, ok, shot, name + "-" + width + "-" + theme);
           }

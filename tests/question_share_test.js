@@ -13,6 +13,7 @@ const ONLY = arg("--only"), SHOTS = arg("--shots");
 const CHROME = process.env.CHROME || ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser"].find(p => fs.existsSync(p));
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf", ".json": "application/json", ".webmanifest": "application/manifest+json" };
 const OWN = "KMNPQRST", OTHER = "ABCDEFGH";
+const { pacer } = require("./pace.js");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const problems = [];
 let checks = 0, where = "start";
@@ -113,13 +114,14 @@ class CDP {
     if (r.exceptionDetails) throw new Error("eval failed: " + (r.exceptionDetails.exception && r.exceptionDetails.exception.description || r.exceptionDetails.text) + "\n  in: " + expr.slice(0, 200));
     return r.result.value;
   }
-  async function until(expr, what) { for (let i = 0; i < 100; i++) { try { if (await ev(expr)) return true; } catch (e) {} await sleep(100); } fail("timed out: " + what); return false; }
+  async function until(expr, what) { for (let i = 0; i < 400; i++) { try { if (await ev(expr)) return true; } catch (e) {} await sleep(25); } fail("timed out: " + what); return false; }
+  const settle = pacer(ev);
   async function view(width) { await send("Emulation.setDeviceMetricsOverride", { width, height: width < 700 ? 760 : 800, deviceScaleFactor: 1, mobile: width < 700 }); }
   async function nav(site, url) {
     await send("Page.navigate", { url: "about:blank" });
     await send("Page.navigate", { url: ORIGIN + url });
     await until("location.href!=='about:blank'&&document.readyState==='complete'&&" + SITES[site].ready + "&&!!window.NH_FP", "load " + url);
-    await sleep(200);
+    await settle(200);
   }
   async function forget() { await send("Storage.clearDataForOrigin", { origin: ORIGIN, storageTypes: "local_storage,session_storage" }); }
   async function shot(name) {
@@ -156,9 +158,9 @@ class CDP {
     for (const t of topics) {
       where = site + " " + t;
       await ev(`location.hash=${JSON.stringify(S_.list(t))},true`);
-      await sleep(250);
+      await settle(250);
       await until(`!!document.querySelector('#main .pyq-groups')`, "list");
-      if (S_.open) { await ev(S_.open); await sleep(150); }
+      if (S_.open) { await ev(S_.open); await settle(150); }
       const items = await ev(S_.items(t));
       if (!items.length) continue;
       await ev("Array.from(document.querySelectorAll('.pyq-groups>.pgroup')).forEach(function(d){d.open=true}),true");
@@ -189,9 +191,9 @@ class CDP {
       }
       /* the sharer arrived on someone else's invite: none of it is passed on */
       await nav(site, base + "?inv=" + OTHER + "&sub=mlt" + S_.list(first.t));
-      if (S_.open) { await ev(S_.open); await sleep(150); }
+      if (S_.open) { await ev(S_.open); await settle(150); }
       await ev("Array.from(document.querySelectorAll('.pyq-groups>.pgroup')).forEach(function(d){d.open=true}),true");
-      await sleep(200);
+      await settle(200);
       const before = await ev("location.href");
       const bodyBefore = site === "mlt" ? await ev(`document.getElementById('pyq-${first.q.id}').querySelector('.pb').hidden`) : null;
       const url = await press(S_, first.q, CLIP);

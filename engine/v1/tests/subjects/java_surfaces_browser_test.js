@@ -21,6 +21,7 @@ const arg = n => (process.argv.includes(n) ? process.argv[process.argv.indexOf(n
 const SHOTS = arg("--shots");
 const CHROME = process.env.CHROME || ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser"].find(p => fs.existsSync(p));
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf", ".json": "application/json" };
+const { themesAt } = require("../../../../tests/pace.js");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const problems = [];
 let checks = 0, where = "start", routeVisits = 0, scans = 0, blockedPack = null;
@@ -299,7 +300,7 @@ const VISIBLE_MQ = `[].filter.call(document.querySelectorAll('.nh-mq'),function(
     ok(await ev(`!document.querySelector('.nh-vids').open`), "the video drawer starts closed");
     ok(await ev(`document.querySelector('.nh-bp').getBoundingClientRect().top<innerHeight-100`), "the big picture starts on the first screen: " + await ev(`Math.round(document.querySelector('.nh-bp').getBoundingClientRect().top)`));
     await shot("overview-" + width + "-first-screen");
-    for (const theme of ["light", "dark"]) {
+    for (const theme of themesAt(width, [360, 1280], ["light", "dark"])) {
       await mode(theme);
       for (const tab of TABS) {
         await tap('[data-bp-tab="' + tab + '"]');
@@ -407,7 +408,7 @@ const VISIBLE_MQ = `[].filter.call(document.querySelectorAll('.nh-mq'),function(
     for (const width of [1280, 360]) {
       await view(width, false);
       if (!await open("?lesson=" + width)) break;
-      for (const theme of ["light", "dark"]) {
+      for (const theme of themesAt(width, [1280, 360], ["light", "dark"])) {
         await mode(theme);
         await checkPage(l1, { width, theme, where: "lesson page " + width + "px " + theme });
         await shot("lesson-" + width + "-" + theme + "-top");
@@ -473,7 +474,7 @@ const VISIBLE_MQ = `[].filter.call(document.querySelectorAll('.nh-mq'),function(
       await view(width, false);
       where = "plots " + width + "px";
       if (!await openSite()) break;
-      for (const theme of ["light", "dark"]) {
+      for (const theme of themesAt(width, [1280, 360], ["light", "dark"])) {
         await mode(theme);
         for (const h of ["#topic/svd/lesson/s1", "#topic/pca/lesson/s2"]) await checkPage(h, { width, theme, where: "plots " + width + "px " + theme });
         await intoView(".nh-plotter");
@@ -1014,7 +1015,7 @@ const VISIBLE_MQ = `[].filter.call(document.querySelectorAll('.nh-mq'),function(
       ok(await until(`app.online()===false&&!document.getElementById('nh-offline').hidden`, "the offline notice"), "going offline shows the offline notice");
     }
     for (const width of [360, 1280]) {
-      for (const theme of ["light", "dark"]) {
+      for (const theme of themesAt(width, [360, 1280], ["light", "dark"])) {
         await view(width, false); await mode(theme);
         for (const h of SURFACES) {
           const o = { width, theme, where: "state " + state + " " + width + "px " + theme };

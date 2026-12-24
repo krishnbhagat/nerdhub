@@ -28,6 +28,7 @@ const arg = n => (process.argv.includes(n) ? process.argv[process.argv.indexOf(n
 const SHOTS = arg("--shots");
 const CHROME = process.env.CHROME || ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser"].find(p => fs.existsSync(p));
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf", ".json": "application/json" };
+const { frames, sweep } = require("../../../../tests/pace.js");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const problems = [];
 let checks = 0, where = "start";
@@ -174,6 +175,7 @@ const MATHS = `(function(){var m=document.getElementById('nh-main'),raw='',n;
     if (r.exceptionDetails) throw new Error("eval failed: " + (r.exceptionDetails.exception && r.exceptionDetails.exception.description || r.exceptionDetails.text) + "\n  in: " + expr.slice(0, 300));
     return r.result.value;
   }
+  const drawn = frames(ev);
   async function until(expr, what, tries) { for (let i = 0; i < (tries || 200); i++) { try { if (await ev(expr)) return true; } catch { /* page still loading */ } await sleep(50); } fail("timed out: " + what); return false; }
   async function view(width, dark) {
     await send("Emulation.setDeviceMetricsOverride", { width, height: 800, deviceScaleFactor: 1, mobile: width < 700 });
@@ -325,7 +327,7 @@ const MATHS = `(function(){var m=document.getElementById('nh-main'),raw='',n;
     process.exit(0);
   }
   if (process.argv.includes("--unseen-solve")) {
-    for (const width of [360, 1280]) for (const dark of [false, true]) {
+    for (const [width, dark] of sweep([360, 1280], [false, true])) {
       await view(width, dark);
       where = width + "px " + (dark ? "dark" : "light");
       await go("#topic/et-regression/pyqs");
@@ -348,7 +350,7 @@ const MATHS = `(function(){var m=document.getElementById('nh-main'),raw='',n;
   }
   const ROUTES = ["#home", "#exam/et", "#endterm", "#practice", "#mock", "#mistakes", "#today", "#panic", "#cheat", "#proof", "#search", "#settings", "#glossary", "#upsolve"]
     .concat(["#topic/" + topics[0], "#topic/" + topics[0] + "/pyqs", "#pyq/" + all[0].uid]);
-  for (const width of [360, 1280]) for (const dark of [false, true]) {
+  for (const [width, dark] of sweep([360, 1280], [false, true])) {
     await view(width, dark);
     const label = width + "px " + (dark ? "dark" : "light");
     for (const h of ROUTES) await checkPage(h, label, width);
@@ -624,7 +626,7 @@ const MATHS = `(function(){var m=document.getElementById('nh-main'),raw='',n;
     await click("#nh-main .nh-q [data-act=show]");
     return until(`!!document.querySelector('${FIG} svg')`, "the moving figure of " + uid, 100);
   }
-  for (const dark of [false, true]) for (const width of [360, 1280]) {
+  for (const [width, dark] of sweep([360, 1280], [false, true])) {
     const tag = width + (dark ? "-dark" : "-light");
     await view(width, dark);
     await open("");
@@ -789,7 +791,7 @@ const MATHS = `(function(){var m=document.getElementById('nh-main'),raw='',n;
   const has = (sel, what) => until(`!!document.querySelector(${JSON.stringify(sel)})`, what, 100);
   const into = sel => ev(`(document.querySelector(${JSON.stringify(sel)}).scrollIntoView({block:'start'}),scrollBy(0,-90),true)`);
 
-  for (const width of [360, 1280]) for (const dark of [false, true]) {
+  for (const [width, dark] of sweep([360, 1280], [false, true])) {
     const tag = width + (dark ? "-dark" : "-light"), here = "momentum " + tag;
     where = here;
     await view(width, dark);
@@ -919,7 +921,7 @@ const MATHS = `(function(){var m=document.getElementById('nh-main'),raw='',n;
   const shows = sel => ev(`(function(e){return !!e&&!e.closest('[hidden]')})(document.querySelector(${JSON.stringify(sel)}))`);
   const replies = n => until(`document.querySelectorAll('.nh-doubt-ai').length===${n}&&document.querySelector('.nh-doubt-wait').hidden`, "reply " + n, 100);
   const escape = async () => { for (const type of ["keyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 }); };
-  for (const width of [360, 1280]) for (const dark of [false, true]) {
+  for (const [width, dark] of sweep([360, 1280], [false, true])) {
     const tag = width + (dark ? "-dark" : "-light");
     where = "ai doubt " + tag;
     await view(width, dark);
@@ -1192,7 +1194,7 @@ const MATHS = `(function(){var m=document.getElementById('nh-main'),raw='',n;
   where = "a lesson in steps";
   {
     const STEP = "document.querySelector('.nh-fs:not([hidden])')", BAR = "document.querySelector('.nh-app').getAttribute('data-qsteps')";
-    const to = i => ev(`(document.querySelector('.nh-flow [data-go="${i}"]').click(),true)`).then(() => sleep(120));
+    const to = i => ev(`(document.querySelector('.nh-flow [data-go="${i}"]').click(),true)`).then(drawn);
     const answer = async v => { await ev(`(function(){var s=${STEP},i=s.querySelector('input:not([type=radio])');i.value=${JSON.stringify(v)};i.dispatchEvent(new Event('input',{bubbles:true}));s.querySelector('[data-act=submit]').click();return true})()`); await sleep(200); };
     /* every step of a lesson on a phone; a past question at the end may be longer than the screen */
     const steps = async lesson => {
@@ -1302,7 +1304,7 @@ const MATHS = `(function(){var m=document.getElementById('nh-main'),raw='',n;
   where = "upsolve";
   {
     const ONE = "document.querySelector('[data-up-q]')", UP = "NHEngine.surfaces.upsolve.pick(nhApp.manifest,nhApp.data.upsolve.problems,'','')";
-    const press = sel => ev(`(function(){var e=document.querySelector(${JSON.stringify(sel)});if(e)e.click();return !!e})()`).then(() => sleep(120));
+    const press = sel => ev(`(function(){var e=document.querySelector(${JSON.stringify(sel)});if(e)e.click();return !!e})()`).then(drawn);
     await view(360, true);
     await open("");
     ok((await ev(LOADED)).every(n => !/upsolve/.test(n)), "Upsolve is fetched before it is opened");
@@ -1351,7 +1353,7 @@ const MATHS = `(function(){var m=document.getElementById('nh-main'),raw='',n;
     await go("#topic/et-pca/pyqs");
     ok(await click('.nh-bridge a') && await until(`location.hash==='#upsolve/et-pca'&&!!document.querySelector('[data-up-q]')`, "the bridge"), "the way in from the past questions");
 
-    for (const width of [360, 1280]) for (const dark of [false, true]) {
+    for (const [width, dark] of sweep([360, 1280], [false, true])) {
       await view(width, dark);
       await open("");
       await go("#upsolve");

@@ -18,6 +18,7 @@ const SUBJECTS = {
   java: { topic: "#topic/oop-dispatch", pyqs: "#topic/oop-dispatch/pyqs", title: "OOP" }
 };
 const SEEN = "nh_subject_guide_seen_v1";
+const { pacer, themesAt } = require("./pace.js");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const problems = [];
 let checks = 0, where = "start";
@@ -83,16 +84,17 @@ class CDP {
     return r.result.value;
   }
   async function until(expr, what) { for (let i = 0; i < 100; i++) { try { if (await ev(expr)) return true; } catch (e) {} await sleep(60); } ok(false, "timed out: " + what); return false; }
+  const settle = pacer(ev);
   let n = 0;
   async function go(sub, hash = "", query = "") {
     const q = "?n=" + (++n) + query;
     await send("Page.navigate", { url: `${ORIGIN}/${sub}/${q}${hash}` });
     await until(`location.search.indexOf('n=${n}')>0&&document.readyState==='complete'&&!!document.querySelector('.nh-guide-btn')&&!!window.NH_GUIDE`, "load " + sub + " " + hash);
-    await sleep(250);
+    await settle(250);
   }
   const view = (width, height) => send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 700 });
-  async function key(k, code, vk) { for (const type of ["keyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key: k, code, windowsVirtualKeyCode: vk }); await sleep(80); }
-  async function clickAt(x, y) { for (const type of ["mousePressed", "mouseReleased"]) await send("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount: 1 }); await sleep(120); }
+  async function key(k, code, vk) { for (const type of ["keyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key: k, code, windowsVirtualKeyCode: vk }); await settle(80); }
+  async function clickAt(x, y) { for (const type of ["mousePressed", "mouseReleased"]) await send("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount: 1 }); await settle(120); }
   /* a real click on the first matching element that is on screen, so a covered or hidden button fails */
   async function click(selector) {
     const r = await ev(`(function(){var e=[].find.call(document.querySelectorAll(${JSON.stringify(selector)}),function(x){return x.getClientRects().length});if(!e)return null;e.scrollIntoView({block:'nearest'});var r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,t=document.elementFromPoint(x,y);return {x:x,y:y,hit:!!t&&(t===e||e.contains(t))}})()`);
@@ -116,7 +118,7 @@ class CDP {
     }
     for (const [width, height] of [[1280, 800], [375, 812]]) {
       await view(width, height);
-      for (const theme of ["light", "dark"]) {
+      for (const theme of themesAt(width, [1280, 375], ["light", "dark"])) {
         where = `${sub} ${width} ${theme}`;
         await go(sub);
         await ev("(localStorage.clear(),true)");
@@ -274,7 +276,7 @@ class CDP {
   }
 
   cdp.ws.close(); ch.proc.kill(); srv.close();
-  await sleep(300);
+  await settle(300);
   try { fs.rmSync(ch.dir, { recursive: true, force: true }); } catch (e) {}
   console.log(`subject guide: ${checks} checks, ${problems.length} problems`);
   process.exit(problems.length ? 1 : 0);

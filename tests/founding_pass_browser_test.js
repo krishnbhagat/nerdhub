@@ -13,6 +13,7 @@ const SHOTS = process.argv.includes("--shots") ? process.argv[process.argv.index
 const CHROME = process.env.CHROME || ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser"].find(p => fs.existsSync(p));
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf", ".json": "application/json", ".webmanifest": "application/manifest+json" };
 const SYNC = /^https:\/\/(www\.gstatic\.com\/firebasejs\/|[\w-]+\.googleapis\.com\/|[\w-]+\.firebaseapp\.com\/)/;
+const { pacer, sweep } = require("./pace.js");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const problems = [], external = [];
 let checks = 0, where = "start", strict = true, strictBase = true;   /* the hub must make no outside request; the study sites try their own optional sign-in */
@@ -117,11 +118,12 @@ class CDP {
     return r.result.value;
   }
   async function until(expr, what) { for (let i = 0; i < 100; i++) { try { if (await ev(expr)) return true; } catch (e) {} await sleep(100); } fail("timed out: " + what); return false; }
+  const settle = pacer(ev);
   async function nav(url) {
     await send("Page.navigate", { url: ORIGIN + url });
-    await sleep(300);
+    await settle(300);
     await until("document.readyState==='complete'&&!!document.querySelector('.fp-pill')", "pill on " + url);
-    await sleep(250);
+    await settle(250);
   }
   async function view(width, scheme, height) {
     await send("Emulation.setDeviceMetricsOverride", { width, height: height || (width < 700 ? 760 : 800), deviceScaleFactor: 1, mobile: width < 700 });
@@ -155,7 +157,7 @@ class CDP {
     strict = false;   /* opening it may try the optional sign-in libraries; the harness blocks them */
     await ev("document.querySelector('.fp-pill').click()");
     await until("!!document.querySelector('.fp-card')", "dialog opens");
-    await sleep(500);
+    await settle(500);
   }
   async function modalClose(keepLoose) {   /* a page with a saved pass count reconnects to Firebase about 800ms after load: that is allowed, so stay loose until it has settled */
     await ev("document.querySelector('.fp-ov').dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))");
@@ -163,7 +165,7 @@ class CDP {
     if (!keepLoose) strict = strictBase;
   }
 
-  for (const [width, scheme] of [[1280, "light"], [1280, "dark"], [360, "light"], [360, "dark"]]) {
+  for (const [width, scheme] of sweep([1280, 360], ["light", "dark"])) {
     await view(width, scheme);
     for (const [name, base, hash, sub] of PAGES.filter(x => !ONLY || x[0] === ONLY)) {
       where = `${name} ${width} ${scheme}`;
@@ -185,7 +187,7 @@ class CDP {
       await shot(`${name}-${width}-${scheme}-pill`);
 
       /* --- survives a reload, and a visit without the query --- */
-      await send("Page.reload"); await sleep(400); await until("document.readyState==='complete'&&!!document.querySelector('.fp-pill')", "pill after reload");
+      await send("Page.reload"); await settle(400); await until("document.readyState==='complete'&&!!document.querySelector('.fp-pill')", "pill after reload");
       ok(await ev("location.hash") === hash && await ev("location.search") === "?inv=" + CODE + "&sub=mlt", "reload keeps the address");
       await nav(base + hash);
       inv = JSON.parse(await ev("localStorage.getItem('nh:fp:inv')") || "null");
@@ -232,7 +234,7 @@ class CDP {
       ok(ready.chips === P.SUBJECTS.length, "one chip per subject: " + ready.chips);
       ok(ready.wa.startsWith("https://wa.me/?text=") && decodeURIComponent(ready.wa).includes("https://nerdhub.tech/?inv=" + OWN) && !/sub=|#/.test(decodeURIComponent(ready.wa).split("bank a Pass: ")[1] || "x#"), "WhatsApp link is the clean hub link: " + decodeURIComponent(ready.wa));
       await ev("window.__copied=null;Object.defineProperty(navigator,'clipboard',{value:{writeText:function(t){window.__copied=t;return Promise.resolve()}},configurable:true});document.querySelector('[data-act=copy]').click();true");
-      await sleep(150);
+      await settle(150);
       ok(await ev("window.__copied") === "https://nerdhub.tech/?inv=" + OWN, "dialog Copy link is the clean hub link: " + await ev("window.__copied"));
       ok(await ev("document.querySelectorAll('.fp-chip').length") === P.SUBJECTS.length && await ev("document.querySelectorAll('.fp-chip.is-cur').length") <= 1, "every subject listed; at most one outlined");
       ok(!BANNED.test(ready.t), "banned word in signed-in dialog");
@@ -241,12 +243,12 @@ class CDP {
       await modalClose(true);
       /* a month that has passed counts for nothing */
       await ev(`localStorage.setItem('nh:fp:v1', ${JSON.stringify(JSON.stringify(Object.assign({}, cache, { monthKey: "2001-01" })))}),true`);
-      await send("Page.reload"); await sleep(400); await until("document.readyState==='complete'&&!!document.querySelector('.fp-pill')", "pill after reload"); await modalOpen();
+      await send("Page.reload"); await settle(400); await until("document.readyState==='complete'&&!!document.querySelector('.fp-pill')", "pill after reload"); await modalOpen();
       const om = await ev("document.querySelector('.fp-card').innerText");
       ok(/This month:\s*0 \/ 3/.test(om), "old month shows 0 / 3: " + om.replace(/\s+/g, " ").slice(0, 220));
       await modalClose(true);
       await ev("localStorage.clear(),true");
-      await sleep(1100);   /* let the delayed reconnect on this page fire before strict mode comes back */
+      await send("Page.navigate", { url: "about:blank" });   /* its delayed reconnect goes with the page, before strict mode comes back */
       strict = strictBase;
     }
   }

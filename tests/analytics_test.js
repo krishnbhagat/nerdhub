@@ -8,6 +8,7 @@ const fs = require("fs"), path = require("path"), os = require("os"), vm = requi
 const HUB = path.resolve(__dirname, ".."), ROOT = HUB;
 const CHROME = process.env.CHROME || ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser"].find(p => fs.existsSync(p));
 const SITE = "https://nerdhub.tech", KEY = "phc_testkey123";
+const { pacer } = require("./pace.js");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const problems = [], FOUND = {};
 let checks = 0, where = "start";
@@ -130,13 +131,14 @@ async function browser() {
   await send("Page.addScriptToEvaluateOnNewDocument", { source: "if(/^\\/(java|mad1|mlf|mlt|pdsa)\\/$/.test(location.pathname))localStorage.setItem('firebase:authUser:test','{}')" });
   const ev = async x => { const r = await send("Runtime.evaluate", { expression: x, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error((r.exceptionDetails.exception || {}).description + "\n in " + x.slice(0, 160)); return r.result.value; };
   const until = async (x, what) => { for (let i = 0; i < 100; i++) { try { if (await ev(x)) return true; } catch (e) {} await sleep(100); } ok(false, "timed out: " + what); return false; };
+  const settle = pacer(ev);
   let n = 0;
-  const go = async (url) => { const [p, h] = url.split("#"); const tag = "n=" + (++n); await send("Page.navigate", { url: p + (p.includes("?") ? "&" : "?") + tag + (h != null ? "#" + h : "") }); await until(`location.search.includes('${tag}')&&document.readyState==='complete'`, "load " + url); await sleep(300); };
+  const go = async (url) => { const [p, h] = url.split("#"); const tag = "n=" + (++n); await send("Page.navigate", { url: p + (p.includes("?") ? "&" : "?") + tag + (h != null ? "#" + h : "") }); await until(`location.search.includes('${tag}')&&document.readyState==='complete'`, "load " + url); await settle(300); };
   const log = async () => JSON.parse(await ev("sessionStorage.getItem('__ph')||'[]'"));
   const clear = () => ev("sessionStorage.removeItem('__ph'),true");
   const events = async name => (await log()).filter(x => x[0] === "capture" && x[1].event === name).map(x => x[1].properties);
   const click = sel => ev(`(function(){var e=document.querySelector(${JSON.stringify(sel)});if(!e)return false;e.click();return true})()`);
-  const hash = async h => { await ev(`(location.hash=${JSON.stringify(h)},true)`); await sleep(500); };
+  const hash = async h => { await ev(`(location.hash=${JSON.stringify(h)},true)`); await settle(500); };
 
   /* answers the first question of a running mock and picks a confidence where the site asks */
   const answer = () => ev(`(function(){var c=document.querySelector('#main .qcard, #main article.mq, #main .qc');if(!c)c=document.querySelector('#main [role=radio],#main [role=checkbox],#main .opt').closest('article,div[class]');
@@ -156,46 +158,46 @@ async function browser() {
     await clear(); await hash("#mock");
     await until(`!!document.querySelector('${start}')`, "mock setup");
     ok((await events("$pageview")).some(p => p.$current_url.endsWith("#mock")), "a hash change is a pageview");
-    await click(start); await sleep(700);
+    await click(start); await settle(700);
     ok(await answer(), "a mock question to answer");
-    await sleep(200);
+    await settle(200);
     ok(await ev(`(function(){var b=[].find.call(document.querySelectorAll('button'),function(x){return x.textContent.trim()===${JSON.stringify(submit)}});if(!b)return false;b.click();return true})()`), "submit button");
-    await sleep(800);
+    await settle(800);
     const st = await events("mock_started"), done = await events("mock_completed"), pyq = await events("pyq_answered");
     ok(st.length === 1 && st[0].question_count > 0 && st[0].subject === s, "mock_started " + JSON.stringify(st));
     ok(done.length === 1 && done[0].question_count === st[0].question_count && done[0].score_pct >= 0 && done[0].score_pct <= 100 && done[0].duration_sec >= 0 && done[0].subject === s, "mock_completed " + JSON.stringify(done));
     ok(pyq.length === 1 && pyq[0].mode === "mock" && pyq[0].subject === s && pyq[0].qid && pyq[0].topic && typeof pyq[0].is_correct === "boolean", "only the answered question counts: " + pyq.length + " " + JSON.stringify(pyq[0]));
 
-    await clear(); await hash("#panic"); await sleep(800);
+    await clear(); await hash("#panic"); await settle(800);
     ok((await events("feature_used")).some(p => p.feature === "panic_mode" && p.subject === s), "panic_mode");
     ok(await click(s === "mlt" ? "#btn-theme" : "#b-theme"), "theme button");
     ok((await events("feature_used")).some(p => p.feature === "theme_toggle"), "theme_toggle");
 
     const rep = ".nh-report,.mk-report,.rptbtn";
-    await hash("#panic"); if (!(await ev(`!!document.querySelector('${rep}')`))) { await hash("#mock"); await click(start); await sleep(700); }
+    await hash("#panic"); if (!(await ev(`!!document.querySelector('${rep}')`))) { await hash("#mock"); await click(start); await settle(700); }
     if (await until(`!!document.querySelector('${rep}')`, "a Report button")) {
-      await clear(); await click(rep); await sleep(200);
-      await click('.nh-modal input[type=radio],dialog input[type=radio]'); await sleep(100);
+      await clear(); await click(rep); await settle(200);
+      await click('.nh-modal input[type=radio],dialog input[type=radio]'); await settle(100);
       await ev(`(function(){var b=[].find.call(document.querySelectorAll('button'),function(x){return x.textContent.trim()==='Send report'});if(b){b.disabled=false;b.click()}return !!b})()`);
-      await sleep(300);
+      await settle(300);
       const r = await events("report_submitted");
       ok(r.length === 1 && r[0].subject === s && r[0].qid && !("note" in r[0]) && !("reason" in r[0]), "report_submitted " + JSON.stringify(r));
     }
 
     /* study tools, on the real pages: walk topic screens until each control has been found and clicked */
     const WANT = { video: ".vid-acts button,button.vplay,.nhv-screen button", visualizer: ".vz button,.stepper button,.stg button,.vs button,.explore button", one_shot: ".bd button", glossary: ".gl" };
-    await hash("#home"); await sleep(500);
+    await hash("#home"); await settle(500);
     const queue = ["#videos"].concat(await ev("[].map.call(document.querySelectorAll('a[href^=\"#topic\"],a[href^=\"#t-\"]'),function(a){return a.getAttribute('href')}).filter(function(h,i,a){return a.indexOf(h)===i})"));
     const left = new Set(Object.keys(WANT)), done2 = new Set();
     for (let i = 0; i < queue.length && i < 45 && left.size; i++) {
-      await hash(queue[i]); await sleep(700);
+      await hash(queue[i]); await settle(700);
       /* closed boxes and tabs hold some of them */
-      await ev("[].forEach.call(document.querySelectorAll('#main details'),function(d){d.open=true}),true"); await sleep(300);
+      await ev("[].forEach.call(document.querySelectorAll('#main details'),function(d){d.open=true}),true"); await settle(300);
       for (const f of [...left]) {
         await clear();
         /* a disabled "Previous" button never fires a click */
         if (!(await ev(`(function(){var e=[].find.call(document.querySelectorAll(${JSON.stringify(WANT[f])}),function(x){return !x.disabled});if(!e)return false;e.click();return true})()`))) continue;
-        await sleep(150);
+        await settle(150);
         left.delete(f);
         if ((await events("feature_used")).some(p => p.feature === f && p.subject === s)) done2.add(f); else ok(false, "clicked but not counted: " + f + " on " + queue[i]);
       }
@@ -207,17 +209,17 @@ async function browser() {
     /* sign-in through the site's own sync.js */
     await clear();
     if (await until("typeof window.__auth==='function'", "sync.js is listening")) {
-      await ev("__auth({uid:'uid-1',email:'24f2000001@ds.study.iitm.ac.in',emailVerified:true}),true"); await sleep(400);
+      await ev("__auth({uid:'uid-1',email:'24f2000001@ds.study.iitm.ac.in',emailVerified:true}),true"); await settle(400);
       let l = await log();
       const idn = l.find(x => x[0] === "identify");
       ok(idn && idn[1].id === "uid-1" && idn[1].t.is_iitm === true && idn[1].t.entry_term === "24f2" && idn[1].t.has_founding_pass === false, "identify " + JSON.stringify(idn));
       ok((await events("auth_signed_in")).length === 1, "auth_signed_in once");
       ok(!/24f2000001|@ds\.study/.test(JSON.stringify(l)), "no email address sent");
-      await ev("__auth({uid:'uid-1',email:'24f2000001@ds.study.iitm.ac.in',emailVerified:true}),true"); await sleep(200);
+      await ev("__auth({uid:'uid-1',email:'24f2000001@ds.study.iitm.ac.in',emailVerified:true}),true"); await settle(200);
       ok((await events("auth_signed_in")).length === 1, "not again for the same account");
       ok(await ev("(function(){var c=document.querySelector('#sync-chip,#btn-sync');return !!c&&c.classList.contains('ph-no-capture')})()"), "the chip that shows the email is not recorded");
-      await ev("__auth(null),true"); await sleep(200);
-      await ev("__auth(null),true"); await sleep(200);
+      await ev("__auth(null),true"); await settle(200);
+      await ev("__auth(null),true"); await settle(200);
       ok((await log()).filter(x => x[0] === "reset").length === 1, "reset on sign-out, once");
     }
     await ev("localStorage.clear(),sessionStorage.clear(),true");
@@ -225,7 +227,7 @@ async function browser() {
 
   where = "hub";
   await go(`${SITE}/?inv=ABCDEFGH`); await until("!!window.__cfg&&!!document.querySelector('.fp-share')", "hub ready");
-  await ev("navigator.share=undefined,document.querySelector('.fp-share').click(),true"); await sleep(300);
+  await ev("navigator.share=undefined,document.querySelector('.fp-share').click(),true"); await settle(300);
   ok((await events("share_clicked"))[0]?.method === "copy_page", "share_clicked");
   ok(!/ABCDEFGH/.test(JSON.stringify(await log())), "no invite code in any event");
   await clear();
