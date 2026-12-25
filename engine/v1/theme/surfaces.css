@@ -81,8 +81,8 @@ mark { background: var(--nh-highlight); color: var(--nh-ink); padding: 0 .1em; }
 .nh-top > * { flex: none; }
 .nh-iconbtn { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; border-radius: 999px; color: var(--nh-ink); font-weight: 700; }
 .nh-iconbtn:hover { background: var(--nh-tint); }
-.nh-top > .nh-brand { display: inline-flex; flex: none; align-items: center; gap: 8px; min-width: 0; min-height: 40px; margin-right: 6px; color: var(--nh-ink); font-weight: 700; text-decoration: none; white-space: nowrap; }
-.nh-brand-name { max-width: 12ch; overflow: hidden; text-overflow: ellipsis; }
+.nh-top > .nh-brand { display: inline-flex; flex: 0 1 auto; align-items: center; gap: 8px; min-width: 30px; min-height: 40px; margin-right: 6px; color: var(--nh-ink); font-weight: 700; text-decoration: none; white-space: nowrap; }
+.nh-brand-name { min-width: 0; max-width: 12ch; overflow: hidden; text-overflow: ellipsis; }
 .nh-mark { display: block; flex: none; width: 28px; height: 28px; }
 .nh-logo { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 10px; background: var(--nh-accent); color: var(--nh-paper); font-weight: 800; }
 .nh-brand svg { width: 26px; height: 26px; flex: none; }
@@ -99,7 +99,7 @@ mark { background: var(--nh-highlight); color: var(--nh-ink); padding: 0 .1em; }
 .nh-dd-list a { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; padding: 0 12px; border-radius: var(--r); color: var(--nh-ink); text-decoration: none; }
 .nh-dd-list a:hover { background: var(--nh-tint); }
 .nh-dd-list a[aria-current="page"] { color: var(--nh-accent); background: var(--nh-tint); font-weight: 700; }
-.nh-top > .nh-search { display: flex; flex: 0 1 300px; align-items: center; gap: 8px; min-width: 0; min-height: 38px; margin-left: auto; padding: 0 8px 0 12px; overflow: hidden; border: 1px solid var(--nh-rule); border-radius: 999px; background: var(--nh-paper); color: var(--nh-muted); text-decoration: none; white-space: nowrap; }
+.nh-top > .nh-search { display: flex; flex: 1 1 0; align-items: center; gap: 8px; min-width: 40px; max-width: 300px; min-height: 38px; margin-left: auto; padding: 0 8px 0 12px; overflow: hidden; border: 1px solid var(--nh-rule); border-radius: 999px; background: var(--nh-paper); color: var(--nh-muted); text-decoration: none; white-space: nowrap; }
 .nh-search span { overflow: hidden; text-overflow: ellipsis; }
 .nh-search kbd { margin-left: auto; }
 .nh-search .nh-ic { width: 17px; height: 17px; }
@@ -164,8 +164,26 @@ mark { background: var(--nh-highlight); color: var(--nh-ink); padding: 0 .1em; }
   .nh-account .nh-wide-only { display: none; }
   .nh-account .nh-narrow-only { display: inline; }
 }
+/* a narrow desktop window still has the whole top bar in one row: short words for the way on and the guide, and less air between
+ * the doors. The course name is the one part that gives way, so a longer label or larger text shortens it and nothing runs off. */
+@media (min-width: 901px) and (max-width: 1279px) {
+  .nh-top { gap: 6px; padding-right: 12px; padding-left: 12px; }
+  .nh-top > .nh-brand { margin-right: 0; }
+  .nh-nav > a, .nh-dd > summary { padding: 0 8px; }
+  .nh-top .nh-nav > a[aria-current="page"]::after { right: 8px; left: 8px; }
+  .nh-top > .nh-cta { padding: 0 13px; }
+  .nh-top > .nh-cta .nh-wide-only, .nh-guidebtn .nh-wide-only { display: none; }
+  .nh-top > .nh-cta .nh-narrow-only { display: inline; }
+}
 @media (min-width: 901px) and (max-width: 1060px) {
   .nh-top .nh-roomy { display: none; }
+  /* at the largest text the account waits under More > Settings, as on a phone */
+  html[data-size="xl"] .nh-top .nh-account { display: none; }
+}
+@media (min-width: 901px) {
+  html[data-size="xl"] .nh-top { gap: 4px; }
+  html[data-size="xl"] .nh-top .nh-nav > a, html[data-size="xl"] .nh-top .nh-dd > summary { padding: 0 4px; }
+  html[data-size="xl"] .nh-top .nh-nav > a[aria-current="page"]::after { right: 4px; left: 4px; }
 }
 @media (max-width: 900px) {
   .nh-nav, .nh-top .nh-morebtn { display: none; }
@@ -1801,7 +1819,7 @@ html[data-focus="on"] .nh-lwrap { grid-template-columns: minmax(0, 1fr); }
   .nh-rb li { padding: 4px 0; }
   .nh-rb-keys li > *, .nh-rb-tex { overflow: visible; }
 }
-@media (max-width: 400px) { .nh-tools .nh-guidebtn { min-width: 26px; padding: 0; } .nh-top > .nh-cta { padding: 0 5px; } .nh-top > .nh-brand { flex: 0 1 auto; } .nh-brand-name { min-width: 0; } .nh-top > .nh-cta [aria-hidden] { display: none; } }   /* the button's arrow gives way before a course's name does */
+@media (max-width: 400px) { .nh-tools .nh-guidebtn { min-width: 26px; padding: 0; } .nh-top > .nh-cta { padding: 0 5px; } .nh-top > .nh-cta [aria-hidden] { display: none; } }   /* the button's arrow gives way before a course's name does */
 
 /* ================= the degree level: one tint, in two places only =================
  * the dot before the breadcrumb and the marker of the page you are on (data-level on <html>, tokens.css) */
