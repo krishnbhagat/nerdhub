@@ -1,0 +1,113 @@
+{
+  "out": "stats2/et/js/data",
+  "manifest": {
+    "slug": "stats2",
+    "subject": "Statistics for Data Science II",
+    "short": "Stats 2",
+    "dataVersion": 1,
+    "defaultExam": "et",
+    "hubUrl": "../../",
+    "fullCourse": false,
+    "officialKeys": true,
+    "coming": []
+  },
+  "exams": {
+    "et": {
+      "label": "End term",
+      "status": "ready",
+      "weeks": [],
+      "examDate": "2027-01-10"
+    }
+  },
+  "topics": [
+    {
+      "bankTitle": "Topic 1: Joint, marginal and conditional distributions",
+      "id": "s2-joint",
+      "name": "Joint, marginal and conditional distributions",
+      "short": "Joint and discrete",
+      "why": "Reading a joint table: marginals, conditioning and the discrete laws behind it.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 2: Densities and CDFs",
+      "id": "s2-densities",
+      "name": "Densities and CDFs",
+      "short": "Densities and CDFs",
+      "why": "Area under a density is probability: find the constant, the CDF and the mean.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 3: Jointly continuous variables",
+      "id": "s2-joint-continuous",
+      "name": "Jointly continuous variables",
+      "short": "Joint densities",
+      "why": "Which region to integrate over, and what is left when one variable is integrated out.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 4: Expectation, variance and covariance",
+      "id": "s2-expectation",
+      "name": "Expectation, variance and covariance",
+      "short": "Expectation and covariance",
+      "why": "How means, variances and covariances change under sums and straight-line changes.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 5: Sample mean, bounds and the CLT",
+      "id": "s2-limits",
+      "name": "Sample mean, bounds and the CLT",
+      "short": "Sample mean and CLT",
+      "why": "What the average of many independent values does, and when the normal curve takes over.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 6: Moments, likelihood and estimator quality",
+      "id": "s2-estimation",
+      "name": "Moments, likelihood and estimator quality",
+      "short": "Estimators",
+      "why": "Method of moments, maximum likelihood, bias and risk.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 7: Bayesian estimation",
+      "id": "s2-bayes",
+      "name": "Bayesian estimation",
+      "short": "Bayesian estimation",
+      "why": "Start from a prior, multiply by the likelihood, read off the posterior.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 8: Hypothesis testing",
+      "id": "s2-testing",
+      "name": "Hypothesis testing",
+      "short": "Hypothesis testing",
+      "why": "Which hypothesis, which tail, which table, and what the two errors are.",
+      "sections": []
+    }
+  ],
+  "syllabus": {
+    "source": "https://study.iitm.ac.in/ds/course_pages/BSMA1004.html",
+    "checked": "2026-12-25",
+    "weeks": [
+      "Two and more random variables",
+      "Independence and functions of random variables",
+      "Expectation, variance, covariance and inequalities",
+      "Continuous random variables and density functions",
+      "Jointly continuous variables, averages and limit theorems",
+      "Refresher week",
+      "Estimation and inference I",
+      "Estimation and inference II",
+      "Bayesian estimation",
+      "Hypothesis testing I",
+      "Hypothesis testing II",
+      "Revision"
+    ]
+  },
+  "notation": {
+    "sample mean": "X̄ = (X₁ + … + Xₙ)/n",
+    "normal law": "X ~ Normal(μ, σ²): the second number is the variance",
+    "posterior": "posterior ∝ likelihood × prior",
+    "mean squared error": "MSE = variance + bias²"
+  },
+  "outOfScope": []
+}

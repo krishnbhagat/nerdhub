@@ -47,7 +47,7 @@ var PRECACHE = [
 
 /* the URL a request is handled under, or null when this worker must not touch it */
 var NH_ROOT_FILES = /^\/(?:$|index\.html$|dashboard\.(?:css|js)$|search\.js$|search-index\.json$|study\.css$|pwa\.js$|manifest\.webmanifest$|privacy(?:\.html)?$|favicon\.ico$)/;
-var NH_ROOT_DIRS = /* catalog:folders */ /^\/(?:assets|engine|shared|guide|icons|oppe|key-ledger|pdsa|mlt|mad1|mlf|java|math2|stats1|math1)\// /* end catalog:folders */;
+var NH_ROOT_DIRS = /* catalog:folders */ /^\/(?:assets|engine|shared|guide|icons|oppe|key-ledger|pdsa|mlt|mad1|mlf|java|math2|stats1|math1|stats2|ct)\// /* end catalog:folders */;
 function ours(href) {
   var url = new URL(href, self.location.origin);
   if (url.origin !== self.location.origin) return null;

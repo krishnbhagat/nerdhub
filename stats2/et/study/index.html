@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en" data-level="foundation" data-accent="ruby">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stats 2 End term notes, topic by topic · Statistics for Data Science II (IITM BS)</title>
+<meta name="description" content="Free Stats 2 End term study guide for IIT Madras BS Statistics for Data Science II: 23 lessons in 8 topics, from Joint and discrete, Densities and CDFs,…">
+<link rel="canonical" href="https://nerdhub.tech/stats2/et/study/">
+<meta property="og:type" content="article"><meta property="og:title" content="Stats 2 End term notes, topic by topic · Statistics for Data Science II (IITM BS)"><meta property="og:description" content="Free Stats 2 End term study guide for IIT Madras BS Statistics for Data Science II: 23 lessons in 8 topics, from Joint and discrete, Densities and CDFs,…"><meta property="og:url" content="https://nerdhub.tech/stats2/et/study/">
+<meta property="og:image" content="https://nerdhub.tech/assets/og/nerdhub.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../../mlt/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../../study.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"Stats 2 End term study guide","description":"Free Stats 2 End term study guide for IIT Madras BS Statistics for Data Science II: 23 lessons in 8 topics, from Joint and discrete, Densities and CDFs,…","url":"https://nerdhub.tech/stats2/et/study/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Course guide","about":"Statistics for Data Science II","educationalLevel":"Undergraduate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"nerdhub","item":"https://nerdhub.tech/"},{"@type":"ListItem","position":2,"name":"Stats 2 End term notes","item":"https://nerdhub.tech/stats2/et/study/"}]}]}</script>
+</head>
+<body>
+<header><nav aria-label="Breadcrumb"><a href="/">nerdhub</a> / Stats 2 End term notes</nav><h1>Stats 2 End term study guide</h1></header>
+<main>
+<p>Statistics for Data Science II. The newest paper is kept for the timed paper. Questions whose official key is wrong are in the <a href="/key-ledger/">Key Ledger</a>.</p>
+<p><a class="btn" href="../">Open practice</a></p>
+<section class="topic"><h2><a href="../#topic/s2-joint">Joint, marginal and conditional distributions</a></h2><p>Reading a joint table: marginals, conditioning and the discrete laws behind it.</p><ul class="lessons"><li><a href="../#topic/s2-joint/lesson/s2g-pmf-events">PMFs, events and conditions</a> <span>List the outcomes, attach their probabilities, then keep the ones the event names.</span></li>
+<li><a href="../#topic/s2-joint/lesson/s2d-joint-table">Joint tables: cells, margins, conditions</a> <span>A joint table is one unit of probability cut into cells. Every question is: which cells, divided by what?</span></li></ul></section>
+<section class="topic"><h2><a href="../#topic/s2-densities">Densities and CDFs</a></h2><p>Area under a density is probability: find the constant, the CDF and the mean.</p><ul class="lessons"><li><a href="../#topic/s2-densities/lesson/s2d-cdf-tail">Densities, CDFs and tails</a> <span>Area under the density is probability. The CDF keeps the running total; the tail is what is left.</span></li>
+<li><a href="../#topic/s2-densities/lesson/s2n-density-mgf">Moments from a density and from an MGF</a> <span>A density gives moments by integrating. A moment generating function gives the same moments by differentiating at zero.</span></li></ul></section>
+<section class="topic"><h2><a href="../#topic/s2-joint-continuous">Jointly continuous variables</a></h2><p>Which region to integrate over, and what is left when one variable is integrated out.</p><ul class="lessons"><li><a href="../#topic/s2-joint-continuous/lesson/s2d-joint-density">Joint densities: draw the support first</a> <span>A joint density is a height over a region of the plane. The region decides every limit of integration.</span></li>
+<li><a href="../#topic/s2-joint-continuous/lesson/s2g-region-density">Densities: constants, blocks and slices</a> <span>Total area fixes the constant. A condition keeps one slice and rescales it.</span></li></ul></section>
+<section class="topic"><h2><a href="../#topic/s2-expectation">Expectation, variance and covariance</a></h2><p>How means, variances and covariances change under sums and straight-line changes.</p><ul class="lessons"><li><a href="../#topic/s2-expectation/lesson/s2g-moments">Expectation and variance, built once</a> <span>Two sums give E[X] and E[X²]. Everything else is algebra on those two numbers.</span></li>
+<li><a href="../#topic/s2-expectation/lesson/s2n-covariance">Variance of a combination</a> <span>A constant shift never matters. Coefficients come out squared. The cross term is twice the covariance, with the product of both signs.</span></li></ul></section>
+<section class="topic"><h2><a href="../#topic/s2-limits">Sample mean, bounds and the CLT</a></h2><p>What the average of many independent values does, and when the normal curve takes over.</p><ul class="lessons"><li><a href="../#topic/s2-limits/lesson/s2n-bounds">The sample mean and tail bounds</a> <span>Averaging n independent values keeps the mean and divides the variance by n. Markov and Chebyshev turn that into guarantees.</span></li>
+<li><a href="../#topic/s2-limits/lesson/s2d-sums-clt">Sums: MGF, Poisson totals and the CLT</a> <span>Adding independent variables adds their means and variances. MGFs multiply, and a large sum looks normal.</span></li></ul></section>
+<section class="topic"><h2><a href="../#topic/s2-estimation">Moments, likelihood and estimator quality</a></h2><p>Method of moments, maximum likelihood, bias and risk.</p><ul class="lessons"><li><a href="../#topic/s2-estimation/lesson/s2g-mom-mle">Method of moments and maximum likelihood</a> <span>Moments: make the model&#39;s mean equal the sample mean. Likelihood: make the observed sample as probable as possible.</span></li>
+<li><a href="../#topic/s2-estimation/lesson/s2g-estimators">Bias, variance and MSE</a> <span>An estimator is a random variable. Ask where its average sits, how much it jitters, and add the two costs.</span></li>
+<li><a href="../#topic/s2-estimation/lesson/s2i-estimators">Building and checking estimators</a> <span>Fit the parameter, then test the fit: take the expectation of your own estimator.</span></li></ul></section>
+<section class="topic"><h2><a href="../#topic/s2-bayes">Bayesian estimation</a></h2><p>Start from a prior, multiply by the likelihood, read off the posterior.</p><ul class="lessons"><li><a href="../#topic/s2-bayes/lesson/s2g-bayes">Bayes: multiply, then rescale</a> <span>Each hypothesis is weighted by how well it predicted the data. Rescale the weights to total 1.</span></li>
+<li><a href="../#topic/s2-bayes/lesson/s2d-posterior">Posteriors by counting powers</a> <span>Posterior is prior times likelihood. Keep only the factors with the parameter, then read the family from the powers.</span></li></ul></section>
+<section class="topic"><h2><a href="../#topic/s2-testing">Hypothesis testing</a></h2><p>Which hypothesis, which tail, which table, and what the two errors are.</p><ul class="lessons"><li><a href="../#topic/s2-testing/lesson/s2i-hypotheses">Writing H₀ and H₁</a> <span>H₀ is the claim with the equals sign. H₁ is what the person checking suspects, and it alone fixes the tail.</span></li>
+<li><a href="../#topic/s2-testing/lesson/s2i-count-tests">Exact tests on counts</a> <span>Under H₀ the count is binomial. The size is a finite sum over the values that reject.</span></li>
+<li><a href="../#topic/s2-testing/lesson/s2i-z-pvalue">Standardise, then decide</a> <span>The sample mean wobbles by σ/√n. Measure the gap from μ₀ in those units.</span></li>
+<li><a href="../#topic/s2-testing/lesson/s2i-power-errors">Type I, type II and power</a> <span>Two ways to be wrong, one for each truth. Each is computed on its own curve.</span></li>
+<li><a href="../#topic/s2-testing/lesson/s2g-test-regions">Size, power and p-values</a> <span>Fix the rejection region first. Size is its probability under H0; power is its probability under the alternative.</span></li>
+<li><a href="../#topic/s2-testing/lesson/s2d-tail-tests">Which tail, which statistic</a> <span>The alternative hypothesis chooses the tail; what you know about the spread chooses the statistic.</span></li>
+<li><a href="../#topic/s2-testing/lesson/s2i-variance-t">t and chi-square: when σ is not given</a> <span>Replace σ by the sample spread and the reference law changes: t for a mean, chi-square for a variance.</span></li>
+<li><a href="../#topic/s2-testing/lesson/s2i-two-samples">Two samples: compare means</a> <span>The difference of two independent means has mean μ₁ − μ₂ and a variance that is the sum of the two.</span></li></ul></section>
+</main>
+<footer><p>IITM BS · End term · unofficial, not affiliated with IIT Madras.</p><p><a href="mailto:support@nerdhub.tech?subject=nerdhub%20feedback%3A%20stats2%2Fet%2Fstudy%2F">Report a mistake or ask for something</a> · <a href="/privacy.html">Privacy</a></p></footer>
+<script defer src="../../../mlt/vendor/katex/katex.min.js"></script>
+<script defer src="../../../mlt/vendor/katex/auto-render.min.js"></script>
+<script>addEventListener("DOMContentLoaded",function(){window.renderMathInElement&&renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],ignoredClasses:["dollar"],throwOnError:false})})</script>
+<script defer src="/shared/analytics.js"></script>
+<script defer src="/shared/founding-pass.js"></script>
+</body>
+</html>

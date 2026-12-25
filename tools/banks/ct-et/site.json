@@ -1,0 +1,113 @@
+{
+  "out": "ct/et/js/data",
+  "manifest": {
+    "slug": "ct",
+    "subject": "Computational Thinking",
+    "short": "CT",
+    "dataVersion": 1,
+    "defaultExam": "et",
+    "hubUrl": "../../",
+    "fullCourse": false,
+    "officialKeys": true,
+    "coming": []
+  },
+  "exams": {
+    "et": {
+      "label": "End term",
+      "status": "ready",
+      "weeks": [],
+      "examDate": "2027-01-10"
+    }
+  },
+  "topics": [
+    {
+      "bankTitle": "Topic 1: Loops and accumulators",
+      "id": "ct-loops",
+      "name": "Loops and accumulators",
+      "short": "Loops",
+      "why": "One pass over the cards: what each counter, total and maximum holds at the end.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 2: Filtering and conditions",
+      "id": "ct-filtering",
+      "name": "Filtering and conditions",
+      "short": "Filtering",
+      "why": "Which rows pass an if, and how and, or and not change the set that passes.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 3: Procedures and side effects",
+      "id": "ct-procedures",
+      "name": "Procedures and side effects",
+      "short": "Procedures",
+      "why": "Follow the values into a procedure and back out, and watch what it changes on the way.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 4: Nested loops and binning",
+      "id": "ct-nested",
+      "name": "Nested loops and binning",
+      "short": "Nested loops",
+      "why": "A loop inside a loop compares pairs: count how often the inner line runs.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 5: Lists",
+      "id": "ct-lists",
+      "name": "Lists",
+      "short": "Lists",
+      "why": "Build, join and walk lists, and keep the order straight.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 6: Dictionaries",
+      "id": "ct-dictionaries",
+      "name": "Dictionaries",
+      "short": "Dictionaries",
+      "why": "What each key is, what its value stores, and what happens on the first visit.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 7: Matrices and graphs",
+      "id": "ct-graphs",
+      "name": "Matrices and graphs",
+      "short": "Matrices and graphs",
+      "why": "Read an adjacency matrix: what one row, one column and one entry say.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 8: Recursion and depth-first search",
+      "id": "ct-recursion",
+      "name": "Recursion and depth-first search",
+      "short": "Recursion and DFS",
+      "why": "Trace each call down to the base case, then carry the answers back up.",
+      "sections": []
+    }
+  ],
+  "syllabus": {
+    "source": "https://study.iitm.ac.in/ds/course_pages/BSCS1001.html",
+    "checked": "2026-12-25",
+    "weeks": [
+      "Variables, iterators, filtering, datatypes and flowcharts",
+      "Iteration, filtering, selection, pseudocode and finding the maximum",
+      "Multiple passes, procedures, parameters and side effects",
+      "Nested iterations, the birthday paradox and binning",
+      "Lists and insertion sort",
+      "Tables and dictionaries",
+      "Graphs and matrices",
+      "Adjacency matrices and edge labelled graphs",
+      "Backtracking, trees, depth first search and recursion",
+      "Object oriented programming",
+      "Message passing, parallelism and concurrency",
+      "Top down and bottom up design, decision trees and classification"
+    ]
+  },
+  "notation": {
+    "assign and compare": "= stores a value, == compares two",
+    "join two lists": "L1 ++ L2",
+    "parts of a list": "first(L), last(L), rest(L), init(L)",
+    "dictionary": "D = {} is empty, isKey(D, k) asks for a key"
+  },
+  "outOfScope": []
+}

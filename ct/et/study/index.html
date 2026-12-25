@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" data-level="foundation" data-accent="jade">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CT End term notes, topic by topic · Computational Thinking (IITM BS)</title>
+<meta name="description" content="Free CT End term study guide for IIT Madras BS Computational Thinking: 26 lessons in 8 topics, from Loops, Filtering, Procedures onwards.">
+<link rel="canonical" href="https://nerdhub.tech/ct/et/study/">
+<meta property="og:type" content="article"><meta property="og:title" content="CT End term notes, topic by topic · Computational Thinking (IITM BS)"><meta property="og:description" content="Free CT End term study guide for IIT Madras BS Computational Thinking: 26 lessons in 8 topics, from Loops, Filtering, Procedures onwards."><meta property="og:url" content="https://nerdhub.tech/ct/et/study/">
+<meta property="og:image" content="https://nerdhub.tech/assets/og/nerdhub.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../../mlt/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../../study.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"CT End term study guide","description":"Free CT End term study guide for IIT Madras BS Computational Thinking: 26 lessons in 8 topics, from Loops, Filtering, Procedures onwards.","url":"https://nerdhub.tech/ct/et/study/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Course guide","about":"Computational Thinking","educationalLevel":"Undergraduate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"nerdhub","item":"https://nerdhub.tech/"},{"@type":"ListItem","position":2,"name":"CT End term notes","item":"https://nerdhub.tech/ct/et/study/"}]}]}</script>
+</head>
+<body>
+<header><nav aria-label="Breadcrumb"><a href="/">nerdhub</a> / CT End term notes</nav><h1>CT End term study guide</h1></header>
+<main>
+<p>Computational Thinking. The newest paper is kept for the timed paper. Questions whose official key is wrong are in the <a href="/key-ledger/">Key Ledger</a>.</p>
+<p><a class="btn" href="../">Open practice</a></p>
+<section class="topic"><h2><a href="../#topic/ct-loops">Loops and accumulators</a></h2><p>One pass over the cards: what each counter, total and maximum holds at the end.</p><ul class="lessons"><li><a href="../#topic/ct-loops/lesson/ctf-scan">One pass: counters and best-so-far</a> <span>Every iteration answers two questions: what changes, and does a tie change it?</span></li>
+<li><a href="../#topic/ct-loops/lesson/ctg-running-counts">Running totals and careful counting</a> <span>A running total depends on everything before it. A count of choices depends on which place is restricted.</span></li></ul></section>
+<section class="topic"><h2><a href="../#topic/ct-filtering">Filtering and conditions</a></h2><p>Which rows pass an if, and how and, or and not change the set that passes.</p><ul class="lessons"><li><a href="../#topic/ct-filtering/lesson/ctf-flags">Flags, branches and complements</a> <span>Turn each condition into a named True/False flag. Then the branch structure is just a truth table.</span></li>
+<li><a href="../#topic/ct-filtering/lesson/ctn-two-passes">Two passes and encoded facts</a> <span>Some questions need a number that only the whole table can give. Compute it first, then walk the rows again.</span></li></ul></section>
+<section class="topic"><h2><a href="../#topic/ct-procedures">Procedures and side effects</a></h2><p>Follow the values into a procedure and back out, and watch what it changes on the way.</p><ul class="lessons"><li><a href="../#topic/ct-procedures/lesson/ctn-procedures">Procedures, returns and side effects</a> <span>A procedure may hand back a value, change the data it was given, or both. Track each separately.</span></li>
+<li><a href="../#topic/ct-procedures/lesson/ctg-compare-records">Comparing two records</a> <span>Field-by-field tests either add up (a score) or knock out (a flag). Read which one the code does.</span></li></ul></section>
+<section class="topic"><h2><a href="../#topic/ct-nested">Nested loops and binning</a></h2><p>A loop inside a loop compares pairs: count how often the inner line runs.</p><ul class="lessons"><li><a href="../#topic/ct-nested/lesson/ctn-binning">Binning: compare only within a group</a> <span>Rows that differ on the binning key can never match, so never compare them. Keep a list per key and compare a new row only with its own list.</span></li>
+<li><a href="../#topic/ct-nested/lesson/ctf-pairs-matrix">Pairs of rows and the adjacency matrix</a> <span>Two nested loops visit every ordered pair. A guard decides whether each unordered pair is taken once or twice.</span></li></ul></section>
+<section class="topic"><h2><a href="../#topic/ct-lists">Lists</a></h2><p>Build, join and walk lists, and keep the order straight.</p><ul class="lessons"><li><a href="../#topic/ct-lists/lesson/ctf-words">Words, sentences and the reset</a> <span>A sentence ends at a word with a full stop. Whatever is per sentence must be stored and then reset there.</span></li>
+<li><a href="../#topic/ct-lists/lesson/ctn-list-building">Building lists: insertion and tails</a> <span><code>++</code> joins two lists. <code>[x]</code> is a list holding x; <code>[L]</code> is a list holding a whole list.</span></li></ul></section>
+<section class="topic"><h2><a href="../#topic/ct-dictionaries">Dictionaries</a></h2><p>What each key is, what its value stores, and what happens on the first visit.</p><ul class="lessons"><li><a href="../#topic/ct-dictionaries/lesson/ctd-dict-basics">Dictionaries: one key, one value</a> <span>A dictionary is a table of unique keys, each holding one value. Writing to an existing key replaces the value.</span></li>
+<li><a href="../#topic/ct-dictionaries/lesson/ctf-dicts">Dictionary per group, then a second pass</a> <span>Loop one builds a summary per key. Loop two reads the summary, not the table.</span></li>
+<li><a href="../#topic/ct-dictionaries/lesson/ctd-grouping">Grouping rows under a key</a> <span>Give each group an empty container the first time you meet it, then keep appending.</span></li>
+<li><a href="../#topic/ct-dictionaries/lesson/ctd-letter-frequency">Comparing letter frequencies</a> <span>Build one dictionary per word, then walk the keys of one and test the other.</span></li>
+<li><a href="../#topic/ct-dictionaries/lesson/ctg-letters">Letters inside words</a> <span>Decide what you are counting: occurrences, or distinct letters. A dictionary gives the second for free.</span></li>
+<li><a href="../#topic/ct-dictionaries/lesson/ctg-extremes-dict">Extremes per group</a> <span>Seed each group&#39;s minimum and maximum from its own first row; then every row may challenge them.</span></li></ul></section>
+<section class="topic"><h2><a href="../#topic/ct-graphs">Matrices and graphs</a></h2><p>Read an adjacency matrix: what one row, one column and one entry say.</p><ul class="lessons"><li><a href="../#topic/ct-graphs/lesson/ctd-graph-from-data">Graphs built from a table</a> <span>Rows become vertices. A condition on a pair of rows decides whether an edge is drawn, and in which direction.</span></li>
+<li><a href="../#topic/ct-graphs/lesson/ctg-graph-degrees">Rows are out, columns are in</a> <span>A directed graph in a matrix answers two questions: where can v go, and who can reach v in one step.</span></li>
+<li><a href="../#topic/ct-graphs/lesson/ctn-cliques">Cliques and triangles</a> <span>A clique is a set in which every two members are joined. Check all pairs, and count each triangle once with a &lt; b &lt; c.</span></li>
+<li><a href="../#topic/ct-graphs/lesson/ctd-paths-counting">Counting short paths</a> <span>A two-step path from a to c needs one middle vertex b with both arrows. Loop over every b.</span></li>
+<li><a href="../#topic/ct-graphs/lesson/ctf-graph-reach">Reachability: path doubling</a> <span>One round adds an edge i → j whenever some k has i → k → j in the old matrix. Reach doubles each round.</span></li></ul></section>
+<section class="topic"><h2><a href="../#topic/ct-recursion">Recursion and depth-first search</a></h2><p>Trace each call down to the base case, then carry the answers back up.</p><ul class="lessons"><li><a href="../#topic/ct-recursion/lesson/ctf-recursion-numbers">Recursion on numbers</a> <span>Each call shrinks the number. Write the arguments of every call before doing any arithmetic.</span></li>
+<li><a href="../#topic/ct-recursion/lesson/ctf-recursion-lists">Recursion on lists: what goes in front</a> <span>The call returns before <code>++</code> can finish. Write the calls going down, then assemble going up.</span></li>
+<li><a href="../#topic/ct-recursion/lesson/ctd-list-recursion">Recursion that peels both ends</a> <span><code>init</code> drops the last item, <code>rest</code> drops the first. Together they shrink a list from both sides.</span></li>
+<li><a href="../#topic/ct-recursion/lesson/ctg-list-recursion">Recursion with a carried value</a> <span>Some procedures pass the answer down as an argument; others build it on the way back. Spot which.</span></li>
+<li><a href="../#topic/ct-recursion/lesson/ctd-graph-dfs">Depth first search: order and parents</a> <span>Go to the smallest unvisited neighbour and keep going. Only when stuck, come back.</span></li></ul></section>
+</main>
+<footer><p>IITM BS · End term · unofficial, not affiliated with IIT Madras.</p><p><a href="mailto:support@nerdhub.tech?subject=nerdhub%20feedback%3A%20ct%2Fet%2Fstudy%2F">Report a mistake or ask for something</a> · <a href="/privacy.html">Privacy</a></p></footer>
+<script defer src="../../../mlt/vendor/katex/katex.min.js"></script>
+<script defer src="../../../mlt/vendor/katex/auto-render.min.js"></script>
+<script>addEventListener("DOMContentLoaded",function(){window.renderMathInElement&&renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],ignoredClasses:["dollar"],throwOnError:false})})</script>
+<script defer src="/shared/analytics.js"></script>
+<script defer src="/shared/founding-pass.js"></script>
+</body>
+</html>

@@ -35,7 +35,7 @@ const quickSuites = s => files(s + "/tests").filter(f => PYTHON.test(f)).map(f =
 const SYNC = /^shared\/(sync-core|exam-sync|progress-transfer)|^[a-z0-9]+\/js\/(sync|merge|firebase-config)\.js$/;
 const HUB = {
   analytics_test: { on: /^(functions\/|privacy\.html$|shared\/analytics\.js)/ },
-  foundation_et_browser_test: { on: /^(math1|math2|stats1)\//, dist: true },   /* reads the built site */
+  foundation_et_browser_test: { on: /^(ct|math1|math2|stats1|stats2)\//, dist: true },   /* reads the built site */
   founding_pass_browser_test: { on: /^shared\/founding-pass\./, only: s => ["--page", s] },
   hub_pwa_test: { on: /^(index\.html|dashboard\.|pwa\.js|sw\.js|search\.js|404\.html|manifest\.webmanifest|_headers|favicon|icons\/|assets\/(css|js|fonts|[^/]+$))/ },
   pyq_filters_browser_test: { on: /^shared\/(pyq-filters|solve)\.js/, only: s => ["--only", s], core: true },

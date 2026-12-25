@@ -93,6 +93,15 @@
       "level": "foundation",
       "accent": "amethyst",
       "exams": { "et": { "tier": "B" } }
-    }
+    },
+    {
+      "id": "stats2",
+      "short": "Stats 2",
+      "title": "Statistics for Data Science II",
+      "level": "foundation",
+      "accent": "ruby",
+      "exams": { "et": { "tier": "B" } }
+    },
+    { "id": "ct", "short": "CT", "title": "Computational Thinking", "level": "foundation", "accent": "jade", "exams": { "et": { "tier": "B" } } }
   ]
 }

@@ -17,7 +17,9 @@
     { key: "java", label: "Java" },
     { key: "math2", label: "Maths 2" },
     { key: "stats1", label: "Stats 1" },
-    { key: "math1", label: "Maths 1" }
+    { key: "math1", label: "Maths 1" },
+    { key: "stats2", label: "Stats 2" },
+    { key: "ct", label: "CT" }
   /* end catalog:subjects */];   /* from catalog.json, with the list in firestore.rules: node tools/entries.js write */
   var MAX = 25, GOAL = 3, DAYS = 30;
   var CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";   /* 31 symbols, no I L O 0 1 */
@@ -115,7 +117,7 @@
     Array.prototype.forEach.call(document.querySelectorAll("a[href]"), function (a) {
       if (a.getAttribute("href").charAt(0) === "#") return;   /* a jump within this page must not reload it */
       var u = new URL(a.href);
-      if (u.origin !== location.origin || !/* catalog:pages */ /^\/(?:(?:pdsa|mlt|mad1|mlf|java|math2|stats1|math1|oppe|guide)\/.*)?$/ /* end catalog:pages */.test(u.pathname) || u.searchParams.get("inv")) return;
+      if (u.origin !== location.origin || !/* catalog:pages */ /^\/(?:(?:pdsa|mlt|mad1|mlf|java|math2|stats1|math1|stats2|ct|oppe|guide)\/.*)?$/ /* end catalog:pages */.test(u.pathname) || u.searchParams.get("inv")) return;
       u.searchParams.set("inv", c);
       if (validSub(s)) u.searchParams.set("sub", s);
       a.setAttribute("href", u.pathname + u.search + u.hash);

@@ -1,5 +1,5 @@
-/* The three Foundation End terms (Maths 2, Stats 1, Maths 1) on the finished build, in headless Chrome, at 360x740 (dark) and 1280x800 (light).
- *  - the home page, the guide, the search index, the sitemap and each course's way back lead to and from all three
+/* The Foundation End terms (Maths 2, Stats 1, Maths 1, Stats 2, CT) on the finished build, in headless Chrome, at 360x740 (dark) and 1280x800 (light).
+ *  - the home page, the guide, the search index, the sitemap and each course's way back lead to and from each
  *  - course home, topic pages, a past question with its solution, cheat sheet, PYQ Proof, Timed paper, study page: no console error,
  *    no KaTeX error or raw TeX, nothing sideways or cut off, SVG drawings with a size and on the screen, no <img> and no picture file
  *  - PYQ Proof shows nothing of the reserved papers until the student reveals them, then both sittings
@@ -13,7 +13,7 @@
 const fs = require("node:fs"), path = require("node:path"), vm = require("node:vm"), { open, sleep } = require("./chrome.js");
 const args = process.argv.slice(2), at = args.indexOf("--shots"), SHOTS = at < 0 ? null : args.splice(at, 2)[1];
 const ROOT = path.resolve(args[0] || path.join(__dirname, "../dist"));
-const COURSES = ["math2", "stats1", "math1"], DISPUTED = ["math2", "math1"], SITE = "https://nerdhub.tech";
+const COURSES = ["math2", "stats1", "math1", "stats2", "ct"], DISPUTED = ["math2", "math1", "ct"], SITE = "https://nerdhub.tech";
 const SIZES = [[360, 740, true], [1280, 800, false]];
 const OWN = /\/(favicon\.ico|icons\/icon-[a-z0-9-]+\.png)$/;   /* the browser's own fetches: the manifest's icons, and favicon.ico for a page that names none */
 const RASTER = /\.(png|jpe?g|gif|webp|avif|bmp|ico)(\?|#|$)/i;
