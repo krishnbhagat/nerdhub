@@ -101,10 +101,10 @@
     /* The progress on this device belongs to the account that last synced it. When a different account signs in, that
      * progress is merged in only if the student says so: a shared computer must not hand one student's answers to the next. */
     let OWNER_KEY = 'nerdhub:mlt:sync-uid', tabUid = null;
-    /* would merging this device's progress into the account's copy add anything (topics and mistakes)? */
+    /* would merging this device's progress into the account's copy add anything (topics and mistakes)? The empty record that a topic gets when a
+     * page lists it is not progress. */
     function adds(remoteState) {
-      function canon(x) { return JSON.stringify(x, function (k, v) { return v && typeof v === "object" && !Array.isArray(v) ? Object.keys(v).sort().reduce(function (o, key) { o[key] = v[key]; return o; }, {}) : v; }); }
-      function study(s) { var o = {}; ["topics", "mistakes"].forEach(function (k) { var x = s[k]; if (x && !(typeof x === "object" && !Object.keys(x).length)) o[k] = x; }); return canon(o); }
+      const study = s => N.study({ topics: s.topics, mistakes: s.mistakes });
       return study(MERGE.mergeStates(Store.s, remoteState)) !== study(MERGE.mergeStates({}, remoteState));
     }
     function switched(remoteState) {

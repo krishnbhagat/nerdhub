@@ -58,6 +58,16 @@ const answered = Object.assign({}, opened, { topics: Object.assign({}, opened.to
 ok(N.fingerprint(answered) !== N.fingerprint(opened), "mlt: an answer would not be sent");
 ok(differs(mergeStates, answered, mlt), "mlt: an answer would be lost on tab return");
 
+/* the first sign-in on a device asks what to do with its progress, but only when there is some: a page that lists the topics saves an empty record of each */
+const mltSrc = fs.readFileSync(path.join(ROOT, "mlt/js/sync.js"), "utf8");
+const asks = (local, cloud) => new Function("Store", "MERGE", "N", mltSrc.slice(mltSrc.indexOf("function adds("), mltSrc.indexOf("function switched(")) + "return adds;")({ s: local }, { mergeStates }, N)(cloud);
+const none = { read: {}, q: {}, pyq: {}, check: {}, concept: {} }, listed = Object.assign({}, mlt, { topics: { t: none, u: none } });
+ok(!asks(listed, {}), "mlt: a new device and a new account: asked about progress that is not there");
+ok(!asks(listed, mlt), "mlt: a new device and an account with progress: asked about progress that is not there");
+ok(!asks(mlt, mlt), "mlt: asked about progress the account already has");
+ok(asks(mlt, {}) && asks(answered, mlt), "mlt: progress from before the sign-in was linked without asking");
+ok(asks(Object.assign({}, listed, { mistakes: [{ key: "k", topic: "t", when: 5 }] }), mlt), "mlt: a mistake from before the sign-in was linked without asking");
+
 /* ---------- what a local save must change ---------- */
 const s = { read: { a: 1 }, shaky: { q: 1 }, prefs: { dark: false, last: "#a" }, savedAt: 1 };
 const fp = N.fingerprint(s);

@@ -96,6 +96,8 @@ class CDP {
         const local = u.startsWith(ORIGIN) || /^(data|blob|about):/.test(u);
         send(local ? "Fetch.continueRequest" : "Fetch.failRequest", local ? { requestId: p.requestId } : { requestId: p.requestId, errorReason: "InternetDisconnected" }).catch(() => {});
       }
+      /* a question stops the page until it is answered: none belongs here, and an unanswered one would stop this test too */
+      if (m.method === "Page.javascriptDialogOpening") { fail("the page asked: " + p.message.split("\n")[0]); send("Page.handleJavaScriptDialog", { accept: true }).catch(() => {}); }
       if (m.method === "Runtime.exceptionThrown") fail("page error " + (p.exceptionDetails.exception && p.exceptionDetails.exception.description || p.exceptionDetails.text));
       if (m.method === "Runtime.consoleAPICalled" && (p.type === "error" || p.type === "assert")) fail("console." + p.type + " " + p.args.map(a => a.value || a.description).join(" "));
     });
