@@ -1,0 +1,145 @@
+{
+ "out": "dbms/et/js/data",
+ "manifest": {
+  "slug": "dbms",
+  "subject": "Database Management Systems",
+  "short": "DBMS",
+  "dataVersion": 1,
+  "defaultExam": "et",
+  "hubUrl": "../../",
+  "fullCourse": false,
+  "officialKeys": true,
+  "coming": []
+ },
+ "exams": {
+  "et": {
+   "label": "End term",
+   "status": "ready",
+   "weeks": [],
+   "examDate": "2027-01-10"
+  }
+ },
+ "syllabus": {
+  "source": "https://study.iitm.ac.in/ds/course_pages/BSCS2001.html",
+  "checked": "2026-12-25",
+  "weeks": [
+   "Course overview",
+   "Relational model and basic SQL",
+   "Intermediate and advanced SQL",
+   "Relational query languages and database design",
+   "Functional dependency and normal forms",
+   "Functional dependency and normal forms, continued",
+   "Application development",
+   "Storage management",
+   "Indexing and hashing",
+   "Transactions",
+   "Backup and recovery",
+   "Query optimization and conclusion"
+  ]
+ },
+ "notation": {
+  "dependency": "X → Y: rows that agree on X agree on Y",
+  "closure": "X⁺ is every attribute that X determines",
+  "algebra": "σ picks rows, π picks columns, ⋈ joins",
+  "schedule": "r1(A) is a read of A by T1, w1(A) a write"
+ },
+ "outOfScope": [],
+ "topics": [
+  {
+   "bankTitle": "Topic 1: Data models, keys and the relational model",
+   "id": "db-model",
+   "name": "Data models, keys and the relational model",
+   "short": "Relational model",
+   "why": "Which columns identify a row, and what the database does when a referenced row goes.",
+   "sections": []
+  },
+  {
+   "bankTitle": "Topic 2: Relational algebra and calculus",
+   "id": "db-algebra",
+   "name": "Relational algebra and calculus",
+   "short": "Algebra and calculus",
+   "why": "Read an expression from the inside out and know what each operator keeps.",
+   "sections": []
+  },
+  {
+   "bankTitle": "Topic 3: SQL queries",
+   "id": "db-sql-lang",
+   "name": "SQL queries",
+   "short": "SQL",
+   "why": "What a query returns, row by row, including nulls, groups and subqueries.",
+   "sections": []
+  },
+  {
+   "bankTitle": "Topic 4: Entity-relationship modelling",
+   "id": "db-er",
+   "name": "Entity-relationship modelling",
+   "short": "E-R model",
+   "why": "Turn a picture of entities and relationships into limits and tables.",
+   "sections": []
+  },
+  {
+   "bankTitle": "Topic 5: Functional dependencies and keys",
+   "id": "db-fd",
+   "name": "Functional dependencies and keys",
+   "short": "Dependencies",
+   "why": "Closures give keys, covers and every implied dependency.",
+   "sections": []
+  },
+  {
+   "bankTitle": "Topic 6: Decomposition and normal forms",
+   "id": "db-normal",
+   "name": "Decomposition and normal forms",
+   "short": "Normal forms",
+   "why": "Split a table without losing rows or rules, and name its normal form.",
+   "sections": []
+  },
+  {
+   "bankTitle": "Topic 7: Disks, RAID and file organisation",
+   "id": "db-storage",
+   "name": "Disks, RAID and file organisation",
+   "short": "Storage",
+   "why": "Time one read, survive one dead disk, choose what to evict.",
+   "sections": []
+  },
+  {
+   "bankTitle": "Topic 8: Indexing: B trees, B+ trees, hashing and bitmaps",
+   "id": "db-index",
+   "name": "Indexing: B trees, B+ trees, hashing and bitmaps",
+   "short": "Indexing",
+   "why": "Find a row in a few block reads: trees, hashing and bitmaps.",
+   "sections": []
+  },
+  {
+   "bankTitle": "Topic 9: Transactions, serialisability and recoverability",
+   "id": "db-txn",
+   "name": "Transactions, serialisability and recoverability",
+   "short": "Transactions",
+   "why": "Which interleavings are as good as running one transaction at a time.",
+   "sections": []
+  },
+  {
+   "bankTitle": "Topic 10: Concurrency control: locks and timestamps",
+   "id": "db-locks",
+   "name": "Concurrency control: locks and timestamps",
+   "short": "Concurrency",
+   "why": "Locks, timestamps and the ways transactions wait, die and wound.",
+   "sections": []
+  },
+  {
+   "bankTitle": "Topic 11: Backup and recovery",
+   "id": "db-recovery",
+   "name": "Backup and recovery",
+   "short": "Recovery",
+   "why": "What to redo, what to undo, and which backups to load.",
+   "sections": []
+  },
+  {
+   "bankTitle": "Topic 12: Query processing and optimisation",
+   "id": "db-query",
+   "name": "Query processing and optimisation",
+   "short": "Query processing",
+   "why": "Count blocks and seeks, then push selections down.",
+   "sections": []
+  }
+ ]
+}

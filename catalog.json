@@ -102,6 +102,14 @@
       "accent": "ruby",
       "exams": { "et": { "tier": "B" } }
     },
-    { "id": "ct", "short": "CT", "title": "Computational Thinking", "level": "foundation", "accent": "jade", "exams": { "et": { "tier": "B" } } }
+    { "id": "ct", "short": "CT", "title": "Computational Thinking", "level": "foundation", "accent": "jade", "exams": { "et": { "tier": "B" } } },
+    {
+      "id": "dbms",
+      "short": "DBMS",
+      "title": "Database Management Systems",
+      "level": "programming",
+      "accent": "aquamarine",
+      "exams": { "et": { "tier": "A" } }
+    }
   ]
 }
