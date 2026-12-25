@@ -104,7 +104,9 @@
     "naive-bayes": "votes", "cross-validation": "folds", "linear-classifiers": "cut", svm: "margin", ensembles: "crowd", "neural-nets": "net",
     "m2-systems": "m2Systems", "m2-matrices": "m2Matrices", "m2-spaces": "m2Spaces", "m2-transformations": "m2Transformations", "m2-affine": "m2Affine", "m2-orthogonality": "m2Orthogonality", "m2-limits": "m2Limits", "m2-gradients": "m2Gradients", "m2-hessians": "m2Hessians",
     "s1-scales": "s1Scales", "s1-descriptive": "s1Descriptive", "s1-graphs": "s1Graphs", "s1-association": "s1Association", "s1-counting": "s1Counting", "s1-probability": "s1Probability", "s1-distributions": "s1Distributions",
-    "m1-sets": "m1Sets", "m1-functions": "m1Functions", "m1-lines": "m1Lines", "m1-quadratics": "m1Quadratics", "m1-polynomials": "m1Polynomials", "m1-logarithms": "m1Logarithms", "m1-sequences": "m1Sequences", "m1-calculus": "m1Calculus", "m1-optimisation": "m1Optimisation", "m1-integration": "m1Integration", "m1-graphs": "m1Graphs"
+    "m1-sets": "m1Sets", "m1-functions": "m1Functions", "m1-lines": "m1Lines", "m1-quadratics": "m1Quadratics", "m1-polynomials": "m1Polynomials", "m1-logarithms": "m1Logarithms", "m1-sequences": "m1Sequences", "m1-calculus": "m1Calculus", "m1-optimisation": "m1Optimisation", "m1-integration": "m1Integration", "m1-graphs": "m1Graphs",
+    "s2-joint": "s2Joint", "s2-densities": "s2Densities", "s2-joint-continuous": "s2JointContinuous", "s2-expectation": "s2Expectation", "s2-limits": "s2Limits", "s2-estimation": "s2Estimation", "s2-bayes": "s2Bayes", "s2-testing": "s2Testing",
+    "ct-loops": "ctLoops", "ct-filtering": "ctFiltering", "ct-procedures": "ctProcedures", "ct-nested": "ctNested", "ct-lists": "ctLists", "ct-dictionaries": "ctDictionaries", "ct-graphs": "ctGraphs", "ct-recursion": "ctRecursion"
   };
   const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const kept = {};
