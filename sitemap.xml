@@ -2,6 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://nerdhub.tech/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://nerdhub.tech/pdsa/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://nerdhub.tech/pdsa/et/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://nerdhub.tech/mlt/q1/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://nerdhub.tech/mlt/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://nerdhub.tech/mlt/endterm/</loc><lastmod>2026-12-23</lastmod></url>
@@ -140,6 +141,7 @@
   <url><loc>https://nerdhub.tech/mlt/study/week-6/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://nerdhub.tech/mlt/study/week-7/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://nerdhub.tech/mlt/study/week-8/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://nerdhub.tech/pdsa/et/study/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://nerdhub.tech/pdsa/study/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://nerdhub.tech/pdsa/study/divide-conquer-notes/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://nerdhub.tech/pdsa/study/graphs-notes/</loc><lastmod>2026-12-23</lastmod></url>

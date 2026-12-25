@@ -244,23 +244,18 @@ def max_block(A, low, high):              # call as max_block(A, 0, len(A))
 
 <div class="co remember"><b>Memory line</b><p><strong>Partition, then go one way.</strong></p></div>
 <div class="tw"><table><tr><th>Step</th><th>Method for any exam question</th></tr><tr><td>1</td><td>Pick a pivot and partition.</td></tr><tr><td>2</td><td>Compare the pivot's position with k.</td></tr><tr><td>3</td><td>Continue on one side only, adjusting k.</td></tr></table></div></section>
-<section id="l7"><h2>7. Median of Medians: a pivot you can trust</h2><p><em>Cut into blocks of 5, take each block's median, then take the median of those medians. The exact median of the medians is never near the ends; the short exam code only approximates it.</em></p><p>How Median of Medians (MoM) picks a good pivot, how to dry-run the code, and why it makes Quick Select $O(n)$ in the worst case.</p><p><strong>The question this lesson answers.</strong> How can a pivot be guaranteed never to be very bad?</p>
+<section id="l7"><h2>7. Median of Medians: a pivot you can trust</h2><p><em>Cut into blocks of 5, take each block's median, then take the median of those medians. The exact median of the medians is never near the ends; the short code only approximates it.</em></p><p>How Median of Medians (MoM) picks a good pivot, how to dry-run the code, and why it makes Quick Select $O(n)$ in the worst case.</p><p><strong>The question this lesson answers.</strong> How can a pivot be guaranteed never to be very bad?</p>
 <div class="tw"><table><tr><th>New word</th><th>Meaning</th></tr><tr><td><strong>block</strong></td><td>a group of 5 neighbouring elements</td></tr><tr><td><strong>block median</strong></td><td>the middle value of a sorted block</td></tr><tr><td><strong>good pivot</strong></td><td>one that is guaranteed to discard a fixed fraction of the list</td></tr></table></div>
 <div class="co analogy"><b>Picture it</b><p>Choosing a typical height in a large school: take the middle pupil of every small group, then the middle of those. The result cannot be extreme.</p></div>
-<p>A random pivot can be unlucky. <strong>Median of Medians</strong> aims for a pivot in the middle part of the sorted order. The <strong>exact</strong> median of the block medians is guaranteed to land there, so the bad worst case disappears. The short exam code below only approximates that median, so its own pivot carries no such guarantee.</p>
+<p>A random pivot can be unlucky. <strong>Median of Medians</strong> aims for a pivot in the middle part of the sorted order. The <strong>exact</strong> median of the block medians is guaranteed to land there, so the bad worst case disappears. The short code below only approximates that median, so its own pivot carries no such guarantee.</p>
 <div class="co notice"><b>Two different jobs</b><p><strong>Choosing</strong> a pivot (this is what Median of Medians does) and <strong>selecting</strong> the k-th smallest (Quick Select, which partitions around that pivot) are separate steps with separate costs. Read each question for which one it asks about.</p></div>
 <div class="co def"><b>Definition</b><p><strong>MoM pivot.</strong> (1) Cut the list into blocks of 5 (the last block may be shorter). (2) Sort each block and take its middle element. (3) Collect those medians into a new list. (4) Repeat on that list until at most 5 remain, then sort it and take the middle. The final value is the pivot.</p></div>
 <p><strong>Why it works.</strong> The <strong>exact</strong> median of the block medians has a fixed fraction of the items on each side, so every round discards a fixed share. The short code above only approximates that median, so this promise is not certain for the pivot it returns.</p>
-<h4>MoM from the Aug 2025 PYQ, with indexes safe for short blocks</h4><pre><code>def MoM(L):
-    if len(L) &lt;= 5:
-        L.sort()
-        return L[len(L)//2]
-    M = []
-    for i in range(0, len(L), 5):
-        X = L[i:i+5]
-        X.sort()
-        M.append(X[len(X)//2])
-    return MoM(M)</code></pre>
+<h4>MoM as a loop, with indexes safe for short blocks</h4><pre><code>def MoM(L):
+    while len(L) &gt; 5:
+        blocks = [sorted(L[s:s+5]) for s in range(0, len(L), 5)]
+        L = [X[len(X)//2] for X in blocks]
+    return sorted(L)[len(L)//2]</code></pre>
 <h4>Dry run of MoM on a 12-item list</h4><ol><li><p><strong>Round 1, block 1:</strong> sort the block and keep its middle value <strong>14</strong>.</p></li><li><p><strong>Round 1, block 2:</strong> sort the block and keep its middle value <strong>11</strong>.</p></li><li><p><strong>Round 1, block 3:</strong> sort the block and keep its middle value <strong>16</strong>.</p></li><li><p><strong>Round 2:</strong> only 3 items are left, so sort them and take the middle: MoM returns <strong>14</strong>.</p></li></ol>
 <div class="co warn"><b>Trap</b><p><strong>Read the index rule in the code.</strong> The Aug 2025 question's code uses index <code>2</code>; the code above and the Apr 2026 code use <code>len(X)//2</code>. For blocks of 5 they agree. For a short last block they can differ: a block of 4 gives <code>4//2 = 2</code> (same), but a block of 2 has no index <code>2</code>, while <code>2//2 = 1</code> works.</p></div>
 <p><strong>Why is it a good pivot?</strong> Look at the picture. Sort each block of 5 (columns, smallest at the top). Order the columns by their medians. The pivot is the middle column's median (yellow).</p>

@@ -95,6 +95,7 @@
   };
   /* which figure a topic has. An exam's own prefix (et-, q1-) is taken off first */
   const OF = {
+    "pd-analysis": "growth", "pd-sorting": "bars", "pd-linear": "links", "pd-graphs": "graph", "pd-paths": "routes", "pd-mst": "spanning", "pd-heaps": "heap", "pd-trees": "tree", "pd-greedy": "greedy", "pd-divide": "split", "pd-dp": "table", "pd-strings": "slide", "pd-flows": "pipes",
     "divide-conquer": "split", trees: "tree", heaps: "heap", greedy: "greedy", graphs: "graph",
     "oop-dispatch": "dispatch", "java-core": "memory", generics: "typed", collections: "shelves", "streams-lambdas": "stream", exceptions: "caught", cloning: "copies", "packages-access": "walls",
     "web-arch": "web", "sys-perf": "speed", frontend: "page", "python-fund": "wrap", "flask-core": "flask", templating: "template", "rest-api": "rest", "db-sql": "store",

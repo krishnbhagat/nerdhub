@@ -511,12 +511,12 @@
         idea: "Take the middle of each block of 5, then the middle of those middles.",
         spot: ["what median value will be returned", "def MoM(L)", "blocks of 5"],
         rules: [
-          { code: "if len(L) <= 5:\n    sort L; return its middle\nM = []\nfor each block of 5:\n    sort it, add its middle to M\nreturn MoM(M)" }
+          { code: "while more than 5 items are left:\n    for each block of 5:\n        sort it, keep its middle\n    L = the middles kept\nsort L; return its middle" }
         ],
-        keys: [["block", "5 neighbouring items in the given order"], ["$M$", "list of block middles"]],
+        keys: [["block", "5 neighbouring items in the given order"], ["$L$", "the list; each round it becomes the block middles"]],
         ex: {
           given: "[9,2,7,4,6, 15,11,13,12,14, 3,8,1,10,5], returning index len // 2.",
-          steps: ["Block 1 sorted [2,4,6,7,9]: 6.", "Block 2 sorted [11..15]: 13.", "Block 3 sorted [1,3,5,8,10]: 5.", "M = [6,13,5] sorted [5,6,13]: middle 6."],
+          steps: ["Block 1 sorted [2,4,6,7,9]: 6.", "Block 2 sorted [11..15]: 13.", "Block 3 sorted [1,3,5,8,10]: 5.", "[6,13,5] is 5 items or fewer: sorted [5,6,13], middle 6."],
           ans: "MoM returns 6, while the true median is 8."
         },
         svg: cells("Block middles 6, 13 and 5 give 6", [["middles", ["6", "13", "5"]], ["sorted", ["5", "6", "13"], 1]], "answer = middle of the middles"),

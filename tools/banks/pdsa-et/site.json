@@ -1,0 +1,153 @@
+{
+ "out": "pdsa/et/js/data",
+ "manifest": {
+  "slug": "pdsa",
+  "subject": "Programming, Data Structures and Algorithms using Python",
+  "short": "PDSA",
+  "dataVersion": 1,
+  "defaultExam": "et",
+  "hubUrl": "../../",
+  "fullCourse": false,
+  "officialKeys": true,
+  "coming": []
+ },
+ "exams": {
+  "et": {
+   "label": "End term",
+   "status": "ready",
+   "weeks": [],
+   "examDate": "2027-01-10"
+  }
+ },
+ "syllabus": {
+  "source": "https://study.iitm.ac.in/ds/course_pages/BSCS2002.html",
+  "checked": "2026-12-25",
+  "weeks": [
+   "Python refresher",
+   "Complexity, notations, sorting and searching",
+   "Arrays, lists, stacks, queues and hashing",
+   "Graph algorithms",
+   "Graph algorithms, continued",
+   "Union-find, priority queues, heaps and binary search trees",
+   "Balanced search trees and greedy algorithms",
+   "Divide and conquer",
+   "Dynamic programming",
+   "String and pattern matching",
+   "Network flows, linear programming and classes of problems",
+   "Summary"
+  ]
+ },
+ "notation": {
+  "graph size": "n vertices, m edges",
+  "Big O": "O(f) is an upper bound, Ω(f) a lower bound, Θ(f) both",
+  "recurrence": "T(n) = a T(n/b) + work to split and combine",
+  "height": "as each question counts it: a single node is 0 or 1"
+ },
+ "outOfScope": [],
+ "topics": [
+  {
+   "bankTitle": "Topic 1: Complexity and Python behaviour",
+   "id": "pd-analysis",
+   "name": "Complexity and Python behaviour",
+   "short": "Complexity",
+   "why": "Count how often each line runs, and know what Python itself costs.",
+   "sections": []
+  },
+  {
+   "bankTitle": "Topic 2: Searching and sorting",
+   "id": "pd-sorting",
+   "name": "Searching and sorting",
+   "short": "Sorting",
+   "why": "Which sort does what after one pass, what stays stable, and why n log n is the floor.",
+   "sections": []
+  },
+  {
+   "bankTitle": "Topic 3: Lists, stacks, queues and hashing",
+   "id": "pd-linear",
+   "name": "Lists, stacks, queues and hashing",
+   "short": "Linear structures",
+   "why": "What each structure does in constant time, and how a hash table probes.",
+   "sections": []
+  },
+  {
+   "bankTitle": "Topic 4: Graph traversal and DAGs",
+   "id": "pd-graphs",
+   "name": "Graph traversal and DAGs",
+   "short": "BFS, DFS, DAGs",
+   "why": "Visit every vertex once: BFS levels, DFS numbers, topological order and longest paths.",
+   "sections": []
+  },
+  {
+   "bankTitle": "Topic 5: Shortest paths",
+   "id": "pd-paths",
+   "name": "Shortest paths",
+   "short": "Shortest paths",
+   "why": "Dijkstra, Bellman-Ford and Floyd-Warshall, and when each one is wrong.",
+   "sections": []
+  },
+  {
+   "bankTitle": "Topic 6: Spanning trees and union-find",
+   "id": "pd-mst",
+   "name": "Spanning trees and union-find",
+   "short": "MST and union-find",
+   "why": "Prim and Kruskal pick the same total in different orders; union-find keeps the bookkeeping cheap.",
+   "sections": []
+  },
+  {
+   "bankTitle": "Topic 7: Heaps and priority queues",
+   "id": "pd-heaps",
+   "name": "Heaps and priority queues",
+   "short": "Heaps",
+   "why": "A tree stored in a list: one path is fixed per operation.",
+   "sections": []
+  },
+  {
+   "bankTitle": "Topic 8: Search trees and AVL",
+   "id": "pd-trees",
+   "name": "Search trees and AVL",
+   "short": "BST and AVL",
+   "why": "Search, insert and delete along one path, then rotate to keep it short.",
+   "sections": []
+  },
+  {
+   "bankTitle": "Topic 9: Greedy algorithms",
+   "id": "pd-greedy",
+   "name": "Greedy algorithms",
+   "short": "Greedy",
+   "why": "Which local choice is safe, and the counterexample when it is not.",
+   "sections": []
+  },
+  {
+   "bankTitle": "Topic 10: Divide and conquer",
+   "id": "pd-divide",
+   "name": "Divide and conquer",
+   "short": "Divide and conquer",
+   "why": "Split, solve, combine: the recurrence tells the cost.",
+   "sections": []
+  },
+  {
+   "bankTitle": "Topic 11: Dynamic programming",
+   "id": "pd-dp",
+   "name": "Dynamic programming",
+   "short": "Dynamic programming",
+   "why": "Name the subproblem, write the recurrence, fill the table in dependency order.",
+   "sections": []
+  },
+  {
+   "bankTitle": "Topic 12: String matching and tries",
+   "id": "pd-strings",
+   "name": "String matching and tries",
+   "short": "Strings",
+   "why": "Skip comparisons you already know the answer to: Boyer-Moore, KMP, Rabin-Karp and tries.",
+   "sections": []
+  },
+  {
+   "bankTitle": "Topic 13: Flows, linear programming and NP",
+   "id": "pd-flows",
+   "name": "Flows, linear programming and NP",
+   "short": "Flows, LP, NP",
+   "why": "Augmenting paths, matchings, corner points and what a reduction proves.",
+   "sections": []
+  }
+ ]
+}

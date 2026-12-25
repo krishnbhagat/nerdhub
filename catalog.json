@@ -10,7 +10,7 @@
       "level": "programming",
       "accent": "sapphire",
       "guide": { "topic1": "#topic-divide-conquer", "mit": true },
-      "exams": { "q2": { "route": "pdsa", "engine": "legacy", "tier": "C", "questions": 159, "progress": true } }
+      "exams": { "q2": { "route": "pdsa", "engine": "legacy", "tier": "C", "questions": 159, "progress": true }, "et": { "tier": "A" } }
     },
     {
       "id": "mlt",

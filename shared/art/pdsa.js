@@ -1,6 +1,54 @@
 /* Drawings for one subject: a figure for each topic and the scene of its front page. The pen and the rules are in shared/topic-art.js. */
-(self.NHArtWait = self.NHArtWait || []).push(["pdsa", ({ n, P, L, B, G, ball, shadeBox, land, heapPlaces, branches, wob, stars, cloudline }) => ({
+(self.NHArtWait = self.NHArtWait || []).push(["pdsa", ({ n, P, pts, L, O, B, G, A, axes, curve, ball, shadeBox, land, heapPlaces, branches, wob, stars, cloudline }) => ({
   figures: {
+    /* four ways a cost can grow: flat, straight, a little steeper, and away */
+    growth() {
+      const at = (x, y) => [56 + x * 206, 114 - y * 92], line = f => pts(curve(f, 0, 1, at, 24));
+      const logn = x => 0.09 * Math.log2(1 + 7 * x), lin = x => 0.44 * x, nlogn = x => 0.68 * x * Math.log2(1 + x), quad = x => x * x;
+      return axes(56, 114, 214, 98) + P(line(logn), "i") + P(line(lin), "i d") + P(line(quad), "l") + G(P(line(nlogn), "k"), "m") + [logn, lin, nlogn, quad].map((f, i) => ball(...at(1, f(1)), 4.5, i === 2 ? "s i" : "f i", 2)).join("");
+    },
+    /* the front is in order; the next one is carried back to its place */
+    bars() {
+      const hs = [18, 30, 46, 58, 72, 36, 80, 24, 50]; let out = "";
+      hs.forEach((h, i) => { const x = 63 + i * 22 + (i > 4 ? 6 : 0); if (i === 5) return; out += i < 5 ? G(B(x, 112 - h, 15, h, "s i", 1), "m") : B(x, 112 - h, 15, h, "f i", 1) + shadeBox(x, 112 - h, 15, h, 4); });
+      return out + B(179, 10, 15, 36, "s i", 1) + P("M179 112v-36h15v36", "h d") + A(176, 16, 103, 30, "l", 7) + P("M173 56v58", "l d") + P("M56 114h214", "i");
+    },
+    /* a chain where each link knows the next, and a row of slots a key is dropped into */
+    links() {
+      let out = "";
+      for (let i = 0; i < 4; i++) { const x = 52 + i * 60; out += B(x, 22, 26, 22, i === 1 ? "s i" : "f i", 2) + B(x + 26, 22, 12, 22, "b", 0) + B(x + 26, 22, 12, 22, "i", 0) + (i < 3 ? A(x + 32, 33, x + 59, 33, "i", 5) : P("M" + (x + 26) + " 44l12-22", "i")); }
+      for (let i = 0; i < 9; i++) out += B(70 + i * 20, 92, 20, 22, i === 5 ? "s i" : "f i", 0);
+      return out + G(A(125, 48, 179, 88, "k", 7), "m") + shadeBox(70, 114, 180, 6, 3);
+    },
+    /* from one start, the shortest way to everywhere */
+    routes() {
+      const v = [[58, 68], [108, 30], [116, 102], [172, 58], [196, 108], [232, 26], [268, 82]], tree = [[0, 1], [0, 2], [1, 3], [2, 4], [3, 5], [3, 6]], rest = [[1, 2], [3, 4], [4, 6], [5, 6]];
+      return [34, 76, 126].map(r => O(58, 68, r, "h d", r * 0.48)).join("") + rest.map(([a, b]) => L(v[a][0], v[a][1], v[b][0], v[b][1], "h d")).join("") + G(tree.map(([a, b]) => L(v[a][0], v[a][1], v[b][0], v[b][1], "k")).join(""), "m") + v.map((p, i) => ball(p[0], p[1], i ? 9 : 13, i ? "f i" : "s i")).join("");
+    },
+    /* every point joined, no ring anywhere, the short edges taken */
+    spanning() {
+      const v = [[66, 40], [64, 102], [128, 66], [178, 24], [190, 106], [244, 52], [266, 104]], tree = [[0, 1], [0, 2], [2, 3], [2, 4], [3, 5], [5, 6]], rest = [[1, 2], [1, 4], [0, 3], [3, 4], [4, 5], [4, 6]];
+      return rest.map(([a, b]) => L(v[a][0], v[a][1], v[b][0], v[b][1], "h d")).join("") + G(tree.map(([a, b]) => L(v[a][0], v[a][1], v[b][0], v[b][1], "k")).join(""), "m") + v.map(p => ball(p[0], p[1], 10, "f i")).join("");
+    },
+    /* a table filled corner outwards: each cell reads the two already done */
+    table() {
+      let out = "";
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 7; c++) { const x = 83 + c * 22, y = 18 + r * 24, d = r + c; if (d === 5) continue; out += d < 5 ? B(x, y, 22, 24, "f i", 0) + shadeBox(x, y, 22, 24, 6) : B(x, y, 22, 24, "h", 0); }
+      for (let r = 0; r < 4; r++) out += G(B(83 + (5 - r) * 22, 18 + r * 24, 22, 24, "s i", 0), "m");
+      return out + G(A(150, 80, 163, 80, "g", 5) + A(160, 68, 160, 77, "g", 5), "m") + P("M83 116h154", "i");
+    },
+    /* the word slides along the text, further than one step when it may */
+    slide() {
+      let out = "";
+      for (let i = 0; i < 11; i++) out += B(61 + i * 18, 24, 18, 22, i >= 4 && i < 7 ? "s i" : "f i", 1);
+      for (let i = 0; i < 4; i++) out += B(61 + (i + 4) * 18, 62, 18, 22, i < 3 ? "s i" : "b", 1) + (i < 3 ? "" : B(133 + i * 18, 62, 18, 22, "i", 1)) + B(61 + i * 18, 62, 18, 22, "h d", 1);
+      return out + P("M188 49l10 10M198 49l-10 10", "k") + G(A(97, 100, 169, 100, "k", 8), "m") + P("M97 90v20M169 90v20", "l d");
+    },
+    /* what gets through: wide pipes, narrow pipes, and the cut that limits them */
+    pipes() {
+      const s = [58, 66], a = [142, 26], b = [142, 106], t = [262, 66], pipe = (p, q, w) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]), nx = -(q[1] - p[1]) / d * w / 2, ny = (q[0] - p[0]) / d * w / 2; return P("M" + n(p[0] + nx) + " " + n(p[1] + ny) + "L" + n(q[0] + nx) + " " + n(q[1] + ny) + "L" + n(q[0] - nx) + " " + n(q[1] - ny) + "L" + n(p[0] - nx) + " " + n(p[1] - ny) + "z", "f i") + A(p[0] + (q[0] - p[0]) * 0.3, p[1] + (q[1] - p[1]) * 0.3, p[0] + (q[0] - p[0]) * 0.66, p[1] + (q[1] - p[1]) * 0.66, "l", 6); };
+      return pipe(s, a, 14) + pipe(s, b, 8) + pipe(a, b, 6) + pipe(a, t, 8) + pipe(b, t, 14) + G(P("M206 14Q188 66 214 118", "k d"), "m") + ball(s[0], s[1], 14, "s i") + ball(a[0], a[1], 11) + ball(b[0], b[1], 11) + ball(t[0], t[1], 14, "s i");
+    },
     /* one row of work, halved and halved again, and the way back up */
     split() {
       const hs = [15, 25, 9, 20, 28, 12, 23, 17]; let out = "";
