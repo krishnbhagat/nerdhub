@@ -46,7 +46,7 @@
       "level": "programming",
       "accent": "jade",
       "guide": { "topic1": "#topic/web-arch", "mit": true },
-      "exams": { "q2": { "route": "mad1", "engine": "legacy", "tier": "C", "questions": 160, "progress": true } }
+      "exams": { "q2": { "route": "mad1", "engine": "legacy", "tier": "C", "questions": 160, "progress": true }, "et": { "tier": "A" } }
     },
     {
       "id": "mlf",

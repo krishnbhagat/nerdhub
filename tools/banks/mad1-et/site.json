@@ -1,0 +1,128 @@
+{
+ "out": "mad1/et/js/data",
+ "manifest": {
+  "slug": "mad1",
+  "subject": "Modern Application Development I",
+  "short": "MAD 1",
+  "dataVersion": 1,
+  "defaultExam": "et",
+  "hubUrl": "../../",
+  "fullCourse": false,
+  "officialKeys": true,
+  "coming": []
+ },
+ "exams": {
+  "et": {
+   "label": "End term",
+   "status": "ready",
+   "weeks": [],
+   "examDate": "2027-01-10"
+  }
+ },
+ "syllabus": {
+  "source": "https://study.iitm.ac.in/ds/course_pages/BSCS2003.html",
+  "checked": "2026-12-26",
+  "weeks": [
+   "Basic terminologies of Web",
+   "Webpages written in HTML and CSS",
+   "Presentation layer - View",
+   "Models - Introduction to databases",
+   "Controllers - Business logic",
+   "APIs and REST APIs",
+   "Backend Systems",
+   "Application Frontend",
+   "Application Security",
+   "Testing of Web Applications",
+   "HTML Evolution and Beyond HTML",
+   "Application Deployment"
+  ]
+ },
+ "notation": {
+  "route": "@app.route('/user/<name>') passes that part of the path to the view as name",
+  "jinja": "{{ }} prints a value and {% %} runs a statement",
+  "status": "2xx: it worked. 4xx: the request was wrong. 5xx: the server failed"
+ },
+ "outOfScope": [],
+ "topics": [
+  {
+   "bankTitle": "Topic 1: Web architecture, MVC and the web's protocols",
+   "id": "md-web",
+   "name": "Web architecture, MVC and the web's protocols",
+   "short": "Web architecture",
+   "why": "Who asks whom, what travels in an HTTP message, and which part of an app does what.",
+   "sections": []
+  },
+  {
+   "bankTitle": "Topic 2: Data, networks, storage and performance",
+   "id": "md-perf",
+   "name": "Data, networks, storage and performance",
+   "short": "Performance",
+   "why": "Count bits, time a transfer, count requests and choose where data lives.",
+   "sections": []
+  },
+  {
+   "bankTitle": "Topic 3: HTML, CSS, accessibility and the browser",
+   "id": "md-frontend",
+   "name": "HTML, CSS, accessibility and the browser",
+   "short": "Frontend",
+   "why": "Read markup and styles as the browser does, and change the page with a script.",
+   "sections": []
+  },
+  {
+   "bankTitle": "Topic 4: Python for web programs",
+   "id": "md-python",
+   "name": "Python for web programs",
+   "short": "Python",
+   "why": "What a program prints, from its arguments, strings and functions.",
+   "sections": []
+  },
+  {
+   "bankTitle": "Topic 5: Flask: routes, requests and responses",
+   "id": "md-flask",
+   "name": "Flask: routes, requests and responses",
+   "short": "Flask",
+   "why": "Which function answers a request, what it can read, and what it sends back.",
+   "sections": []
+  },
+  {
+   "bankTitle": "Topic 6: Jinja templates",
+   "id": "md-template",
+   "name": "Jinja templates",
+   "short": "Templating",
+   "why": "What a Jinja template turns into, line by line.",
+   "sections": []
+  },
+  {
+   "bankTitle": "Topic 7: REST APIs and Flask-RESTful",
+   "id": "md-rest",
+   "name": "REST APIs and Flask-RESTful",
+   "short": "REST APIs",
+   "why": "Resources, methods and parsed arguments with Flask-RESTful.",
+   "sections": []
+  },
+  {
+   "bankTitle": "Topic 8: Databases, SQL and Flask-SQLAlchemy",
+   "id": "md-db",
+   "name": "Databases, SQL and Flask-SQLAlchemy",
+   "short": "Databases",
+   "why": "Tables, keys, and what SQLAlchemy does when you query or change rows.",
+   "sections": []
+  },
+  {
+   "bankTitle": "Topic 9: Sign in, access control and web security",
+   "id": "md-security",
+   "name": "Sign in, access control and web security",
+   "short": "Security",
+   "why": "Who may do what, and how the usual web attacks are stopped.",
+   "sections": []
+  },
+  {
+   "bankTitle": "Topic 10: Testing, Git, logging and deployment",
+   "id": "md-testing",
+   "name": "Testing, Git, logging and deployment",
+   "short": "Testing and delivery",
+   "why": "What pytest runs and reports, how Git records work, and how an app is shipped.",
+   "sections": []
+  }
+ ]
+}

@@ -42,7 +42,7 @@ function checkEmitted({ manifest: m, emitted, target, solutionsText }) {
   for (const f of target.list('pyqs')) if (!emitted.files[f]) fail('EMIT_EXTRA', `${f} was not written by the emitter`);
   for (const f of target.leaks()) fail('EMIT_LEAK', `${f} holds private data in the public repository: run node tools/banks/cli.js emit`);
 
-  for (const [file, text] of texts) if (/\]\([^()\s]*\.(?:png|jpe?g|webp|gif)\)|<img\b/i.test(text)) fail('EMIT_PICTURE', `${file} shows a picture file: type it out in typed.json`);
+  for (const [file, text] of texts) if (/\]\([^()\s]*\.(?:png|jpe?g|webp|gif)\)|<img\b/i.test(text.replace(/`<img\b[^`\n]*`/gi, ''))) fail('EMIT_PICTURE', `${file} shows a picture file: type it out in typed.json`);
 
   const seen = new Map();
   for (const { exam, topic, pack } of loadPacks(texts)) {

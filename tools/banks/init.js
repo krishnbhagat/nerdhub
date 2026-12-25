@@ -98,6 +98,8 @@ function init(...args) {
       fs.mkdirSync(dir, { recursive: true });
       fs.writeFileSync(path.join(dir, key + '.json'), JSON.stringify(data, null, 2) + '\n', { flag: 'wx' });
     }
+    const typed = path.join(sourcesDir(), bank.id + '.typed.json');
+    if (fs.existsSync(typed)) fs.copyFileSync(typed, path.join(bank.dir, 'typed.json'));
     run('banks/cli.js', 'build', bank.id, '--update', '--quiet');
     run('banks/cli.js', 'emit', bank.id, '--quiet');
     const newest = manifest.questions.reduce((a, q) => (q.paperDate > a.paperDate ? q : a));

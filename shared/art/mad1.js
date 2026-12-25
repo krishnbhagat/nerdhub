@@ -45,6 +45,20 @@
       return drum(92, 34, 34, 66, 3) + table(150, 18, 18) + G(table(214, 66, 18), "m") + P("M159 66v26h52", "l") + P("M205 88l7 4-7 4", "l") + O(159, 62, 3, "s i") + O(224, 92, 3, "s i");
     },
 
+    /* a lock, the key that opens it, and the pass that says who you are */
+    guard() {
+      let out = P("M140 62V46a20 20 0 0 1 40 0v16", "i") + P("M147 62V47a13 13 0 0 1 26 0v15", "i") + B(122, 62, 76, 54, "b", 8) + B(122, 62, 76, 54, "f i", 8) + shadeBox(172, 68, 20, 42, 5);
+      out += G(O(152, 84, 8, "s i") + P("M152 91v12", "k"), "m") + O(48, 88, 15, "s i") + O(48, 88, 5.5, "f i") + P("M63 88h38M90 88v11M101 88v8", "k") + A(108, 88, 118, 88, "l", 6);
+      return out + sheet(226, 34, 56, 78) + O(254, 58, 9, "s i") + P("M240 80q14-14 28 0", "i") + P("M238 90h32M238 99h22", "i") + P("M204 72h14", "l d") + P("M46 40h44M58 50h26", "h");
+    },
+    /* every check run, and the branch joined back once they pass */
+    checks() {
+      let out = B(44, 18, 118, 98, "b", 4) + B(44, 18, 118, 98, "f i", 4) + P("M44 33h118", "i") + dots([[52, 25.5], [60, 25.5], [68, 25.5]], 1.5, "s");
+      [47, 65, 83, 101].forEach((y, i) => { out += B(54, y - 7, 14, 14, i === 2 ? "f i" : "s i", 2) + P(i === 2 ? "M57.5 " + (y - 3.5) + "l7 7M64.5 " + (y - 3.5) + "l-7 7" : "M57 " + y + "l3 3.500 5.500-7", i === 2 ? "l" : "i") + P("M78 " + y + "h" + [66, 48, 72, 40][i], i === 2 ? "l" : "i"); });
+      out += P("M188 94h90", "i") + P("M204 94c14 0 8-46 28-46h12c20 0 14 46 28 46", "l") + [[192, 94], [204, 94], [238, 94]].map((p) => O(p[0], p[1], 5, "f i")).join("") + O(230, 48, 5, "s i") + O(248, 48, 5, "s i");
+      return out + G(O(274, 94, 7, "s i"), "m") + A(166, 66, 184, 66, "k", 6) + P("M222 116h44", "h");
+    },
+
     /* told the answers, told nothing, told only how well it went */
   },
   /* the harbour of a request: it leaves a window, passes the server, and comes back with a page */

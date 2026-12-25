@@ -18,7 +18,7 @@ function lintFile(name, read) {
   if (FILE.test(name)) return ["is a picture file"];
   if (!TEXT.test(name)) return [];
   const text = read(), parts = name.endsWith(".json") ? strings(JSON.parse(text)) : [text.replace(META, "")];
-  return parts.map(p => SHOWN.exec(p)).filter(Boolean).slice(0, 3).map(m => "shows a picture: " + m[0].slice(0, 80));
+  return parts.map(p => SHOWN.exec(p.replace(/`<img\b[^`\n]*`/gi, ""))).filter(Boolean).slice(0, 3).map(m => "shows a picture: " + m[0].slice(0, 80));
 }
 
 /**

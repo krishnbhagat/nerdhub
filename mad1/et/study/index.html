@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" data-level="programming" data-accent="jade">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAD 1 End term notes, topic by topic · Modern Application Development I (IITM BS)</title>
+<meta name="description" content="Free MAD 1 End term study guide for IIT Madras BS Modern Application Development I: 35 lessons in 10 topics, from Web architecture, Performance, Frontend…">
+<link rel="canonical" href="https://nerdhub.tech/mad1/et/study/">
+<meta property="og:type" content="article"><meta property="og:title" content="MAD 1 End term notes, topic by topic · Modern Application Development I (IITM BS)"><meta property="og:description" content="Free MAD 1 End term study guide for IIT Madras BS Modern Application Development I: 35 lessons in 10 topics, from Web architecture, Performance, Frontend…"><meta property="og:url" content="https://nerdhub.tech/mad1/et/study/">
+<meta property="og:image" content="https://nerdhub.tech/assets/og/nerdhub.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../../mlt/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../../study.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"MAD 1 End term study guide","description":"Free MAD 1 End term study guide for IIT Madras BS Modern Application Development I: 35 lessons in 10 topics, from Web architecture, Performance, Frontend…","url":"https://nerdhub.tech/mad1/et/study/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Course guide","about":"Modern Application Development I","educationalLevel":"Undergraduate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"nerdhub","item":"https://nerdhub.tech/"},{"@type":"ListItem","position":2,"name":"MAD 1 End term notes","item":"https://nerdhub.tech/mad1/et/study/"}]}]}</script>
+</head>
+<body>
+<header><nav aria-label="Breadcrumb"><a href="/">nerdhub</a> / MAD 1 End term notes</nav><h1>MAD 1 End term study guide</h1></header>
+<main>
+<p>Modern Application Development I. The newest paper is kept for the timed paper. Questions whose official key is wrong are in the <a href="/key-ledger/">Key Ledger</a>.</p>
+<p><a class="btn" href="../">Open practice</a></p>
+<section class="topic"><h2><a href="../#topic/md-web">Web architecture, MVC and the web's protocols</a></h2><p>Who asks whom, what travels in an HTTP message, and which part of an app does what.</p><ul class="lessons"><li><a href="../#topic/md-web/lesson/web-roles">Clients, servers and state</a> <span>Client and server are jobs that programs do. One asks, the other answers.</span></li>
+<li><a href="../#topic/md-web/lesson/web-http">HTTP requests and responses</a> <span>A request is a method, a path, headers and sometimes a body. A response is a status, headers and a body.</span></li>
+<li><a href="../#topic/md-web/lesson/web-url">Reading a URL</a> <span>A URL says how to talk, whom to reach, what to ask for and which part to show.</span></li>
+<li><a href="../#topic/md-web/lesson/web-mvc">Model, view, controller and good design</a> <span>MVC splits an app into the data and its rules, what the user sees, and the code that joins them.</span></li></ul></section>
+<section class="topic"><h2><a href="../#topic/md-perf">Data, networks, storage and performance</a></h2><p>Count bits, time a transfer, count requests and choose where data lives.</p><ul class="lessons"><li><a href="../#topic/md-perf/lesson/perf-enc">Bits, bases and text</a> <span>Everything stored or sent is bits. A base says how much each place is worth; an encoding says which bits mean which character.</span></li>
+<li><a href="../#topic/md-perf/lesson/perf-speed">How long a transfer takes</a> <span>Time is size divided by rate, once both are in the same units. Distance adds a delay of its own.</span></li>
+<li><a href="../#topic/md-perf/lesson/perf-load">Requests per second and scaling</a> <span>A server is limited by whichever runs out first: processor time, memory or network.</span></li>
+<li><a href="../#topic/md-perf/lesson/perf-store">Storage and the memory hierarchy</a> <span>Fast storage is small and costly; big storage is slow and cheap. Data is placed by how often it is needed.</span></li></ul></section>
+<section class="topic"><h2><a href="../#topic/md-frontend">HTML, CSS, accessibility and the browser</a></h2><p>Read markup and styles as the browser does, and change the page with a script.</p><ul class="lessons"><li><a href="../#topic/md-frontend/lesson/fe-html">Elements, attributes and forms</a> <span>HTML says what each piece of a page is. A form collects named values and sends them somewhere.</span></li>
+<li><a href="../#topic/md-frontend/lesson/fe-css">Selectors, the cascade and boxes</a> <span>When rules disagree, the more specific selector wins; on a tie, the later one does.</span></li>
+<li><a href="../#topic/md-frontend/lesson/fe-js">JavaScript, the document and validation</a> <span>The browser turns HTML into a tree of objects. A script finds a node, reads it, changes it and reacts to events.</span></li>
+<li><a href="../#topic/md-frontend/lesson/fe-a11y">Accessibility</a> <span>A page should work for people who see, hear, move and read in different ways.</span></li></ul></section>
+<section class="topic"><h2><a href="../#topic/md-python">Python for web programs</a></h2><p>What a program prints, from its arguments, strings and functions.</p><ul class="lessons"><li><a href="../#topic/md-python/lesson/py-argv">Command line arguments and program flow</a> <span><code>sys.argv</code> is a list of strings: the program&#39;s name first, then what was typed after it.</span></li>
+<li><a href="../#topic/md-python/lesson/py-lang">Strings, collections and functions</a> <span>Know what each method returns and whether it changes the object or makes a new one.</span></li>
+<li><a href="../#topic/md-python/lesson/py-file">Files, CSV and charts</a> <span>Open a file with <code>with</code>, read its rows, and everything read is text until converted.</span></li></ul></section>
+<section class="topic"><h2><a href="../#topic/md-flask">Flask: routes, requests and responses</a></h2><p>Which function answers a request, what it can read, and what it sends back.</p><ul class="lessons"><li><a href="../#topic/md-flask/lesson/fl-routes">Routes and URL variables</a> <span>A route ties a path to a function. Parts of the path in angle brackets become arguments.</span></li>
+<li><a href="../#topic/md-flask/lesson/fl-request">Reading the request</a> <span>Query values are in <code>request.args</code>, form values in <code>request.form</code>, and the verb in <code>request.method</code>.</span></li>
+<li><a href="../#topic/md-flask/lesson/fl-response">Responses, redirects and errors</a> <span>A view returns a body, optionally with a status; <code>redirect</code> and <code>abort</code> cover the other endings.</span></li>
+<li><a href="../#topic/md-flask/lesson/fl-urlfor">Building addresses with url_for</a> <span><code>url_for</code> takes the function&#39;s name and returns its address, so paths are written in one place.</span></li></ul></section>
+<section class="topic"><h2><a href="../#topic/md-template">Jinja templates</a></h2><p>What a Jinja template turns into, line by line.</p><ul class="lessons"><li><a href="../#topic/md-template/lesson/tp-render">What a template renders</a> <span><code>{{ }}</code> prints a value, <code>{% %}</code> runs a statement, and everything else is copied as it is.</span></li>
+<li><a href="../#topic/md-template/lesson/tp-control">Loops, conditions and filters</a> <span>Jinja&#39;s <code>for</code> and <code>if</code> blocks end with <code>endfor</code> and <code>endif</code>; a filter after <code>|</code> changes a value.</span></li>
+<li><a href="../#topic/md-template/lesson/tp-flask">Templates inside Flask</a> <span><code>render_template</code> reads a file from <code>templates/</code>; layouts are shared with <code>extends</code> and <code>block</code>.</span></li></ul></section>
+<section class="topic"><h2><a href="../#topic/md-rest">REST APIs and Flask-RESTful</a></h2><p>Resources, methods and parsed arguments with Flask-RESTful.</p><ul class="lessons"><li><a href="../#topic/md-rest/lesson/re-style">What makes an API RESTful</a> <span>Things are resources with addresses; HTTP methods say what to do with them; no request relies on an earlier one.</span></li>
+<li><a href="../#topic/md-rest/lesson/re-resource">Flask-RESTful resources</a> <span>A class with a method per HTTP verb is added to the API under one or more addresses.</span></li>
+<li><a href="../#topic/md-rest/lesson/re-parse">Parsing arguments</a> <span>A <code>RequestParser</code> says which arguments are expected, their types and where to look for them.</span></li></ul></section>
+<section class="topic"><h2><a href="../#topic/md-db">Databases, SQL and Flask-SQLAlchemy</a></h2><p>Tables, keys, and what SQLAlchemy does when you query or change rows.</p><ul class="lessons"><li><a href="../#topic/md-db/lesson/db-sql">SQL queries</a> <span><code>SELECT</code> chooses columns, <code>WHERE</code> chooses rows, <code>ORDER BY</code> sorts and aggregates summarise.</span></li>
+<li><a href="../#topic/md-db/lesson/db-model">Models, keys and relationships</a> <span>A model class is a table. A foreign key stores the link; a relationship lets you walk it in Python.</span></li>
+<li><a href="../#topic/md-db/lesson/db-query">Querying and changing rows</a> <span>A query is built from <code>filter</code>, <code>order_by</code> and the like, and runs when you ask for results.</span></li>
+<li><a href="../#topic/md-db/lesson/db-er">ER diagrams and choosing a store</a> <span>A diagram shows entities, their attributes and how many of each take part. The kind of data decides the kind of database.</span></li></ul></section>
+<section class="topic"><h2><a href="../#topic/md-security">Sign in, access control and web security</a></h2><p>Who may do what, and how the usual web attacks are stopped.</p><ul class="lessons"><li><a href="../#topic/md-security/lesson/se-access">Signing in and deciding who may</a> <span>Authentication asks who you are. Authorization asks what you may do.</span></li>
+<li><a href="../#topic/md-security/lesson/se-attack">HTTPS and common attacks</a> <span>HTTPS protects data on the way. Separate defences stop bad input from being run as code.</span></li></ul></section>
+<section class="topic"><h2><a href="../#topic/md-testing">Testing, Git, logging and deployment</a></h2><p>What pytest runs and reports, how Git records work, and how an app is shipped.</p><ul class="lessons"><li><a href="../#topic/md-testing/lesson/ts-pytest">Writing and running tests with pytest</a> <span>pytest collects test files, functions and classes by their names, runs them and reports each result.</span></li>
+<li><a href="../#topic/md-testing/lesson/ts-kinds">Levels of testing and coverage</a> <span>Tests differ by how much they exercise and whether they look inside. Coverage says which code the tests reached.</span></li>
+<li><a href="../#topic/md-testing/lesson/ts-git">Version control with Git</a> <span>Git records snapshots. Changes move from the working folder to the staging area and then into a commit.</span></li>
+<li><a href="../#topic/md-testing/lesson/ts-ship">Logging, delivery and the cloud</a> <span>Logs record what happened. Pipelines test and ship each change. Cloud services differ by how much they manage for you.</span></li></ul></section>
+</main>
+<footer><p>IITM BS · End term · unofficial, not affiliated with IIT Madras.</p><p><a href="mailto:support@nerdhub.tech?subject=nerdhub%20feedback%3A%20mad1%2Fet%2Fstudy%2F">Report a mistake or ask for something</a> · <a href="/privacy.html">Privacy</a></p></footer>
+<script defer src="../../../mlt/vendor/katex/katex.min.js"></script>
+<script defer src="../../../mlt/vendor/katex/auto-render.min.js"></script>
+<script>addEventListener("DOMContentLoaded",function(){window.renderMathInElement&&renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],ignoredClasses:["dollar"],throwOnError:false})})</script>
+<script defer src="/shared/analytics.js"></script>
+<script defer src="/shared/founding-pass.js"></script>
+</body>
+</html>

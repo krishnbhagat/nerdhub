@@ -146,7 +146,7 @@ api.add_resource(Greet, "/a", "/b")`,lines:[[6,"A resource is a class; its metho
   remember:["Verb → method of the same name.","Every URL of a resource accepts all its methods.","Missing method → 405.","Arguments must match the URL's placeholders, or 500."],
   teachBack:{prompt:"Why does GET /delete/val1 give 500 when the class has get(self)?",model:"The URL supplies val, so Flask-RESTful calls get(val=...), and get takes no such parameter: TypeError, 500."},
   quiz:[
-   {id:"ra-r-q1",concept:"resource-methods",type:"MCQ",stem:"A resource has only `get` and `post`. `DELETE` on its URL gives:",options:["200","404","405","500"],key:"C",diff:"easy",hints:["No method."],explain:"405 Method Not Allowed.",asserts:["Trest-api-04"]},
+   {id:"ra-r-q1",concept:"resource-methods",type:"MCQ",stem:"A resource has only `get` and `put`. `POST` on its URL gives:",options:["200","404","405","500"],key:"C",diff:"easy",hints:["No method."],explain:"405 Method Not Allowed.",asserts:["Trest-api-04"]},
    {id:"ra-r-q2",concept:"resource-methods",type:"MCQ",stem:"`add_resource(R, \"/users\", \"/users/<int:id>\")` and `def get(self)`. `GET /users/5`?",options:["works","404","405","500"],key:"D",diff:"medium",hints:["Arguments."],explain:"`id` is passed but get takes none: TypeError, 500.",asserts:["Trest-api-14"]},
    {id:"ra-r-q3",concept:"resource-methods",type:"TF",stem:"In Flask-RESTful, PUT on a URL called `/delete/<val>` runs the class's `put` method.",key:"A",diff:"medium",hints:["The verb decides."],explain:"True.",asserts:["Trest-api-18"]}
   ]},
@@ -1920,7 +1920,7 @@ sec("resource").needs=["rf-classes"];
 "rest-api-skip-curl":["A data flag changes the default away from GET.", "Data makes it a form POST.", "PUT needs -X PUT."],
 "ra-j-q1":["That is for strings.", "A dict is sent as JSON.", "Flask does not use plain text here.", "Not used for dict returns."],
 "rest-api-skip-jsonify":["That is the default for strings.", "Not plain text.", "jsonify builds a JSON response."],
-"ra-r-q1":["There is no delete method to run.", "The URL exists.", "The path matches but the method is missing.", "Nothing crashes."],
+"ra-r-q1":["There is no post method to run.", "The URL exists.", "The path matches but the method is missing.", "Nothing crashes."],
 "ra-r-q2":["The URL passes `id`, which get does not accept.", "The second rule matches.", "GET is defined.", "The extra argument raises TypeError, reported as 500."],
 "rest-api-skip-resource":["The URL matches but the class has no delete.", "The resource exists.", "DELETE is not handled."],
 "ra-l-q1":["The slash rule redirects the shorter path.", "Flask sends the browser to the slash form.", "GET is allowed.", "Nothing crashes."],
