@@ -280,7 +280,16 @@ APP.manifest = {
  "teacher": {
   "file": "js/data/teacher.js",
   "topics": [
+   "m1-sets",
    "m1-functions",
+   "m1-lines",
+   "m1-quadratics",
+   "m1-polynomials",
+   "m1-logarithms",
+   "m1-sequences",
+   "m1-calculus",
+   "m1-optimisation",
+   "m1-integration",
    "m1-graphs"
   ]
  }

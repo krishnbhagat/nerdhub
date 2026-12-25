@@ -275,6 +275,13 @@ APP.manifest = {
  "teacher": {
   "file": "js/data/teacher.js",
   "topics": [
+   "m2-systems",
+   "m2-matrices",
+   "m2-spaces",
+   "m2-transformations",
+   "m2-affine",
+   "m2-orthogonality",
+   "m2-limits",
    "m2-gradients",
    "m2-hessians"
   ]

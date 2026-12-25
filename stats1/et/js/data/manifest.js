@@ -190,6 +190,11 @@ APP.manifest = {
  "teacher": {
   "file": "js/data/teacher.js",
   "topics": [
+   "s1-scales",
+   "s1-descriptive",
+   "s1-graphs",
+   "s1-association",
+   "s1-counting",
    "s1-probability",
    "s1-distributions"
   ]
