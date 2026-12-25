@@ -1,0 +1,128 @@
+{
+ "out": "python/et/js/data",
+ "manifest": {
+  "slug": "python",
+  "subject": "Programming in Python",
+  "short": "Python",
+  "dataVersion": 1,
+  "defaultExam": "et",
+  "hubUrl": "../../",
+  "fullCourse": false,
+  "officialKeys": true,
+  "coming": []
+ },
+ "exams": {
+  "et": {
+   "label": "End term",
+   "status": "ready",
+   "weeks": [],
+   "examDate": "2027-01-10"
+  }
+ },
+ "syllabus": {
+  "source": "https://study.iitm.ac.in/ds/course_pages/BSCS1002.html",
+  "checked": "2026-12-26",
+  "weeks": [
+   "Introduction to algorithms",
+   "Conditionals",
+   "Conditionals (continued)",
+   "Iterations and ranges",
+   "Iterations and ranges (continued)",
+   "Basic collections in Python",
+   "Basic collections in Python (continued)",
+   "Basic collections in Python (continued)",
+   "File operations",
+   "File operations (continued)",
+   "Module system in Python",
+   "Basic Pandas and NumPy processing of data"
+  ]
+ },
+ "notation": {
+  "slice": "s[a:b:c] takes from position a up to, not including, b in steps of c",
+  "division": "a // b is the quotient rounded down, and a % b the remainder",
+  "mutable": "a list, set or dictionary can change in place; a string or a tuple cannot"
+ },
+ "outOfScope": [],
+ "topics": [
+  {
+   "bankTitle": "Topic 1: Values, types and expressions",
+   "id": "py-values",
+   "name": "Values, types and expressions",
+   "short": "Values",
+   "why": "What type a value has, and the order in which an expression is worked out.",
+   "sections": []
+  },
+  {
+   "bankTitle": "Topic 2: Conditions and loops",
+   "id": "py-flow",
+   "name": "Conditions and loops",
+   "short": "Loops",
+   "why": "Which branch runs, how many times a loop turns, and what it has printed by the end.",
+   "sections": []
+  },
+  {
+   "bankTitle": "Topic 3: Strings",
+   "id": "py-strings",
+   "name": "Strings",
+   "short": "Strings",
+   "why": "Cut a string by positions and build a new one without changing the old.",
+   "sections": []
+  },
+  {
+   "bankTitle": "Topic 4: Lists, tuples and mutability",
+   "id": "py-lists",
+   "name": "Lists, tuples and mutability",
+   "short": "Lists",
+   "why": "One list or two, what a method changes, and how a matrix or a comprehension is read.",
+   "sections": []
+  },
+  {
+   "bankTitle": "Topic 5: Dictionaries and sets",
+   "id": "py-dicts",
+   "name": "Dictionaries and sets",
+   "short": "Dicts",
+   "why": "Count and group by key, and use sets for membership and overlap.",
+   "sections": []
+  },
+  {
+   "bankTitle": "Topic 6: Functions, scope and functional tools",
+   "id": "py-functions",
+   "name": "Functions, scope and functional tools",
+   "short": "Functions",
+   "why": "What a call receives, what it returns, and where a name is looked up.",
+   "sections": []
+  },
+  {
+   "bankTitle": "Topic 7: Recursion",
+   "id": "py-recursion",
+   "name": "Recursion",
+   "short": "Recursion",
+   "why": "Follow the calls down to the base case and the answers back up.",
+   "sections": []
+  },
+  {
+   "bankTitle": "Topic 8: Exceptions and modules",
+   "id": "py-errors",
+   "name": "Exceptions and modules",
+   "short": "Exceptions",
+   "why": "Which block runs when something goes wrong, and what a module gives you.",
+   "sections": []
+  },
+  {
+   "bankTitle": "Topic 9: Files",
+   "id": "py-files",
+   "name": "Files",
+   "short": "Files",
+   "why": "Where the file pointer is, what a read returns and what a mode allows.",
+   "sections": []
+  },
+  {
+   "bankTitle": "Topic 10: Classes and objects",
+   "id": "py-oop",
+   "name": "Classes and objects",
+   "short": "Classes",
+   "why": "What belongs to one object, what the class shares, and which method runs.",
+   "sections": []
+  }
+ ]
+}

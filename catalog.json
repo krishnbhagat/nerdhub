@@ -110,6 +110,14 @@
       "level": "programming",
       "accent": "aquamarine",
       "exams": { "et": { "tier": "A" } }
+    },
+    {
+      "id": "python",
+      "short": "Python",
+      "title": "Programming in Python",
+      "level": "foundation",
+      "accent": "aquamarine",
+      "exams": { "et": { "tier": "A" } }
     }
   ]
 }

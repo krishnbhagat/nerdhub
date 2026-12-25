@@ -125,7 +125,7 @@ service cloud.firestore {
         && request.auth.token.email is string
         && request.auth.token.email.lower().matches('[^@]+@(ds\\.|es\\.)?study\\.iitm\\.ac\\.in');
     }
-    function subjects() { return /* catalog:pass-subjects */ ['pdsa', 'mlt', 'mad1', 'mlf', 'java', 'math2', 'stats1', 'math1', 'stats2', 'ct', 'dbms'] /* end catalog:pass-subjects */; }
+    function subjects() { return /* catalog:pass-subjects */ ['pdsa', 'mlt', 'mad1', 'mlf', 'java', 'math2', 'stats1', 'math1', 'stats2', 'ct', 'dbms', 'python'] /* end catalog:pass-subjects */; }
     // UTC calendar month, the same "YYYY-MM" the page writes
     function monthKey() {
       return string(request.time.year()) + '-' + (request.time.month() < 10 ? '0' : '') + string(request.time.month());
