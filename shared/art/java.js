@@ -44,6 +44,37 @@
     walls() {
       let out = ""; [[58, 10, 204, 112], [84, 24, 152, 84], [110, 38, 100, 56]].forEach(([x, y, w, h], i) => { out += B(x, y, w, h, "b", 5) + B(x, y, w, h, "f i", 5) + P("M" + (x + w / 2 - 9) + " " + y + "h18", "b g"); });
       return out + shadeBox(212, 40, 22, 52, 5) + shadeBox(238, 26, 22, 80, 5) + G(B(142, 60, 36, 26, "s i", 3) + P("M149 60v-6a11 11 0 0 1 22 0v6", "k"), "m") + O(160, 71, 3, "g") + P("M160 72v7", "g") + A(160, 128, 160, 112, "l", 5);
+    },
+    /* an empty outline says what is owed; a solid piece of the same shape is on its way to fill it */
+    owed() {
+      const shape = x => "M" + x + " 40h24v-12h24v12h24v56h-72z";
+      return P(shape(188), "l d") + P(shape(60), "b") + P(shape(60), "f i") + shadeBox(62, 70, 68, 24, 5) + G(A(142, 66, 176, 66, "k", 8), "m") + O(96, 58, 9, "s i") + P("M44 108h232", "i") + P("M196 116h56M68 116h56", "h");
+    },
+    /* an object taken apart into a line of bytes, and put together again as a second one */
+    stored() {
+      let out = block(48, 44, 48, 40, 10) + P("M58 58h28M58 68h18", "i") + A(106, 62, 126, 62, "l", 6);
+      for (let i = 0; i < 6; i++) out += B(132 + i * 12, 54, 10, 18, i % 3 === 1 ? "s i" : "f i", 1);
+      return out + A(208, 62, 228, 62, "l", 6) + G(block(234, 44, 48, 40, 10), "m") + P("M244 58h28M244 68h18", "i") + P("M132 90h72M132 96h50", "h") + P("M44 108h248", "i");
+    },
+    /* one line of work splits into two that run side by side, and they meet again */
+    strands() {
+      let out = P("M40 66h52", "k") + P("M92 66c22 0 18 -34 42 -34h66c24 0 20 34 42 34", "l") + P("M92 66c22 0 18 34 42 34h66c24 0 20 -34 42 -34", "l") + P("M242 66h38", "k") + P("M274 60l8 6-8 6", "k");
+      for (let i = 0; i < 4; i++) out += ball(140 + i * 20, 32, 6, i === 2 ? "s i" : "f i");
+      for (let i = 0; i < 3; i++) out += ball(152 + i * 24, 100, 6, i === 0 ? "s i" : "f i");
+      return out + O(92, 66, 5, "s i") + O(242, 66, 5, "s i");
+    },
+    /* one is inside behind the lock, the others wait their turn at the door */
+    turns() {
+      let out = B(196, 22, 92, 92, "b", 5) + B(196, 22, 92, 92, "f i", 5) + P("M196 52v32", "b g") + ball(246, 68, 15, "s i");
+      out += G(P("M172 62v-8a10 10 0 0 1 20 0v8", "i") + B(168, 60, 28, 22, "b", 3) + B(168, 60, 28, 22, "s i", 3) + O(182, 70, 3, "g"), "m");
+      for (let i = 0; i < 3; i++) out += ball(132 - i * 30, 68, 11);
+      return out + A(56, 96, 152, 96, "l", 6) + P("M40 114h248", "i");
+    },
+    /* a press on the button sends a ring outward, and the code that was waiting wakes */
+    signal() {
+      let out = B(48, 50, 76, 34, "b", 8) + B(48, 50, 76, 34, "f i", 8) + shadeBox(50, 70, 72, 12, 4) + P("M70 64h32", "i") + G(P("M100 72l4 30 8-8 8 14 7-4-8-13 12-2z", "b") + P("M100 72l4 30 8-8 8 14 7-4-8-13 12-2z", "f i"), "m");
+      out += P("M142 48a32 32 0 0 1 0 38M156 40a48 48 0 0 1 0 54", "l") + A(170, 66, 204, 66, "k", 8) + B(214, 36, 70, 60, "b", 4) + B(214, 36, 70, 60, "f i", 4);
+      return out + P("M224 50h36M232 62h40M232 74h28M224 86h22", "i") + O(276, 36, 6, "s i");
     }
   },
   /* one drawing, many things made from it */

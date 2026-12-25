@@ -68,7 +68,7 @@
       "level": "programming",
       "accent": "aquamarine",
       "guide": { "topic1": "#topic/oop-dispatch" },
-      "exams": { "q2": { "route": "java", "engine": "legacy", "tier": "C", "questions": 135, "progress": true } }
+      "exams": { "q2": { "route": "java", "engine": "legacy", "tier": "C", "questions": 135, "progress": true }, "et": { "tier": "A" } }
     },
     {
       "id": "math2",

@@ -1,0 +1,153 @@
+{
+  "out": "java/et/js/data",
+  "manifest": {
+    "slug": "java",
+    "subject": "Programming Concepts using Java",
+    "short": "Java",
+    "dataVersion": 1,
+    "defaultExam": "et",
+    "hubUrl": "../../",
+    "fullCourse": false,
+    "officialKeys": true,
+    "coming": []
+  },
+  "exams": {
+    "et": {
+      "label": "End term",
+      "status": "ready",
+      "weeks": [],
+      "examDate": "2027-01-10"
+    }
+  },
+  "syllabus": {
+    "source": "https://study.iitm.ac.in/ds/course_pages/BSCS2005.html",
+    "checked": "2026-12-25",
+    "weeks": [
+      "Basic Object Oriented Programming: Class Hierarchy",
+      "Basic Object Oriented Programming: Inheritance, Overriding",
+      "Basic Object Oriented Programming: Polymorphism",
+      "Basic Object Oriented Programming: Abstract Classes",
+      "Collections. Iterators.",
+      "Generics. Callbacks.",
+      "Cloning. I/O serializations. Packages",
+      "Cloning. I/O serializations. Packages (Continued)",
+      "Exception handling",
+      "Concurrent programming",
+      "Concurrent programming (Continued)",
+      "Concurrent programming (Continued)"
+    ]
+  },
+  "notation": {
+    "output": "what the program prints, line by line",
+    "compile error": "javac rejects the file, so nothing runs",
+    "-ea": "the flag that switches assertions on; they are off without it",
+    "//LINE 1": "a mark in the code that a question points to"
+  },
+  "outOfScope": [],
+  "topics": [
+    {
+      "bankTitle": "Topic 1: Classes, objects and references",
+      "id": "jv-objects",
+      "name": "Classes, objects and references",
+      "short": "Objects",
+      "why": "Follow which name points at which object, and in what order the fields get their values.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 2: Inheritance and dynamic dispatch",
+      "id": "jv-dispatch",
+      "name": "Inheritance and dynamic dispatch",
+      "short": "Dispatch",
+      "why": "Tell which method runs: the declared type picks the signature, the object picks the body.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 3: Abstract classes and interfaces",
+      "id": "jv-abstract",
+      "name": "Abstract classes and interfaces",
+      "short": "Interfaces",
+      "why": "Know what a class owes its parent and its interfaces, and how sorting asks for an order.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 4: Inner classes, iterators and access",
+      "id": "jv-nested",
+      "name": "Inner classes, iterators and access",
+      "short": "Inner classes",
+      "why": "Read classes written inside classes, walk a collection by hand, and name who can see what.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 5: Generics and wildcards",
+      "id": "jv-generics",
+      "name": "Generics and wildcards",
+      "short": "Generics",
+      "why": "Say what a type parameter allows, and what is left of it after erasure.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 6: Collections and maps",
+      "id": "jv-collections",
+      "name": "Collections and maps",
+      "short": "Collections",
+      "why": "Predict what a list, set, map or queue holds after a few lines.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 7: Lambdas, streams and records",
+      "id": "jv-streams",
+      "name": "Lambdas, streams and records",
+      "short": "Streams",
+      "why": "Trace a pipeline element by element, and handle a value that may be missing.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 8: Exceptions and assertions",
+      "id": "jv-exceptions",
+      "name": "Exceptions and assertions",
+      "short": "Exceptions",
+      "why": "Follow control through try, catch and finally, and read what an assert does.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 9: Object cloning",
+      "id": "jv-cloning",
+      "name": "Object cloning",
+      "short": "Cloning",
+      "why": "Tell a shared object from a copied one after clone().",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 10: Files and serialization",
+      "id": "jv-io",
+      "name": "Files and serialization",
+      "short": "Files",
+      "why": "Know what an object keeps through a file, and how readers split their input.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 11: Threads and race conditions",
+      "id": "jv-threads",
+      "name": "Threads and race conditions",
+      "short": "Threads",
+      "why": "Start threads, wait for them, and see why two of them can lose an update.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 12: Locks, monitors and safe collections",
+      "id": "jv-sync",
+      "name": "Locks, monitors and safe collections",
+      "short": "Synchronization",
+      "why": "Make threads take turns: monitors, locks, waiting and safe collections.",
+      "sections": []
+    },
+    {
+      "bankTitle": "Topic 13: Events, callbacks and Swing",
+      "id": "jv-events",
+      "name": "Events, callbacks and Swing",
+      "short": "Events",
+      "why": "Connect a click or a tick of a timer to the code that runs.",
+      "sections": []
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://nerdhub.tech/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://nerdhub.tech/</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://nerdhub.tech/pdsa/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://nerdhub.tech/pdsa/et/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://nerdhub.tech/mlt/q1/</loc><lastmod>2026-12-24</lastmod></url>
@@ -11,17 +11,19 @@
   <url><loc>https://nerdhub.tech/mlf/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://nerdhub.tech/mlf/et/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://nerdhub.tech/java/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://nerdhub.tech/java/et/</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://nerdhub.tech/math2/et/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://nerdhub.tech/stats1/et/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://nerdhub.tech/math1/et/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://nerdhub.tech/stats2/et/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://nerdhub.tech/ct/et/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://nerdhub.tech/dbms/et/</loc><lastmod>2026-12-25</lastmod></url>
-  <url><loc>https://nerdhub.tech/guide/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://nerdhub.tech/guide/</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://nerdhub.tech/key-ledger/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://nerdhub.tech/oppe/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://nerdhub.tech/ct/et/study/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://nerdhub.tech/dbms/et/study/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://nerdhub.tech/java/et/study/</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://nerdhub.tech/java/study/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://nerdhub.tech/java/study/cloning-notes/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://nerdhub.tech/java/study/collections-notes/</loc><lastmod>2026-12-23</lastmod></url>
