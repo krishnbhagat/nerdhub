@@ -2,12 +2,13 @@
 /* The / launcher and the installable offline app, in headless Chrome, served from the repo root as in production.
  * Usage: node tests/hub_pwa_test.js [--shots DIR]     (needs Google Chrome or CHROME=/path; no npm packages) */
 "use strict";
-const http = require("http"), fs = require("fs"), path = require("path"), os = require("os"), vm = require("vm"), { spawn } = require("child_process");
+const http = require("http"), fs = require("fs"), path = require("path"), vm = require("vm"), { spawn } = require("child_process");
 const HUB = path.resolve(__dirname, ".."), ROOT = HUB;
 const SHOTS = process.argv.includes("--shots") ? process.argv[process.argv.indexOf("--shots") + 1] : null;
 const CHROME = process.env.CHROME || ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser"].find(p => fs.existsSync(p));
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf", ".webmanifest": "application/manifest+json" };
 const catalog = require("../tools/lib/catalog");
+const { tmpDir } = require("./tmp.js");
 /* the page background as painted: tokens.css may state it in any notation */
 const BG = "(function(){var x=document.createElement('canvas').getContext('2d');x.fillStyle=getComputedStyle(document.body).backgroundColor;x.fillRect(0,0,1,1);return [].slice.call(x.getImageData(0,0,1,1).data,0,3).join()})()";
 /* the design's two pages, ivory by day and true black at night, as tokens.css sets them: its first block is light, the next dark */
@@ -49,7 +50,7 @@ function serve(port) {
 }
 function launch() {
   return new Promise((res, rej) => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "nerdhub-pwa-"));
+    const dir = tmpDir("nerdhub-pwa-");
     const p = spawn(CHROME, ["--headless=new", "--remote-debugging-port=0", "--user-data-dir=" + dir, "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--disable-background-networking", "--hide-scrollbars", "about:blank"]);
     let buf = "";
     p.stderr.on("data", d => { buf += d; const m = buf.match(/DevTools listening on (ws:\/\/\S+)/); if (m) res({ proc: p, ws: m[1], dir }); });

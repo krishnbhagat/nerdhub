@@ -3,12 +3,13 @@
  * Needs Chrome and a Node with a built-in WebSocket (Node 22 or later).
  * Usage: node tests/cheat_browser_test.js [--shots DIR] */
 "use strict";
-const http = require("http"), fs = require("fs"), path = require("path"), os = require("os"), { spawn } = require("child_process");
+const http = require("http"), fs = require("fs"), path = require("path"), { spawn } = require("child_process");
 const ROOT = path.resolve(__dirname, "..", "..");   /* nerdhub/, so ../shared resolves */
 const SHOTS = process.argv.includes("--shots") ? path.resolve(process.argv[process.argv.indexOf("--shots") + 1]) : "";
 const CHROME = process.env.CHROME || ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium"].find(p => fs.existsSync(p));
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf", ".json": "application/json" };
 const { sweep } = require("../../tests/pace");
+const { tmpDir } = require("../../tests/tmp.js");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let checks = 0; const problems = [], errors = [];
 const ok = (name, cond, extra) => { checks++; if (!cond) problems.push(name + (extra !== undefined ? " " + JSON.stringify(extra) : "")); };
@@ -23,7 +24,7 @@ setTimeout(() => { console.error("cheat_browser_test: timed out"); process.exit(
   });
   await new Promise(r => srv.listen(0, "127.0.0.1", r));
   const BASE = "http://127.0.0.1:" + srv.address().port + "/mlf/index.html";
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mlf-cheat-"));
+  const dir = tmpDir("mlf-cheat-");
   const proc = spawn(CHROME, ["--headless=new", "--remote-debugging-port=0", "--user-data-dir=" + dir, "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--hide-scrollbars", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1", "about:blank"]);
   const url = await new Promise((r, j) => { let b = ""; proc.stderr.on("data", d => { b += d; const m = b.match(/DevTools listening on (ws:\/\/\S+)/); if (m) r(m[1]); }); proc.on("exit", () => j(new Error(b))); });
   const ws = new WebSocket(url); await new Promise(r => { ws.onopen = r; });

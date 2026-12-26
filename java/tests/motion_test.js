@@ -7,7 +7,7 @@
  * The page is offline and any request that leaves the local server is a failure.
  * Usage: node tests/motion_test.js      (CHROME=/path to override) */
 "use strict";
-const http = require("http"), fs = require("fs"), path = require("path"), os = require("os"), { spawn } = require("child_process");
+const http = require("http"), fs = require("fs"), path = require("path"), { spawn } = require("child_process");
 const ROOT = path.resolve(__dirname, "..");
 const CHROME = process.env.CHROME || ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser"].find(p => fs.existsSync(p));
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf" };
@@ -15,6 +15,7 @@ const problems = [], external = [], requests = [];
 let checks = 0;
 const fail = (where, msg) => problems.push(where + ": " + msg);
 const { sweep } = require("../../tests/pace");
+const { tmpDir } = require("../../tests/tmp.js");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 function serve() {
@@ -30,7 +31,7 @@ function serve() {
 }
 function launch() {
   return new Promise((res, rej) => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "motion-chrome-"));
+    const dir = tmpDir("motion-chrome-");
     const p = spawn(CHROME, ["--headless=new", "--remote-debugging-port=0", "--user-data-dir=" + dir, "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--disable-background-networking", "--disable-component-update", "--disable-sync", "--window-size=1280,900", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
     let buf = "";
     p.stderr.on("data", d => { buf += d; const m = buf.match(/DevTools listening on (ws:\/\/\S+)/); if (m) { clearTimeout(slow); res({ proc: p, ws: m[1] }); } });

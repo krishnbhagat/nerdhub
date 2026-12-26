@@ -5,12 +5,13 @@
  * reduced motion, arrow keys), and the two frontend traces proven against the browser's own cascade and event order.
  * Usage: node tests/stage_test.js [--shots DIR]     (needs Google Chrome or CHROME=/path; no npm packages) */
 "use strict";
-const http = require("http"), fs = require("fs"), path = require("path"), os = require("os"), { spawn } = require("child_process");
+const http = require("http"), fs = require("fs"), path = require("path"), { spawn } = require("child_process");
 const { loadData, ROOT } = require("./load_data");
 const SHOTS = process.argv.includes("--shots") ? process.argv[process.argv.indexOf("--shots") + 1] : null;
 const CHROME = process.env.CHROME || ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser"].find(p => fs.existsSync(p));
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf" };
 const { sweep, turn } = require("../../tests/pace");
+const { tmpDir } = require("../../tests/tmp.js");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 /* the site's optional sign-in sync (js/sync.js) asks for Firebase at boot; it is blocked here and counted apart */
 const SYNC_HOSTS = /^https:\/\/(www\.gstatic\.com\/firebasejs\/|[\w-]+\.googleapis\.com\/|[\w-]+\.firebaseapp\.com\/)/;
@@ -109,7 +110,7 @@ function leftovers(id) {
     rsp.writeHead(200, { "Content-Type": TYPES[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(rsp);
   });
   await new Promise(r => srv.listen(0, "127.0.0.1", r));
-  const ORIGIN = "http://127.0.0.1:" + srv.address().port, dir = fs.mkdtempSync(path.join(os.tmpdir(), "mad1-stage-"));
+  const ORIGIN = "http://127.0.0.1:" + srv.address().port, dir = tmpDir("mad1-stage-");
   const proc = spawn(CHROME, ["--headless=new", "--remote-debugging-port=0", "--user-data-dir=" + dir, "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--disable-background-networking", "--disable-component-update", "--disable-sync", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
   const ws = await new Promise((res, rej) => { let buf = ""; proc.stderr.on("data", d => { buf += d; const m = buf.match(/DevTools listening on (ws:\/\/\S+)/); if (m) res(m[1]) }); setTimeout(() => rej(new Error("chrome did not start\n" + buf)), 20000) });
   const cdp = new CDP(ws); await cdp.open();

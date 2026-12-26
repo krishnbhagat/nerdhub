@@ -2,14 +2,14 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
 const { readSite, readJson } = require('../lib/io');
 const { BANKS } = require('../banks');
+const { tmpDir } = require("../../../tests/tmp.js");
 
 const write = (file, data) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(data)); };
 const scratch = (site, topics = {}) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'readsite-'));
+  const dir = tmpDir('readsite-');
   write(path.join(dir, 'site.json'), site);
   for (const [name, t] of Object.entries(topics)) write(path.join(dir, 'topics', name), t);
   return dir;

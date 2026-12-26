@@ -11,6 +11,7 @@ const { sha256 } = require('./lib/hash');
 const { buildBank, compareManifests } = require('./lib/build');
 const { checkCommitted } = require('./lib/check');
 const { checkContent } = require('./lib/content');
+const { lessonIssues } = require('./lib/lesson-schema');
 const { checkEmitted, siteOf, solutionsTextOf } = require('./lib/check-emit');
 const { STUBS, PACK_PARTS, packsDir, manifestState, syncManifest } = require('../lib/packs');
 const { splitManifest } = require('../lib/page-data');
@@ -83,6 +84,7 @@ function run(argv) {
       }
       if (!report(`${bank.id} committed outputs`, checkCommitted(committed))) code = 1;
       if (target && !report(`${bank.id} emitted packs`, checkEmitted({ manifest: committed.manifest, emitted: target.emitted, target, solutionsText: solutionsTextOf(bank) }))) code = 1;
+      if (target && !report(`${bank.id} lessons`, { issues: lessonIssues(target.site), warnings: [] })) code = 1;
       const text = solutionsTextOf(bank);
       if (!report(`${bank.id} content`, checkContent({ site: target.site, solutions: text ? JSON.parse(text) : null }))) code = 1;
       continue;

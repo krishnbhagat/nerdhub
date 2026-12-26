@@ -6,7 +6,8 @@
  * Needs Google Chrome (or CHROME=/path). No npm packages: Node's built-in WebSocket speaks the DevTools protocol.
  * Usage: node tests/browser_test.js [--fixture] [--quick] */
 "use strict";
-const http = require("http"), fs = require("fs"), path = require("path"), os = require("os"), { spawn } = require("child_process");
+const http = require("http"), fs = require("fs"), path = require("path"), { spawn } = require("child_process");
+const { tmpDir } = require("../../tests/tmp.js");
 const ROOT = path.resolve(__dirname, "..");
 const FIXTURE = process.argv.includes("--fixture"), QUICK = process.argv.includes("--quick");
 const ONLY = (process.argv[process.argv.indexOf("--only") + 1] || "").split(",").filter(x => process.argv.includes("--only") && x);
@@ -35,7 +36,7 @@ function serve() {
 }
 function launch() {
   return new Promise((res, rej) => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mad1-chrome-"));
+    const dir = tmpDir("mad1-chrome-");
     const p = spawn(CHROME, ["--headless=new", "--remote-debugging-port=0", "--user-data-dir=" + dir, "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--disable-background-networking", "--disable-component-update", "--disable-sync", "--window-size=1280,900", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
     let buf = "";
     p.stderr.on("data", d => { buf += d; const m = buf.match(/DevTools listening on (ws:\/\/\S+)/); if (m) res({ proc: p, ws: m[1], dir }); });

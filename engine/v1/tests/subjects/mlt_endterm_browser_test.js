@@ -19,7 +19,7 @@
  * Run it on its own: it drives one Chrome. */
 "use strict";
 const solveJourney = require("../../../../tests/solve-journey.js");
-const http = require("http"), fs = require("fs"), path = require("path"), os = require("os"), zlib = require("zlib"), { spawn } = require("child_process");
+const http = require("http"), fs = require("fs"), path = require("path"), zlib = require("zlib"), { spawn } = require("child_process");
 const NERDHUB = path.resolve(__dirname, "../../../..");   /* served as the site root, so the install/offline script stays out */
 const AI_FILES = path.resolve(NERDHUB, "shared/ai");   /* the one folder the page needs from outside nerdhub/ */
 const AI_HOST = "https://generativelanguage.googleapis.com/";
@@ -29,6 +29,7 @@ const SHOTS = arg("--shots");
 const CHROME = process.env.CHROME || ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser"].find(p => fs.existsSync(p));
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf", ".json": "application/json" };
 const { frames, sweep } = require("../../../../tests/pace.js");
+const { tmpDir } = require("../../../../tests/tmp.js");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const problems = [];
 let checks = 0, where = "start";
@@ -61,7 +62,7 @@ function serve() {
 /* --disable-ipc-flooding-protection: Chrome otherwise ignores hash changes after about 200 in ten seconds, which this test makes */
 function launch() {
   return new Promise((res, rej) => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "nerdhub-endterm-"));
+    const dir = tmpDir("nerdhub-endterm-");
     const p = spawn(CHROME, ["--headless=new", "--remote-debugging-port=0", "--user-data-dir=" + dir, "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--disable-background-networking", "--hide-scrollbars", "--mute-audio", "--disable-ipc-flooding-protection", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
     let buf = "";
     p.stderr.on("data", d => { buf += d; const m = buf.match(/DevTools listening on (ws:\/\/\S+)/); if (m) res({ proc: p, ws: m[1], dir }); });

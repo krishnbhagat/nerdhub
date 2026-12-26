@@ -7,7 +7,8 @@
  * must fail silently.
  * Usage: node tests/browser_test.js [--fixture] [--only "home,topic/fixture"]      (CHROME=/path to override) */
 "use strict";
-const http = require("http"), fs = require("fs"), path = require("path"), os = require("os"), { spawn } = require("child_process");
+const http = require("http"), fs = require("fs"), path = require("path"), { spawn } = require("child_process");
+const { tmpDir } = require("../../tests/tmp.js");
 const ROOT = path.resolve(__dirname, "..");
 const FIXTURE = process.argv.includes("--fixture");
 const ONLY = (process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1] || "" : "").split(",").filter(Boolean);
@@ -36,7 +37,7 @@ function serve() {
 }
 function launch() {
   return new Promise((res, rej) => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "site-chrome-"));
+    const dir = tmpDir("site-chrome-");
     const p = spawn(CHROME, ["--headless=new", "--remote-debugging-port=0", "--user-data-dir=" + dir, "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--disable-background-networking", "--disable-component-update", "--disable-sync", "--window-size=1280,900", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
     let buf = "";
     p.stderr.on("data", d => { buf += d; const m = buf.match(/DevTools listening on (ws:\/\/\S+)/); if (m) res({ proc: p, ws: m[1], dir }); });

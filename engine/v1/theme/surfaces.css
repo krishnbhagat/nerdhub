@@ -1801,7 +1801,7 @@ html[data-focus="on"] .nh-lwrap { grid-template-columns: minmax(0, 1fr); }
   .nh-rb li { padding: 4px 0; }
   .nh-rb-keys li > *, .nh-rb-tex { overflow: visible; }
 }
-@media (max-width: 400px) { .nh-tools .nh-guidebtn { min-width: 26px; padding: 0; } .nh-top > .nh-cta { padding: 0 5px; } .nh-top > .nh-brand { flex: 0 1 auto; } .nh-brand-name { min-width: 0; } }
+@media (max-width: 400px) { .nh-tools .nh-guidebtn { min-width: 26px; padding: 0; } .nh-top > .nh-cta { padding: 0 5px; } .nh-top > .nh-brand { flex: 0 1 auto; } .nh-brand-name { min-width: 0; } .nh-top > .nh-cta [aria-hidden] { display: none; } }   /* the button's arrow gives way before a course's name does */
 
 /* ================= the degree level: one tint, in two places only =================
  * the dot before the breadcrumb and the marker of the page you are on (data-level on <html>, tokens.css) */

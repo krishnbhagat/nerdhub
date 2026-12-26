@@ -4,11 +4,12 @@
  * machine: Chrome cannot resolve any name, the PostHog SDK and Firebase are small stand-ins written below.
  * Usage: node tests/analytics_test.js     (needs Google Chrome or CHROME=/path; no npm packages) */
 "use strict";
-const fs = require("fs"), path = require("path"), os = require("os"), vm = require("vm"), { spawn, execFileSync } = require("child_process");
+const fs = require("fs"), path = require("path"), vm = require("vm"), { spawn, execFileSync } = require("child_process");
 const HUB = path.resolve(__dirname, ".."), ROOT = HUB;
 const CHROME = process.env.CHROME || ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser"].find(p => fs.existsSync(p));
 const SITE = "https://nerdhub.tech", KEY = "phc_testkey123";
 const { pacer } = require("./pace.js");
+const { tmpDir } = require("./tmp.js");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const problems = [], FOUND = {};
 let checks = 0, where = "start";
@@ -65,7 +66,7 @@ function worker() {
 
 function statics() {
   where = "build";
-  const out = fs.mkdtempSync(path.join(os.tmpdir(), "nerdhub-an-build-"));
+  const out = tmpDir("nerdhub-an-build-");
   execFileSync("node", [path.join(ROOT, "tools/build-public.js")], { cwd: ROOT, env: { ...process.env, BUILD_PUBLIC_OUT: out } });
   for (const d of ["functions", "docs", "tools", "tests"]) ok(!fs.existsSync(path.join(out, d)), "the build holds " + d);
   const wrapper = read("shared/analytics.js");
@@ -92,7 +93,7 @@ const FIREBASE = {
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json" };
 
 async function browser() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "nerdhub-an-"));
+  const dir = tmpDir("nerdhub-an-");
   const proc = spawn(CHROME, ["--headless=new", "--remote-debugging-port=0", "--user-data-dir=" + dir, "--no-first-run", "--disable-extensions", "--disable-background-networking", "--host-resolver-rules=MAP * ~NOTFOUND", "about:blank"]);
   const wsUrl = await new Promise((res, rej) => { let b = ""; proc.stderr.on("data", d => { b += d; const m = b.match(/DevTools listening on (ws:\/\/\S+)/); if (m) res(m[1]); }); setTimeout(() => rej(new Error("chrome did not start")), 20000); });
   const ws = new WebSocket(wsUrl), wait = {}; let id = 0, S = null, handler = () => {};

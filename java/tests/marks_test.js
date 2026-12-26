@@ -15,7 +15,8 @@ const SITE = {
 /* the question above decides which lesson and list the pin and report steps use */
 SITE.pyqListHash = "#topic/oop-dispatch/pyqs";
 SITE.lessonHash = "#topic/cloning/lesson/" + require("./load_data").loadData({}).APP.topics.cloning.sections[0].id;
-const http = require("http"), fs = require("fs"), path = require("path"), os = require("os"), { spawn } = require("child_process");
+const http = require("http"), fs = require("fs"), path = require("path"), { spawn } = require("child_process");
+const { tmpDir } = require("../../tests/tmp.js");
 const ROOT = path.resolve(__dirname, "..");
 const SHOTS = process.env.SHOTS || "";
 const CHROME = process.env.CHROME || ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser"].find(p => fs.existsSync(p));
@@ -42,7 +43,7 @@ function serve() {
 }
 function launch() {
   return new Promise((res, rej) => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "marks-chrome-"));
+    const dir = tmpDir("marks-chrome-");
     const p = spawn(CHROME, ["--headless=new", "--remote-debugging-port=0", "--user-data-dir=" + dir, "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--disable-background-networking", "--disable-component-update", "--disable-sync", "--window-size=1280,900", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
     let buf = "";
     p.stderr.on("data", d => { buf += d; const m = buf.match(/DevTools listening on (ws:\/\/\S+)/); if (m) res({ proc: p, ws: m[1], dir }); });

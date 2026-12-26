@@ -205,6 +205,8 @@ const later = {};
 const makeWorkspace = packs ? new Promise((r, j) => { later.r = r; later.j = j; }) : null;
 makeWorkspace?.catch(() => {});
 const PRIVATE = "NERDHUB_PACKS_DIR is not here";
+/* the private tests run every Java program a key rests on: under three minutes on a quiet machine, far more on a busy one */
+const PRIVATE_LIMIT = 900;
 const rows = [];
 /** start a check now; it is one row of the table */
 function row(name, run) {
@@ -233,7 +235,7 @@ row("service worker version", async () => { const published = spawnSync("git", [
 row("tests: tools", () => all(inDir("tools/tests", ".test.js").concat(inDir("tools/tests", ".test.mjs")).map(f => tests([f], { env })), passed));
 row("tests: banks", () => all([tests(inDir("tools/banks/tests", ".test.js"), { env })], passed));
 row("tests: shared, oppe", () => all([tests(inDir("tests", ".test.js").concat(inDir("shared/ai/tests", ".test.js")).concat(inDir("oppe/tests", ".test.mjs")))], passed));
-row("tests: private", () => (packs ? all([tests(walk(path.join(packs, "private-tests")).filter(f => f.endsWith(".test.js")).map(f => path.join(packs, "private-tests", f)), { env })], passed) : skip(PRIVATE)));
+row("tests: private", () => (packs ? all([tests(walk(path.join(packs, "private-tests")).filter(f => f.endsWith(".test.js")).map(f => path.join(packs, "private-tests", f)), { env, limit: PRIVATE_LIMIT })], passed) : skip(PRIVATE)));
 row("tests: engine", () => (packs ? engine() : skip(PRIVATE)));
 row("tests: older subjects", () => (packs ? subjects() : skip(PRIVATE)));
 row("java examples", () => (packs ? javaExamples() : skip(PRIVATE)));

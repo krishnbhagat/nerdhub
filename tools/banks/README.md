@@ -36,6 +36,8 @@ Per bank, the private folder holds these committed files:
 
 `check` also reads the authored content (`lib/content.js`): TeX in a `trace` or `handTrace` body cell or answer, which the page
 prints as source, and a topic whose `predict` and `yourMove` blocks all have the first choice as the answer.
+It checks the shape of every lesson section too (`lib/lesson-schema.js`): a field the page reads as a list, `remember` among them, must
+be a list, a block needs a known type with what it is drawn from, and a `flow` step may only name blocks and quiz checks that exist.
 
 A full re-parse also fails on: header count differing from parsed blocks, leftover or unplaceable lines, a failed round trip, unbalanced `$`, duplicate ids, missing sidecar keys, `sidecar.options_count` differing from the parsed options, an answer outside the options, a sidecar id of a shipped paper missing from the bank, and fingerprint drift against the committed manifest. Each problem has a code (`OPTIONS_COUNT_MISMATCH`, `DROP_UNLISTED`, ...) that the tests name.
 

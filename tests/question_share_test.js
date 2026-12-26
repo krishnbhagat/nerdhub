@@ -6,7 +6,7 @@
  * Usage: node tests/question_share_test.js [--only mlt] [--shots DIR]   (needs Google Chrome or CHROME=; no npm)
  * Run it on its own: it drives one Chrome. */
 "use strict";
-const http = require("http"), fs = require("fs"), path = require("path"), os = require("os"), { spawn } = require("child_process");
+const http = require("http"), fs = require("fs"), path = require("path"), { spawn } = require("child_process");
 const ROOT = path.resolve(__dirname, "..");
 const arg = n => process.argv.includes(n) ? process.argv[process.argv.indexOf(n) + 1] : null;
 const ONLY = arg("--only"), SHOTS = arg("--shots");
@@ -14,6 +14,7 @@ const CHROME = process.env.CHROME || ["/Applications/Google Chrome.app/Contents/
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf", ".json": "application/json", ".webmanifest": "application/manifest+json" };
 const OWN = "KMNPQRST", OTHER = "ABCDEFGH";
 const { pacer } = require("./pace.js");
+const { tmpDir } = require("./tmp.js");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const problems = [];
 let checks = 0, where = "start";
@@ -70,7 +71,7 @@ function serve() {
 }
 function launch() {
   return new Promise((res, rej) => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "nerdhub-qs-"));
+    const dir = tmpDir("nerdhub-qs-");
     const p = spawn(CHROME, ["--headless=new", "--remote-debugging-port=0", "--user-data-dir=" + dir, "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--disable-background-networking", "about:blank"]);
     let buf = "";
     p.stderr.on("data", d => { buf += d; const m = buf.match(/DevTools listening on (ws:\/\/\S+)/); if (m) res({ proc: p, ws: m[1], dir }); });

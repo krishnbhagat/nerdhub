@@ -5,6 +5,8 @@
 "use strict";
 const fs = require("fs"), path = require("path"), os = require("os"), vm = require("vm"), { spawnSync } = require("child_process");
 const JAVAC = process.env.JAVAC || "javac", JAVA = process.env.JAVA || "java";
+/* a JVM that touches AWT puts an icon in the macOS Dock; this keeps it out, and other systems ignore it */
+const QUIET = "-Dapple.awt.UIElement=true";
 const APP = {};
 vm.runInNewContext(fs.readFileSync(path.resolve(__dirname, "../js/data/cheat-data.js"), "utf8"), { window: { APP } });
 const only = process.argv[2];
@@ -31,7 +33,7 @@ function check(name, x) {
     sources = x.files.map(([rel, src]) => { const f = path.join(dir, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, src + "\n"); return f; });
     main = x.main;
   } else fs.writeFileSync(path.join(dir, "Main.java"), "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\n" + (x.top || "") + "\npublic class Main {\n  public static void main(String[] args) {\n" + x.code + "\n  }\n}\n");
-  const c = spawnSync(JAVAC, ["-d", dir].concat(sources), { encoding: "utf8" });
+  const c = spawnSync(JAVAC, ["-J" + QUIET, "-d", dir].concat(sources), { encoding: "utf8" });
   if (c.error) throw c.error;
   const bad = why => failures.push(name + ": " + why);
   if (x.error) {
@@ -41,7 +43,7 @@ function check(name, x) {
   }
   if (c.status !== 0) return bad("does not compile:\n" + c.stderr);
   if (x.files && !x.main) return;
-  const r = spawnSync(JAVA, (x.run ? x.run.split(" ") : []).concat(["-cp", dir, main || "none"]), { encoding: "utf8", timeout: 20000 });
+  const r = spawnSync(JAVA, [QUIET].concat(x.run ? x.run.split(" ") : [], ["-cp", dir, main || "none"]), { encoding: "utf8", timeout: 20000 });
   const out = (r.stdout || "").replace(/\n+$/, "");
   if (out !== (x.out || "")) bad("output " + JSON.stringify(out) + " != " + JSON.stringify(x.out || ""));
   if (x.throws) { if (!new RegExp("Exception in thread \"main\" [\\w.]*\\b" + x.throws + "\\b").test(r.stderr)) bad("did not throw " + x.throws + ": " + r.stderr); }
