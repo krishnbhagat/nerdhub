@@ -49,6 +49,9 @@ test('a topic file without an id is refused', () => {
 test('the real banks read the same through readSite as straight from site.json while they have no topics folder', () => {
   for (const bank of Object.values(BANKS)) {
     if (fs.existsSync(path.join(bank.dir, 'topics'))) continue;
-    assert.deepEqual(readSite(bank.publicDir, bank.dir), readJson(path.join(bank.publicDir, 'site.json')));
+    const site = readJson(path.join(bank.publicDir, 'site.json'));
+    const upsolve = path.join(bank.publicDir, 'upsolve.json');
+    if (fs.existsSync(upsolve)) site.upsolve = readJson(upsolve).problems;
+    assert.deepEqual(readSite(bank.publicDir, bank.dir), site);
   }
 });
