@@ -11,6 +11,9 @@ function markAttr(e) {
   return fs.existsSync(file) ? ' data-mark="' + esc(fs.readFileSync(file, "utf8").trim()) + '"' : "";
 }
 
+/** the tab icon: the subject's own where it has one, else the site's, never another subject's */
+const iconOf = e => (fs.existsSync(path.join(__dirname, "../..", e.subject, "favicon.svg")) ? "../../" + e.subject + "/favicon.svg" : "../../assets/favicon.svg");
+
 function page(e, siblings) {
   const title = esc(e.short + " " + e.label + " practice and timed paper"), url = "https://nerdhub.tech/" + e.dir + "/";
   return `<!doctype html>
@@ -26,7 +29,7 @@ ${marker}
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="https://nerdhub.tech/assets/og/nerdhub.png">
 <link rel="manifest" href="../../manifest.webmanifest">
-<link rel="icon" href="../../mlt/favicon.svg">
+<link rel="icon" href="${iconOf(e)}">
 <link rel="stylesheet" href="../../mlt/vendor/katex/katex.min.css">
 <link rel="stylesheet" href="../../assets/css/tokens.css">
 <link rel="stylesheet" href="../../assets/css/topic.css">
