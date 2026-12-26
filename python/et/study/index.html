@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" data-level="foundation" data-accent="aquamarine">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python End term notes, topic by topic · Programming in Python (IITM BS)</title>
+<meta name="description" content="Free Python End term study guide for IIT Madras BS Programming in Python: 29 lessons in 10 topics, from Values, Loops, Strings onwards.">
+<link rel="canonical" href="https://nerdhub.tech/python/et/study/">
+<meta property="og:type" content="article"><meta property="og:title" content="Python End term notes, topic by topic · Programming in Python (IITM BS)"><meta property="og:description" content="Free Python End term study guide for IIT Madras BS Programming in Python: 29 lessons in 10 topics, from Values, Loops, Strings onwards."><meta property="og:url" content="https://nerdhub.tech/python/et/study/">
+<meta property="og:image" content="https://nerdhub.tech/assets/og/nerdhub.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../../mlt/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../../study.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"Python End term study guide","description":"Free Python End term study guide for IIT Madras BS Programming in Python: 29 lessons in 10 topics, from Values, Loops, Strings onwards.","url":"https://nerdhub.tech/python/et/study/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Course guide","about":"Programming in Python","educationalLevel":"Undergraduate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"nerdhub","item":"https://nerdhub.tech/"},{"@type":"ListItem","position":2,"name":"Python End term notes","item":"https://nerdhub.tech/python/et/study/"}]}]}</script>
+</head>
+<body>
+<header><nav aria-label="Breadcrumb"><a href="/">nerdhub</a> / Python End term notes</nav><h1>Python End term study guide</h1></header>
+<main>
+<p>Programming in Python. The newest paper is kept for the timed paper. Questions whose official key is wrong are in the <a href="/key-ledger/">Key Ledger</a>.</p>
+<p><a class="btn" href="../">Open practice</a></p>
+<section class="topic"><h2><a href="../#topic/py-values">Values, types and expressions</a></h2><p>What type a value has, and the order in which an expression is worked out.</p><ul class="lessons"><li><a href="../#topic/py-values/lesson/types">Values and their types</a> <span>Every value has a type, and the type decides what <code>+</code>, <code>*</code> and a test do with it.</span></li>
+<li><a href="../#topic/py-values/lesson/operators">Operators and precedence</a> <span>Python does <code>**</code> first, then <code>* / // %</code>, then <code>+ -</code>, then comparisons, then <code>not</code>, <code>and</code>, <code>or</code>.</span></li></ul></section>
+<section class="topic"><h2><a href="../#topic/py-flow">Conditions and loops</a></h2><p>Which branch runs, how many times a loop turns, and what it has printed by the end.</p><ul class="lessons"><li><a href="../#topic/py-flow/lesson/branches">Choosing a branch</a> <span>An <code>if</code>/<code>elif</code>/<code>else</code> chain runs the first branch whose test is true, and no other.</span></li>
+<li><a href="../#topic/py-flow/lesson/loops">Tracing loops</a> <span>A trace writes the value of each variable after every turn, so nothing is held in the head.</span></li>
+<li><a href="../#topic/py-flow/lesson/nested">Nested loops, break and continue</a> <span>An inner loop runs completely for each turn of the outer one; <code>break</code> leaves only the loop it is in.</span></li></ul></section>
+<section class="topic"><h2><a href="../#topic/py-strings">Strings</a></h2><p>Cut a string by positions and build a new one without changing the old.</p><ul class="lessons"><li><a href="../#topic/py-strings/lesson/slicing">Indexing and slicing</a> <span>Positions count from 0 on the left and from -1 on the right; a slice stops before its end.</span></li>
+<li><a href="../#topic/py-strings/lesson/methods">String methods</a> <span>A string method returns a new value and leaves the string it was called on as it was.</span></li>
+<li><a href="../#topic/py-strings/lesson/building">Building strings</a> <span>To build a string, start empty and add one piece per turn of a loop.</span></li></ul></section>
+<section class="topic"><h2><a href="../#topic/py-lists">Lists, tuples and mutability</a></h2><p>One list or two, what a method changes, and how a matrix or a comprehension is read.</p><ul class="lessons"><li><a href="../#topic/py-lists/lesson/aliasing">One list or two</a> <span><code>b = a</code> gives the same list a second name; a copy makes a second list.</span></li>
+<li><a href="../#topic/py-lists/lesson/methods">List methods and sorting</a> <span>Methods such as <code>append</code> and <code>sort</code> change the list and return <code>None</code>; <code>sorted</code> returns a new list.</span></li>
+<li><a href="../#topic/py-lists/lesson/matrix">Matrices and nested lists</a> <span>A matrix is a list of rows: <code>m[i][j]</code> is row <code>i</code>, then column <code>j</code>.</span></li>
+<li><a href="../#topic/py-lists/lesson/comprehensions">List comprehensions</a> <span><code>[expr for x in items if test]</code> builds a new list in one line.</span></li>
+<li><a href="../#topic/py-lists/lesson/searching">Searching, filtering and combining</a> <span>Walk the list once, keeping what you need: a best value, a count or a new list.</span></li>
+<li><a href="../#topic/py-lists/lesson/tuples">Tuples</a> <span>A tuple is a list that cannot be changed: you can read it, unpack it and use it as a key.</span></li></ul></section>
+<section class="topic"><h2><a href="../#topic/py-dicts">Dictionaries and sets</a></h2><p>Count and group by key, and use sets for membership and overlap.</p><ul class="lessons"><li><a href="../#topic/py-dicts/lesson/counting">Counting and grouping</a> <span>A dictionary keeps one value for each key; counting adds to that value each time the key comes round.</span></li>
+<li><a href="../#topic/py-dicts/lesson/walking">Dictionary methods and iteration</a> <span>A loop over a dictionary gives its keys, in the order they were first added.</span></li>
+<li><a href="../#topic/py-dicts/lesson/sets">Sets</a> <span>A set keeps each item once and answers membership and overlap questions.</span></li></ul></section>
+<section class="topic"><h2><a href="../#topic/py-functions">Functions, scope and functional tools</a></h2><p>What a call receives, what it returns, and where a name is looked up.</p><ul class="lessons"><li><a href="../#topic/py-functions/lesson/arguments">Arguments and return values</a> <span>A call gives values to the parameters, runs the body, and hands back what <code>return</code> names.</span></li>
+<li><a href="../#topic/py-functions/lesson/scope">Scope and global names</a> <span>A name assigned inside a function is local to it, unless the function declares it <code>global</code>.</span></li>
+<li><a href="../#topic/py-functions/lesson/functional">lambda, map, filter, zip</a> <span>These take a function or several sequences and give the items one at a time.</span></li></ul></section>
+<section class="topic"><h2><a href="../#topic/py-recursion">Recursion</a></h2><p>Follow the calls down to the base case and the answers back up.</p><ul class="lessons"><li><a href="../#topic/py-recursion/lesson/tracing">Tracing recursive calls</a> <span>Write each call on its own line until the base case, then fill in the returns from the bottom up.</span></li>
+<li><a href="../#topic/py-recursion/lesson/writing">Writing recursive functions</a> <span>State the smallest case, then say how a bigger case is built from the answer to a smaller one.</span></li></ul></section>
+<section class="topic"><h2><a href="../#topic/py-errors">Exceptions and modules</a></h2><p>Which block runs when something goes wrong, and what a module gives you.</p><ul class="lessons"><li><a href="../#topic/py-errors/lesson/handling">try, except, else and finally</a> <span>Code that may fail goes in <code>try</code>; the matching <code>except</code> runs on failure, <code>else</code> on success, and <code>finally</code> always.</span></li>
+<li><a href="../#topic/py-errors/lesson/raising">Raising and handling errors</a> <span><code>raise</code> starts an error on purpose, and it travels up the calls until an <code>except</code> catches it.</span></li>
+<li><a href="../#topic/py-errors/lesson/modules">Modules and libraries</a> <span><code>import</code> runs a module once and gives you its names under the module&#39;s name.</span></li></ul></section>
+<section class="topic"><h2><a href="../#topic/py-files">Files</a></h2><p>Where the file pointer is, what a read returns and what a mode allows.</p><ul class="lessons"><li><a href="../#topic/py-files/lesson/reading">Reading files</a> <span>A file object remembers where it is; every read carries on from that place.</span></li>
+<li><a href="../#topic/py-files/lesson/writing">Writing and appending</a> <span><code>&#39;w&#39;</code> empties the file first, <code>&#39;a&#39;</code> adds at the end, and <code>write</code> adds no newline of its own.</span></li></ul></section>
+<section class="topic"><h2><a href="../#topic/py-oop">Classes and objects</a></h2><p>What belongs to one object, what the class shares, and which method runs.</p><ul class="lessons"><li><a href="../#topic/py-oop/lesson/objects">Objects, attributes and methods</a> <span>A class is a plan; each object made from it keeps its own attributes, and a method receives the object as <code>self</code>.</span></li>
+<li><a href="../#topic/py-oop/lesson/inheritance">Inheritance and overriding</a> <span>A child class gets everything its parent has, and its own method of the same name is used first.</span></li></ul></section>
+</main>
+<footer><p>IITM BS · End term · unofficial, not affiliated with IIT Madras.</p><p><a href="mailto:support@nerdhub.tech?subject=nerdhub%20feedback%3A%20python%2Fet%2Fstudy%2F">Report a mistake or ask for something</a> · <a href="/privacy.html">Privacy</a></p></footer>
+<script defer src="../../../mlt/vendor/katex/katex.min.js"></script>
+<script defer src="../../../mlt/vendor/katex/auto-render.min.js"></script>
+<script>addEventListener("DOMContentLoaded",function(){window.renderMathInElement&&renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],ignoredClasses:["dollar"],throwOnError:false})})</script>
+<script defer src="/shared/analytics.js"></script>
+<script defer src="/shared/founding-pass.js"></script>
+</body>
+</html>

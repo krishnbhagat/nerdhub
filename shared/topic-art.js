@@ -95,6 +95,7 @@
   };
   /* which figure a topic has. An exam's own prefix (et-, q1-) is taken off first */
   const OF = {
+    "py-values": "pyValues", "py-flow": "pyFlow", "py-strings": "pyStrings", "py-lists": "pyLists", "py-dicts": "pyDicts", "py-functions": "pyFunctions", "py-recursion": "pyRecursion", "py-errors": "pyErrors", "py-files": "pyFiles", "py-oop": "pyOop",
     "md-web": "web", "md-perf": "speed", "md-frontend": "page", "md-python": "wrap", "md-flask": "flask", "md-template": "template", "md-rest": "rest", "md-db": "store", "md-security": "guard", "md-testing": "checks",
     "jv-objects": "memory", "jv-dispatch": "dispatch", "jv-abstract": "owed", "jv-nested": "walls", "jv-generics": "typed", "jv-collections": "shelves", "jv-streams": "stream", "jv-exceptions": "caught", "jv-cloning": "copies", "jv-io": "stored", "jv-threads": "strands", "jv-sync": "turns", "jv-events": "signal",
     "db-model": "dbModel", "db-algebra": "dbAlgebra", "db-sql-lang": "dbSql", "db-er": "dbEr", "db-fd": "dbFd", "db-normal": "dbNormal", "db-storage": "dbStorage", "db-index": "dbIndex", "db-txn": "dbTxn", "db-locks": "dbLocks", "db-recovery": "dbRecovery", "db-query": "dbQuery",
