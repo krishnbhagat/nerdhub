@@ -2,7 +2,7 @@
 /* "Watch Just Enough" video strips, in headless Chrome, offline: no request leaves the machine, before or after Play.
  * Usage: node tests/video_test.js [--shots DIR]     (needs Google Chrome or CHROME=/path; no npm packages) */
 "use strict";
-const http = require("http"), fs = require("fs"), path = require("path"), os = require("os"), { spawn } = require("child_process");
+const http = require("http"), fs = require("fs"), path = require("path"), { spawn } = require("child_process");
 const ROOT = path.resolve(__dirname, "..");
 const SHOTS = process.argv.includes("--shots") ? process.argv[process.argv.indexOf("--shots") + 1] : null;
 const PLAYER = /^https:\/\/www\.youtube-nocookie\.com\/embed\//;
@@ -12,6 +12,7 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/cs
 const SYNC_HOSTS = /^https:\/\/(www\.gstatic\.com\/firebasejs\/|[\w-]+\.googleapis\.com\/|[\w-]+\.firebaseapp\.com\/)/;
 const FILES = ["/js/videos.js", "/js/data/videos.js"];
 const { sweep, turn } = require("../../tests/pace");
+const { tmpDir } = require("../../tests/tmp.js");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const problems = [], requests = [], external = [], failing = {};
 let checks = 0, where = "start", expecting = false;
@@ -33,7 +34,7 @@ function serve() {
 }
 function launch() {
   return new Promise((res, rej) => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mad1-video-"));
+    const dir = tmpDir("mad1-video-");
     const p = spawn(CHROME, ["--headless=new", "--remote-debugging-port=0", "--user-data-dir=" + dir, "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--disable-background-networking", "--disable-component-update", "--disable-sync", "--window-size=1280,900", "--disable-features=IsolateOrigins,site-per-process", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
     let buf = "";
     p.stderr.on("data", d => { buf += d; const m = buf.match(/DevTools listening on (ws:\/\/\S+)/); if (m) res({ proc: p, ws: m[1] }); });

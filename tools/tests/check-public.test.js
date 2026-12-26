@@ -8,6 +8,7 @@ const os = require("node:os");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 const G = require("../lib/check-public.js");
+const { tmpDir } = require("../../tests/tmp.js");
 
 const REPO = path.resolve(__dirname, "../..");
 const AI_HOSTS = ["generativelanguage.googleapis.com", "openrouter.ai", "api.groq.com", "api.openai.com", "api.anthropic.com"];
@@ -34,7 +35,7 @@ function base(over) {
   return Object.assign(f, over);
 }
 function site(files) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "gate-"));
+  const dir = tmpDir("gate-");
   for (const [p, text] of Object.entries(files)) {
     if (text === null) continue;
     fs.mkdirSync(path.dirname(path.join(dir, p)), { recursive: true });
@@ -144,7 +145,7 @@ test("OPPE policy authorizes the sandbox bootstrap, local WASM, worker and video
 
 /* The real site: build it the way Cloudflare does into a scratch folder, then break it three ways and see the gate notice each. */
 test("the real site passes the gate, and the gate notices a broken link, a missing precached file and a ghost sitemap page", () => {
-  const out = fs.mkdtempSync(path.join(os.tmpdir(), "gate-real-"));
+  const out = tmpDir("gate-real-");
   const good = spawnSync(process.execPath, [path.join(REPO, "tools/build-public.js")], { encoding: "utf8", env: Object.assign({}, process.env, { BUILD_PUBLIC_OUT: out }) });
   assert.equal(good.status, 0, good.stdout + good.stderr);
   assert.match(good.stdout, /deploy gate ok \(\d+ internal links, \d+ precached files, \d+ sitemap pages/);

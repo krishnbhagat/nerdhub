@@ -14,7 +14,8 @@ const SITE = {
   papers: 'var papers=N.manifest.papers.slice().reverse(),all=[];N.manifest.topics.forEach(function(m){all=all.concat(N.topics[m.id].pyqs)});function ids(p){return all.filter(function(q){return q.exam===p}).map(function(q){return String(q.id)})}',
   routes: 'var R=["#home","#practice","#mock","#cards","#mistakes","#proof","#panic","#pinned","#score","#plan","#sheet","#things","#traps","#coverage","#examday","#backup","#glossary","#refresh","#exam","#cheatsheet","#analysis","#videos"];N.manifest.topics.forEach(function(m){var t=N.topics[m.id];R.push("#topic-"+m.id);t.sections.forEach(function(s){R.push("#topic-"+m.id+"/"+s.id)});["teacher","pyqs","remember","traps","compare","test","revise"].forEach(function(v){R.push("#topic-"+m.id+"/"+v)})});'
 };
-const http = require("http"), fs = require("fs"), path = require("path"), os = require("os"), { spawn } = require("child_process");
+const http = require("http"), fs = require("fs"), path = require("path"), { spawn } = require("child_process");
+const { tmpDir } = require("../../tests/tmp.js");
 const ROOT = path.resolve(__dirname, "..");
 const SHOTS = process.env.SHOTS || "";
 const CHROME = process.env.CHROME || ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser"].find(p => fs.existsSync(p));
@@ -41,7 +42,7 @@ function serve() {
 }
 function launch() {
   return new Promise((res, rej) => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "marks-chrome-"));
+    const dir = tmpDir("marks-chrome-");
     const p = spawn(CHROME, ["--headless=new", "--remote-debugging-port=0", "--user-data-dir=" + dir, "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--disable-background-networking", "--disable-component-update", "--disable-sync", "--window-size=1280,900", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
     let buf = "";
     p.stderr.on("data", d => { buf += d; const m = buf.match(/DevTools listening on (ws:\/\/\S+)/); if (m) res({ proc: p, ws: m[1], dir }); });

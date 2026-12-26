@@ -6,7 +6,8 @@
  *   await c.close()                          always call it: it ends Chrome, removes the profile and stops the server
  */
 "use strict";
-const http = require("node:http"), fs = require("node:fs"), path = require("node:path"), os = require("node:os"), { spawn } = require("node:child_process");
+const http = require("node:http"), fs = require("node:fs"), path = require("node:path"), { spawn } = require("node:child_process");
+const { tmpDir } = require("./tmp.js");
 const CHROME = process.env.CHROME || ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser"].find(p => fs.existsSync(p));
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".ico": "image/x-icon", ".woff2": "font/woff2", ".json": "application/json", ".webmanifest": "application/manifest+json", ".wasm": "application/wasm" };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -27,7 +28,7 @@ async function open(root) {
   if (!CHROME) throw new Error("No Chrome found: set CHROME=/path/to/chrome");
   root = path.resolve(root);
   const srv = await serve(root), origin = "http://127.0.0.1:" + srv.address().port;
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "nerdhub-chrome-"));
+  const dir = tmpDir("nerdhub-chrome-");
   const proc = spawn(CHROME, ["--headless=new", "--remote-debugging-port=0", "--user-data-dir=" + dir, "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--disable-background-networking", "--hide-scrollbars", "--mute-audio", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
   const stop = async () => {
     const gone = new Promise(r => proc.once("exit", r));

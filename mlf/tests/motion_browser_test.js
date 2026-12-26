@@ -8,7 +8,7 @@
  * is blocked, as when offline). Needs Node 22+ and Google Chrome (or CHROME=/path). No npm packages.
  * Usage: node tests/motion_browser_test.js [--shots <dir>] */
 "use strict";
-const http = require("http"), fs = require("fs"), path = require("path"), os = require("os"), { spawn } = require("child_process");
+const http = require("http"), fs = require("fs"), path = require("path"), { spawn } = require("child_process");
 const ROOT = path.resolve(__dirname, "..");
 const SHOTS = process.argv.includes("--shots") ? process.argv[process.argv.indexOf("--shots") + 1] : "";
 const CHROME = process.env.CHROME || ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium"].find(p => fs.existsSync(p));
@@ -22,6 +22,7 @@ const problems = []; let checks = 0, where = "start", external = 0, blockedSync 
 const fail = m => problems.push(where + ": " + m);
 const ok = (c, m) => { checks++; if (!c) fail(m); };
 const { turn } = require("../../tests/pace");
+const { tmpDir } = require("../../tests/tmp.js");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const serve = root => new Promise(res => {
@@ -33,7 +34,7 @@ const serve = root => new Promise(res => {
   srv.listen(0, "127.0.0.1", () => res(srv));
 });
 const launch = () => new Promise((res, rej) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "motion-chrome-"));
+  const dir = tmpDir("motion-chrome-");
   const p = spawn(CHROME, ["--headless=new", "--remote-debugging-port=0", "--user-data-dir=" + dir, "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--disable-background-networking", "--disable-component-update", "--disable-sync", "--hide-scrollbars", "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
   let buf = "";
   p.stderr.on("data", d => { buf += d; const m = buf.match(/DevTools listening on (ws:\/\/\S+)/); if (m) res({ proc: p, ws: m[1], dir }); });
