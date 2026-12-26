@@ -60,7 +60,7 @@
       if (stats.answered) top += '<p class="nh-sofar">Covered <b>' + stats.answered + "</b> · Demonstrated <b>" + stats.correct + '</b> correct · <a href="' + esc(app.href("mistakes")) + '"><b>' + stats.mistakes + "</b> need revision</a></p>";
       const next = S.weakConcepts(st, S.conceptRows(man, app.data.toc, exam), ctx.now, 3).filter(w => st.bkt && st.bkt[w.key]);
       if (next.length) top += '<p class="nh-sub">Most worth a look next: ' + next.map(w => esc(app.data.conceptName(w.topic, w.concept))).join(", ") + ".</p>";
-      h += T.cover({ name: (man.short || "").toLowerCase(), kicker: man.subject || name, title: (name + " " + label).trim() + " study guide", html: top, next: nextUp(app, st, exam, built) });
+      h += T.cover({ name: app.artName(), kicker: man.subject || name, title: (name + " " + label).trim() + " study guide", html: top, next: nextUp(app, st, exam, built) });
       h += C.marksRule(man, app.data.counts, app.data.toc, st, exam);
       h += '<div class="nh-actions">' + action(app.href("panic"), "nh-act-panic", "24h Panic", "Exam tomorrow? Start here.", "panic") + action(app.href("today"), "nh-act-today", "Today's plan", "What to study today, in order.", "today") + (asked ? action(app.href("sprint"), "nh-act-sprint", "15-minute sprint", "Six questions from your weak spots.", "sprint") : "") + "</div></section>";
       h += '<div data-r="score"></div>';

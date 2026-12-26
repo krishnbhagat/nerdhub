@@ -198,6 +198,7 @@ const HELPERS = `window.T = {
         await go(k.url, APP_READY);
         await clean(); await noLeak(k);
         ok(await c.run("[...document.querySelectorAll('#nh-root a[href]')].some(a=>a.pathname==='/')"), "no way back to the home page");
+        ok(await c.run("!!document.querySelector('#nh-main .nh-cover .nh-scene svg')"), "the course home has no cover drawing");
         await shot(tag("home"));
 
         /* topic pages and their past questions, before any reveal */

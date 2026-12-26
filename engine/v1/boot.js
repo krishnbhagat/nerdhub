@@ -26,7 +26,7 @@
 (function (root) {
   "use strict";
   const NH = root.NHEngine = root.NHEngine || {};
-  const VERSION = "1.37.0";   /* bumped on every engine change (M-2.1 rule 4) */
+  const VERSION = "1.38.0";   /* bumped on every engine change (M-2.1 rule 4) */
   const SELF = typeof document !== "undefined" && document.currentScript ? document.currentScript.src : "";
   const CORE = ["adapt", "merge", "quiz", "router", "store", "bank", "render", "select", "data", "plugins", "theme", "exam", "momentum", "pacing", "session", "share", "reading", "report", "topicmap"];
   /* a route name -> the surface that draws it; the files each surface needs, in the order they must load */
@@ -663,6 +663,8 @@
     /* the site's drawings: only the pages that show a cover or topic cards wait for them, and without them those pages still open */
     const artUrls = mount.dataset && mount.dataset.art ? ["topic-art", "art/" + mount.dataset.art].map(f => engineBase + "../../shared/" + f + ".js") : [];
     let art = null;
+    /* the drawings are filed under the subject's folder ("math2"), which its short name ("Maths 2") does not always spell */
+    app.artName = () => (mount.dataset && mount.dataset.art) || String(manifest.short || "").toLowerCase();
     app.art = () => art || (art = Promise.all(artUrls.map(u => loader.load(u))).catch(() => { art = null; }));
     /* the AI follow-up on one question (ai/doubtDrawer.js): asked for by its button on a card, never opened by the page */
     app.askDoubt = (q, at) => loadFiles(FILES.doubt).then(() => NH.doubtDrawer.open(app, q, at), () => toast("Could not load the AI helper"));

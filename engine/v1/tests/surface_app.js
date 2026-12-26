@@ -63,6 +63,7 @@ function makeApp(o) {
     setExamDate: (e, d) => store.update(s => { s.prefs.examDates = Object.assign({}, s.prefs.examDates, { [e]: d }); }),
     examClock: e => core("exam").clock(app.examDate(e), clockNow, o.tz || 0),
     reading: () => core("reading").normalise(store.get().prefs), setReading() {}, chrome() {}, say() {}, online: () => true, shareUrl: t => "https://example.test/#share/" + t, root: {},
+    artName: () => "",
     quick: () => false, setQuick() {}, copy: async () => true,
     pref: (k, d) => (store.get().prefs[k] === undefined ? d : store.get().prefs[k]),
     setPref: (k, v) => store.update(s => { s.prefs[k] = v; }),
