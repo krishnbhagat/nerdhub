@@ -1065,7 +1065,7 @@ def c302():
         os.makedirs(os.path.join(d, "src"))
         with open(os.path.join(d, "src", "Brush.java"), "w") as f:
             f.write("package art.paint;\npublic class Brush { }\n")
-        subprocess.run(["javac", "-proc:none", "-d", os.path.join(d, "out"), os.path.join(d, "src", "Brush.java")], check=True, capture_output=True)
+        subprocess.run(["javac", "-J-Dapple.awt.UIElement=true", "-proc:none", "-d", os.path.join(d, "out"), os.path.join(d, "src", "Brush.java")], check=True, capture_output=True)
         res = [os.path.isfile(os.path.join(d, t.strip("`"))) for t in sample(302)["options"]]
     says(302, res)
 

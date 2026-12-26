@@ -11,8 +11,9 @@ from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOCK = "23.0.1"
-JAVAC_FLAGS = ["-proc:none", "-Xlint:none", "-encoding", "UTF-8"]
-JAVA_FLAGS = ["-Duser.language=en", "-Dfile.encoding=UTF-8"]
+# -Dapple.awt.UIElement=true keeps a JVM out of the macOS Dock
+JAVAC_FLAGS = ["-J-Dapple.awt.UIElement=true", "-proc:none", "-Xlint:none", "-encoding", "UTF-8"]
+JAVA_FLAGS = ["-Dapple.awt.UIElement=true", "-Duser.language=en", "-Dfile.encoding=UTF-8"]
 CACHE = os.path.join(tempfile.gettempdir(), "java-assert-cache")
 CHECKS = {}
 _build = None
